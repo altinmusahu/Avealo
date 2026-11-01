@@ -1,0 +1,115 @@
+.section {
+  padding: clamp(32px, 5vw, 72px) 0 clamp(24px, 3vw, 40px);
+  background: var(--cream);
+}
+
+.card {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: clamp(380px, 46vw, 470px);
+  padding: clamp(64px, 8vw, 96px) var(--gutter);
+  border-radius: clamp(28px, 3.4vw, 40px);
+  background: var(--red);
+  color: var(--cream);
+  text-align: center;
+  overflow: hidden;
+  box-shadow: 0 40px 70px -40px rgba(179, 36, 29, 0.7);
+}
+
+.route {
+  position: absolute;
+  z-index: -1;
+  top: 7%;
+  left: 0;
+  width: 100%;
+  height: 34%;
+  fill: none;
+  stroke: var(--cream);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.route path {
+  stroke-dasharray: 1400;
+  stroke-dashoffset: 1400;
+  animation: travel 2.6s 0.3s var(--ease-out) forwards;
+}
+
+@media (scripting: none), (prefers-reduced-motion: reduce) {
+  .route path {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+}
+
+.sun {
+  position: absolute;
+  z-index: -1;
+  right: 4%;
+  bottom: -46%;
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.stripes {
+  position: absolute;
+  z-index: -1;
+  right: -14%;
+  bottom: 6%;
+  display: grid;
+  gap: 18px;
+  width: 64%;
+  transform: rotate(27deg);
+  transform-origin: right bottom;
+}
+
+.stripes span {
+  height: 34px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: clamp(42px, 6.4vw, 84px);
+  font-weight: inherit;
+}
+
+.title :global(.serif) {
+  font-size: 1.12em;
+  line-height: 1;
+}
+
+.lede {
+  max-width: 22em;
+  margin-top: 24px;
+  font-size: clamp(15px, 1.4vw, 17px);
+  color: rgba(250, 244, 238, 0.92);
+}
+
+.button {
+  --btn-bg: var(--cream);
+  margin-top: 28px;
+  box-shadow: 0 16px 30px -12px rgba(60, 8, 4, 0.55);
+}
+
+.button:hover {
+  --btn-bg: #fff;
+}
+
+@keyframes travel {
+  to {
+    stroke-dashoffset: 0;
+  }
+}

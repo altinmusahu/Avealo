@@ -1,0 +1,123 @@
+.pass {
+  --stub-bg: var(--red);
+  --stub-fg: #fff;
+  --notch: 7px;
+  --split: 50%;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  aspect-ratio: 160 / 236;
+  border-radius: 16px;
+  background: var(--paper);
+  overflow: hidden;
+  text-align: left;
+  /* Ticket notches either side of the tear line. */
+  mask:
+    radial-gradient(circle var(--notch) at 0 var(--split), transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% var(--split), transparent 98%, #000) right / 51% 100% no-repeat;
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at 0 var(--split), transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% var(--split), transparent 98%, #000) right / 51% 100% no-repeat;
+}
+
+.pass[data-theme="ink"] {
+  --stub-bg: var(--ink);
+}
+
+.pass[data-theme="blush"] {
+  --stub-bg: var(--peach);
+  --stub-fg: var(--ink);
+}
+
+.pass[data-theme="sun"] {
+  --stub-bg: var(--sun);
+  --stub-fg: var(--ink);
+}
+
+.pass[data-theme="sea"] {
+  --stub-bg: var(--sea);
+}
+
+.stub {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: var(--split);
+  padding: 9% 10% 0;
+  background: var(--stub-bg);
+  color: var(--stub-fg);
+}
+
+/* Perforated tear edge. */
+.stub::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 6px;
+  background: radial-gradient(circle at 50% 50%, var(--paper) 2.6px, transparent 3px) 0 0 / 8px 6px repeat-x;
+}
+
+.label {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.42em;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.code {
+  margin-top: 0.3em;
+  font-size: 2.6em;
+  font-weight: 900;
+  font-stretch: 125%;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+
+.city {
+  margin-top: 0.1em;
+  font-family: var(--font-serif), Georgia, serif;
+  font-style: italic;
+  font-size: 1.15em;
+  line-height: 1.2;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10% 10% 11%;
+}
+
+.meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0;
+}
+
+.meta dt {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.4em;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+
+.meta dd {
+  margin: 0.15em 0 0;
+  font-size: 0.72em;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.barcode {
+  width: 100%;
+  height: 2em;
+  fill: var(--ink);
+}

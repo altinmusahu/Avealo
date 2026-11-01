@@ -1,0 +1,265 @@
+.phone {
+  position: relative;
+  width: clamp(220px, 24vw, 300px);
+  transform: rotate(3deg);
+  filter: drop-shadow(0 40px 40px rgba(21, 19, 18, 0.22));
+  animation: hover 7s ease-in-out infinite;
+}
+
+.frame {
+  position: relative;
+  aspect-ratio: 9 / 19;
+  padding: 10px;
+  border-radius: 44px;
+  background: linear-gradient(145deg, #2a2522, #121010 60%);
+  box-shadow:
+    inset 0 0 0 2px #3a3431,
+    6px 8px 0 -1px #1d1a18;
+}
+
+.island {
+  position: absolute;
+  z-index: 2;
+  top: 20px;
+  left: 50%;
+  width: 34%;
+  height: 22px;
+  border-radius: 999px;
+  background: #121010;
+  transform: translateX(-50%);
+}
+
+.screen {
+  position: relative;
+  height: 100%;
+  border-radius: 34px;
+  background: #fbf7f2;
+  overflow: hidden;
+}
+
+.view {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 18px 24px;
+  opacity: 0;
+  transform: translateY(14px) scale(0.98);
+  transition:
+    opacity 0.5s var(--ease-out),
+    transform 0.6s var(--ease-out);
+  pointer-events: none;
+}
+
+.view[data-active] {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Shared screen text ---------- */
+
+.headline {
+  margin-top: 18px;
+  font-size: clamp(24px, 2.4vw, 30px);
+  line-height: 1;
+}
+
+.sub {
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+
+/* ---------- Step 1: picker ---------- */
+
+.kicker {
+  align-self: flex-start;
+  font-family: var(--font-serif), Georgia, serif;
+  font-style: italic;
+  font-size: clamp(22px, 2.2vw, 27px);
+  line-height: 1.05;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 16px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line);
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.search svg {
+  flex-shrink: 0;
+}
+
+.caret {
+  width: 1.5px;
+  height: 14px;
+  margin-left: -6px;
+  background: var(--red);
+  animation: blink 1s steps(1) infinite;
+}
+
+.list {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  border: 1px solid transparent;
+}
+
+.list li[data-selected] {
+  background: #fff;
+  border-color: rgba(179, 36, 29, 0.35);
+  box-shadow: 0 6px 16px -8px var(--red-glow);
+}
+
+.code {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 800;
+  font-stretch: 110%;
+}
+
+.code[data-tone="red"] {
+  background: var(--red);
+}
+
+.code[data-tone="ink"] {
+  background: var(--ink);
+}
+
+.code[data-tone="sea"] {
+  background: var(--sea);
+}
+
+.listCity {
+  font-weight: 600;
+}
+
+.listData {
+  margin-left: auto;
+  font-family: var(--font-mono), monospace;
+  font-size: 10.5px;
+  color: var(--ink-soft);
+}
+
+/* ---------- Step 2: QR ---------- */
+
+.qr {
+  position: relative;
+  width: 68%;
+  padding: 12px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line), 0 16px 30px -18px rgba(21, 19, 18, 0.35);
+  overflow: hidden;
+}
+
+.qr svg {
+  width: 100%;
+  height: auto;
+  fill: var(--ink);
+}
+
+.scanLine {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 10%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--red);
+  box-shadow: 0 0 12px 2px var(--red-glow);
+  animation: scan 2.2s ease-in-out infinite alternate;
+}
+
+/* ---------- Step 3: connected ---------- */
+
+.check {
+  display: grid;
+  place-items: center;
+  width: 46%;
+  aspect-ratio: 1;
+  border: clamp(5px, 0.6vw, 7px) solid var(--red);
+  border-radius: 50%;
+  color: var(--red);
+}
+
+.check svg {
+  width: 52%;
+  height: 52%;
+}
+
+.view[data-active] .check {
+  animation: pop 0.6s var(--ease-out);
+}
+
+.view[data-active] .check path {
+  stroke-dasharray: 20;
+  animation: draw 0.6s 0.15s var(--ease-out) both;
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes hover {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -10px;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes scan {
+  to {
+    top: 88%;
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 20;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
