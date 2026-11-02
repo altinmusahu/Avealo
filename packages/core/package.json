@@ -15,9 +15,11 @@
     "@route66/db": "workspace:*",
     "@route66/shared": "workspace:*",
     "better-auth": "1.7.15",
+    "pg-boss": "^12.38.0",
     "pino": "^10.4.0",
     "pino-pretty": "^13.2.0",
     "resend": "^6.37.0",
+    "stripe": "^23.1.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

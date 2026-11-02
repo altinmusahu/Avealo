@@ -13,6 +13,15 @@ export function createPaymentRepository(db: Db) {
       });
     },
 
+    /** Records how the customer paid ("card", "apple_pay", "google_pay", "twint"). */
+    async setMethod(stripePaymentIntentId: string, method: string, tx: DbClient = db) {
+      const { count } = await tx.payment.updateMany({
+        where: { stripePaymentIntentId },
+        data: { method },
+      });
+      return count === 1;
+    },
+
     findLatestSucceededForOrder(orderId: string, tx: DbClient = db) {
       return tx.payment.findFirst({
         where: { orderId, status: { in: ["SUCCEEDED", "PARTIALLY_REFUNDED"] } },

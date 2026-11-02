@@ -3,7 +3,11 @@ import type { PaginationQuery } from "@route66/shared";
 import { pageArgs, toPage } from "./pagination.ts";
 
 const orderDetail = {
-  items: { orderBy: { createdAt: "asc" }, include: { esim: { select: { id: true } } } },
+  items: {
+    // Stable order: per-item refund amounts depend on it.
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    include: { esim: { select: { id: true } } },
+  },
   payments: { orderBy: { createdAt: "asc" }, include: { refunds: true } },
 } satisfies Prisma.OrderInclude;
 
@@ -151,7 +155,7 @@ export function createOrderRepository(db: Db) {
       return tx.orderItem.findMany({
         where: { orderId },
         select: { id: true, status: true, unitPriceMinor: true },
-        orderBy: { createdAt: "asc" },
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
       });
     },
   };
