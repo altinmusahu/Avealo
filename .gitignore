@@ -1,7 +1,11 @@
 node_modules/
 .next/
 out/
+dist/
+.turbo/
 next-env.d.ts
 *.tsbuildinfo
+.env
 .env*.local
 .DS_Store
+packages/db/src/generated/

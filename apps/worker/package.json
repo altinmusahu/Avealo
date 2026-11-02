@@ -1,0 +1,23 @@
+{
+  "name": "@route66/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@route66/core": "workspace:*",
+    "dotenv": "^18.0.9",
+    "tsx": "^4.23.15"
+  },
+  "devDependencies": {
+    "@route66/config": "workspace:*",
+    "@types/node": "^26.6.6",
+    "eslint": "^10.14.0",
+    "typescript": "6.0.3"
+  }
+}

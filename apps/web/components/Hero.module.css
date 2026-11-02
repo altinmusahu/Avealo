@@ -1,0 +1,420 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  padding-top: clamp(112px, 14vw, 150px);
+  background:
+    radial-gradient(60% 50% at 50% 100%, rgba(232, 214, 198, 0.55), transparent 70%), var(--cream);
+  overflow: hidden;
+}
+
+.glow {
+  position: absolute;
+  z-index: -1;
+  top: 2%;
+  left: 52%;
+  width: min(620px, 70vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(242, 157, 107, 0.38), rgba(242, 157, 107, 0) 65%);
+  filter: blur(20px);
+  animation: breathe 9s ease-in-out infinite;
+}
+
+/* ---------- Copy ---------- */
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: var(--shadow-soft);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+.pulse {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.pulse::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: var(--green);
+  opacity: 0.35;
+  animation: ping 2.2s var(--ease-out) infinite;
+}
+
+.title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 28px;
+  font-size: clamp(50px, 9.6vw, 128px);
+  font-weight: inherit;
+}
+
+.titleSerif {
+  margin-top: -0.04em;
+  font-size: 1.14em;
+  line-height: 1;
+  color: var(--red);
+  /* Serif italics overhang their box; give the swash room. */
+  padding-inline: 0.08em;
+}
+
+.lede {
+  max-width: 34em;
+  margin-top: clamp(20px, 2.4vw, 32px);
+  font-size: clamp(15px, 1.35vw, 18px);
+  color: var(--ink-soft);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+/* ---------- Stage ---------- */
+
+.stage {
+  position: relative;
+  margin-top: clamp(4px, 1vw, 12px);
+}
+
+.floor {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 47%;
+  overflow: hidden;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(231, 212, 194, 0.45));
+}
+
+.floor::before {
+  content: "";
+  position: absolute;
+  inset: 0 -60% -20%;
+  background-image:
+    linear-gradient(to right, rgba(140, 110, 90, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(140, 110, 90, 0.16) 1px, transparent 1px);
+  background-size: 120px 56px;
+  background-position: center top;
+  transform: perspective(420px) rotateX(58deg);
+  transform-origin: 50% 0;
+  mask-image: linear-gradient(to bottom, transparent, #000 35%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 35%);
+  animation: drive 2.4s linear infinite;
+}
+
+.scene {
+  position: relative;
+  container-type: inline-size;
+  width: min(1040px, 100%);
+  aspect-ratio: 920 / 400;
+  margin-inline: auto;
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.cloud {
+  position: absolute;
+  height: 6cqw;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  filter: blur(14px);
+  animation: drift 14s ease-in-out infinite alternate;
+}
+
+.cloudLeft {
+  left: 11%;
+  top: 17%;
+  width: 22cqw;
+}
+
+.cloudRight {
+  right: 4%;
+  top: 9%;
+  width: 26cqw;
+  animation-delay: -6s;
+}
+
+/* ---------- The 66 ---------- */
+
+.sixty {
+  position: absolute;
+  left: 50%;
+  top: 21%;
+  display: grid;
+  transform: translateX(-50%);
+  font-size: 21cqw;
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: 100%;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  /* Optical centre: italics lean right. */
+  margin-left: -0.05em;
+  pointer-events: none;
+}
+
+.sixtyBack,
+.sixtyFront {
+  grid-area: 1 / 1;
+}
+
+.sixtyBack {
+  color: #6e140f;
+  text-shadow:
+    -0.004em 0.004em 0 #6e140f,
+    -0.008em 0.008em 0 #6a130e,
+    -0.012em 0.012em 0 #66120d,
+    -0.016em 0.016em 0 #62110d,
+    -0.02em 0.02em 0 #5e100c,
+    -0.024em 0.024em 0 #5a0f0b,
+    -0.028em 0.028em 0 #560e0b,
+    -0.04em 0.07em 0.08em rgba(60, 8, 4, 0.45);
+}
+
+.sixtyFront {
+  position: relative;
+  color: transparent;
+  background: linear-gradient(175deg, #e14a37 0%, #c42c21 45%, #a51e17 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* ---------- Floating chips ---------- */
+
+.chips {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 16px 8px 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: var(--shadow-lift);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: clamp(10px, 1.25cqw, 13px);
+  line-height: 1.25;
+  animation: float 6s ease-in-out infinite;
+}
+
+.chipPrn {
+  left: 9%;
+  top: 34%;
+}
+
+.chipZrh {
+  left: 74%;
+  top: 26%;
+  animation-delay: -2s;
+}
+
+.chipHnd {
+  left: 73%;
+  top: 73%;
+  animation-delay: -4s;
+}
+
+.chipCode {
+  display: grid;
+  place-items: center;
+  width: 2.9em;
+  height: 2.9em;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 0.72em;
+  font-weight: 800;
+  font-stretch: 100%;
+  letter-spacing: -0.01em;
+}
+
+.chipCode[data-tone="sea"] {
+  background: var(--sea);
+}
+
+.chipCode[data-tone="red"] {
+  background: var(--red);
+}
+
+.chipCode[data-tone="ink"] {
+  background: var(--ink);
+}
+
+.chipText {
+  display: flex;
+  flex-direction: column;
+}
+
+.chipText strong {
+  font-size: 1.1em;
+  font-weight: 700;
+}
+
+.chipText span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink-soft);
+}
+
+.dot {
+  width: 0.75em;
+  height: 0.75em;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 2px rgba(47, 179, 107, 0.22);
+}
+
+/* ---------- Paper planes ---------- */
+
+.plane {
+  position: absolute;
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.planeA {
+  left: 75%;
+  top: 9%;
+  width: 2.6cqw;
+  height: 2.6cqw;
+  animation: glide 7s ease-in-out infinite;
+}
+
+.planeB {
+  left: 93%;
+  top: 56%;
+  width: 1.8cqw;
+  height: 1.8cqw;
+  opacity: 0.45;
+  transform: rotate(-60deg);
+  animation: glide 9s ease-in-out -3s infinite;
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes glide {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 10px -8px;
+  }
+}
+
+@keyframes drift {
+  to {
+    translate: 24px 0;
+  }
+}
+
+@keyframes drive {
+  to {
+    background-position: center 56px;
+  }
+}
+
+@keyframes ping {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.5;
+  }
+  80%,
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.8;
+  }
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 640px) {
+  .scene {
+    width: 150%;
+    margin-left: -25%;
+  }
+
+  .chip {
+    padding: 6px 12px 6px 6px;
+    border-radius: 12px;
+  }
+
+  .chipPrn {
+    left: 19%;
+    top: 30%;
+  }
+
+  .chipZrh {
+    left: 64%;
+    top: 22%;
+  }
+
+  .chipHnd {
+    left: 60%;
+    top: 56%;
+  }
+
+  .planeA,
+  .planeB {
+    display: none;
+  }
+}

@@ -1,21 +1,27 @@
 # Route66 eSIM
 
-Marketing site for Route66 eSIM, built with Next.js (App Router), TypeScript and CSS Modules.
+Travel eSIM store: website, REST API (`/api/v1`) and background worker.
 
-## Develop
+| Path               | What                                                          |
+| ------------------ | ------------------------------------------------------------- |
+| `apps/web`         | Next.js — landing page, account area, REST API               |
+| `apps/worker`      | Node process running background jobs (pg-boss)                |
+| `packages/db`      | Prisma 7 schema, migrations, seed, client                     |
+| `packages/core`    | Business logic: services, repositories, providers, jobs, env |
+| `packages/shared`  | Zod schemas, DTOs, enums — safe to import from React Native  |
+| `packages/config`  | Shared tsconfig / ESLint config                               |
+
+## Local setup
+
+Requires Node 22+, pnpm 12, Docker.
 
 ```bash
-npm install
-npm run dev        # http://localhost:3000
-npm run build      # production build
-npm run typecheck
+pnpm install
+cp .env.example .env          # then fill BETTER_AUTH_SECRET and the Stripe test keys
+pnpm db:up                    # Postgres 16 on localhost:5433
+pnpm db:migrate               # apply migrations
+pnpm db:seed                  # catalogue, test coupon, admin user (idempotent)
+pnpm dev                      # web on :3000 + worker
 ```
 
-## Structure
-
-- `app/` — root layout (fonts, metadata), global tokens in `globals.css`, the page
-- `components/` — one component per section (`Hero`, `Destinations`, `HowItWorks`, `Plans`, `Cta`, `Footer`) plus `Navbar`, `BoardingPass`, `Phone`
-- `lib/content.ts` — all copy and plan data; values in `[BRACKETS]` are placeholders from the design
-- `lib/pattern.ts` — seeded barcode / QR patterns (deterministic, so SSR and client markup match)
-
-Fonts: Archivo (variable width axis for the extra-wide display), Instrument Serif italic, JetBrains Mono — loaded via `next/font`.
+Checks: `pnpm typecheck && pnpm lint && pnpm test`.

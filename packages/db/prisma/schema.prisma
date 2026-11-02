@@ -1,0 +1,482 @@
+// Route66 eSIM — Prisma schema (Prisma 7)
+// Stack: Next.js + Prisma + PostgreSQL (Railway)
+//
+// Conventions
+// - Money is stored as integers in minor units (e.g. 1290 = CHF 12.90).
+// - Data amounts are stored in MB; null = unlimited.
+// - IDs are cuid strings (safe to expose in URLs / mobile API).
+// - Background jobs (pg-boss) create their own "pgboss" schema — not modelled here.
+// - The database URL lives in prisma.config.ts (Prisma 7), not in this file.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────────────────
+// Users & auth (shape compatible with Better Auth)
+// ─────────────────────────────────────────────
+
+model User {
+  id               String    @id @default(cuid())
+  email            String    @unique
+  emailVerified    Boolean   @default(false)
+  name             String?
+  image            String?
+  role             UserRole  @default(CUSTOMER)
+  locale           String    @default("en")
+  preferredCurrency Currency @default(EUR)
+  stripeCustomerId String?   @unique
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  sessions     Session[]
+  accounts     Account[]
+  orders       Order[]
+  esims        Esim[]
+  deviceTokens DeviceToken[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique // web cookie value or mobile bearer token
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+// OAuth providers (Google, Apple) and email/password credentials
+model Account {
+  id                    String    @id @default(cuid())
+  userId                String
+  providerId            String // "google", "apple", "credential"
+  accountId             String // id at the provider
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String? // hashed, only for "credential"
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String // e.g. email
+  value      String // token / code
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verifications")
+}
+
+// Push notifications for the React Native app
+model DeviceToken {
+  id         String         @id @default(cuid())
+  userId     String
+  token      String         @unique
+  platform   DevicePlatform
+  lastSeenAt DateTime       @default(now())
+  createdAt  DateTime       @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("device_tokens")
+}
+
+// ─────────────────────────────────────────────
+// Catalogue: destinations, providers, plans, prices
+// ─────────────────────────────────────────────
+
+model Region {
+  id        String   @id @default(cuid())
+  slug      String   @unique // "europe", "balkans", "asia"
+  name      String
+  createdAt DateTime @default(now())
+
+  countries Country[]
+
+  @@map("regions")
+}
+
+model Country {
+  id        String   @id @default(cuid())
+  isoCode   String   @unique @db.Char(2) // "XK", "CH", "JP"
+  slug      String   @unique // "kosovo" → /esim/kosovo (SEO pages)
+  name      String
+  airportCode String? // hero code on the boarding pass, e.g. "PRN"
+  cityLabel   String? // e.g. "Pristina"
+  regionId  String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  region Region?       @relation(fields: [regionId], references: [id])
+  plans  PlanCountry[]
+
+  @@index([regionId])
+  @@map("countries")
+}
+
+// Wholesale eSIM providers (one now, room for a backup later)
+model Provider {
+  id        String   @id @default(cuid())
+  slug      String   @unique // e.g. "main-wholesaler"
+  name      String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  plans Plan[]
+  esims Esim[]
+
+  @@map("providers")
+}
+
+model Plan {
+  id                  String   @id @default(cuid())
+  slug                String   @unique // "kosovo-5gb-30d"
+  name                String
+  tier                PlanTier // WEEKEND / EXPLORER / NOMAD
+  coverage            PlanCoverage
+  dataMb              Int? // null = unlimited
+  validityDays        Int
+  providerId          String
+  providerPackageCode String // id of the package at the wholesaler
+  costMinor           Int // what we pay the provider
+  costCurrency        Currency
+  isTopUpAvailable    Boolean  @default(true)
+  isFeatured          Boolean  @default(false) // "MOST PICKED"
+  isActive            Boolean  @default(true)
+  sortOrder           Int      @default(0)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  provider   Provider      @relation(fields: [providerId], references: [id])
+  countries  PlanCountry[]
+  prices     PlanPrice[]
+  orderItems OrderItem[]
+
+  @@unique([providerId, providerPackageCode])
+  @@index([isActive, tier])
+  @@map("plans")
+}
+
+model PlanCountry {
+  planId    String
+  countryId String
+
+  plan    Plan    @relation(fields: [planId], references: [id], onDelete: Cascade)
+  country Country @relation(fields: [countryId], references: [id], onDelete: Cascade)
+
+  @@id([planId, countryId])
+  @@index([countryId])
+  @@map("plan_countries")
+}
+
+// Retail price per currency
+model PlanPrice {
+  id          String   @id @default(cuid())
+  planId      String
+  currency    Currency
+  amountMinor Int
+  updatedAt   DateTime @updatedAt
+
+  plan Plan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@unique([planId, currency])
+  @@map("plan_prices")
+}
+
+// ─────────────────────────────────────────────
+// Orders & payments
+// ─────────────────────────────────────────────
+
+model Coupon {
+  id             String    @id @default(cuid())
+  code           String    @unique
+  percentOff     Int? // 1–100, or use amountOffMinor
+  amountOffMinor Int?
+  currency       Currency? // required when amountOffMinor is set
+  maxRedemptions Int?
+  timesRedeemed  Int       @default(0)
+  validFrom      DateTime?
+  validUntil     DateTime?
+  isActive       Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+
+  orders Order[]
+
+  @@map("coupons")
+}
+
+model Order {
+  id            String      @id @default(cuid())
+  orderNumber   String      @unique // human-friendly, e.g. "R66-24F7K2"
+  userId        String?
+  email         String // receipt address (also allows guest checkout)
+  status        OrderStatus @default(PENDING)
+  currency      Currency
+  subtotalMinor Int
+  discountMinor Int         @default(0)
+  totalMinor    Int
+  couponId      String?
+  source        OrderSource @default(WEB)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  paidAt        DateTime?
+  completedAt   DateTime?
+
+  user     User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  coupon   Coupon?     @relation(fields: [couponId], references: [id])
+  items    OrderItem[]
+  payments Payment[]
+
+  @@index([userId, createdAt])
+  @@index([status])
+  @@map("orders")
+}
+
+model OrderItem {
+  id             String        @id @default(cuid())
+  orderId        String
+  planId         String
+  type           OrderItemType @default(NEW_ESIM)
+  targetEsimId   String? // set for TOP_UP: which existing eSIM gets the data
+  unitPriceMinor Int
+  // Snapshot so receipts stay correct if the plan changes later
+  planName       String
+  dataMb         Int?
+  validityDays   Int
+  status         FulfilmentStatus @default(PENDING)
+  attempts       Int              @default(0)
+  lastError      String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  plan       Plan     @relation(fields: [planId], references: [id])
+  targetEsim Esim?    @relation("TopUpTarget", fields: [targetEsimId], references: [id])
+  esim       Esim?    @relation("ProvisionedBy") // eSIM created by a NEW_ESIM item
+  refunds    Refund[] // automatic refunds issued when this item could not be fulfilled
+
+  @@index([orderId])
+  @@index([status])
+  @@map("order_items")
+}
+
+model Payment {
+  id                    String        @id @default(cuid())
+  orderId               String
+  stripePaymentIntentId String        @unique
+  status                PaymentStatus @default(PENDING)
+  amountMinor           Int
+  currency              Currency
+  method                String? // "card", "apple_pay", "google_pay", "twint"
+  failureReason         String?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  order   Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  refunds Refund[]
+
+  @@index([orderId])
+  @@map("payments")
+}
+
+model Refund {
+  id             String       @id @default(cuid())
+  paymentId      String
+  orderItemId    String? // set when the refund covers one failed item; null = manual / whole-order refund
+  stripeRefundId String       @unique
+  amountMinor    Int
+  reason         String?
+  status         RefundStatus @default(PENDING)
+  createdAt      DateTime     @default(now())
+
+  payment   Payment    @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  orderItem OrderItem? @relation(fields: [orderItemId], references: [id], onDelete: SetNull)
+
+  @@index([paymentId])
+  @@index([orderItemId])
+  @@map("refunds")
+}
+
+// ─────────────────────────────────────────────
+// eSIMs
+// ─────────────────────────────────────────────
+
+model Esim {
+  id                 String     @id @default(cuid())
+  userId             String?
+  orderItemId        String     @unique // the NEW_ESIM item that created it
+  providerId         String
+  providerEsimRef    String // id at the wholesaler
+  iccid              String     @unique
+  smdpAddress        String
+  activationCode     String // matching ID
+  lpaString          String // "LPA:1$smdp$code" — used for QR and one-tap install
+  qrCodeUrl          String?
+  status             EsimStatus @default(READY)
+  dataTotalMb        Int? // grows with top-ups; null = unlimited
+  dataUsedMb         Int        @default(0)
+  lastUsageSyncAt    DateTime?
+  installedAt        DateTime?
+  activatedAt        DateTime?
+  expiresAt          DateTime?
+  lowDataNotifiedAt  DateTime? // avoid sending the "running low" push twice
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  user      User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  provider  Provider    @relation(fields: [providerId], references: [id])
+  orderItem OrderItem   @relation("ProvisionedBy", fields: [orderItemId], references: [id])
+  topUps    OrderItem[] @relation("TopUpTarget")
+
+  @@unique([providerId, providerEsimRef])
+  @@index([userId, status])
+  @@index([status, expiresAt])
+  @@map("esims")
+}
+
+// ─────────────────────────────────────────────
+// Webhooks (idempotency + audit)
+// ─────────────────────────────────────────────
+
+model WebhookEvent {
+  id          String        @id @default(cuid())
+  source      WebhookSource
+  externalId  String // Stripe event id / provider event id
+  type        String
+  payload     Json
+  status      WebhookStatus @default(RECEIVED)
+  error       String?
+  receivedAt  DateTime      @default(now())
+  processedAt DateTime?
+
+  @@unique([source, externalId]) // a resent webhook can never be processed twice
+  @@index([status])
+  @@map("webhook_events")
+}
+
+// ─────────────────────────────────────────────
+// Enums
+// ─────────────────────────────────────────────
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+}
+
+enum Currency {
+  EUR
+  CHF
+  USD
+  GBP
+}
+
+enum DevicePlatform {
+  IOS
+  ANDROID
+}
+
+enum PlanTier {
+  WEEKEND
+  EXPLORER
+  NOMAD
+}
+
+enum PlanCoverage {
+  COUNTRY
+  REGIONAL
+  GLOBAL
+}
+
+enum OrderStatus {
+  PENDING // created, awaiting payment
+  PAID // payment confirmed, fulfilment queued
+  FULFILLING
+  COMPLETED
+  PARTIALLY_FAILED
+  FAILED
+  REFUNDED
+  CANCELLED
+}
+
+enum OrderSource {
+  WEB
+  IOS
+  ANDROID
+}
+
+enum OrderItemType {
+  NEW_ESIM
+  TOP_UP
+}
+
+enum FulfilmentStatus {
+  PENDING
+  PROCESSING
+  SUCCEEDED
+  FAILED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum RefundStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+
+enum EsimStatus {
+  READY // provisioned, not installed yet
+  INSTALLED
+  ACTIVE
+  DEPLETED
+  EXPIRED
+  SUSPENDED
+}
+
+enum WebhookSource {
+  STRIPE
+  ESIM_PROVIDER
+}
+
+enum WebhookStatus {
+  RECEIVED
+  PROCESSED
+  FAILED
+  IGNORED
+}

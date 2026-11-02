@@ -1,22 +1,25 @@
 {
-  "name": "route66-esim",
-  "version": "0.1.0",
+  "name": "route66",
   "private": true,
-  "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "typecheck": "tsc --noEmit"
+  "packageManager": "pnpm@12.14.0",
+  "engines": {
+    "node": ">=22"
   },
-  "dependencies": {
-    "next": "^16.4.3",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:migrate": "pnpm --filter @route66/db migrate:dev",
+    "db:seed": "pnpm --filter @route66/db seed"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
-    "typescript": "^7.0.2"
+    "prettier": "^3.9.10",
+    "turbo": "^2.11.10"
   }
 }
