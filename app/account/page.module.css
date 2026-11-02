@@ -1,0 +1,23 @@
+.page {
+  padding-block: 28px 80px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 64px;
+}
+
+.title {
+  font-size: clamp(36px, 6vw, 60px);
+}
+
+.title :global(.serif) {
+  color: var(--red);
+}
+
+.note {
+  margin-top: 16px;
+  color: var(--ink-soft);
+}

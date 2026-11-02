@@ -1,4 +1,5 @@
 import "server-only";
+import { redirect } from "next/navigation";
 import { cache } from "react";
 import { UserRole } from "@/lib/generated/prisma/enums";
 import { authService } from "@/server/container";
@@ -26,4 +27,16 @@ export async function requireAdmin() {
   const user = await requireUser();
   if (user.role !== UserRole.ADMIN) throw new ForbiddenError();
   return user;
+}
+
+/**
+ * For pages under /account: redirects instead of throwing. Call it in each
+ * page, not a layout — Next renders layouts and pages in parallel, so a
+ * layout check alone doesn't stop the page from running.
+ */
+export async function requireAccountUser(path = "/account") {
+  const session = await getCurrentSession();
+  if (!session) redirect(`/login?next=${encodeURIComponent(path)}`);
+  if (!session.user.emailVerified) redirect("/verify-email");
+  return session.user;
 }

@@ -1,7 +1,7 @@
 import type { DbClient } from "@/lib/db";
 import type { Prisma } from "@/lib/generated/prisma/client";
 import { toSkipTake } from "@/server/core/pagination";
-import type { ListUsersQuery, PublicUser, UpdateProfileInput, UpdateUserInput } from "./user.types";
+import type { ListUsersQuery, PublicUser, UserChanges } from "./user.types";
 
 export const publicUserSelect = {
   id: true,
@@ -48,7 +48,7 @@ export class UserRepository {
     return { items, total };
   }
 
-  update(id: string, data: UpdateProfileInput | UpdateUserInput) {
+  update(id: string, data: UserChanges) {
     return this.db.user.update({ where: { id }, data, select: publicUserSelect });
   }
 }

@@ -44,3 +44,7 @@ API lives in `app/api/**/route.ts`; the logic behind it in `server/`:
 Responses are `{ data }` / `{ data, meta }` on success and `{ error: { code, message, details? } }` on failure.
 
 Auth uses an opaque session token in an httpOnly, SameSite=Lax cookie (`__Host-` prefixed in production); only its SHA-256 hash is stored in `sessions`. Passwords are hashed with scrypt.
+
+Pages: `/login` (plus `/login?staff=1` for admins), `/sign-up`, `/verify-email` (6-digit code, 10-minute expiry, 60 s resend cooldown) and the signed-in area under `/account`. Account pages call `requireAccountUser()`, which redirects anonymous users to log in and unverified ones to `/verify-email`.
+
+Emails go through the `Mailer` in `server/container.ts`. In development it's `ConsoleMailer`, which prints them (including verification codes) to the `npm run dev` terminal. Replace it with a real provider before launch.

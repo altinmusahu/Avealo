@@ -1,5 +1,12 @@
 import "server-only";
-import { createHash, randomBytes, scrypt, timingSafeEqual, type ScryptOptions } from "node:crypto";
+import {
+  createHash,
+  randomBytes,
+  randomInt,
+  scrypt,
+  timingSafeEqual,
+  type ScryptOptions,
+} from "node:crypto";
 
 // OWASP-recommended scrypt parameters (N=2^15, r=8, p=3 → 32 MiB per hash).
 const SCRYPT = { N: 2 ** 15, r: 8, p: 3, keyLength: 64, saltLength: 16 };
@@ -39,7 +46,19 @@ export function generateSessionToken() {
   return randomBytes(32).toString("base64url");
 }
 
-/** What the database stores — a leaked sessions table can't be replayed. */
-export function hashSessionToken(token: string) {
+/** What the database stores for session tokens and codes — a leak can't be replayed. */
+export function sha256(token: string) {
   return createHash("sha256").update(token).digest("hex");
+}
+
+/** Six digits from a CSPRNG, zero-padded ("004821"). */
+export function generateVerificationCode() {
+  return randomInt(0, 1_000_000).toString().padStart(6, "0");
+}
+
+/** Constant-time comparison of two hex digests. */
+export function digestsEqual(a: string, b: string) {
+  const left = Buffer.from(a, "hex");
+  const right = Buffer.from(b, "hex");
+  return left.length === right.length && timingSafeEqual(left, right);
 }

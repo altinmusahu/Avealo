@@ -9,13 +9,14 @@ const isProduction = process.env.NODE_ENV === "production";
 // and Path=/ — it needs HTTPS, so plain http://localhost uses the bare name.
 export const SESSION_COOKIE = isProduction ? "__Host-r66.session" : "r66.session";
 
-export async function setSessionCookie(token: string, expiresAt: Date) {
+/** `persistent: false` omits Expires, so the browser drops the cookie when it closes. */
+export async function setSessionCookie(token: string, expiresAt: Date, persistent = true) {
   (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true, // unreadable from JavaScript, so XSS can't steal it
     secure: isProduction,
     sameSite: "lax", // not sent on cross-site POST/fetch
     path: "/",
-    expires: expiresAt,
+    ...(persistent && { expires: expiresAt }),
   });
 }
 

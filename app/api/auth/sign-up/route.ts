@@ -5,7 +5,7 @@ import { signUpSchema } from "@/server/modules/auth/auth.schema";
 
 export const POST = route(async (req) => {
   const input = await parseBody(req, signUpSchema);
-  const { token, user, expiresAt } = await authService.signUp(input, getClientMeta(req));
-  await setSessionCookie(token, expiresAt);
-  return created({ user, expiresAt });
+  const session = await authService.signUp(input, getClientMeta(req));
+  await setSessionCookie(session.token, session.expiresAt, session.persistent);
+  return created({ user: session.user, expiresAt: session.expiresAt });
 });

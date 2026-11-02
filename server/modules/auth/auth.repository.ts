@@ -1,4 +1,5 @@
 import type { DbClient } from "@/lib/db";
+import type { Currency } from "@/lib/generated/prisma/enums";
 import { publicUserSelect } from "@/server/modules/users/user.repository";
 import type { ClientMeta } from "./auth.types";
 
@@ -17,11 +18,17 @@ export class AuthRepository {
   }
 
   /** User + credential account in one statement, so a half-created user can't exist. */
-  createUserWithCredential(data: { email: string; name?: string; passwordHash: string }) {
+  createUserWithCredential(data: {
+    email: string;
+    name?: string;
+    preferredCurrency: Currency;
+    passwordHash: string;
+  }) {
     return this.db.user.create({
       data: {
         email: data.email,
         name: data.name,
+        preferredCurrency: data.preferredCurrency,
         accounts: {
           create: {
             providerId: CREDENTIAL_PROVIDER,

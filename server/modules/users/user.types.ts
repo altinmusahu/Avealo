@@ -19,3 +19,8 @@ export type PublicUser = Pick<
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 export type ListUsersQuery = z.infer<typeof listUsersQuery>;
 export type UpdateUserInput = z.infer<typeof updateUserSchema>;
+
+/** Everything the repository may write on a user, across profile, admin and auth flows. */
+export type UserChanges = Partial<
+  Pick<User, "name" | "locale" | "preferredCurrency" | "role" | "emailVerified">
+>;
