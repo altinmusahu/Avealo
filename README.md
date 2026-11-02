@@ -19,3 +19,16 @@ npm run typecheck
 - `lib/pattern.ts` — seeded barcode / QR patterns (deterministic, so SSR and client markup match)
 
 Fonts: Archivo (variable width axis for the extra-wide display), Instrument Serif italic, JetBrains Mono — loaded via `next/font`.
+
+## Database
+
+PostgreSQL via Prisma 7. Schema in `prisma/schema.prisma`, migrations in `prisma/migrations/`, connection URL in `.env` (see `.env.example`), client in `lib/db.ts`.
+
+```bash
+cp .env.example .env   # then set DATABASE_URL
+npm run db:deploy      # apply migrations
+npm run db:migrate     # after editing schema.prisma: create + apply a new migration
+npm run db:studio      # browse data
+```
+
+`prisma/migrations/20261102000000_init/migration.sql` is plain SQL and can also be run directly with `psql -f`.

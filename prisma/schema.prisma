@@ -1,0 +1,435 @@
+// Route66 eSIM — database schema (PostgreSQL + Prisma 7).
+// The connection URL lives in prisma.config.ts, not here.
+// Money is always stored as integer minor units (cents) alongside a Currency.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Enums ──────────────────────────────────────────────────────────────────
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+}
+
+enum Currency {
+  EUR
+  USD
+  GBP
+  CHF
+}
+
+enum DevicePlatform {
+  IOS
+  ANDROID
+}
+
+enum PlanTier {
+  WEEKEND
+  EXPLORER
+  NOMAD
+}
+
+enum PlanCoverage {
+  COUNTRY
+  REGIONAL
+  GLOBAL
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FULFILLED
+  PARTIALLY_FULFILLED
+  FAILED
+  CANCELLED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum OrderSource {
+  WEB
+  IOS
+  ANDROID
+  ADMIN
+}
+
+enum OrderItemType {
+  NEW_ESIM
+  TOP_UP
+}
+
+enum FulfilmentStatus {
+  PENDING
+  PROCESSING
+  FULFILLED
+  FAILED
+}
+
+enum PaymentStatus {
+  PENDING
+  REQUIRES_ACTION
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}
+
+enum RefundStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}
+
+enum EsimStatus {
+  PROVISIONING
+  READY
+  ACTIVE
+  DEPLETED
+  EXPIRED
+  CANCELLED
+}
+
+enum WebhookSource {
+  STRIPE
+  ESIM_PROVIDER
+}
+
+enum WebhookStatus {
+  RECEIVED
+  PROCESSED
+  FAILED
+  IGNORED
+}
+
+// ─── Users & auth ───────────────────────────────────────────────────────────
+// Session / account / verification follow the Better Auth core model.
+
+model User {
+  id                String   @id @default(cuid())
+  email             String   @unique
+  emailVerified     Boolean  @default(false)
+  name              String?
+  image             String?
+  role              UserRole @default(CUSTOMER)
+  locale            String   @default("en")
+  preferredCurrency Currency @default(EUR)
+  stripeCustomerId  String?  @unique
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  sessions     Session[]
+  accounts     Account[]
+  deviceTokens DeviceToken[]
+  orders       Order[]
+  esims        Esim[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  userId                String
+  providerId            String
+  accountId             String
+  password              String?
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verifications")
+}
+
+model DeviceToken {
+  id        String         @id @default(cuid())
+  userId    String
+  token     String         @unique
+  platform  DevicePlatform
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("device_tokens")
+}
+
+// ─── Catalogue ──────────────────────────────────────────────────────────────
+
+model Region {
+  id   String @id @default(cuid())
+  slug String @unique
+  name String
+
+  countries Country[]
+
+  @@map("regions")
+}
+
+model Country {
+  id          String  @id @default(cuid())
+  isoCode     String  @unique @db.Char(2)
+  slug        String  @unique
+  name        String
+  airportCode String?
+  cityLabel   String?
+  regionId    String?
+
+  region Region?       @relation(fields: [regionId], references: [id], onDelete: SetNull)
+  plans  PlanCountry[]
+
+  @@index([regionId])
+  @@map("countries")
+}
+
+model Provider {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  plans Plan[]
+  esims Esim[]
+
+  @@map("providers")
+}
+
+model Plan {
+  id                  String       @id @default(cuid())
+  slug                String       @unique
+  tier                PlanTier
+  coverage            PlanCoverage
+  /// null = unlimited data
+  dataMb              Int?
+  validityDays        Int
+  providerId          String
+  providerPackageCode String
+  /// Wholesale cost in minor units of the provider's billing currency
+  costMinor           Int
+  isFeatured          Boolean      @default(false)
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+
+  provider   Provider      @relation(fields: [providerId], references: [id], onDelete: Restrict)
+  countries  PlanCountry[]
+  prices     PlanPrice[]
+  orderItems OrderItem[]
+
+  @@unique([providerId, providerPackageCode])
+  @@map("plans")
+}
+
+model PlanCountry {
+  planId    String
+  countryId String
+
+  plan    Plan    @relation(fields: [planId], references: [id], onDelete: Cascade)
+  country Country @relation(fields: [countryId], references: [id], onDelete: Cascade)
+
+  @@id([planId, countryId])
+  @@index([countryId])
+  @@map("plan_countries")
+}
+
+model PlanPrice {
+  id          String   @id @default(cuid())
+  planId      String
+  currency    Currency
+  amountMinor Int
+
+  plan Plan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@unique([planId, currency])
+  @@map("plan_prices")
+}
+
+// ─── Orders & payments ──────────────────────────────────────────────────────
+
+model Coupon {
+  id             String    @id @default(cuid())
+  code           String    @unique
+  percentOff     Int?
+  amountOffMinor Int?
+  maxRedemptions Int?
+  expiresAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  orders Order[]
+
+  @@map("coupons")
+}
+
+model Order {
+  id          String      @id @default(cuid())
+  orderNumber String      @unique
+  /// null for guest checkout — `email` is always set
+  userId      String?
+  email       String
+  status      OrderStatus @default(PENDING)
+  currency    Currency
+  totalMinor  Int
+  couponId    String?
+  source      OrderSource @default(WEB)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  user     User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  coupon   Coupon?     @relation(fields: [couponId], references: [id], onDelete: Restrict)
+  items    OrderItem[]
+  payments Payment[]
+
+  @@index([userId])
+  @@index([email])
+  @@index([status])
+  @@index([couponId])
+  @@map("orders")
+}
+
+model OrderItem {
+  id             String           @id @default(cuid())
+  orderId        String
+  planId         String
+  type           OrderItemType
+  /// Set only for TOP_UP items: the eSIM receiving the extra data
+  targetEsimId   String?
+  unitPriceMinor Int
+  status         FulfilmentStatus @default(PENDING)
+  attempts       Int              @default(0)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  order      Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  plan       Plan  @relation(fields: [planId], references: [id], onDelete: Restrict)
+  targetEsim Esim? @relation("EsimTopUps", fields: [targetEsimId], references: [id], onDelete: Restrict)
+  /// The eSIM this item provisioned (NEW_ESIM items only)
+  esim       Esim? @relation("EsimProvisioning")
+
+  @@index([orderId])
+  @@index([planId])
+  @@index([targetEsimId])
+  @@index([status])
+  @@map("order_items")
+}
+
+model Payment {
+  id                    String        @id @default(cuid())
+  orderId               String
+  stripePaymentIntentId String        @unique
+  status                PaymentStatus @default(PENDING)
+  amountMinor           Int
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  order   Order    @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  refunds Refund[]
+
+  @@index([orderId])
+  @@map("payments")
+}
+
+model Refund {
+  id             String       @id @default(cuid())
+  paymentId      String
+  stripeRefundId String       @unique
+  amountMinor    Int
+  status         RefundStatus @default(PENDING)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  @@index([paymentId])
+  @@map("refunds")
+}
+
+// ─── eSIMs & webhooks ───────────────────────────────────────────────────────
+
+model Esim {
+  id          String     @id @default(cuid())
+  userId      String?
+  orderItemId String     @unique
+  providerId  String
+  iccid       String     @unique
+  /// LPA activation string, e.g. "LPA:1$smdp.example.com$MATCHING-ID"
+  lpaString   String
+  status      EsimStatus @default(PROVISIONING)
+  /// null = unlimited data
+  dataTotalMb Int?
+  dataUsedMb  Int        @default(0)
+  expiresAt   DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  user      User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  orderItem OrderItem   @relation("EsimProvisioning", fields: [orderItemId], references: [id], onDelete: Restrict)
+  provider  Provider    @relation(fields: [providerId], references: [id], onDelete: Restrict)
+  topUps    OrderItem[] @relation("EsimTopUps")
+
+  @@index([userId])
+  @@index([providerId])
+  @@index([status])
+  @@map("esims")
+}
+
+model WebhookEvent {
+  id          String        @id @default(cuid())
+  source      WebhookSource
+  /// The sender's event id; unique per source so retries are idempotent
+  externalId  String
+  type        String
+  status      WebhookStatus @default(RECEIVED)
+  payload     Json
+  error       String?
+  receivedAt  DateTime      @default(now())
+  processedAt DateTime?
+
+  @@unique([source, externalId])
+  @@index([status])
+  @@map("webhook_events")
+}
