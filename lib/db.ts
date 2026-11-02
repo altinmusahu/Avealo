@@ -1,5 +1,9 @@
+import "server-only";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "./generated/prisma/client";
+import { PrismaClient, type Prisma } from "./generated/prisma/client";
+
+/** Either the root client or a `$transaction` client — repositories accept both. */
+export type DbClient = PrismaClient | Prisma.TransactionClient;
 
 /**
  * Shared Prisma client. Cached on globalThis in development so Next.js hot

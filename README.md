@@ -32,3 +32,15 @@ npm run db:studio      # browse data
 ```
 
 `prisma/migrations/20261102000000_init/migration.sql` is plain SQL and can also be run directly with `psql -f`.
+
+## Backend
+
+API lives in `app/api/**/route.ts`; the logic behind it in `server/`:
+
+- `server/modules/<entity>/` — `*.schema.ts` (zod input), `*.types.ts`, `*.repository.ts` (Prisma only), `*.service.ts` (business rules)
+- `server/container.ts` — wires repositories into services
+- `server/core/` — domain errors, `route()` wrapper (error → JSON, CSRF origin check), pagination
+
+Responses are `{ data }` / `{ data, meta }` on success and `{ error: { code, message, details? } }` on failure.
+
+Auth uses an opaque session token in an httpOnly, SameSite=Lax cookie (`__Host-` prefixed in production); only its SHA-256 hash is stored in `sessions`. Passwords are hashed with scrypt.
