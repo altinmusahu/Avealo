@@ -2,14 +2,14 @@
 
 Travel eSIM store: website, REST API (`/api/v1`) and background worker.
 
-| Path               | What                                                          |
-| ------------------ | ------------------------------------------------------------- |
-| `apps/web`         | Next.js — landing page, account area, REST API               |
-| `apps/worker`      | Node process running background jobs (pg-boss)                |
-| `packages/db`      | Prisma 7 schema, migrations, seed, client                     |
-| `packages/core`    | Business logic: services, repositories, providers, jobs, env |
-| `packages/shared`  | Zod schemas, DTOs, enums — safe to import from React Native  |
-| `packages/config`  | Shared tsconfig / ESLint config                               |
+| Path              | What                                                         |
+| ----------------- | ------------------------------------------------------------ |
+| `apps/web`        | Next.js — landing page, account area, REST API               |
+| `apps/worker`     | Node process running background jobs (pg-boss)               |
+| `packages/db`     | Prisma 7 schema, migrations, seed, client                    |
+| `packages/core`   | Business logic: services, repositories, providers, jobs, env |
+| `packages/shared` | Zod schemas, DTOs, enums — safe to import from React Native  |
+| `packages/config` | Shared tsconfig / ESLint config                              |
 
 ## Local setup
 

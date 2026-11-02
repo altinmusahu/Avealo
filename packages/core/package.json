@@ -20,6 +20,7 @@
   },
   "devDependencies": {
     "@route66/config": "workspace:*",
+    "@testcontainers/postgresql": "^12.2.1",
     "@types/node": "^26.6.6",
     "eslint": "^10.14.0",
     "typescript": "6.0.3",

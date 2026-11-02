@@ -3,8 +3,10 @@ packages:
   - packages/*
 allowBuilds:
   "@prisma/engines": true
+  cpu-features: false
   esbuild: true
   prisma: true
+  protobufjs: false
 minimumReleaseAgeExclude:
   - "@better-auth/core@1.7.15"
   - "@better-auth/drizzle-adapter@1.7.15"
