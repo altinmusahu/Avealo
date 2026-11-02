@@ -5,3 +5,6 @@ export { AppError, isAppError, type ErrorCode } from "./errors.ts";
 export { toErrorResponse, type ErrorResponse } from "./http.ts";
 export { createLogger, getLogger, type Logger } from "./logger.ts";
 export { createRepositories, type Repositories } from "./repositories/index.ts";
+export { createAuth, type Auth } from "./auth.ts";
+export type { EmailMessage, EmailSender } from "./notifications/email.ts";
+export type { UserService } from "./services/user-service.ts";
