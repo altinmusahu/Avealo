@@ -85,6 +85,10 @@ export function createCatalogueRepository(db: Db) {
     findRegionById(id: string, tx: DbClient = db) {
       return tx.region.findUnique({ where: { id } });
     },
+    /** All countries in the region, active or not (they all hold a foreign key to it). */
+    countCountriesInRegion(regionId: string, tx: DbClient = db) {
+      return tx.country.count({ where: { regionId } });
+    },
 
     // ── Admin: countries ──────────────────────────────────────────────────
 

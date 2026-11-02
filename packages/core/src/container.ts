@@ -9,6 +9,8 @@ import {
   type EmailSender,
 } from "./notifications/email.ts";
 import { createRepositories } from "./repositories/index.ts";
+import { createCatalogueService } from "./services/catalogue-service.ts";
+import { createCouponService } from "./services/coupon-service.ts";
 import { createUserService } from "./services/user-service.ts";
 
 export type ContainerDeps = {
@@ -35,6 +37,8 @@ export function createContainer({ db, env, logger, email }: ContainerDeps) {
   const emailSender = email ?? createEmailSender(env, logger);
 
   const userService = createUserService({ db, repos, logger });
+  const catalogueService = createCatalogueService({ repos, activeProviderSlug: env.ESIM_PROVIDER });
+  const couponService = createCouponService({ repos });
   const auth = createAuth({ db, env, logger, email: emailSender, userService });
 
   return {
@@ -44,7 +48,7 @@ export function createContainer({ db, env, logger, email }: ContainerDeps) {
     repos,
     email: emailSender,
     auth,
-    services: { user: userService },
+    services: { catalogue: catalogueService, coupon: couponService, user: userService },
   };
 }
 
