@@ -1,4 +1,5 @@
 import { AccountNav } from "@/components/account/AccountNav";
+import { ToastProvider } from "@/components/account/Toast";
 import { initials } from "@/lib/format";
 import { getCurrentSession } from "@/server/modules/auth/auth.guard";
 
@@ -12,9 +13,9 @@ export default async function AccountLayout({ children }: LayoutProps<"/account"
 
   const { name, email } = session.user;
   return (
-    <>
+    <ToastProvider>
       <AccountNav name={name} email={email} initials={initials(name, email)} />
       {children}
-    </>
+    </ToastProvider>
   );
 }

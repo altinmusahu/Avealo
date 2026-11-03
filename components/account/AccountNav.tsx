@@ -10,7 +10,6 @@ import styles from "./AccountNav.module.css";
 const TABS = [
   { href: "/account", label: "Overview" },
   { href: "/account/esims", label: "My eSIMs" },
-  { href: "/account/orders", label: "Orders" },
   { href: "/account/settings", label: "Settings" },
 ];
 

@@ -23,9 +23,6 @@ export function RecentOrders({ orders }: { orders: OrderSummary[] }) {
         <h2 id="recent-orders-title" className={styles.title}>
           Recent orders
         </h2>
-        <Link href="/account/orders" className={styles.viewAll}>
-          View all
-        </Link>
       </header>
 
       {orders.length === 0 ? (

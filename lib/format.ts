@@ -11,10 +11,10 @@ export function formatMoney(minor: number, currency: string) {
   return new Intl.NumberFormat(LOCALE, { style: "currency", currency }).format(minor / 100);
 }
 
-/** 3277 → "3.2"; 5120 → "5" (whole gigabytes drop the decimal). */
+/** 3277 → "3.2"; 1843 → "1.8"; 5120 → "5" (whole gigabytes drop the decimal). */
 export function formatGb(mb: number) {
-  const gb = mb / 1024;
-  return Number.isInteger(gb) ? String(gb) : (Math.floor(gb * 10) / 10).toFixed(1);
+  const gb = Math.round((mb / 1024) * 10) / 10;
+  return Number.isInteger(gb) ? String(gb) : gb.toFixed(1);
 }
 
 /** "Explorer · 5 GB · 30 days" */
@@ -54,4 +54,25 @@ export function initials(name: string | null, email: string) {
   const first = parts[0][0];
   const last = parts.length > 1 ? parts[parts.length - 1][0] : "";
   return (first + last).toUpperCase();
+}
+
+/** "just now", "12 minutes ago", "2 hours ago", "6 days ago", "2 months ago" */
+export function formatRelative(date: Date, now = Date.now()) {
+  const seconds = Math.round((now - date.getTime()) / 1000);
+  if (seconds < 60) return "just now";
+  const units: [number, string][] = [
+    [60 * 60 * 24 * 365, "year"],
+    [60 * 60 * 24 * 30, "month"],
+    [60 * 60 * 24, "day"],
+    [60 * 60, "hour"],
+    [60, "minute"],
+  ];
+  const [size, unit] = units.find(([size]) => seconds >= size)!;
+  const count = Math.floor(seconds / size);
+  return `${count} ${unit}${count === 1 ? "" : "s"} ago`;
+}
+
+/** "8941000000123456789" → "8941 0000 0012 3456 789" */
+export function formatIccid(iccid: string) {
+  return iccid.replace(/(.{4})(?=.)/g, "$1 ");
 }
