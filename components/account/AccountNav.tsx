@@ -44,7 +44,7 @@ export function AccountNav({ name, email, initials }: Props) {
         </ul>
 
         <div className={styles.actions}>
-          <Link href="/account/buy" className={`btn btn--red btn--sm ${styles.buy}`}>
+          <Link href="/#plans" className={`btn btn--red btn--sm ${styles.buy}`}>
             Buy an eSIM
           </Link>
           <AvatarMenu name={name} email={email} initials={initials} />
