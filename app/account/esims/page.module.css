@@ -1,0 +1,141 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding-block: 40px 80px;
+}
+
+.title {
+  margin-bottom: 6px;
+  font-size: clamp(36px, 5.4vw, 56px);
+}
+
+.title :global(.serif) {
+  color: var(--red);
+  font-size: 1.04em;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 28px;
+  border-radius: 24px;
+  background: var(--paper);
+  box-shadow: var(--shadow-soft);
+}
+
+.empty h2 {
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.empty p {
+  color: var(--ink-soft);
+}
+
+.past {
+  padding: 22px 0 8px;
+  border-radius: 24px;
+  background: var(--paper);
+  box-shadow: var(--shadow-soft);
+}
+
+.pastTitle {
+  padding: 0 22px 10px;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.pastList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pastRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 22px;
+  border-top: 1px solid var(--line);
+  transition: background-color 0.2s;
+}
+
+.pastRow:hover {
+  background: var(--cream);
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--tile-bg, var(--red));
+  color: var(--tile-fg, #fff);
+  font-size: 11px;
+  font-weight: 900;
+  opacity: 0.7;
+}
+
+.tile[data-tone="ink"] {
+  --tile-bg: var(--ink);
+}
+
+.tile[data-tone="sea"] {
+  --tile-bg: var(--sea);
+}
+
+.tile[data-tone="sun"] {
+  --tile-bg: var(--sun);
+  --tile-fg: var(--ink);
+}
+
+.pastText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 15px;
+}
+
+.pastText span {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.pastDate {
+  min-width: 120px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  text-align: right;
+}
+
+@media (max-width: 960px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grid > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pastDate {
+    display: none;
+  }
+}

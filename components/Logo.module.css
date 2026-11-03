@@ -20,7 +20,7 @@
   font-size: 22px;
   letter-spacing: -0.12em;
   color: transparent;
-  -webkit-text-stroke: 2.2px var(--red);
+  -webkit-text-stroke: 2.2px var(--logo-mark, var(--red));
   transform: translateY(1px);
 }
 

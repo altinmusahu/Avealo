@@ -1,0 +1,79 @@
+.card {
+  padding: 24px 0 8px;
+  border-radius: 24px;
+  background: var(--paper);
+  box-shadow: var(--shadow-soft);
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 20px 14px;
+}
+
+.title {
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.empty {
+  padding: 8px 20px 20px;
+  color: var(--ink-soft);
+}
+
+/* The table scrolls inside the card on narrow screens, never the page. */
+.scroller {
+  position: relative; /* keeps the absolutely positioned visually-hidden label inside */
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table th {
+  padding: 10px 20px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.table td {
+  padding: 15px 20px;
+  border-top: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.right {
+  text-align: right !important;
+}
+
+.number {
+  font-family: var(--font-mono), monospace;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.muted {
+  color: var(--ink-soft);
+}
+
+.total {
+  font-weight: 800;
+}
+
+.receipt {
+  color: var(--ink-soft);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.receipt:hover {
+  color: var(--ink);
+}

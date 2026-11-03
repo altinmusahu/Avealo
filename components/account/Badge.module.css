@@ -1,0 +1,42 @@
+.badge {
+  --badge-bg: #efe6dc;
+  --badge-fg: var(--ink-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--badge-bg);
+  color: var(--badge-fg);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.badge[data-tone="green"] {
+  --badge-bg: #e1f3e7;
+  --badge-fg: #1f7a46;
+}
+
+.badge[data-tone="blue"] {
+  --badge-bg: #e3ebfa;
+  --badge-fg: var(--sea);
+}
+
+.badge[data-tone="yellow"] {
+  --badge-bg: #fbeec4;
+  --badge-fg: #7a5200;
+}
+
+.badge[data-tone="red"] {
+  --badge-bg: rgba(179, 36, 29, 0.1);
+  --badge-fg: var(--red);
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
