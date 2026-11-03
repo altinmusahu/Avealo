@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { navLinks } from "@/lib/content";
 import { Logo } from "./Logo";
@@ -43,6 +44,15 @@ export function Navbar() {
           ))}
         </ul>
 
+        <div className={styles.auth}>
+          <Link href="/login" className={styles.login}>
+            Log in
+          </Link>
+          <Link href="/sign-up" className={`btn btn--sm ${styles.signUp}`}>
+            Sign up
+          </Link>
+        </div>
+
         <a href="#plans" className={`btn btn--red btn--sm ${styles.cta}`}>
           Get your eSIM
         </a>
@@ -73,6 +83,14 @@ export function Navbar() {
         <a href="#plans" className="btn btn--red" onClick={close}>
           Get your eSIM
         </a>
+        <div className={styles.sheetAuth}>
+          <Link href="/login" className="btn">
+            Log in
+          </Link>
+          <Link href="/sign-up" className="btn">
+            Sign up
+          </Link>
+        </div>
       </div>
     </header>
   );
