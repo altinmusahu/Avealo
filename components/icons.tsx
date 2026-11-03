@@ -91,3 +91,14 @@ export function Shield(props: IconProps) {
     </svg>
   );
 }
+
+export function QrCode(props: IconProps) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true" {...props}>
+      <rect x="2.75" y="2.75" width="5.5" height="5.5" rx="1" stroke="currentColor" strokeWidth="1.5" />
+      <rect x="11.75" y="2.75" width="5.5" height="5.5" rx="1" stroke="currentColor" strokeWidth="1.5" />
+      <rect x="2.75" y="11.75" width="5.5" height="5.5" rx="1" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M11.75 11.75h2.5v2.5h-2.5zM15 15h2.25v2.25H15zM15 11.75h2.25M11.75 17.25h1.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
