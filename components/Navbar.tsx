@@ -6,7 +6,10 @@ import { navLinks } from "@/lib/content";
 import { Logo } from "./Logo";
 import styles from "./Navbar.module.css";
 
-export function Navbar() {
+/** Present when someone is signed in: swaps "Log in / Sign up" for their account. */
+export type NavbarAccount = { initials: string };
+
+export function Navbar({ account }: { account?: NavbarAccount | null }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -45,12 +48,23 @@ export function Navbar() {
         </ul>
 
         <div className={styles.auth}>
-          <Link href="/login" className={styles.login}>
-            Log in
-          </Link>
-          <Link href="/sign-up" className={`btn btn--sm ${styles.signUp}`}>
-            Sign up
-          </Link>
+          {account ? (
+            <Link href="/account" className={styles.account}>
+              My account
+              <span className={styles.avatar} aria-hidden="true">
+                {account.initials}
+              </span>
+            </Link>
+          ) : (
+            <>
+              <Link href="/login" className={styles.login}>
+                Log in
+              </Link>
+              <Link href="/sign-up" className={`btn btn--sm ${styles.signUp}`}>
+                Sign up
+              </Link>
+            </>
+          )}
         </div>
 
         <a href="#plans" className={`btn btn--red btn--sm ${styles.cta}`}>
@@ -83,14 +97,20 @@ export function Navbar() {
         <a href="#plans" className="btn btn--red" onClick={close}>
           Get your eSIM
         </a>
-        <div className={styles.sheetAuth}>
-          <Link href="/login" className="btn">
-            Log in
+        {account ? (
+          <Link href="/account" className="btn" onClick={close}>
+            My account
           </Link>
-          <Link href="/sign-up" className="btn">
-            Sign up
-          </Link>
-        </div>
+        ) : (
+          <div className={styles.sheetAuth}>
+            <Link href="/login" className="btn">
+              Log in
+            </Link>
+            <Link href="/sign-up" className="btn">
+              Sign up
+            </Link>
+          </div>
+        )}
       </div>
     </header>
   );
