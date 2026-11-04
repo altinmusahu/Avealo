@@ -1,0 +1,28 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  line-height: 1;
+}
+
+.mark {
+  width: 34px;
+  height: auto;
+  margin-top: -3px; /* the plane sits high; this centres the "A" on the text */
+}
+
+.word {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.logo[data-tone="light"] .mark {
+  filter: brightness(0) invert(1);
+}
+
+.logo[data-tone="light"] .word {
+  color: #fff;
+}

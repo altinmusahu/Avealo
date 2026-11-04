@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowRight } from "@/components/icons";
+import { ArrowRight } from "@/components/ui/icons";
 import { api } from "@/lib/api";
-import styles from "./AuthForm.module.css";
+import styles from "@/styles/auth/auth-form.module.css";
 import { Field, SocialButtons, firstErrors } from "./fields";
 
 const CURRENCIES = [
@@ -58,7 +58,7 @@ export function SignUpForm() {
   return (
     <>
       <h1 className={`${styles.title} ${styles.titleLong}`}>
-        <span className="display">Create your</span> <span className="serif">account</span>
+        <span className="display">Create your</span> <span className="accent">account</span>
       </h1>
       <p className={styles.subtitle}>
         Already travelling with us?{" "}
@@ -140,7 +140,7 @@ export function SignUpForm() {
           {errors.acceptTerms && <p className={styles.fieldError}>{errors.acceptTerms}</p>}
         </div>
 
-        <button type="submit" className={`btn btn--red ${styles.submit}`} disabled={pending}>
+        <button type="submit" className={`btn btn--primary ${styles.submit}`} disabled={pending}>
           {pending ? "Creating your account…" : "Create account"}
           {!pending && <ArrowRight />}
         </button>

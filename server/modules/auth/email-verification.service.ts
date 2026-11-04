@@ -46,8 +46,8 @@ export class EmailVerificationService {
     );
     await this.mailer.send({
       to: user.email,
-      subject: `${code} is your Route66 verification code`,
-      text: `Your Route66 verification code is ${code}.\n\nIt expires in 10 minutes. If you didn't create a Route66 account, you can ignore this email.`,
+      subject: `${code} is your Avealo verification code`,
+      text: `Your Avealo verification code is ${code}.\n\nIt expires in 10 minutes. If you didn't create an Avealo account, you can ignore this email.`,
     });
 
     return { email: user.email, resendAvailableAt: new Date(Date.now() + RESEND_COOLDOWN_MS) };

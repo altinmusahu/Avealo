@@ -1,0 +1,141 @@
+.hero {
+  position: relative;
+  padding-top: 128px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Soft sky wash behind the headline. */
+.glow {
+  position: absolute;
+  z-index: -1;
+  inset: -20% -10% auto;
+  height: 900px;
+  background:
+    radial-gradient(40% 50% at 30% 20%, rgba(124, 188, 255, 0.35), transparent 70%),
+    radial-gradient(35% 45% at 80% 35%, rgba(150, 200, 255, 0.3), transparent 70%);
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: var(--shadow-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 3px rgba(31, 174, 102, 0.2);
+}
+
+.title {
+  margin-top: 26px;
+  font-size: clamp(46px, 9vw, 92px);
+}
+
+.lede {
+  max-width: 520px;
+  margin-top: 26px;
+  color: var(--ink-soft);
+  font-size: 17px;
+}
+
+/* ---------- Search ---------- */
+
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 420px;
+  margin-top: 26px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: var(--shadow-lift);
+  transition: box-shadow 0.2s;
+}
+
+.search:focus-within {
+  box-shadow: 0 0 0 4px rgba(26, 109, 255, 0.15), var(--shadow-lift);
+}
+
+.searchIcon {
+  position: absolute;
+  left: 22px;
+  color: var(--ink-soft);
+  pointer-events: none;
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px 0 40px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+}
+
+.searchInput::placeholder {
+  color: var(--ink-mute);
+}
+
+.searchInput:focus {
+  outline: none;
+}
+
+/* ---------- Chips ---------- */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px 5px 5px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+  font-size: 12px;
+  font-weight: 600;
+  transition: transform 0.2s var(--ease-out);
+}
+
+.chip:hover {
+  transform: translateY(-2px);
+}
+
+/* ---------- Scene ---------- */
+
+.stage {
+  width: 100%;
+  max-width: 980px;
+  margin: 40px auto 0;
+  padding-inline: var(--gutter);
+}

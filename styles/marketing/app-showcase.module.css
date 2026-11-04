@@ -1,0 +1,78 @@
+/* White sheet that rises over the sky background. */
+.panel {
+  border-radius: 44px 44px 0 0;
+  background: var(--surface);
+  box-shadow: 0 -20px 50px -40px rgba(16, 40, 90, 0.3);
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 48px;
+  padding-block: 64px 96px;
+}
+
+.copy {
+  max-width: 460px;
+}
+
+.title {
+  margin-top: 14px;
+  font-size: clamp(36px, 5vw, 54px);
+}
+
+.features {
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feature {
+  display: flex;
+  gap: 14px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+
+.feature > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.feature strong {
+  font-size: 15px;
+}
+
+.feature > span:last-child > span {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.featureIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.phoneStage {
+  display: flex;
+  justify-content: center;
+}
+
+@media (max-width: 860px) {
+  .inner {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .copy {
+    max-width: none;
+  }
+}

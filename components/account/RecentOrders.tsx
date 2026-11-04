@@ -2,8 +2,8 @@ import Link from "next/link";
 import type { OrderStatus } from "@/lib/generated/prisma/enums";
 import type { OrderSummary } from "@/lib/account/types";
 import { formatDate, formatMoney } from "@/lib/format";
-import { Badge, type BadgeTone } from "./Badge";
-import styles from "./RecentOrders.module.css";
+import { Badge, type BadgeTone } from "@/components/ui/Badge";
+import styles from "@/styles/account/recent-orders.module.css";
 
 const STATUS: Record<OrderStatus, { label: string; tone: BadgeTone }> = {
   PENDING: { label: "Pending", tone: "yellow" },

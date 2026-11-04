@@ -1,23 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Instrument_Serif, JetBrains_Mono } from "next/font/google";
-import "./globals.css";
+import { Inter, JetBrains_Mono, Montserrat } from "next/font/google";
+import "@/styles/globals.css";
 
-const archivo = Archivo({
+/** Headlines and card titles. */
+const montserrat = Montserrat({
   subsets: ["latin"],
-  axes: ["wdth"],
-  style: ["normal", "italic"],
+  weight: ["600", "700", "800"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+/** Body copy and UI. */
+const inter = Inter({
+  subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
 });
 
-const instrumentSerif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-serif",
-  display: "swap",
-});
-
+/** Eyebrows, order numbers, codes. */
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
@@ -25,26 +25,23 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Route66 eSIM — Land anywhere, be online instantly",
+  title: "Avealo — Fly anywhere. Land connected.",
   description:
-    "Route66 eSIM puts local mobile data on your phone before the wheels touch the runway. No plastic SIMs, no shop queues, no roaming surprises.",
+    "Avealo puts local mobile data on your phone before the wheels touch the runway. No plastic SIMs, no shop queues, no roaming surprises.",
   openGraph: {
-    title: "Route66 eSIM",
-    description: "Travel data that’s ready before you are.",
+    title: "Avealo",
+    description: "Travel eSIMs, installed in seconds.",
     type: "website",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#faf4ee",
+  themeColor: "#f4f8ff",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${archivo.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
-    >
+    <html lang="en" className={`${montserrat.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
       <body>{children}</body>
     </html>
   );

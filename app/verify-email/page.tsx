@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { Logo } from "@/components/Logo";
+import { Logo } from "@/components/ui/Logo";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { VerifyEmailForm } from "@/components/auth/VerifyEmailForm";
-import styles from "@/components/auth/VerifyEmail.module.css";
+import styles from "@/styles/auth/verify-email.module.css";
 import { emailVerificationService } from "@/server/container";
 import { getCurrentSession } from "@/server/modules/auth/auth.guard";
 
-export const metadata: Metadata = { title: "Verify your email · Route66 eSIM" };
+export const metadata: Metadata = { title: "Verify your email · Avealo" };
 
 export default async function VerifyEmailPage() {
   const session = await getCurrentSession();
@@ -28,7 +28,7 @@ export default async function VerifyEmailPage() {
         <div className={styles.card}>
           <Envelope />
           <h1 className={styles.title}>
-            <span className="display">Check your</span> <span className="serif">inbox</span>
+            <span className="display">Check your</span> <span className="accent">inbox</span>
           </h1>
           <p className={styles.lede}>
             We sent a 6-digit code to <strong>{email}</strong>.
@@ -46,10 +46,10 @@ export default async function VerifyEmailPage() {
 function Envelope() {
   return (
     <svg className={styles.envelope} viewBox="0 0 92 64" fill="none" aria-hidden="true">
-      <rect x="2" y="8" width="80" height="54" rx="9" fill="#faf4ee" stroke="#151312" strokeWidth="2.2" />
-      <path d="m4 13 38 27 38-27" stroke="#151312" strokeWidth="2.2" strokeLinejoin="round" />
-      <path d="m36 14 12-8-4 16-3-5-5-3Z" fill="#fff" stroke="#151312" strokeWidth="1.6" strokeLinejoin="round" />
-      <circle cx="80" cy="10" r="9" fill="#b3241d" />
+      <rect x="2" y="8" width="80" height="54" rx="9" fill="#eef4fe" stroke="#0b1324" strokeWidth="2.2" />
+      <path d="m4 13 38 27 38-27" stroke="#0b1324" strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="m36 14 12-8-4 16-3-5-5-3Z" fill="#fff" stroke="#0b1324" strokeWidth="1.6" strokeLinejoin="round" />
+      <circle cx="80" cy="10" r="9" fill="#1a6dff" />
       <path d="m76 10 3 3 5-6" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );

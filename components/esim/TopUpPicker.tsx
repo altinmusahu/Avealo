@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useComingSoon } from "@/components/account/Toast";
+import { useComingSoon } from "@/components/ui/Toast";
 import type { TopUpOption } from "@/lib/account/types";
 import { formatGb, formatMoney } from "@/lib/format";
-import styles from "./EsimDetail.module.css";
+import styles from "@/styles/esim/esim-detail.module.css";
 
 export function TopUpPicker({ options }: { options: TopUpOption[] }) {
   // The middle option is the usual pick, so it starts selected.
@@ -41,7 +41,7 @@ export function TopUpPicker({ options }: { options: TopUpOption[] }) {
       {selected && (
         <button
           type="button"
-          className={`btn btn--red ${styles.topUpButton}`}
+          className={`btn btn--primary ${styles.topUpButton}`}
           onClick={() => comingSoon("Checkout")}
         >
           Top up {formatGb(selected.dataMb)} GB · {formatMoney(selected.priceMinor, selected.currency)}

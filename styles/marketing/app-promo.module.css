@@ -1,0 +1,132 @@
+/* Last part of the white sheet; the sky background resumes after it. */
+.panel {
+  padding-bottom: 96px;
+  background: var(--surface);
+}
+
+.banner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: 32px;
+  padding: clamp(32px, 5vw, 56px);
+  border-radius: 40px;
+  background:
+    radial-gradient(50% 70% at 80% 10%, rgba(80, 180, 255, 0.45), transparent 70%),
+    linear-gradient(135deg, #1a6dff 0%, #1257e6 55%, #0b3fb5 100%);
+  color: #fff;
+  overflow: hidden;
+  box-shadow: 0 40px 70px -40px rgba(11, 71, 201, 0.7);
+}
+
+.eyebrow {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.title {
+  margin-top: 14px;
+  font-size: clamp(34px, 4.6vw, 50px);
+}
+
+.titleSoft {
+  color: #b9dcff;
+}
+
+.lede {
+  margin-top: 16px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 15px;
+}
+
+.stores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.store {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px 8px 12px;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  cursor: default;
+}
+
+.store > span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.store small {
+  color: var(--ink-soft);
+  font-size: 9px;
+}
+
+.store strong {
+  font-size: 14px;
+}
+
+.iconStage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 220px;
+}
+
+.appIcon {
+  display: grid;
+  place-items: center;
+  width: 170px;
+  aspect-ratio: 1;
+  padding: 28px;
+  border-radius: 40px;
+  background: linear-gradient(160deg, #fff, #eaf3ff);
+  box-shadow:
+    inset 0 -6px 12px rgba(26, 109, 255, 0.12),
+    0 30px 40px -20px rgba(5, 30, 90, 0.6);
+  transform: rotate(-6deg);
+  animation: bob 6s ease-in-out infinite;
+}
+
+.appIcon img {
+  width: 100%;
+  height: auto;
+}
+
+.iconShadow {
+  position: absolute;
+  bottom: 6px;
+  width: 140px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(5, 30, 90, 0.4);
+  filter: blur(10px);
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: rotate(-6deg) translateY(0);
+  }
+  50% {
+    transform: rotate(-6deg) translateY(-8px);
+  }
+}
+
+@media (max-width: 760px) {
+  .banner {
+    grid-template-columns: 1fr;
+  }
+
+  .iconStage {
+    min-height: 200px;
+  }
+}

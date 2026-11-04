@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import styles from "./Settings.module.css";
+import styles from "@/styles/settings/settings.module.css";
 
 export const SETTINGS_SECTIONS = [
   { id: "profile", label: "Profile" },

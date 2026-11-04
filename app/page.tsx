@@ -1,11 +1,13 @@
-import { Cta } from "@/components/Cta";
-import { Destinations } from "@/components/Destinations";
-import { Footer } from "@/components/Footer";
-import { Hero } from "@/components/Hero";
-import { HowItWorks } from "@/components/HowItWorks";
-import { Navbar } from "@/components/Navbar";
-import { Plans } from "@/components/Plans";
-import { RevealObserver } from "@/components/RevealObserver";
+import { SiteFooter } from "@/components/layout/SiteFooter";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { AppPromo } from "@/components/marketing/AppPromo";
+import { AppShowcase } from "@/components/marketing/AppShowcase";
+import { Destinations } from "@/components/marketing/Destinations";
+import { FinalCta } from "@/components/marketing/FinalCta";
+import { Hero } from "@/components/marketing/Hero";
+import { HowItWorks } from "@/components/marketing/HowItWorks";
+import { Plans } from "@/components/marketing/Plans";
+import { RevealObserver } from "@/components/ui/RevealObserver";
 import { initials } from "@/lib/format";
 import { getCurrentSession } from "@/server/modules/auth/auth.guard";
 
@@ -16,15 +18,17 @@ export default async function Home() {
 
   return (
     <>
-      <Navbar account={account} />
+      <SiteHeader account={account} />
       <main>
         <Hero />
-        <Destinations />
         <HowItWorks />
+        <AppShowcase />
+        <Destinations />
+        <AppPromo />
         <Plans />
-        <Cta />
+        <FinalCta />
       </main>
-      <Footer />
+      <SiteFooter />
       <RevealObserver />
     </>
   );

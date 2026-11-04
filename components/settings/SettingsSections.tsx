@@ -2,12 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Badge } from "@/components/account/Badge";
-import { useComingSoon, useToast } from "@/components/account/Toast";
+import { Badge } from "@/components/ui/Badge";
+import { useComingSoon, useToast } from "@/components/ui/Toast";
 import { api } from "@/lib/api";
 import type { ActiveSession, PushDevice, SignInMethod } from "@/lib/account/types";
 import { formatDate, formatRelative } from "@/lib/format";
-import styles from "./Settings.module.css";
+import styles from "@/styles/settings/settings.module.css";
 
 /* Profile, name and preferences save through PATCH /api/users/me. Everything
  * else shows mock data and says "coming soon" until its endpoint exists. */
@@ -82,7 +82,7 @@ export function ProfileSection({ name, email, emailVerified, initials }: Profile
             </span>
           </label>
         </div>
-        <button type="submit" className={`btn btn--red btn--sm ${styles.save}`} disabled={!dirty || pending}>
+        <button type="submit" className={`btn btn--primary btn--sm ${styles.save}`} disabled={!dirty || pending}>
           {pending ? "Saving…" : "Save changes"}
         </button>
       </form>
@@ -293,7 +293,7 @@ export function NotificationsSection({ devices }: { devices: PushDevice[] }) {
       </header>
 
       {devices.length === 0 ? (
-        <p className={styles.cardLede}>Install the Route66 app to get notifications on your phone.</p>
+        <p className={styles.cardLede}>Install the Avealo app to get notifications on your phone.</p>
       ) : (
         <ul className={styles.rows}>
           {devices.map((device) => (
@@ -303,7 +303,7 @@ export function NotificationsSection({ devices }: { devices: PushDevice[] }) {
               </span>
               <span className={styles.rowText}>
                 <strong>{device.name}</strong>
-                <span>Route66 app · added {formatDate(device.addedAt)}</span>
+                <span>Avealo app · added {formatDate(device.addedAt)}</span>
               </span>
               <span className={styles.rowActions}>
                 <button

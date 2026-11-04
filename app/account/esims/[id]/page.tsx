@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
-import { Badge, type BadgeTone } from "@/components/account/Badge";
+import { Badge, type BadgeTone } from "@/components/ui/Badge";
 import { DetailsCard, HistoryCard, PreparingCard, UsageCard } from "@/components/esim/EsimSections";
-import styles from "@/components/esim/EsimDetail.module.css";
+import styles from "@/styles/esim/esim-detail.module.css";
 import { InstallCard } from "@/components/esim/InstallCard";
 import { TopUpPicker } from "@/components/esim/TopUpPicker";
 import type { EsimStatus } from "@/lib/generated/prisma/enums";
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/account/esims/[id
   const { id } = await params;
   const user = await requireAccountUser(`/account/esims/${id}`);
   const esim = await getEsim(user.id, id);
-  return { title: `${esim?.countryName ?? "eSIM"} eSIM · Route66 eSIM` };
+  return { title: `${esim?.countryName ?? "eSIM"} eSIM · Avealo` };
 }
 
 export default async function EsimPage({ params }: PageProps<"/account/esims/[id]">) {
@@ -43,7 +43,7 @@ export default async function EsimPage({ params }: PageProps<"/account/esims/[id
         type: "svg",
         margin: 0,
         errorCorrectionLevel: "M",
-        color: { dark: "#151312", light: "#ffffff00" },
+        color: { dark: "#0b1324", light: "#ffffff00" },
       })
     : null;
 
@@ -64,7 +64,7 @@ export default async function EsimPage({ params }: PageProps<"/account/esims/[id
         </span>
         <div className={styles.heroText}>
           <h1 className={styles.heroTitle}>
-            <span className="display">{esim.countryName}</span> <span className="serif">eSIM</span>
+            <span className="display">{esim.countryName}</span> <span className="accent">eSIM</span>
           </h1>
           <p className={styles.heroMeta}>
             <Badge tone={status.tone}>{status.label}</Badge>
@@ -78,7 +78,7 @@ export default async function EsimPage({ params }: PageProps<"/account/esims/[id
             </a>
           )}
           {canTopUp && (
-            <a href="#top-up" className="btn btn--red btn--sm">
+            <a href="#top-up" className="btn btn--primary btn--sm">
               Top up data
             </a>
           )}

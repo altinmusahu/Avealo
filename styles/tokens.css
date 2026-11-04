@@ -1,0 +1,56 @@
+/*
+ * Avealo design tokens. Every colour, radius and shadow in the app comes from
+ * here — components never hard-code brand values.
+ */
+:root {
+  /* Surfaces */
+  --bg: #f4f8ff;
+  --surface: #ffffff;
+  --surface-muted: #eef4fe;
+  --surface-sunken: #e3ecfa;
+
+  /* Text */
+  --ink: #0b1324;
+  --ink-soft: #5a6478;
+  --ink-mute: #8a93a6;
+  --line: rgba(11, 19, 36, 0.08);
+  --line-strong: rgba(11, 19, 36, 0.14);
+
+  /* Brand */
+  --brand: #1a6dff;
+  --brand-deep: #0b47c9;
+  --brand-bright: #1fa9ff;
+  --brand-soft: #e3eeff;
+  --brand-glow: rgba(26, 109, 255, 0.35);
+  --brand-gradient: linear-gradient(135deg, #1fa9ff 0%, #1a6dff 52%, #1250e0 100%);
+  --text-gradient: linear-gradient(90deg, #1aa3ff 0%, #1a6dff 45%, #0f4fe0 100%);
+
+  /* Neutrals for destination tiles */
+  --navy: #0e1730;
+  --slate: #3b4559;
+
+  /* Status */
+  --green: #1fae66;
+  --green-soft: #e2f5ea;
+  --green-ink: #137a46;
+  --sun: #f5b83d;
+  --sun-soft: #fdf1d6;
+  --sun-ink: #855800;
+  --danger: #e0352b;
+  --danger-deep: #a51d16;
+  --danger-soft: #fdecea;
+
+  /* Shape */
+  --radius-xl: 28px;
+  --radius-lg: 24px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+  --shadow-soft: 0 1px 2px rgba(16, 40, 90, 0.04), 0 12px 32px -14px rgba(16, 40, 90, 0.16);
+  --shadow-lift: 0 2px 4px rgba(16, 40, 90, 0.05), 0 24px 48px -18px rgba(16, 40, 90, 0.26);
+  --shadow-brand: 0 14px 30px -12px rgba(26, 109, 255, 0.6);
+
+  /* Layout & motion */
+  --container: 1180px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}

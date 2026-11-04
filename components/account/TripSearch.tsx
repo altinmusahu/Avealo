@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { Search } from "@/components/icons";
+import { Search } from "@/components/ui/icons";
 import type { DestinationShortcut } from "@/lib/account/types";
-import styles from "./TripSearch.module.css";
+import styles from "@/styles/account/trip-search.module.css";
 
 export function TripSearch({ destinations }: { destinations: DestinationShortcut[] }) {
   return (
@@ -23,7 +23,7 @@ export function TripSearch({ destinations }: { destinations: DestinationShortcut
             placeholder="Search a country or region"
             autoComplete="off"
           />
-          <button type="submit" className={`btn btn--red btn--sm ${styles.submit}`}>
+          <button type="submit" className={`btn btn--primary btn--sm ${styles.submit}`}>
             Search
           </button>
         </form>
