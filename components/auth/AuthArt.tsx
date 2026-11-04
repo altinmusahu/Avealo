@@ -2,7 +2,6 @@ import { BrandScene } from "@/components/marketing/BrandScene";
 import { PhoneMockup } from "@/components/marketing/PhoneMockup";
 import styles from "@/styles/auth/auth-art.module.css";
 
-/** Blue panel for the log-in screen: the globe scene and a welcome line. */
 export function LoginArt() {
   return (
     <>
