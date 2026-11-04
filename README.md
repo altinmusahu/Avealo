@@ -17,11 +17,14 @@ Components hold markup only; every stylesheet lives under `styles/`, in a folder
 
 ```
 app/                 routes only (pages, layouts, API route handlers)
+  (site)/            public pages sharing the site header + footer: /, /plans, /plans/[slug]
 components/
-  ui/                shared primitives: Logo, CodeTile, Badge, Toast, CopyButton, icons
+  ui/                shared primitives: Logo, CodeTile, Badge, Breadcrumb, Accordion,
+                     Toast, CopyButton, icons
   layout/            SiteHeader, SiteFooter, AccountNav
   marketing/         landing sections: Hero, BrandScene, HowItWorks, AppShowcase,
-                     PhoneMockup, Destinations, AppPromo, Plans, FinalCta
+                     PhoneMockup, Destinations, AppPromo, Plans, FinalCta, CtaBanner
+  plans/             plan catalogue (filters, cards) and plan detail sections
   auth/  account/  esim/  settings/
 styles/
   globals.css        imports tokens.css, base.css, utilities.css
@@ -31,7 +34,8 @@ styles/
   ui/ layout/ marketing/ auth/ account/ esim/ settings/   one *.module.css per component
   pages/             page-level styles for app routes
 public/brand/        Avealo logo mark (small and large PNG)
-lib/content.ts       landing copy and data; values in [BRACKETS] are design placeholders
+lib/content.ts       landing copy, nav and footer links; values in [BRACKETS] are design placeholders
+lib/catalogue.ts     the 26 destinations / super plans behind /plans (swap for the plans tables later)
 lib/account/mock.ts  mock data for the account area (swap for services later)
 ```
 

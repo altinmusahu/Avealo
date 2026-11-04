@@ -7,18 +7,17 @@
 export type TileTone = "blue" | "sky" | "navy" | "slate";
 
 export const navLinks = [
-  { href: "#destinations", label: "Destinations" },
-  { href: "#how-it-works", label: "How it works" },
-  { href: "#app", label: "App" },
-  { href: "#plans", label: "Plans" },
+  { href: "/plans", label: "Plans" },
+  { href: "/devices", label: "Devices" },
+  { href: "/help", label: "Help" },
 ];
 
-export const heroChips: { code: string; name: string; tone: TileTone }[] = [
-  { code: "ZRH", name: "Switzerland", tone: "blue" },
-  { code: "HND", name: "Japan", tone: "navy" },
-  { code: "JFK", name: "United States", tone: "sky" },
-  { code: "IST", name: "Türkiye", tone: "blue" },
-  { code: "EU", name: "Europe", tone: "slate" },
+export const heroChips: { code: string; name: string; slug: string; tone: TileTone }[] = [
+  { code: "ZRH", slug: "switzerland", name: "Switzerland", tone: "blue" },
+  { code: "HND", slug: "japan", name: "Japan", tone: "navy" },
+  { code: "JFK", slug: "united-states", name: "United States", tone: "sky" },
+  { code: "IST", slug: "turkiye", name: "Türkiye", tone: "blue" },
+  { code: "EU", slug: "europe-plus", name: "Europe", tone: "slate" },
 ];
 
 export type Step = {
@@ -70,6 +69,7 @@ export const appFeatures: Feature[] = [
 ];
 
 export type Destination = {
+  slug: string;
   code: string;
   name: string;
   kind: string;
@@ -78,14 +78,14 @@ export type Destination = {
 };
 
 export const destinations: Destination[] = [
-  { code: "ZRH", name: "Switzerland", kind: "Country plan", price: "[PRICE]", tone: "blue" },
-  { code: "HND", name: "Japan", kind: "Country plan", price: "[PRICE]", tone: "navy" },
-  { code: "JFK", name: "United States", kind: "Country plan", price: "[PRICE]", tone: "blue" },
-  { code: "IST", name: "Türkiye", kind: "Country plan", price: "[PRICE]", tone: "slate" },
-  { code: "PRN", name: "Kosovo", kind: "Country plan", price: "[PRICE]", tone: "sky" },
-  { code: "LIS", name: "Portugal", kind: "Country plan", price: "[PRICE]", tone: "navy" },
-  { code: "EU", name: "Europe", kind: "Regional · [N] countries", price: "[PRICE]", tone: "blue" },
-  { code: "GL", name: "Global", kind: "Worldwide · [N] countries", price: "[PRICE]", tone: "slate" },
+  { slug: "switzerland", code: "ZRH", name: "Switzerland", kind: "Country plan", price: "[PRICE]", tone: "blue" },
+  { slug: "japan", code: "HND", name: "Japan", kind: "Country plan", price: "[PRICE]", tone: "navy" },
+  { slug: "united-states", code: "JFK", name: "United States", kind: "Country plan", price: "[PRICE]", tone: "blue" },
+  { slug: "turkiye", code: "IST", name: "Türkiye", kind: "Country plan", price: "[PRICE]", tone: "slate" },
+  { slug: "kosovo", code: "PRN", name: "Kosovo", kind: "Country plan", price: "[PRICE]", tone: "sky" },
+  { slug: "portugal", code: "LIS", name: "Portugal", kind: "Country plan", price: "[PRICE]", tone: "navy" },
+  { slug: "europe-plus", code: "EU", name: "Europe", kind: "Regional · [N] countries", price: "[PRICE]", tone: "blue" },
+  { slug: "global", code: "GL", name: "Global", kind: "Worldwide · [N] countries", price: "[PRICE]", tone: "slate" },
 ];
 
 export type Plan = {
@@ -124,9 +124,28 @@ export const plans: Plan[] = [
   },
 ];
 
-export const footerLinks = [
-  { href: "#destinations", label: "Destinations" },
-  { href: "#plans", label: "Plans" },
-  { href: "#support", label: "Support" },
-  { href: "#privacy", label: "Privacy" },
+export const footerColumns = [
+  {
+    title: "Product",
+    links: [
+      { href: "/plans", label: "All plans" },
+      { href: "/plans#destinations", label: "Destinations" },
+      { href: "/devices", label: "Compatible devices" },
+    ],
+  },
+  {
+    title: "Support",
+    links: [
+      { href: "/help", label: "Help centre" },
+      { href: "/contact", label: "Contact" },
+      { href: "/account", label: "My account" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { href: "/privacy", label: "Privacy policy" },
+      { href: "/terms", label: "Terms & conditions" },
+    ],
+  },
 ];

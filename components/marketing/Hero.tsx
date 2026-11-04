@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CodeTile } from "@/components/ui/CodeTile";
 import { Search } from "@/components/ui/icons";
 import { heroChips } from "@/lib/content";
@@ -26,7 +27,7 @@ export function Hero() {
           SIMs, no shop queues, no roaming surprises.
         </p>
 
-        <form action="/#destinations" className={styles.search} role="search">
+        <form action="/plans" className={styles.search} role="search">
           <Search className={styles.searchIcon} />
           <label htmlFor="hero-search" className="visually-hidden">
             Where are you flying?
@@ -47,10 +48,10 @@ export function Hero() {
         <ul className={styles.chips} aria-label="Popular destinations">
           {heroChips.map((chip) => (
             <li key={chip.code}>
-              <a href="#destinations" className={styles.chip}>
+              <Link href={`/plans/${chip.slug}`} className={styles.chip}>
                 <CodeTile code={chip.code} tone={chip.tone} size="xs" shape="circle" />
                 {chip.name}
-              </a>
+              </Link>
             </li>
           ))}
         </ul>
