@@ -7,9 +7,7 @@ import styles from "@/styles/auth/auth-form.module.css";
 type FieldProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, "id"> & {
   label: string;
   error?: string;
-  /** Rendered at the end of the label row, e.g. "Forgot password?". */
   action?: React.ReactNode;
-  /** Rendered under the input, e.g. a strength meter. */
   hint?: React.ReactNode;
 };
 
