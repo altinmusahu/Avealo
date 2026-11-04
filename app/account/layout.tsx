@@ -1,5 +1,5 @@
-import { AccountNav } from "@/components/account/AccountNav";
-import { ToastProvider } from "@/components/account/Toast";
+import { AccountNav } from "@/components/layout/AccountNav";
+import { ToastProvider } from "@/components/ui/Toast";
 import { initials } from "@/lib/format";
 import { getCurrentSession } from "@/server/modules/auth/auth.guard";
 

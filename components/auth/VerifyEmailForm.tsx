@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
-import formStyles from "./AuthForm.module.css";
-import styles from "./VerifyEmail.module.css";
+import formStyles from "@/styles/auth/auth-form.module.css";
+import styles from "@/styles/auth/verify-email.module.css";
 
 const LENGTH = 6;
 
@@ -142,7 +142,7 @@ export function VerifyEmailForm({ email, resendAvailableAt }: Props) {
         </p>
       )}
 
-      <button type="submit" className={`btn btn--red ${formStyles.submit}`} disabled={pending}>
+      <button type="submit" className={`btn btn--primary ${formStyles.submit}`} disabled={pending}>
         {pending ? "Verifying…" : "Verify and continue"}
       </button>
 

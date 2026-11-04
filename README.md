@@ -1,6 +1,6 @@
-# Route66 eSIM
+# Avealo
 
-Marketing site for Route66 eSIM, built with Next.js (App Router), TypeScript and CSS Modules.
+Travel eSIM site and account area for Avealo, built with Next.js (App Router), TypeScript and CSS Modules.
 
 ## Develop
 
@@ -13,12 +13,29 @@ npm run typecheck
 
 ## Structure
 
-- `app/` — root layout (fonts, metadata), global tokens in `globals.css`, the page
-- `components/` — one component per section (`Hero`, `Destinations`, `HowItWorks`, `Plans`, `Cta`, `Footer`) plus `Navbar`, `BoardingPass`, `Phone`
-- `lib/content.ts` — all copy and plan data; values in `[BRACKETS]` are placeholders from the design
-- `lib/pattern.ts` — seeded barcode / QR patterns (deterministic, so SSR and client markup match)
+Components hold markup only; every stylesheet lives under `styles/`, in a folder that mirrors `components/`.
 
-Fonts: Archivo (variable width axis for the extra-wide display), Instrument Serif italic, JetBrains Mono — loaded via `next/font`.
+```
+app/                 routes only (pages, layouts, API route handlers)
+components/
+  ui/                shared primitives: Logo, CodeTile, Badge, Toast, CopyButton, icons
+  layout/            SiteHeader, SiteFooter, AccountNav
+  marketing/         landing sections: Hero, BrandScene, HowItWorks, AppShowcase,
+                     PhoneMockup, Destinations, AppPromo, Plans, FinalCta
+  auth/  account/  esim/  settings/
+styles/
+  globals.css        imports tokens.css, base.css, utilities.css
+  tokens.css         brand colours, gradients, radii, shadows (the only place hex values live)
+  base.css           reset and typography defaults
+  utilities.css      .container, .display, .accent, .eyebrow, .btn, scroll reveal
+  ui/ layout/ marketing/ auth/ account/ esim/ settings/   one *.module.css per component
+  pages/             page-level styles for app routes
+public/brand/        Avealo logo mark (small and large PNG)
+lib/content.ts       landing copy and data; values in [BRACKETS] are design placeholders
+lib/account/mock.ts  mock data for the account area (swap for services later)
+```
+
+Fonts: Montserrat (headlines), Inter (body) and JetBrains Mono (eyebrows, codes), loaded via `next/font`. Headlines put their second line in `<span className="accent">`, which renders the brand gradient.
 
 ## Database
 

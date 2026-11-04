@@ -1,0 +1,44 @@
+.tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--brand-gradient);
+  color: #fff;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.tile[data-tone="sky"] {
+  background: linear-gradient(135deg, #3fc0ff, #1a8cff);
+}
+
+.tile[data-tone="navy"] {
+  background: var(--navy);
+}
+
+.tile[data-tone="slate"] {
+  background: var(--slate);
+}
+
+.tile[data-size="sm"] {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  font-size: 8.5px;
+}
+
+.tile[data-size="xs"] {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  font-size: 7px;
+}
+
+.tile[data-shape="circle"] {
+  border-radius: 50%;
+}

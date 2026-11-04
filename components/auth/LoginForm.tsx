@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Shield } from "@/components/icons";
+import { Shield } from "@/components/ui/icons";
 import { api, safeNextPath } from "@/lib/api";
 import type { PublicUser } from "@/server/modules/users/user.types";
-import styles from "./AuthForm.module.css";
+import styles from "@/styles/auth/auth-form.module.css";
 import { Field, SocialButtons, firstErrors } from "./fields";
 
 type Notice = { tone: "error" | "info"; text: string };
@@ -60,25 +60,25 @@ export function LoginForm({ next, staff }: { next?: string; staff: boolean }) {
       <h1 className={styles.title}>
         {staff ? (
           <>
-            <span className="display">Staff</span> <span className="serif">sign-in</span>
+            <span className="display">Staff</span> <span className="accent">sign-in</span>
           </>
         ) : (
           <>
-            <span className="display">Log</span> <span className="serif">in</span>
+            <span className="display">Log</span> <span className="accent">in</span>
           </>
         )}
       </h1>
       <p className={styles.subtitle}>
         {staff ? (
           <>
-            Route66 team accounts only.{" "}
+            Avealo team accounts only.{" "}
             <Link href="/login" className={styles.link}>
               Customer log in
             </Link>
           </>
         ) : (
           <>
-            New to Route66?{" "}
+            New to Avealo?{" "}
             <Link href="/sign-up" className={styles.link}>
               Create an account
             </Link>
@@ -133,7 +133,7 @@ export function LoginForm({ next, staff }: { next?: string; staff: boolean }) {
           Keep me signed in on this device
         </label>
 
-        <button type="submit" className={`btn btn--red ${styles.submit}`} disabled={pending}>
+        <button type="submit" className={`btn btn--primary ${styles.submit}`} disabled={pending}>
           {pending ? "Logging in…" : "Log in"}
         </button>
 

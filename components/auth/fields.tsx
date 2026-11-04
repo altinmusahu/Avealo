@@ -1,8 +1,8 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Eye, EyeOff } from "@/components/icons";
-import styles from "./AuthForm.module.css";
+import { Eye, EyeOff } from "@/components/ui/icons";
+import styles from "@/styles/auth/auth-form.module.css";
 
 type FieldProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, "id"> & {
   label: string;

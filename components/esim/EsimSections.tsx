@@ -1,4 +1,4 @@
-import { CopyButton } from "@/components/account/CopyButton";
+import { CopyButton } from "@/components/ui/CopyButton";
 import type { EsimDetail } from "@/lib/account/types";
 import {
   daysUntil,
@@ -8,7 +8,7 @@ import {
   formatMoney,
   formatRelative,
 } from "@/lib/format";
-import styles from "./EsimDetail.module.css";
+import styles from "@/styles/esim/esim-detail.module.css";
 
 /** Big data ring, validity bar and the used / expires tiles. */
 export function UsageCard({ esim }: { esim: EsimDetail }) {

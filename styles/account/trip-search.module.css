@@ -1,0 +1,136 @@
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  padding: 24px 22px;
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.title {
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-top: 12px;
+  border: 1px solid rgba(21, 19, 18, 0.08);
+  border-radius: 14px;
+  background: var(--surface-muted);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.search:focus-within {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 4px rgba(26, 109, 255, 0.12);
+}
+
+.icon {
+  position: absolute;
+  left: 16px;
+  color: var(--ink-soft);
+  pointer-events: none;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 12px 0 42px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+}
+
+.input::placeholder {
+  color: var(--ink-mute);
+}
+
+.input:focus {
+  outline: none;
+}
+
+.submit {
+  margin-right: 5px;
+  border-radius: 10px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px 5px 5px;
+  border: 1px solid rgba(21, 19, 18, 0.08);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 700;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.chip:hover {
+  border-color: rgba(21, 19, 18, 0.2);
+  box-shadow: var(--shadow-soft);
+}
+
+.code {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--code-bg, var(--brand));
+  color: var(--code-fg, #fff);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.code[data-tone="sea"] {
+  --code-bg: var(--brand-deep);
+}
+
+.code[data-tone="ink"] {
+  --code-bg: var(--ink);
+}
+
+.code[data-tone="peach"] {
+  --code-bg: var(--brand-soft);
+  --code-fg: var(--ink);
+}
+
+.code[data-tone="sun"] {
+  --code-bg: var(--sun);
+  --code-fg: var(--ink);
+}
+
+.code[data-tone="sand"] {
+  --code-bg: var(--surface-sunken);
+  --code-fg: var(--ink);
+}
+
+@media (max-width: 860px) {
+  .card {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { QrCode } from "@/components/icons";
+import { QrCode } from "@/components/ui/icons";
 import type { EsimSummary } from "@/lib/account/types";
 import { daysUntil, describePlan, formatDateTime, formatGb } from "@/lib/format";
-import { Badge } from "./Badge";
-import styles from "./EsimCards.module.css";
+import { Badge } from "@/components/ui/Badge";
+import styles from "@/styles/account/esim-cards.module.css";
 
 export function EsimCard({ esim }: { esim: EsimSummary }) {
   switch (esim.status) {

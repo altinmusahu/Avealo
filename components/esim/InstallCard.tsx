@@ -1,19 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { CopyButton } from "@/components/account/CopyButton";
-import styles from "./EsimDetail.module.css";
+import { CopyButton } from "@/components/ui/CopyButton";
+import styles from "@/styles/esim/esim-detail.module.css";
 
 const STEPS = {
   iphone: [
     "Open Settings › Mobile Service › Add eSIM.",
     "Choose “Use QR code” and scan, or enter the activation code below manually.",
-    "Label it “Route66”, and turn on Data Roaming for it when you land.",
+    "Label it “Avealo”, and turn on Data Roaming for it when you land.",
   ],
   android: [
     "Open Settings › Network & internet › SIMs › Add eSIM.",
     "Choose “Scan QR code”, or enter the activation code below manually.",
-    "Name it “Route66”, and turn on Roaming for it when you land.",
+    "Name it “Avealo”, and turn on Roaming for it when you land.",
   ],
 };
 

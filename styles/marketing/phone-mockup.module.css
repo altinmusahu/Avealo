@@ -1,0 +1,160 @@
+.phone {
+  width: min(100%, 230px);
+  aspect-ratio: 9 / 19;
+  padding: 10px;
+  border-radius: 40px;
+  background: #1c2235;
+  box-shadow:
+    inset 0 0 0 2px #39415a,
+    0 40px 60px -30px rgba(16, 40, 90, 0.5),
+    0 20px 80px -20px rgba(26, 109, 255, 0.35);
+  transform: perspective(900px) rotateY(12deg) rotateZ(-4deg);
+}
+
+.screen {
+  position: relative;
+  height: 100%;
+  padding: 44px 12px 12px;
+  border-radius: 31px;
+  background: var(--bg);
+  overflow: hidden;
+  font-size: 9px;
+}
+
+.island {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  width: 70px;
+  height: 20px;
+  border-radius: 999px;
+  background: #0b0f1c;
+  transform: translateX(-50%);
+}
+
+.toast {
+  position: absolute;
+  top: 12px;
+  left: 8px;
+  right: 8px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: var(--shadow-soft);
+  transform: translateY(8px) scale(0.98);
+}
+
+.toast span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.toast span span {
+  color: var(--ink-soft);
+  font-size: 7.5px;
+}
+
+.appLogo {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 26px;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.activeCard {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--brand-gradient);
+  color: #fff;
+  box-shadow: var(--shadow-brand);
+}
+
+.ring {
+  width: 48px;
+  flex: none;
+  transform: rotate(-90deg);
+}
+
+.ringTrack,
+.ringValue {
+  fill: none;
+  stroke-width: 4.5;
+}
+
+.ringTrack {
+  stroke: rgba(255, 255, 255, 0.25);
+}
+
+.ringValue {
+  stroke: #fff;
+  stroke-linecap: round;
+}
+
+.ringValueText {
+  position: absolute;
+  left: 12px;
+  width: 48px;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.activeText {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.activeText small {
+  font-size: 6.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.activeText strong {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 13px;
+}
+
+.activeText span {
+  font-size: 7.5px;
+  opacity: 0.85;
+}
+
+.popular {
+  margin-top: 12px;
+  font-weight: 700;
+}
+
+.popularGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.popularCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+  font-weight: 700;
+}

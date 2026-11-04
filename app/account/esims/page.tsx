@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Badge } from "@/components/account/Badge";
+import { Badge } from "@/components/ui/Badge";
 import { EsimCard } from "@/components/account/EsimCards";
 import { getEsims } from "@/lib/account/mock";
 import { describePlan, formatDate } from "@/lib/format";
 import { requireAccountUser } from "@/server/modules/auth/auth.guard";
-import styles from "./page.module.css";
+import styles from "@/styles/pages/esims.module.css";
 
-export const metadata: Metadata = { title: "My eSIMs · Route66 eSIM" };
+export const metadata: Metadata = { title: "My eSIMs · Avealo" };
 
 const CURRENT = new Set(["ACTIVE", "READY", "PROVISIONING"]);
 
@@ -20,14 +20,14 @@ export default async function EsimsPage() {
   return (
     <main className={`container ${styles.page}`}>
       <h1 className={styles.title}>
-        <span className="display">My</span> <span className="serif">eSIMs</span>
+        <span className="display">My</span> <span className="accent">eSIMs</span>
       </h1>
 
       {current.length === 0 ? (
         <section className={styles.empty}>
           <h2>No eSIMs yet</h2>
           <p>Pick a destination and your eSIM arrives in under a minute.</p>
-          <Link href="/account/buy" className="btn btn--red btn--sm">
+          <Link href="/account/buy" className="btn btn--primary btn--sm">
             Buy an eSIM
           </Link>
         </section>

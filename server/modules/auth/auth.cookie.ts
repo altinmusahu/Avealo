@@ -7,7 +7,7 @@ const isProduction = process.env.NODE_ENV === "production";
 
 // `__Host-` makes the browser refuse the cookie unless it is Secure, host-only
 // and Path=/ — it needs HTTPS, so plain http://localhost uses the bare name.
-export const SESSION_COOKIE = isProduction ? "__Host-r66.session" : "r66.session";
+export const SESSION_COOKIE = isProduction ? "__Host-avealo.session" : "avealo.session";
 
 /** `persistent: false` omits Expires, so the browser drops the cookie when it closes. */
 export async function setSessionCookie(token: string, expiresAt: Date, persistent = true) {

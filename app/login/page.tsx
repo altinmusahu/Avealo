@@ -6,7 +6,7 @@ import { LoginForm } from "@/components/auth/LoginForm";
 import { safeNextPath } from "@/lib/api";
 import { getCurrentSession } from "@/server/modules/auth/auth.guard";
 
-export const metadata: Metadata = { title: "Log in · Route66 eSIM" };
+export const metadata: Metadata = { title: "Log in · Avealo" };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { next, staff } = await searchParams;
@@ -16,7 +16,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   if (session) redirect(session.user.emailVerified ? safeNextPath(nextPath) : "/verify-email");
 
   return (
-    <AuthSplit tone="red" panel={<LoginArt />}>
+    <AuthSplit tone="brand" panel={<LoginArt />}>
       <LoginForm next={nextPath} staff={staff === "1"} />
     </AuthSplit>
   );
