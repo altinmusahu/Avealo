@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CodeTile } from "@/components/ui/CodeTile";
 import { ArrowUpRight } from "@/components/ui/icons";
 import { destinations } from "@/lib/content";
@@ -14,9 +15,9 @@ export function Destinations() {
               Where to <span className="accent">next?</span>
             </h2>
           </div>
-          <a href="#plans" className="btn btn--sm">
+          <Link href="/plans" className="btn btn--sm">
             See all destinations
-          </a>
+          </Link>
         </header>
 
         <ul className={styles.grid}>
@@ -26,7 +27,7 @@ export function Destinations() {
               data-reveal
               style={{ "--reveal-delay": `${(index % 4) * 70}ms` } as React.CSSProperties}
             >
-              <a href="#plans" className={styles.card}>
+              <Link href={`/plans/${destination.slug}`} className={styles.card}>
                 <span className={styles.cardTop}>
                   <CodeTile code={destination.code} tone={destination.tone} size="sm" />
                   <ArrowUpRight className={styles.arrow} />
@@ -34,7 +35,7 @@ export function Destinations() {
                 <strong className={styles.name}>{destination.name}</strong>
                 <span className={styles.kind}>{destination.kind}</span>
                 <span className={styles.price}>from {destination.price}</span>
-              </a>
+              </Link>
             </li>
           ))}
         </ul>

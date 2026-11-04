@@ -1,0 +1,326 @@
+.catalogue {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* ---------- Search ---------- */
+
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  align-self: center;
+  width: 100%;
+  max-width: 440px;
+  margin-bottom: 26px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: var(--shadow-lift);
+}
+
+.search:focus-within {
+  box-shadow: 0 0 0 4px rgba(26, 109, 255, 0.15), var(--shadow-lift);
+}
+
+.searchIcon {
+  position: absolute;
+  left: 20px;
+  color: var(--ink-soft);
+  pointer-events: none;
+}
+
+.searchInput {
+  width: 100%;
+  height: 50px;
+  padding: 0 20px 0 44px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+}
+
+.searchInput::placeholder {
+  color: var(--ink-mute);
+}
+
+.searchInput:focus {
+  outline: none;
+}
+
+/* ---------- Filters ---------- */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.tab {
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.tab:hover {
+  color: var(--ink);
+}
+
+.tab[aria-pressed="true"] {
+  background: var(--brand-gradient);
+  color: #fff;
+  box-shadow: var(--shadow-brand);
+}
+
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 42px;
+  padding: 0 6px 0 14px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.sort select {
+  height: 100%;
+  padding: 0 22px 0 4px;
+  border: 0;
+  background: transparent
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='none'%3E%3Cpath d='m2.5 3.75 2.5 2.5 2.5-2.5' stroke='%230b1324' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    right 6px center no-repeat;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  appearance: none;
+  cursor: pointer;
+}
+
+.sort select:focus-visible {
+  outline: 2px solid var(--brand);
+  border-radius: 999px;
+}
+
+.regions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.region {
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.region:hover {
+  border-color: var(--line-strong);
+}
+
+.region[aria-pressed="true"] {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #fff;
+}
+
+/* ---------- Super plans ---------- */
+
+.sectionTitle {
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.sectionTitle span {
+  color: var(--ink-soft);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.superGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.superCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 128px;
+  padding: 18px;
+  border-radius: 20px;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff;
+  transition: transform 0.25s var(--ease-out);
+}
+
+.superCard:hover {
+  transform: translateY(-3px);
+}
+
+/* Concentric rings in the top-right corner. */
+.superCard::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -40px;
+  right: -40px;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  border: 18px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 0 0 26px rgba(255, 255, 255, 0.05);
+}
+
+.superCard[data-theme="sky"] {
+  background: linear-gradient(135deg, #3aa7ff, #1a6dff);
+  box-shadow: 0 24px 40px -24px rgba(26, 109, 255, 0.8);
+}
+
+.superCard[data-theme="blue"] {
+  background: linear-gradient(135deg, #1f8dff, #1257e6);
+  box-shadow: 0 24px 40px -24px rgba(18, 87, 230, 0.8);
+}
+
+.superCard[data-theme="indigo"] {
+  background: linear-gradient(135deg, #3b5bff, #2b2fc8);
+  box-shadow: 0 24px 40px -24px rgba(43, 47, 200, 0.8);
+}
+
+.superCard[data-theme="navy"] {
+  background: linear-gradient(135deg, #1c2747, #0b1324);
+  box-shadow: 0 24px 40px -24px rgba(11, 19, 36, 0.8);
+}
+
+.superLabel {
+  font-family: var(--font-mono), monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.superName {
+  margin-top: auto;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.superMeta {
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+/* ---------- Results ---------- */
+
+.results {
+  margin-top: 8px;
+  scroll-margin-top: 110px;
+}
+
+.resultsHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.resultsHeader p {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grid > li {
+  display: flex;
+}
+
+.grid > li > * {
+  flex: 1;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink-soft);
+}
+
+@media (max-width: 1000px) {
+  .grid,
+  .superGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .grid,
+  .superGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tabs {
+    width: 100%;
+    overflow-x: auto;
+  }
+}

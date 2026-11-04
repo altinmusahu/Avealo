@@ -1,3 +1,4 @@
+import Link from "next/link";
 import styles from "@/styles/marketing/final-cta.module.css";
 
 export function FinalCta() {
@@ -21,9 +22,9 @@ export function FinalCta() {
           <span className="accent">already connected.</span>
         </h2>
         <p className={styles.lede}>Install tonight. Land tomorrow. Be online before the seatbelt sign goes off.</p>
-        <a href="#plans" className={`btn btn--primary ${styles.cta}`}>
+        <Link href="/plans" className={`btn btn--primary ${styles.cta}`}>
           Get your eSIM
-        </a>
+        </Link>
       </div>
     </section>
   );

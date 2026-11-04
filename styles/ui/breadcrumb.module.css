@@ -1,0 +1,31 @@
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.list[data-align="center"] {
+  justify-content: center;
+}
+
+.list a {
+  color: var(--ink-soft);
+}
+
+.list a:hover {
+  color: var(--ink);
+}
+
+.list li + li::before {
+  content: "/";
+  margin-right: 8px;
+  color: var(--ink-mute);
+}
+
+.list [aria-current] {
+  font-weight: 600;
+}

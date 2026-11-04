@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/ui/Logo";
 import { navLinks } from "@/lib/content";
@@ -10,6 +11,8 @@ import styles from "@/styles/layout/site-header.module.css";
 export type HeaderAccount = { initials: string };
 
 export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
+  const pathname = usePathname();
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -37,12 +40,14 @@ export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
         data-open={open || undefined}
         aria-label="Main"
       >
-        <Logo />
+        <Logo href="/" />
 
         <ul className={styles.links}>
           {navLinks.map((link) => (
             <li key={link.href}>
-              <a href={link.href}>{link.label}</a>
+              <Link href={link.href} aria-current={isActive(link.href) ? "page" : undefined}>
+                {link.label}
+              </Link>
             </li>
           ))}
         </ul>
@@ -60,9 +65,9 @@ export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
               Log in
             </Link>
           )}
-          <a href="#plans" className="btn btn--primary btn--sm">
+          <Link href="/plans" className="btn btn--primary btn--sm">
             Get your eSIM
-          </a>
+          </Link>
         </div>
 
         <button
@@ -82,15 +87,15 @@ export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
         <ul>
           {navLinks.map((link) => (
             <li key={link.href}>
-              <a href={link.href} onClick={close}>
+              <Link href={link.href} onClick={close}>
                 {link.label}
-              </a>
+              </Link>
             </li>
           ))}
         </ul>
-        <a href="#plans" className="btn btn--primary" onClick={close}>
+        <Link href="/plans" className="btn btn--primary" onClick={close}>
           Get your eSIM
-        </a>
+        </Link>
         {account ? (
           <Link href="/account" className="btn" onClick={close}>
             My account

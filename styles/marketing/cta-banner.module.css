@@ -1,0 +1,45 @@
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+  padding: 32px clamp(24px, 4vw, 36px);
+  border-radius: 32px;
+  background:
+    radial-gradient(50% 90% at 85% 0%, rgba(80, 180, 255, 0.4), transparent 70%),
+    linear-gradient(120deg, #1a6dff 0%, #1257e6 60%, #0b3fb5 100%);
+  color: #fff;
+  box-shadow: 0 30px 60px -36px rgba(11, 71, 201, 0.7);
+}
+
+.title {
+  font-size: clamp(22px, 3vw, 28px);
+  font-weight: 800;
+}
+
+.body {
+  margin-top: 4px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 14px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.primary {
+  color: var(--ink);
+}
+
+.ghost {
+  --btn-bg: rgba(255, 255, 255, 0.14);
+  --btn-fg: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.ghost:hover {
+  --btn-bg: rgba(255, 255, 255, 0.22);
+}

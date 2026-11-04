@@ -1,0 +1,117 @@
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.list[data-variant="cards"] {
+  gap: 10px;
+}
+
+.item {
+  border-top: 1px solid var(--line);
+}
+
+.list[data-variant="lines"] .item:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.list[data-variant="cards"] .item {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  transition: box-shadow 0.25s var(--ease-out);
+}
+
+.list[data-variant="cards"] .item[open] {
+  border-color: transparent;
+  box-shadow: var(--shadow-lift);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.list[data-variant="cards"] .summary {
+  padding: 14px 16px;
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.eyebrow {
+  font-family: var(--font-mono), monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+.title {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* "+" in a soft circle; turns into a filled "×" when open. */
+.toggle {
+  position: relative;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--surface-muted);
+  transition:
+    background-color 0.2s,
+    transform 0.25s var(--ease-out);
+}
+
+.toggle::before,
+.toggle::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 1.6px;
+  border-radius: 1px;
+  background: var(--ink);
+  transform: translate(-50%, -50%);
+}
+
+.toggle::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.item[open] .toggle {
+  background: var(--brand);
+  transform: rotate(45deg);
+}
+
+.item[open] .toggle::before,
+.item[open] .toggle::after {
+  background: #fff;
+}
+
+.body {
+  max-width: 620px;
+  padding: 0 44px 18px 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.list[data-variant="cards"] .body {
+  padding: 0 60px 16px 16px;
+}

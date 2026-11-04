@@ -1,0 +1,320 @@
+/* ---------- Top: hero + picker ---------- */
+
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  align-items: start;
+  gap: 40px;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.heroRow {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.heroTile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 96px;
+  height: 96px;
+  border-radius: 24px;
+  background: var(--brand-gradient);
+  color: #fff;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  box-shadow:
+    inset 0 -6px 10px rgba(5, 30, 90, 0.2),
+    0 24px 40px -18px rgba(26, 109, 255, 0.7);
+}
+
+.heroTitle {
+  margin-top: 6px;
+  font-size: clamp(40px, 6vw, 64px);
+}
+
+.intro {
+  max-width: 500px;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pills li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.pills svg {
+  width: 12px;
+  height: 12px;
+  color: var(--brand);
+}
+
+/* ---------- Sections ---------- */
+
+.section {
+  margin-top: 72px;
+}
+
+.sectionTitle {
+  margin-top: 10px;
+  font-size: clamp(30px, 4vw, 40px);
+}
+
+.included {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.includedCard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  font-size: 12px;
+}
+
+.includedCard strong {
+  margin-top: 14px;
+  font-size: 14px;
+}
+
+.includedCard > span:last-child {
+  color: var(--ink-soft);
+}
+
+.includedIcon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+/* ---------- Coverage map + steps ---------- */
+
+.coverage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 32px;
+}
+
+.map {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.95;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(circle, rgba(26, 109, 255, 0.16) 1.2px, transparent 1.6px) 0 0 / 14px 14px,
+    linear-gradient(135deg, #f1f6ff, #e6efff);
+  overflow: hidden;
+}
+
+.pin {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  transform: translate(-6px, -50%);
+}
+
+.pin i {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--brand);
+  box-shadow:
+    0 0 0 6px rgba(26, 109, 255, 0.16),
+    0 0 0 12px rgba(26, 109, 255, 0.08);
+}
+
+.pinLabel {
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mapCaption {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding-left: 40px;
+  counter-increment: step;
+  font-size: 12px;
+}
+
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--brand-gradient);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.steps strong {
+  font-size: 14px;
+}
+
+.steps span {
+  color: var(--ink-soft);
+}
+
+/* ---------- FAQ ---------- */
+
+.faq {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 32px;
+}
+
+/* ---------- Related ---------- */
+
+.relatedTitle {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.related {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.relatedCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  transition: box-shadow 0.25s var(--ease-out);
+}
+
+.relatedCard:hover {
+  box-shadow: var(--shadow-lift);
+}
+
+.relatedText {
+  display: flex;
+  flex-direction: column;
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+.relatedCard strong {
+  color: var(--ink);
+  font-size: 13px;
+}
+
+@media (max-width: 900px) {
+  .top,
+  .coverage,
+  .faq {
+    grid-template-columns: 1fr;
+  }
+
+  .included {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .related {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  /* A fixed height keeps the pins readable on narrow screens. */
+  .map {
+    aspect-ratio: auto;
+    height: 240px;
+  }
+}
+
+@media (max-width: 480px) {
+  .heroRow {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .heroTile {
+    width: 72px;
+    height: 72px;
+    border-radius: 18px;
+    font-size: 20px;
+  }
+}

@@ -1,0 +1,21 @@
+import { SiteFooter } from "@/components/layout/SiteFooter";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { RevealObserver } from "@/components/ui/RevealObserver";
+import { initials } from "@/lib/format";
+import { getCurrentSession } from "@/server/modules/auth/auth.guard";
+
+/** Public pages: landing, plans, help, contact, devices, legal. */
+export default async function SiteLayout({ children }: LayoutProps<"/">) {
+  // Reading the session cookie makes these pages render per request.
+  const session = await getCurrentSession();
+  const account = session && { initials: initials(session.user.name, session.user.email) };
+
+  return (
+    <>
+      <SiteHeader account={account} />
+      <main>{children}</main>
+      <SiteFooter />
+      <RevealObserver />
+    </>
+  );
+}
