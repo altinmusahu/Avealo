@@ -1,11 +1,13 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { ConsoleMailer } from "./core/mailer";
+import { RateLimiter } from "./core/rate-limit";
 import { AuthRepository } from "./modules/auth/auth.repository";
 import { AuthService } from "./modules/auth/auth.service";
 import { EmailVerificationService } from "./modules/auth/email-verification.service";
 import { VerificationRepository } from "./modules/auth/verification.repository";
 import { UserRepository } from "./modules/users/user.repository";
+import { SupportService } from "./modules/support/support.service";
 import { UserService } from "./modules/users/user.service";
 
 /**
@@ -26,3 +28,8 @@ export const emailVerificationService = new EmailVerificationService(
   mailer,
 );
 export const authService = new AuthService(authRepository, userRepository, emailVerificationService);
+export const supportService = new SupportService(
+  mailer,
+  process.env.SUPPORT_EMAIL ?? "support@avealo.example",
+  new RateLimiter(5, 10 * 60 * 1000),
+);

@@ -1,0 +1,112 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { Accordion } from "@/components/ui/Accordion";
+import { CreditCard, Download, ListIcon, PlaneLanding, Search, Star, User } from "@/components/ui/icons";
+import { HELP_ARTICLES, HELP_TOPICS, type HelpTopicId } from "@/lib/help";
+import styles from "@/styles/help/help-centre.module.css";
+
+const ICONS = {
+  all: <ListIcon />,
+  star: <Star />,
+  download: <Download />,
+  landing: <PlaneLanding width={16} height={16} />,
+  card: <CreditCard />,
+  user: <User />,
+};
+
+const TOPIC_LABEL = Object.fromEntries(HELP_TOPICS.map((t) => [t.id, t.label])) as Record<HelpTopicId, string>;
+
+const fold = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase();
+
+const countLabel = (n: number) => `${n} ${n === 1 ? "article" : "articles"}`;
+
+export function HelpCentre() {
+  const [query, setQuery] = useState("");
+  const [topic, setTopic] = useState<HelpTopicId | "all">("all");
+
+  const articles = useMemo(() => {
+    const words = fold(query).split(/\s+/).filter(Boolean);
+    return HELP_ARTICLES.filter(
+      (article) =>
+        (topic === "all" || article.topic === topic) &&
+        words.every((word) => fold(`${article.question} ${article.answer}`).includes(word)),
+    );
+  }, [query, topic]);
+
+  const topics = [
+    { id: "all" as const, label: "All topics", icon: "all" as const, count: HELP_ARTICLES.length },
+    ...HELP_TOPICS.map((t) => ({ ...t, count: HELP_ARTICLES.filter((a) => a.topic === t.id).length })),
+  ];
+
+  return (
+    <>
+      <form className={styles.search} role="search" onSubmit={(e) => e.preventDefault()}>
+        <Search className={styles.searchIcon} />
+        <label htmlFor="help-search" className="visually-hidden">
+          Search help articles
+        </label>
+        <input
+          id="help-search"
+          type="search"
+          className={styles.searchInput}
+          placeholder="Try “install”, “top up” or “refund”"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          autoComplete="off"
+        />
+      </form>
+
+      <div className={styles.topics} role="group" aria-label="Help topics">
+        {topics.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            className={styles.topic}
+            aria-pressed={topic === t.id}
+            onClick={() => setTopic(t.id)}
+          >
+            <span className={styles.topicIcon} aria-hidden="true">
+              {ICONS[t.icon]}
+            </span>
+            <strong>{t.label}</strong>
+            <span>{countLabel(t.count)}</span>
+          </button>
+        ))}
+      </div>
+
+      <section aria-labelledby="articles-title" className={styles.articles}>
+        <header className={styles.articlesHeader}>
+          <h2 id="articles-title">{topic === "all" ? "All topics" : TOPIC_LABEL[topic]}</h2>
+          <p aria-live="polite">
+            {articles.length} {articles.length === 1 ? "result" : "results"}
+          </p>
+        </header>
+
+        {articles.length === 0 ? (
+          <p className={styles.empty}>
+            Nothing matches “{query}”. Try fewer words, or contact us and we’ll answer directly.
+          </p>
+        ) : (
+          <Accordion
+            // Re-mount when the list changes so the first match opens.
+            key={`${topic}:${query}`}
+            name="help"
+            variant="cards"
+            defaultOpen={articles[0].id}
+            items={articles.map((article) => ({
+              id: article.id,
+              eyebrow: TOPIC_LABEL[article.topic],
+              title: article.question,
+              body: article.answer,
+            }))}
+          />
+        )}
+      </section>
+    </>
+  );
+}

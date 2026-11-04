@@ -17,7 +17,8 @@ Components hold markup only; every stylesheet lives under `styles/`, in a folder
 
 ```
 app/                 routes only (pages, layouts, API route handlers)
-  (site)/            public pages sharing the site header + footer: /, /plans, /plans/[slug]
+  (site)/            public pages sharing the site header + footer:
+                     /, /plans, /plans/[slug], /help, /contact, /devices
 components/
   ui/                shared primitives: Logo, CodeTile, Badge, Breadcrumb, Accordion,
                      Toast, CopyButton, icons
@@ -36,6 +37,7 @@ styles/
 public/brand/        Avealo logo mark (small and large PNG)
 lib/content.ts       landing copy, nav and footer links; values in [BRACKETS] are design placeholders
 lib/catalogue.ts     the 26 destinations / super plans behind /plans (swap for the plans tables later)
+lib/help.ts          help-centre articles · lib/devices.ts  eSIM-compatible phone lists
 lib/account/mock.ts  mock data for the account area (swap for services later)
 ```
 
@@ -69,3 +71,5 @@ Auth uses an opaque session token in an httpOnly, SameSite=Lax cookie (`__Host-`
 Pages: `/login` (plus `/login?staff=1` for admins), `/sign-up`, `/verify-email` (6-digit code, 10-minute expiry, 60 s resend cooldown) and the signed-in area under `/account`. Account pages call `requireAccountUser()`, which redirects anonymous users to log in and unverified ones to `/verify-email`.
 
 Emails go through the `Mailer` in `server/container.ts`. In development it's `ConsoleMailer`, which prints them (including verification codes) to the `npm run dev` terminal. Replace it with a real provider before launch.
+
+The contact form posts to `/api/contact` (`server/modules/support/`). It emails the support inbox set in `SUPPORT_EMAIL` (defaults to `support@avealo.example`) with the customer as Reply-To, and allows 5 messages per IP every 10 minutes. The limiter lives in memory, so move it to a shared store once the app runs on more than one instance.

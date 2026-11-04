@@ -1,0 +1,54 @@
+.narrow {
+  max-width: 820px;
+}
+
+.support {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 48px;
+}
+
+.supportCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: var(--surface);
+}
+
+.supportCard h2 {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.supportCard p {
+  margin-bottom: 8px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.supportBlue {
+  border-color: transparent;
+  background: linear-gradient(135deg, #1a6dff 0%, #1257e6 55%, #0b3fb5 100%);
+  color: #fff;
+  box-shadow: 0 30px 50px -34px rgba(11, 71, 201, 0.8);
+}
+
+.supportBlue p {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.softButton {
+  --btn-bg: var(--surface-muted);
+  box-shadow: none;
+}
+
+@media (max-width: 640px) {
+  .support {
+    grid-template-columns: 1fr;
+  }
+}
