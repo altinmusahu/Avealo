@@ -1,16 +1,60 @@
 .section {
   position: relative;
-  padding-block: 190px 110px;
+  padding-block: 250px 110px;
   overflow: hidden;
 }
 
-/* Dashed flight route sweeping across the top of the section. */
+/* Flight route sweeping across the top of the section. */
 .route {
   position: absolute;
   top: 20px;
   left: 0;
   width: 100%;
-  height: 160px;
+  height: 300px;
+  overflow: visible;
+}
+
+.dots {
+  fill: none;
+  stroke: rgba(26, 109, 255, 0.22);
+  stroke-width: 2;
+  stroke-dasharray: 6 10;
+}
+
+/* pathLength=1 makes one dash exactly the route's length; sliding its offset
+   from 1 to 0 draws the line from left to right. */
+.trail {
+  fill: none;
+  stroke: url(#cta-trail);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: trail 8s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+}
+
+@keyframes trail {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  62% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  90%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+/* No motion: show the finished line instead of an empty route. */
+@media (prefers-reduced-motion: reduce) {
+  .trail {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
 }
 
 .inner {

@@ -82,7 +82,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     topic: "billing",
     question: "Can I get a refund?",
     answer:
-      "eSIMs that were never installed can be refunded within [X] days of purchase. Once installed or activated, we can only refund if the eSIM doesn’t work because of a fault on our side. See our Terms & conditions for details.",
+      "eSIMs that were never installed can be refunded within 5 days of purchase. Once installed or activated, we can only refund if the eSIM doesn’t work because of a fault on our side. See our Terms & conditions for details.",
   },
   {
     id: "delete-account",

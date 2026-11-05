@@ -1,18 +1,22 @@
 import Link from "next/link";
 import styles from "@/styles/marketing/final-cta.module.css";
 
+const ROUTE = "M-20,250 C200,60 380,270 600,150 S900,30 1230,60";
+
 export function FinalCta() {
   return (
     <section className={styles.section} aria-labelledby="cta-title">
-      <svg className={styles.route} viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true">
-        <path
-          d="M0 120 C 200 100, 380 140, 560 110 S 820 30, 1200 50"
-          fill="none"
-          stroke="#8fc4ff"
-          strokeWidth="2"
-          strokeDasharray="6 8"
-        />
-        <path d="M180 108 C 330 100, 440 140, 560 110 S 720 50, 820 30" fill="none" stroke="#5aa8ff" strokeWidth="2.5" />
+      <svg className={styles.route} viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="cta-trail" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#ffffff" stopOpacity="0" />
+            <stop offset="0.45" stopColor="#8fd0ff" />
+            <stop offset="1" stopColor="#1a6dff" />
+          </linearGradient>
+        </defs>
+        {/* Faint dotted route, with a bold trail that draws itself along it. */}
+        <path d={ROUTE} className={styles.dots} vectorEffect="non-scaling-stroke" />
+        <path d={ROUTE} className={styles.trail} pathLength={1} vectorEffect="non-scaling-stroke" />
       </svg>
 
       <div className={`container ${styles.inner}`} data-reveal>

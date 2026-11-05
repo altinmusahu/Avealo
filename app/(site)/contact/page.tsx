@@ -2,17 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { Chat, HelpCircle, Mail } from "@/components/ui/icons";
-import { getCurrentSession } from "@/server/modules/auth/auth.guard";
+import { getOptionalSession } from "@/server/modules/auth/auth.guard";
 import styles from "@/styles/contact/contact.module.css";
 import page from "@/styles/layout/inner-page.module.css";
 
 export const metadata: Metadata = {
   title: "Contact · Avealo",
   description: "Questions before you buy, trouble installing, or a refund request — talk to the Avealo team.",
+  alternates: { canonical: "/contact" },
 };
 
 export default async function ContactPage() {
-  const session = await getCurrentSession();
+  const session = await getOptionalSession();
 
   return (
     <div className={`container ${page.page} ${styles.layout}`}>
@@ -25,7 +26,7 @@ export default async function ContactPage() {
         </h1>
         <p className={styles.lede}>
           Questions before you buy, trouble installing, or a refund request. Our team replies within
-          [RESPONSE TIME].
+          2-3 hours.
         </p>
 
         <ul className={styles.channels}>
@@ -35,7 +36,7 @@ export default async function ContactPage() {
             </span>
             <span>
               <strong>Email</strong>
-              <span>[SUPPORT EMAIL]</span>
+              <span>info@avealo.com</span>
             </span>
           </li>
           <li className={styles.channel}>
@@ -61,7 +62,7 @@ export default async function ContactPage() {
         </ul>
 
         <p className={styles.address}>
-          Avealo · [COMPANY LEGAL NAME]
+          Avealo · Avealo eSIM
           <br />
           [REGISTERED ADDRESS]
         </p>

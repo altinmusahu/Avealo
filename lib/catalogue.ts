@@ -66,7 +66,7 @@ const country = (
   region: RegionId,
   rank: number,
   extra: Partial<CatalogueEntry> = {},
-): CatalogueEntry => ({ slug, name, code, region, kind: "country", rank, priceFrom: "[PRICE]", ...extra });
+): CatalogueEntry => ({ slug, name, code, region, kind: "country", rank, priceFrom: "12.99", ...extra });
 
 const multi = (
   slug: string,
@@ -75,7 +75,7 @@ const multi = (
   region: RegionId,
   kind: "super" | "global",
   rank: number,
-): CatalogueEntry => ({ slug, name, code, region, kind, rank, priceFrom: "[PRICE]", countryCount: "[N]" });
+): CatalogueEntry => ({ slug, name, code, region, kind, rank, priceFrom: "12.99", countryCount: "[N]" });
 
 export const CATALOGUE: CatalogueEntry[] = [
   country("switzerland", "Switzerland", "CH", "europe", 1, {
@@ -175,7 +175,7 @@ export function planOptions(entry: CatalogueEntry): PlanOption[] {
     id: `${entry.slug}-${dataGb}gb`,
     dataGb,
     validityDays,
-    price: "[PRICE]",
+    price: "12.99",
     mostPicked: dataGb === 5,
   }));
 }

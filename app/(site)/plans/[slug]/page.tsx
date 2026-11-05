@@ -28,6 +28,7 @@ export async function generateMetadata({ params }: PageProps<"/plans/[slug]">): 
   return {
     title: `${entry.name} eSIM · Avealo`,
     description: introFor(entry),
+    alternates: { canonical: `/plans/${entry.slug}` },
   };
 }
 

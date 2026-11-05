@@ -1,6 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import { Prisma } from "@/lib/generated/prisma/client";
 import { UserRole } from "@/lib/generated/prisma/enums";
 import { authService } from "@/server/container";
 import { ForbiddenError, UnauthorizedError } from "@/server/core/errors";
@@ -12,6 +13,25 @@ export const getCurrentSession = cache(async (): Promise<AuthSession | null> => 
   const token = await readSessionToken();
   return token ? authService.getSession(token) : null;
 });
+
+/**
+ * Like getCurrentSession, but a database outage reads as "signed out" instead
+ * of an error. For pages that only personalise with the session (header,
+ * contact form) and must keep working when the database is down.
+ */
+export async function getOptionalSession(): Promise<AuthSession | null> {
+  try {
+    return await getCurrentSession();
+  } catch (err) {
+    // Only database failures degrade. Anything else — including the error Next
+    // throws to mark a route dynamic when it reads cookies — must propagate.
+    if (!(err instanceof Prisma.PrismaClientKnownRequestError || err instanceof Prisma.PrismaClientInitializationError)) {
+      throw err;
+    }
+    console.warn("Session lookup failed; continuing as signed out:", err.message.split("\n").at(-1));
+    return null;
+  }
+}
 
 export async function requireSession(): Promise<AuthSession> {
   const session = await getCurrentSession();

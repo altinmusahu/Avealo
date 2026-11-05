@@ -79,14 +79,14 @@ export type Destination = {
 };
 
 export const destinations: Destination[] = [
-  { slug: "switzerland", code: "ZRH", name: "Switzerland", kind: "Country plan", price: "[PRICE]", tone: "blue" },
-  { slug: "japan", code: "HND", name: "Japan", kind: "Country plan", price: "[PRICE]", tone: "navy" },
-  { slug: "united-states", code: "JFK", name: "United States", kind: "Country plan", price: "[PRICE]", tone: "blue" },
-  { slug: "turkiye", code: "IST", name: "Türkiye", kind: "Country plan", price: "[PRICE]", tone: "slate" },
-  { slug: "kosovo", code: "PRN", name: "Kosovo", kind: "Country plan", price: "[PRICE]", tone: "sky" },
-  { slug: "portugal", code: "LIS", name: "Portugal", kind: "Country plan", price: "[PRICE]", tone: "navy" },
-  { slug: "europe-plus", code: "EU", name: "Europe", kind: "Regional · [N] countries", price: "[PRICE]", tone: "blue" },
-  { slug: "global", code: "GL", name: "Global", kind: "Worldwide · [N] countries", price: "[PRICE]", tone: "slate" },
+  { slug: "switzerland", code: "ZRH", name: "Switzerland", kind: "Country plan", price: "12.99", tone: "blue" },
+  { slug: "japan", code: "HND", name: "Japan", kind: "Country plan", price: "12.99", tone: "navy" },
+  { slug: "united-states", code: "JFK", name: "United States", kind: "Country plan", price: "12.99", tone: "blue" },
+  { slug: "turkiye", code: "IST", name: "Türkiye", kind: "Country plan", price: "12.99", tone: "slate" },
+  { slug: "kosovo", code: "PRN", name: "Kosovo", kind: "Country plan", price: "12.99", tone: "sky" },
+  { slug: "portugal", code: "LIS", name: "Portugal", kind: "Country plan", price: "12.99", tone: "navy" },
+  { slug: "europe-plus", code: "EU", name: "Europe", kind: "Regional · [N] countries", price: "12.99", tone: "blue" },
+  { slug: "global", code: "GL", name: "Global", kind: "Worldwide · [N] countries", price: "12.99", tone: "slate" },
 ];
 
 export type Plan = {
@@ -103,25 +103,25 @@ export const plans: Plan[] = [
   {
     id: "weekend",
     name: "Weekend",
-    data: "[X] GB",
+    data: "5 GB",
     description: "For a city break. Valid [N] days.",
-    price: "[PRICE]",
+    price: "12.99",
   },
   {
     id: "explorer",
     name: "Explorer",
     tag: "Most picked",
-    data: "[X] GB",
+    data: "5 GB",
     description: "For a proper trip. Valid [N] days.",
-    price: "[PRICE]",
+    price: "12.99",
     featured: true,
   },
   {
     id: "nomad",
     name: "Nomad",
-    data: "[X] GB",
+    data: "5 GB",
     description: "For long hauls across a region. Valid [N] days.",
-    price: "[PRICE]",
+    price: "12.99",
   },
 ];
 

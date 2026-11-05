@@ -73,3 +73,5 @@ Pages: `/login` (plus `/login?staff=1` for admins), `/sign-up`, `/verify-email` 
 Emails go through the `Mailer` in `server/container.ts`. In development it's `ConsoleMailer`, which prints them (including verification codes) to the `npm run dev` terminal. Replace it with a real provider before launch.
 
 The contact form posts to `/api/contact` (`server/modules/support/`). It emails the support inbox set in `SUPPORT_EMAIL` (defaults to `support@avealo.example`) with the customer as Reply-To, and allows 5 messages per IP every 10 minutes. The limiter lives in memory, so move it to a shared store once the app runs on more than one instance.
+
+`/robots.txt` and `/sitemap.xml` come from `app/robots.ts` and `app/sitemap.ts`. Both are generated at build time and use `SITE_URL` (e.g. `https://avealo.com`; defaults to `http://localhost:3000`), so set it in the build environment. The sitemap lists only public pages: home, plans, every plan page, devices, help and contact.

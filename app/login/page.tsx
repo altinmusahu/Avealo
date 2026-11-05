@@ -4,15 +4,15 @@ import { AuthSplit } from "@/components/auth/AuthSplit";
 import { LoginArt } from "@/components/auth/AuthArt";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { safeNextPath } from "@/lib/api";
-import { getCurrentSession } from "@/server/modules/auth/auth.guard";
+import { getOptionalSession } from "@/server/modules/auth/auth.guard";
 
-export const metadata: Metadata = { title: "Log in · Avealo" };
+export const metadata: Metadata = { title: "Log in · Avealo", alternates: { canonical: "/login" } };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { next, staff } = await searchParams;
   const nextPath = typeof next === "string" ? next : undefined;
 
-  const session = await getCurrentSession();
+  const session = await getOptionalSession();
   if (session) redirect(session.user.emailVerified ? safeNextPath(nextPath) : "/verify-email");
 
   return (

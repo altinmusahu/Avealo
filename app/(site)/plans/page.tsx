@@ -8,6 +8,8 @@ import styles from "@/styles/layout/inner-page.module.css";
 export const metadata: Metadata = {
   title: "All plans · Avealo",
   description: "Travel eSIM plans for every destination, from one country to the whole world.",
+  // Searches (?q=…) are the same page, so they all point at /plans.
+  alternates: { canonical: "/plans" },
 };
 
 export default async function PlansPage({ searchParams }: PageProps<"/plans">) {

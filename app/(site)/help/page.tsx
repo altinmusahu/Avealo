@@ -7,6 +7,7 @@ import page from "@/styles/layout/inner-page.module.css";
 export const metadata: Metadata = {
   title: "Help centre · Avealo",
   description: "Answers about installing, using and topping up your Avealo eSIM.",
+  alternates: { canonical: "/help" },
 };
 
 export default function HelpPage() {
@@ -24,7 +25,7 @@ export default function HelpPage() {
       <div className={styles.support}>
         <section className={`${styles.supportCard} ${styles.supportBlue}`} aria-labelledby="stuck-title">
           <h2 id="stuck-title">Still stuck?</h2>
-          <p>Send us your order number and we’ll sort it out. Replies within [RESPONSE TIME].</p>
+          <p>Send us your order number and we’ll sort it out. Replies within 2-3 hours.</p>
           <Link href="/contact" className="btn btn--sm">
             Contact support
           </Link>

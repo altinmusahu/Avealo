@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Montserrat } from "next/font/google";
+import { SITE_URL } from "@/lib/site";
 import "@/styles/globals.css";
 
 /** Headlines and card titles. */
@@ -25,6 +26,8 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  // Resolves relative share-preview URLs (Open Graph) against the real domain.
+  metadataBase: new URL(SITE_URL),
   title: "Avealo — Fly anywhere. Land connected.",
   description:
     "Avealo puts local mobile data on your phone before the wheels touch the runway. No plastic SIMs, no shop queues, no roaming surprises.",
