@@ -3,6 +3,7 @@ import { CodeTile } from "@/components/ui/CodeTile";
 import { Clock, Handset, Plus, Wifi } from "@/components/ui/icons";
 import { toneFor, type CatalogueEntry } from "@/lib/catalogue";
 import styles from "@/styles/plans/plan-detail.module.css";
+import { esimPath } from "@/lib/routes";
 
 /** Where validity starts: the country itself, or "your destination" for multi-country plans. */
 const placeOf = (entry: CatalogueEntry) => (entry.kind === "country" ? entry.name : "your destination");
@@ -88,7 +89,7 @@ export function RelatedPlans({ entries }: { entries: CatalogueEntry[] }) {
       <ul className={styles.related}>
         {entries.map((entry) => (
           <li key={entry.slug}>
-            <Link href={`/plans/${entry.slug}`} className={styles.relatedCard}>
+            <Link href={esimPath(entry.slug)} className={styles.relatedCard}>
               <CodeTile code={entry.code} tone={toneFor(entry)} size="sm" />
               <span className={styles.relatedText}>
                 <strong>

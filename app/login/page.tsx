@@ -5,9 +5,10 @@ import { LoginArt } from "@/components/auth/AuthArt";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { safeNextPath } from "@/lib/api";
 import { getOptionalSession } from "@/server/modules/auth/auth.guard";
+import { ROUTES } from "@/lib/routes";
 
 export const metadata: Metadata = { 
-  title: "Log in · Avealo", 
+  title: "Log in", 
   alternates: { 
     canonical: "/login"
    },
@@ -23,7 +24,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
   const session = await getOptionalSession();
   if (session?.user.emailVerified) redirect(safeNextPath(nextPath));
-  if (session) redirect(`/verify-email?next=${encodeURIComponent(safeNextPath(nextPath, "/plans"))}`);
+  if (session) redirect(`/verify-email?next=${encodeURIComponent(safeNextPath(nextPath, ROUTES.destinations))}`);
 
   return (
     <AuthSplit tone="brand" panel={<LoginArt />}>

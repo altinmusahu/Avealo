@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PlanPicker } from "@/components/plans/PlanPicker";
 import { CoverageAndSteps, IncludedSection, RelatedPlans } from "@/components/plans/PlanSections";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { Accordion } from "@/components/ui/Accordion";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { Check, Wifi } from "@/components/ui/icons";
@@ -15,25 +16,27 @@ import {
   relatedEntries,
   type CatalogueEntry,
 } from "@/lib/catalogue";
+import { ROUTES, esimPath } from "@/lib/routes";
+import { faqSchema } from "@/lib/schema";
+import { buildMetadata } from "@/lib/seo";
 import page from "@/styles/layout/inner-page.module.css";
 import styles from "@/styles/plans/plan-detail.module.css";
+
+/** Every destination is prerendered at build time; any other slug is a real 404. */
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   return CATALOGUE.map((entry) => ({ slug: entry.slug }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/plans/[slug]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/esim/[slug]">): Promise<Metadata> {
   const entry = findEntry((await params).slug);
   if (!entry) return {};
-  return {
-    title: `${entry.name} eSIM · Avealo`,
+  return buildMetadata({
+    title: entry.kind === "country" ? `${entry.name} eSIM — travel data plans` : `${entry.name} eSIM — multi-country data`,
     description: introFor(entry),
-    alternates: { canonical: `/plans/${entry.slug}` },
-    robots: {
-      index: false,
-      follow: true,
-    },
-  };
+    path: esimPath(entry.slug),
+  });
 }
 
 /** "COUNTRY PLAN · ASIA PACIFIC", "SUPER PLAN · [N] COUNTRIES", "GLOBAL PLAN · WORLDWIDE" */
@@ -43,7 +46,7 @@ function eyebrowFor(entry: CatalogueEntry) {
   return "Global plan · Worldwide";
 }
 
-export default async function PlanPage({ params }: PageProps<"/plans/[slug]">) {
+export default async function DestinationPage({ params }: PageProps<"/esim/[slug]">) {
   const entry = findEntry((await params).slug);
   if (!entry) notFound();
 
@@ -51,10 +54,15 @@ export default async function PlanPage({ params }: PageProps<"/plans/[slug]">) {
 
   return (
     <div className={`container ${page.page}`}>
+      <JsonLd data={faqSchema(faqs)} />
       <div className={styles.top}>
         <div className={styles.hero}>
           <Breadcrumb
-            items={[{ label: "Home", href: "/" }, { label: "Plans", href: "/plans" }, { label: entry.name }]}
+            items={[
+              { label: "Home", href: ROUTES.home },
+              { label: "eSIM destinations", href: ROUTES.destinations },
+              { label: entry.name, href: esimPath(entry.slug) },
+            ]}
           />
           <div className={styles.heroRow}>
             <span className={styles.heroTile} aria-hidden="true">

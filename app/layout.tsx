@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Montserrat } from "next/font/google";
+import { PAGE_SEO, SITE_NAME, TITLE_TEMPLATE } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 import "@/styles/globals.css";
 
@@ -25,17 +26,19 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+/**
+ * Site-wide defaults. Public pages override these through pageMetadata() /
+ * buildMetadata() in lib/seo.ts, which also sets their canonical and robots.
+ */
 export const metadata: Metadata = {
-  // Resolves relative share-preview URLs (Open Graph) against the real domain.
+  // Resolves relative canonical and share-preview URLs against the real domain.
   metadataBase: new URL(SITE_URL),
-  title: "Avealo — Fly anywhere. Land connected.",
-  description:
-    "Avealo puts local mobile data on your phone before the wheels touch the runway. No plastic SIMs, no shop queues, no roaming surprises.",
-  openGraph: {
-    title: "Avealo",
-    description: "Travel eSIMs, installed in seconds.",
-    type: "website",
-  },
+  title: { default: PAGE_SEO.home.title, template: TITLE_TEMPLATE },
+  description: PAGE_SEO.home.description,
+  applicationName: SITE_NAME,
+  openGraph: { type: "website", siteName: SITE_NAME, locale: "en_GB" },
+  // Pages that don't set robots themselves (auth, account) stay out of search.
+  robots: { index: false, follow: true },
 };
 
 export const viewport: Viewport = {

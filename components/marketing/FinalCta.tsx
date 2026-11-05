@@ -1,5 +1,6 @@
 import Link from "next/link";
 import styles from "@/styles/marketing/final-cta.module.css";
+import { ROUTES } from "@/lib/routes";
 
 const ROUTE = "M-20,250 C200,60 380,270 600,150 S900,30 1230,60";
 
@@ -26,7 +27,7 @@ export function FinalCta() {
           <span className="accent">already connected.</span>
         </h2>
         <p className={styles.lede}>Install tonight. Land tomorrow. Be online before the seatbelt sign goes off.</p>
-        <Link href="/plans" className={`btn btn--primary ${styles.cta}`}>
+        <Link href={ROUTES.destinations} className={`btn btn--primary ${styles.cta}`}>
           Get your eSIM
         </Link>
       </div>

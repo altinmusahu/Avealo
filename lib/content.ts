@@ -2,22 +2,23 @@
  * Landing page copy and data. Values in [BRACKETS] are placeholders carried
  * over from the design — replace them with real plan data before launch.
  */
+import { ROUTES } from "./routes";
 
 /** Colour of a destination code tile. */
 export type TileTone = "blue" | "sky" | "navy" | "slate";
 
 export const navLinks = [
-  { href: "/plans", label: "eSIMs" },
-  { href: "/devices", label: "Devices" },
-  { href: "/help", label: "Help" },
-  { href: "/contact", label: "Contact" },
+  { href: ROUTES.destinations, label: "Destinations" },
+  { href: ROUTES.devices, label: "Devices" },
+  { href: ROUTES.faq, label: "FAQ" },
+  { href: ROUTES.contact, label: "Contact" },
 ];
 
 export const heroChips: { code: string; name: string; slug: string; tone: TileTone }[] = [
   { code: "ZRH", slug: "switzerland", name: "Switzerland", tone: "blue" },
   { code: "HND", slug: "japan", name: "Japan", tone: "navy" },
-  { code: "JFK", slug: "united-states", name: "United States", tone: "sky" },
-  { code: "IST", slug: "turkiye", name: "Türkiye", tone: "blue" },
+  { code: "JFK", slug: "usa", name: "United States", tone: "sky" },
+  { code: "IST", slug: "turkey", name: "Türkiye", tone: "blue" },
   { code: "EU", slug: "europe-plus", name: "Europe", tone: "slate" },
 ];
 
@@ -81,8 +82,8 @@ export type Destination = {
 export const destinations: Destination[] = [
   { slug: "switzerland", code: "ZRH", name: "Switzerland", kind: "Country plan", price: "12.99", tone: "blue" },
   { slug: "japan", code: "HND", name: "Japan", kind: "Country plan", price: "12.99", tone: "navy" },
-  { slug: "united-states", code: "JFK", name: "United States", kind: "Country plan", price: "12.99", tone: "blue" },
-  { slug: "turkiye", code: "IST", name: "Türkiye", kind: "Country plan", price: "12.99", tone: "slate" },
+  { slug: "usa", code: "JFK", name: "United States", kind: "Country plan", price: "12.99", tone: "blue" },
+  { slug: "turkey", code: "IST", name: "Türkiye", kind: "Country plan", price: "12.99", tone: "slate" },
   { slug: "kosovo", code: "PRN", name: "Kosovo", kind: "Country plan", price: "12.99", tone: "sky" },
   { slug: "portugal", code: "LIS", name: "Portugal", kind: "Country plan", price: "12.99", tone: "navy" },
   { slug: "europe-plus", code: "EU", name: "Europe", kind: "Regional · [N] countries", price: "12.99", tone: "blue" },
@@ -129,24 +130,23 @@ export const footerColumns = [
   {
     title: "Product",
     links: [
-      { href: "/plans", label: "All plans" },
-      { href: "/plans#destinations", label: "Destinations" },
-      { href: "/devices", label: "Compatible devices" },
+      { href: ROUTES.destinations, label: "All eSIM destinations" },
+      { href: ROUTES.devices, label: "Compatible devices" },
     ],
   },
   {
     title: "Support",
     links: [
-      { href: "/help", label: "Help centre" },
-      { href: "/contact", label: "Contact" },
-      { href: "/account", label: "My account" },
+      { href: ROUTES.faq, label: "FAQ" },
+      { href: ROUTES.contact, label: "Contact us" },
+      { href: ROUTES.account, label: "My account" },
     ],
   },
   {
     title: "Legal",
     links: [
-      { href: "/privacy", label: "Privacy policy" },
-      { href: "/terms", label: "Terms & conditions" },
+      { href: ROUTES.terms, label: "Terms & conditions" },
+      { href: ROUTES.privacy, label: "Privacy policy" },
     ],
   },
 ];

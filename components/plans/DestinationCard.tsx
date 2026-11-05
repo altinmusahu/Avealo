@@ -3,6 +3,7 @@ import { CodeTile } from "@/components/ui/CodeTile";
 import { ArrowRight } from "@/components/ui/icons";
 import { kindLabel, regionLabel, sizeChips, toneFor, type CatalogueEntry } from "@/lib/catalogue";
 import styles from "@/styles/plans/destination-card.module.css";
+import { esimPath } from "@/lib/routes";
 
 export function DestinationCard({ entry }: { entry: CatalogueEntry }) {
   return (
@@ -28,7 +29,7 @@ export function DestinationCard({ entry }: { entry: CatalogueEntry }) {
         <span>
           from <strong>{entry.priceFrom}</strong>
         </span>
-        <Link href={`/plans/${entry.slug}`} className={styles.link}>
+        <Link href={esimPath(entry.slug)} className={styles.link}>
           View plans
           <ArrowRight width={13} height={13} />
           <span className="visually-hidden"> for {entry.name}</span>

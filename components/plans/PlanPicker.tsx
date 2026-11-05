@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Smartphone } from "@/components/ui/icons";
 import type { PlanOption } from "@/lib/catalogue";
 import styles from "@/styles/plans/plan-picker.module.css";
+import { ROUTES } from "@/lib/routes";
 
 export function PlanPicker({ name, options }: { name: string; options: PlanOption[] }) {
   const [selectedId, setSelectedId] = useState(
@@ -58,7 +59,7 @@ export function PlanPicker({ name, options }: { name: string; options: PlanOptio
         </Link>
       </div>
 
-      <Link href="/devices" className={styles.compat}>
+      <Link href={ROUTES.devices} className={styles.compat}>
         <Smartphone />
         Is my phone eSIM-compatible?
       </Link>

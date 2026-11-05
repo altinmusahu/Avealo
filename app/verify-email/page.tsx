@@ -7,11 +7,12 @@ import styles from "@/styles/auth/verify-email.module.css";
 import { safeNextPath } from "@/lib/api";
 import { emailVerificationService } from "@/server/container";
 import { getCurrentSession } from "@/server/modules/auth/auth.guard";
+import { ROUTES } from "@/lib/routes";
 
-export const metadata: Metadata = { title: "Verify your email · Avealo" };
+export const metadata: Metadata = { title: "Verify your email" };
 
 export default async function VerifyEmailPage({ searchParams }: PageProps<"/verify-email">) {
-  const next = safeNextPath((await searchParams).next, "/plans");
+  const next = safeNextPath((await searchParams).next, ROUTES.destinations);
   const session = await getCurrentSession();
   if (!session) redirect("/login");
   if (session.user.emailVerified) redirect(next);

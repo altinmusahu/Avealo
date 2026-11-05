@@ -7,6 +7,7 @@ import { ArrowRight } from "@/components/ui/icons";
 import { api } from "@/lib/api";
 import styles from "@/styles/auth/auth-form.module.css";
 import { Field, SocialButtons, firstErrors } from "./fields";
+import { ROUTES } from "@/lib/routes";
 
 const CURRENCIES = [
   { value: "EUR", label: "€ EUR" },
@@ -17,7 +18,7 @@ const CURRENCIES = [
 
 type Notice = { tone: "error" | "info"; text: string };
 
-/** `afterVerify`: where to land once the email is verified, e.g. "/plans/japan". */
+/** `afterVerify`: where to land once the email is verified, e.g. "/esim/japan/". */
 export function SignUpForm({ afterVerify }: { afterVerify: string }) {
   const router = useRouter();
   const [password, setPassword] = useState("");
@@ -134,8 +135,8 @@ export function SignUpForm({ afterVerify }: { afterVerify: string }) {
               aria-invalid={errors.acceptTerms ? true : undefined}
             />
             <span>
-              I agree to the <Link href="/terms">Terms</Link> and{" "}
-              <Link href="/privacy">Privacy Policy</Link>
+              I agree to the <Link href={ROUTES.terms}>Terms</Link> and{" "}
+              <Link href={ROUTES.privacy}>Privacy Policy</Link>
             </span>
           </label>
           {errors.acceptTerms && <p className={styles.fieldError}>{errors.acceptTerms}</p>}

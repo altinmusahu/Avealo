@@ -18,7 +18,8 @@ export async function api<T = unknown>(
 ): Promise<ApiResult<T>> {
   let res: Response;
   try {
-    res = await fetch(`/api${path}`, {
+    // Trailing slash matches `trailingSlash: true`, saving a 308 redirect per call.
+    res = await fetch(`/api${path.replace(/\/?(\?|$)/, "/$1")}`, {
       method: method ?? (body === undefined ? "GET" : "POST"),
       headers: body === undefined ? undefined : { "Content-Type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),

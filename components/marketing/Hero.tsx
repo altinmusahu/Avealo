@@ -4,6 +4,7 @@ import { Search } from "@/components/ui/icons";
 import { heroChips } from "@/lib/content";
 import styles from "@/styles/marketing/hero.module.css";
 import { BrandScene } from "./BrandScene";
+import { ROUTES, esimPath } from "@/lib/routes";
 
 export function Hero() {
   return (
@@ -27,7 +28,7 @@ export function Hero() {
           SIMs, no shop queues, no roaming surprises.
         </p>
 
-        <form action="/plans" className={styles.search} role="search">
+        <form action={ROUTES.destinations} className={styles.search} role="search">
           <Search className={styles.searchIcon} />
           <label htmlFor="hero-search" className="visually-hidden">
             Where are you flying?
@@ -48,7 +49,7 @@ export function Hero() {
         <ul className={styles.chips} aria-label="Popular destinations">
           {heroChips.map((chip) => (
             <li key={chip.code}>
-              <Link href={`/plans/${chip.slug}`} className={styles.chip}>
+              <Link href={esimPath(chip.slug)} className={styles.chip}>
                 <CodeTile code={chip.code} tone={chip.tone} size="xs" shape="circle" />
                 {chip.name}
               </Link>

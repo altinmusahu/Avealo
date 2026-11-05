@@ -18,7 +18,7 @@ Components hold markup only; every stylesheet lives under `styles/`, in a folder
 ```
 app/                 routes only (pages, layouts, API route handlers)
   (site)/            public pages sharing the site header + footer:
-                     /, /plans, /plans/[slug], /help, /contact, /devices
+                     /, /esim/, /esim/[slug]/, /faq/, /contact/, /compatible-devices/
 components/
   ui/                shared primitives: Logo, CodeTile, Badge, Breadcrumb, Accordion,
                      Toast, CopyButton, icons
@@ -36,12 +36,20 @@ styles/
   pages/             page-level styles for app routes
 public/brand/        Avealo logo mark (small and large PNG)
 lib/content.ts       landing copy, nav and footer links; values in [BRACKETS] are design placeholders
-lib/catalogue.ts     the 26 destinations / super plans behind /plans (swap for the plans tables later)
+lib/catalogue.ts     the 26 destinations / super plans behind /esim/ (swap for the plans tables later)
 lib/help.ts          help-centre articles · lib/devices.ts  eSIM-compatible phone lists
 lib/account/mock.ts  mock data for the account area (swap for services later)
 ```
 
 Fonts: Montserrat (headlines), Inter (body) and JetBrains Mono (eyebrows, codes), loaded via `next/font`. Headlines put their second line in `<span className="accent">`, which renders the brand gradient.
+
+## SEO
+
+- **URLs** live in `lib/routes.ts` (`ROUTES`, `esimPath(slug)`). Every path ends in `/` (`trailingSlash: true`); old URLs (`/plans`, `/devices`, `/help`…) 301/308-redirect in `next.config.ts`.
+- **Titles and descriptions** for fixed pages are edited in `PAGE_SEO` in `lib/seo.ts`; pages call `pageMetadata("faq")` (or `buildMetadata({...})` for destination pages), which sets the canonical, robots, Open Graph and Twitter tags.
+- **Indexing is off until launch.** Every page renders `noindex, follow` unless `SITE_INDEXABLE=true` is set in the environment. Set it in production when the site is ready to rank.
+- **Structured data**: builders in `lib/schema.ts`, rendered with `<JsonLd>`. `<Breadcrumb>` emits its own `BreadcrumbList`.
+- **Sitemap / robots**: `app/sitemap.ts` (add a page's key to `PAGES` when it's built; destinations are added automatically) and `app/robots.ts`.
 
 ## Database
 

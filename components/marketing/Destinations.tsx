@@ -3,6 +3,7 @@ import { CodeTile } from "@/components/ui/CodeTile";
 import { ArrowUpRight } from "@/components/ui/icons";
 import { destinations } from "@/lib/content";
 import styles from "@/styles/marketing/destinations.module.css";
+import { ROUTES, esimPath } from "@/lib/routes";
 
 export function Destinations() {
   return (
@@ -15,7 +16,7 @@ export function Destinations() {
               Where to <span className="accent">next?</span>
             </h2>
           </div>
-          <Link href="/plans" className="btn btn--sm">
+          <Link href={ROUTES.destinations} className="btn btn--sm">
             See all destinations
           </Link>
         </header>
@@ -27,7 +28,7 @@ export function Destinations() {
               data-reveal
               style={{ "--reveal-delay": `${(index % 4) * 70}ms` } as React.CSSProperties}
             >
-              <Link href={`/plans/${destination.slug}`} className={styles.card}>
+              <Link href={esimPath(destination.slug)} className={styles.card}>
                 <span className={styles.cardTop}>
                   <CodeTile code={destination.code} tone={destination.tone} size="sm" />
                   <ArrowUpRight className={styles.arrow} />

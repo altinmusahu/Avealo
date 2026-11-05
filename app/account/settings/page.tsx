@@ -13,7 +13,7 @@ import { getAccountSettings } from "@/lib/account/mock";
 import { initials } from "@/lib/format";
 import { requireAccountUser } from "@/server/modules/auth/auth.guard";
 
-export const metadata: Metadata = { title: "Account settings · Avealo" };
+export const metadata: Metadata = { title: "Account settings" };
 
 export default async function SettingsPage() {
   const user = await requireAccountUser("/account/settings");

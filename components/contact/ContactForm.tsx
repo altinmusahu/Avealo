@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Check, Send } from "@/components/ui/icons";
 import { api } from "@/lib/api";
 import styles from "@/styles/contact/contact.module.css";
+import { ROUTES } from "@/lib/routes";
 
 /* Mirrors SUPPORT_TOPIC_LABELS on the server; the API validates the value. */
 const TOPICS = [
@@ -148,7 +149,7 @@ export function ContactForm({ name, email }: { name?: string; email?: string }) 
 
       <p className={styles.legal}>
         By sending, you agree we use your details to answer your request, as described in our{" "}
-        <Link href="/privacy">Privacy policy</Link>.
+        <Link href={ROUTES.privacy}>Privacy policy</Link>.
       </p>
     </form>
   );

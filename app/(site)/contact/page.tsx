@@ -1,27 +1,32 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactForm } from "@/components/contact/ContactForm";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { Chat, HelpCircle, Mail } from "@/components/ui/icons";
+import { ROUTES } from "@/lib/routes";
+import { webPageSchema } from "@/lib/schema";
+import { PAGE_SEO, pageMetadata } from "@/lib/seo";
 import { getOptionalSession } from "@/server/modules/auth/auth.guard";
 import styles from "@/styles/contact/contact.module.css";
 import page from "@/styles/layout/inner-page.module.css";
 
-export const metadata: Metadata = {
-  title: "Contact · Avealo",
-  description: "Questions before you buy, trouble installing, or a refund request — talk to the Avealo team.",
-  alternates: { canonical: "/contact" },
-  robots: {
-    index: false,
-    follow: true,
-  },
-};
+export const metadata = pageMetadata("contact");
 
 export default async function ContactPage() {
   const session = await getOptionalSession();
 
   return (
     <div className={`container ${page.page} ${styles.layout}`}>
+      <JsonLd
+        data={webPageSchema({ type: "ContactPage", name: "Contact Avealo", description: PAGE_SEO.contact.description, path: ROUTES.contact })}
+      />
       <div className={styles.intro}>
+        <Breadcrumb
+          items={[
+            { label: "Home", href: ROUTES.home },
+            { label: "Contact", href: ROUTES.contact },
+          ]}
+        />
         <p className="eyebrow">Contact</p>
         <h1 className={`display ${styles.title}`}>
           We’re here,
@@ -53,12 +58,12 @@ export default async function ContactPage() {
             </span>
           </li>
           <li>
-            <Link href="/help" className={styles.channel}>
+            <Link href={ROUTES.faq} className={styles.channel}>
               <span className={styles.channelIcon} data-tone="soft" aria-hidden="true">
                 <HelpCircle />
               </span>
               <span>
-                <strong>Help centre</strong>
+                <strong>FAQ</strong>
                 <span>Instant answers to common questions</span>
               </span>
             </Link>

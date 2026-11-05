@@ -7,7 +7,7 @@ import { describePlan, formatDate } from "@/lib/format";
 import { requireAccountUser } from "@/server/modules/auth/auth.guard";
 import styles from "@/styles/pages/esims.module.css";
 
-export const metadata: Metadata = { title: "My eSIMs · Avealo" };
+export const metadata: Metadata = { title: "My eSIMs" };
 
 const CURRENT = new Set(["ACTIVE", "READY", "PROVISIONING"]);
 

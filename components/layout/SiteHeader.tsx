@@ -6,13 +6,17 @@ import { useEffect, useState } from "react";
 import { Logo } from "@/components/ui/Logo";
 import { navLinks } from "@/lib/content";
 import styles from "@/styles/layout/site-header.module.css";
+import { ROUTES, stripSlash } from "@/lib/routes";
 
 /** Present when someone is signed in: swaps "Log in" for their account. */
 export type HeaderAccount = { initials: string };
 
 export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
   const pathname = usePathname();
-  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const isActive = (href: string) => {
+    const [path, base] = [stripSlash(pathname), stripSlash(href)];
+    return path === base || path.startsWith(`${base}/`);
+  };
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -54,18 +58,18 @@ export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
 
         <div className={styles.actions}>
           {account ? (
-            <Link href="/account" className={styles.account}>
+            <Link href={ROUTES.account} className={styles.account}>
               My account
               <span className={styles.avatar} aria-hidden="true">
                 {account.initials}
               </span>
             </Link>
           ) : (
-            <Link href="/login" className={styles.login}>
+            <Link href={ROUTES.login} className={styles.login}>
               Log in
             </Link>
           )}
-          <Link href="/plans" className="btn btn--primary btn--sm">
+          <Link href={ROUTES.destinations} className="btn btn--primary btn--sm">
             Get your eSIM
           </Link>
         </div>
@@ -93,19 +97,19 @@ export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
             </li>
           ))}
         </ul>
-        <Link href="/plans" className="btn btn--primary" onClick={close}>
+        <Link href={ROUTES.destinations} className="btn btn--primary" onClick={close}>
           Get your eSIM
         </Link>
         {account ? (
-          <Link href="/account" className="btn" onClick={close}>
+          <Link href={ROUTES.account} className="btn" onClick={close}>
             My account
           </Link>
         ) : (
           <div className={styles.sheetAuth}>
-            <Link href="/login" className="btn">
+            <Link href={ROUTES.login} className="btn">
               Log in
             </Link>
-            <Link href="/sign-up" className="btn">
+            <Link href={ROUTES.signUp} className="btn">
               Sign up
             </Link>
           </div>

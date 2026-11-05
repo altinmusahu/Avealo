@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/account/esims/[id
   const { id } = await params;
   const user = await requireAccountUser(`/account/esims/${id}`);
   const esim = await getEsim(user.id, id);
-  return { title: `${esim?.countryName ?? "eSIM"} eSIM · Avealo` };
+  return { title: `${esim?.countryName ?? "eSIM"} eSIM` };
 }
 
 export default async function EsimPage({ params }: PageProps<"/account/esims/[id]">) {

@@ -7,7 +7,7 @@ import { formatToday } from "@/lib/format";
 import { requireAccountUser } from "@/server/modules/auth/auth.guard";
 import styles from "@/styles/pages/account-overview.module.css";
 
-export const metadata: Metadata = { title: "Overview · Avealo" };
+export const metadata: Metadata = { title: "Overview" };
 
 export default async function AccountPage() {
   const user = await requireAccountUser();

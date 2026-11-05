@@ -8,6 +8,7 @@ import { api, safeNextPath } from "@/lib/api";
 import type { PublicUser } from "@/server/modules/users/user.types";
 import styles from "@/styles/auth/auth-form.module.css";
 import { Field, SocialButtons, firstErrors } from "./fields";
+import { ROUTES } from "@/lib/routes";
 
 type Notice = { tone: "error" | "info"; text: string };
 
@@ -52,7 +53,7 @@ export function LoginForm({ next, staff }: { next?: string; staff: boolean }) {
     router.replace(
       user.emailVerified
         ? safeNextPath(next)
-        : `/verify-email?next=${encodeURIComponent(safeNextPath(next, "/plans"))}`,
+        : `/verify-email?next=${encodeURIComponent(safeNextPath(next, ROUTES.destinations))}`,
     );
     router.refresh();
   }
@@ -142,8 +143,8 @@ export function LoginForm({ next, staff }: { next?: string; staff: boolean }) {
         </button>
 
         <p className={styles.legal}>
-          By continuing you agree to our <Link href="/terms">Terms</Link> and{" "}
-          <Link href="/privacy">Privacy Policy</Link>.
+          By continuing you agree to our <Link href={ROUTES.terms}>Terms</Link> and{" "}
+          <Link href={ROUTES.privacy}>Privacy Policy</Link>.
         </p>
 
         {!staff && (

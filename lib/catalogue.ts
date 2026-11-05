@@ -1,9 +1,10 @@
 /**
- * Plan catalogue for the public site (/plans and /plans/[slug]). Static for
+ * Plan catalogue for the public site (/esim/ and /esim/{slug}/). Static for
  * now; shaped so it can later come from the plans / countries tables.
  * Values in [BRACKETS] are placeholders from the design.
  */
 import type { TileTone } from "./content";
+import { ROUTES, esimPath } from "./routes";
 
 export type RegionId = "europe" | "balkans" | "asia-pacific" | "americas" | "middle-east" | "worldwide";
 export type PlanKind = "country" | "super" | "global";
@@ -107,9 +108,9 @@ export const CATALOGUE: CatalogueEntry[] = [
   country("portugal", "Portugal", "PT", "europe", 10, { heroCode: "LIS" }),
   country("austria", "Austria", "AT", "europe", 13, { heroCode: "VIE" }),
   country("united-kingdom", "United Kingdom", "GB", "europe", 11, { heroCode: "LHR" }),
-  country("turkiye", "Türkiye", "TR", "middle-east", 4, { heroCode: "IST" }),
+  country("turkey", "Türkiye", "TR", "middle-east", 4, { heroCode: "IST" }),
   country("united-arab-emirates", "United Arab Emirates", "AE", "middle-east", 16, { heroCode: "DXB" }),
-  country("united-states", "United States", "US", "americas", 3, {
+  country("usa", "United States", "US", "americas", 3, {
     heroCode: "JFK",
     pins: [
       { name: "San Francisco", x: 10, y: 44 },
@@ -147,7 +148,21 @@ export const CATALOGUE: CatalogueEntry[] = [
   multi("global", "Global", "GL", "worldwide", "global", 24),
 ];
 
-/** Featured super plans for the banner row on /plans. */
+// Every destination shares /esim/{slug}/, so a duplicate slug would make two pages collide.
+if (new Set(CATALOGUE.map((entry) => entry.slug)).size !== CATALOGUE.length) {
+  throw new Error("lib/catalogue.ts: destination slugs must be unique");
+}
+
+/**
+ * Old slugs that changed, mapped to the current ones. next.config.ts
+ * 301-redirects /esim/{old}/ (and the legacy /plans/{old}) to the new page.
+ */
+export const RENAMED_SLUGS: Record<string, string> = {
+  "united-states": "usa",
+  turkiye: "turkey",
+};
+
+/** Featured super plans for the banner row on /esim/. */
 export const SUPER_PLANS: { slug: string; label: string; theme: "sky" | "blue" | "indigo" | "navy" }[] = [
   { slug: "europe-plus", label: "Most picked", theme: "sky" },
   { slug: "balkans", label: "Regional", theme: "blue" },
@@ -168,12 +183,12 @@ export function findEntry(slug: string) {
 
 /**
  * The plan page for a `?plan=` value from "Buy now" / "Choose" links: a plan
- * option id ("japan-5gb") or a bare slug. Unknown values fall back to /plans.
+ * option id ("japan-5gb") or a bare slug. Unknown values fall back to /esim/.
  */
 export function planPathFor(plan: unknown) {
-  if (typeof plan !== "string") return "/plans";
+  if (typeof plan !== "string") return ROUTES.destinations;
   const entry = findEntry(plan.replace(/-\d+gb$/, ""));
-  return entry ? `/plans/${entry.slug}` : "/plans";
+  return entry ? esimPath(entry.slug) : ROUTES.destinations;
 }
 
 export function planOptions(entry: CatalogueEntry): PlanOption[] {

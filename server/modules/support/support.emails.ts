@@ -67,7 +67,7 @@ export function customerConfirmationEmail(
       ...(includeMessage ? ["", "Your message:", input.message] : []),
       "",
       "You can reply to this email to add anything else.",
-      ...(includeMessage ? [] : [`Meanwhile, many questions are answered in our help centre: ${SITE_URL}/help`]),
+      ...(includeMessage ? [] : [`Meanwhile, many questions are answered in our FAQ: ${SITE_URL}/faq/`]),
       "",
       "— The Avealo team",
     ].join("\n"),
@@ -76,7 +76,7 @@ export function customerConfirmationEmail(
       intro: `We’ve got your message about “${topic}”${order}. Our team will reply to this address as soon as possible.`,
       bodyHtml: includeMessage
         ? `<p style="margin:0 0 10px;font-size:13px;color:#5a6478">Your message</p>${quoteBox(escapeMultiline(input.message))}`
-        : `<p style="margin:0;font-size:14px;line-height:1.6;color:#0b1324">Meanwhile, many questions are answered in our <a href="${SITE_URL}/help" style="color:#1a6dff">help centre</a>.</p>`,
+        : `<p style="margin:0;font-size:14px;line-height:1.6;color:#0b1324">Meanwhile, many questions are answered in our <a href="${SITE_URL}/faq/" style="color:#1a6dff">FAQ</a>.</p>`,
       footnote: "You can reply to this email to add anything else. If you didn’t contact Avealo, you can ignore it.",
     }),
   };

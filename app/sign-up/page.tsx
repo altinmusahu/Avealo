@@ -5,9 +5,10 @@ import { SignUpArt } from "@/components/auth/AuthArt";
 import { SignUpForm } from "@/components/auth/SignUpForm";
 import { planPathFor } from "@/lib/catalogue";
 import { getOptionalSession } from "@/server/modules/auth/auth.guard";
+import { ROUTES } from "@/lib/routes";
 
 export const metadata: Metadata = {
-  title: "Create your account · Avealo",
+  title: "Create your account",
   alternates: { canonical: "/sign-up" },
   robots: {
     index: false,
@@ -20,7 +21,7 @@ export default async function SignUpPage({ searchParams }: PageProps<"/sign-up">
   const afterVerify = planPathFor((await searchParams).plan);
 
   const session = await getOptionalSession();
-  if (session?.user.emailVerified) redirect(afterVerify === "/plans" ? "/account" : afterVerify);
+  if (session?.user.emailVerified) redirect(afterVerify === ROUTES.destinations ? "/account" : afterVerify);
   if (session) redirect(`/verify-email?next=${encodeURIComponent(afterVerify)}`);
 
   return (

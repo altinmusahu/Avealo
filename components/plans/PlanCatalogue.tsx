@@ -15,6 +15,7 @@ import {
 } from "@/lib/catalogue";
 import styles from "@/styles/plans/catalogue.module.css";
 import { DestinationCard } from "./DestinationCard";
+import { esimPath } from "@/lib/routes";
 
 type KindFilter = "all" | PlanKind;
 type SortKey = "popular" | "name";
@@ -132,7 +133,7 @@ export function PlanCatalogue({ initialQuery = "" }: { initialQuery?: string }) 
               const entry = findEntry(slug)!;
               return (
                 <li key={slug}>
-                  <Link href={`/plans/${slug}`} className={styles.superCard} data-theme={theme}>
+                  <Link href={esimPath(slug)} className={styles.superCard} data-theme={theme}>
                     <span className={styles.superLabel}>{label}</span>
                     <strong className={styles.superName}>{entry.name}</strong>
                     <span className={styles.superMeta}>
