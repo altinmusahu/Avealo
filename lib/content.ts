@@ -10,6 +10,7 @@ export const navLinks = [
   { href: "/plans", label: "Plans" },
   { href: "/devices", label: "Devices" },
   { href: "/help", label: "Help" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export const heroChips: { code: string; name: string; slug: string; tone: TileTone }[] = [
