@@ -9,7 +9,6 @@ import { itemListSchema, webPageSchema } from "@/lib/schema";
 import { PAGE_SEO, pageMetadata } from "@/lib/seo";
 import styles from "@/styles/layout/inner-page.module.css";
 
-// Searches (?q=…) are the same page, so the canonical is always /esim/.
 export const metadata = pageMetadata("destinations");
 
 export default async function DestinationsPage({ searchParams }: PageProps<"/esim">) {
@@ -25,13 +24,6 @@ export default async function DestinationsPage({ searchParams }: PageProps<"/esi
       />
 
       <header className={styles.hero}>
-        <Breadcrumb
-          align="center"
-          items={[
-            { label: "Home", href: ROUTES.home },
-            { label: "eSIM destinations", href: ROUTES.destinations },
-          ]}
-        />
         <h1 className={`display ${styles.title}`}>
           Travel eSIMs for
           <br />
