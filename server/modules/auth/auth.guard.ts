@@ -57,6 +57,6 @@ export async function requireAdmin() {
 export async function requireAccountUser(path = "/account") {
   const session = await getCurrentSession();
   if (!session) redirect(`/login?next=${encodeURIComponent(path)}`);
-  if (!session.user.emailVerified) redirect("/verify-email");
+  if (!session.user.emailVerified) redirect(`/verify-email?next=${encodeURIComponent(path)}`);
   return session.user;
 }

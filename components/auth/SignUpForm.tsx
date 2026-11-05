@@ -17,7 +17,8 @@ const CURRENCIES = [
 
 type Notice = { tone: "error" | "info"; text: string };
 
-export function SignUpForm() {
+/** `afterVerify`: where to land once the email is verified, e.g. "/plans/japan". */
+export function SignUpForm({ afterVerify }: { afterVerify: string }) {
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
@@ -51,7 +52,7 @@ export function SignUpForm() {
       return;
     }
 
-    router.replace("/verify-email");
+    router.replace(`/verify-email?next=${encodeURIComponent(afterVerify)}`);
     router.refresh();
   }
 

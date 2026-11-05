@@ -4,15 +4,17 @@ import { Logo } from "@/components/ui/Logo";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { VerifyEmailForm } from "@/components/auth/VerifyEmailForm";
 import styles from "@/styles/auth/verify-email.module.css";
+import { safeNextPath } from "@/lib/api";
 import { emailVerificationService } from "@/server/container";
 import { getCurrentSession } from "@/server/modules/auth/auth.guard";
 
 export const metadata: Metadata = { title: "Verify your email · Avealo" };
 
-export default async function VerifyEmailPage() {
+export default async function VerifyEmailPage({ searchParams }: PageProps<"/verify-email">) {
+  const next = safeNextPath((await searchParams).next, "/plans");
   const session = await getCurrentSession();
   if (!session) redirect("/login");
-  if (session.user.emailVerified) redirect("/account");
+  if (session.user.emailVerified) redirect(next);
 
   const { email, resendAvailableAt } = await emailVerificationService.getStatus(session.user);
 
@@ -35,7 +37,11 @@ export default async function VerifyEmailPage() {
             <br />
             Enter it below to verify your email.
           </p>
-          <VerifyEmailForm email={email} resendAvailableAt={resendAvailableAt?.toISOString() ?? null} />
+          <VerifyEmailForm
+            email={email}
+            resendAvailableAt={resendAvailableAt?.toISOString() ?? null}
+            next={next}
+          />
         </div>
         <p className={styles.footnote}>The code expires in 10 minutes.</p>
       </main>

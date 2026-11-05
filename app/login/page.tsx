@@ -13,7 +13,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const nextPath = typeof next === "string" ? next : undefined;
 
   const session = await getOptionalSession();
-  if (session) redirect(session.user.emailVerified ? safeNextPath(nextPath) : "/verify-email");
+  if (session?.user.emailVerified) redirect(safeNextPath(nextPath));
+  if (session) redirect(`/verify-email?next=${encodeURIComponent(safeNextPath(nextPath, "/plans"))}`);
 
   return (
     <AuthSplit tone="brand" panel={<LoginArt />}>

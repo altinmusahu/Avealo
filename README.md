@@ -70,7 +70,14 @@ Auth uses an opaque session token in an httpOnly, SameSite=Lax cookie (`__Host-`
 
 Pages: `/login` (plus `/login?staff=1` for admins), `/sign-up`, `/verify-email` (6-digit code, 10-minute expiry, 60 s resend cooldown) and the signed-in area under `/account`. Account pages call `requireAccountUser()`, which redirects anonymous users to log in and unverified ones to `/verify-email`.
 
-Emails go through the `Mailer` in `server/container.ts`. In development it's `ConsoleMailer`, which prints them (including verification codes) to the `npm run dev` terminal. Replace it with a real provider before launch.
+Emails go through the `Mailer` in `server/container.ts`:
+
+- `RESEND_API_KEY` set → real email via Resend, sent from `MAIL_FROM` (e.g. `Avealo <hello@avealo.com>`). The domain must be verified in Resend; without `MAIL_FROM` it uses Resend's test sender `onboarding@resend.dev`, which only delivers to your own Resend account address.
+- no key → `ConsoleMailer`, which prints emails (including verification codes) to the `npm run dev` terminal.
+
+If sending fails, the API answers `503 EMAIL_NOT_SENT` and the unsent verification code is discarded, so "resend code" works straight away.
+
+After verifying, people land on the plan they picked (`/sign-up?plan=japan-5gb` → `/plans/japan`), on `/plans` if they didn't pick one, or back where they were heading (`/verify-email?next=…`).
 
 The contact form posts to `/api/contact` (`server/modules/support/`). It emails the support inbox set in `SUPPORT_EMAIL` (defaults to `support@avealo.example`) with the customer as Reply-To, and allows 5 messages per IP every 10 minutes. The limiter lives in memory, so move it to a shared store once the app runs on more than one instance.
 

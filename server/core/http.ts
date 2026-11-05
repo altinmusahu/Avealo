@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { Prisma } from "@/lib/generated/prisma/client";
 import { AppError, ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
+import { MailDeliveryError } from "./mailer";
 import type { Paginated } from "./pagination";
 
 /**
@@ -97,6 +98,10 @@ function toErrorResponse(err: unknown) {
 
 function toAppError(err: unknown): AppError | null {
   if (err instanceof AppError) return err;
+  if (err instanceof MailDeliveryError) {
+    console.error(err.message);
+    return new AppError(503, "EMAIL_NOT_SENT", "We couldn’t send the email right now — please try again in a moment");
+  }
   if (err instanceof Prisma.PrismaClientKnownRequestError) {
     switch (err.code) {
       case "P2002":

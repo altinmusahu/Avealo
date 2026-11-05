@@ -12,11 +12,13 @@ type Props = {
   email: string;
   /** ISO timestamp; null when a code can be requested right away. */
   resendAvailableAt: string | null;
+  /** Already-validated, same-site path to go to once verified. */
+  next: string;
 };
 
 type Notice = { tone: "error" | "info"; text: string };
 
-export function VerifyEmailForm({ email, resendAvailableAt }: Props) {
+export function VerifyEmailForm({ email, resendAvailableAt, next }: Props) {
   const router = useRouter();
   const [digits, setDigits] = useState<string[]>(() => Array(LENGTH).fill(""));
   const [pending, setPending] = useState(false);
@@ -37,7 +39,7 @@ export function VerifyEmailForm({ email, resendAvailableAt }: Props) {
     setNotice(null);
     const result = await api("/auth/verify-email", { body: { code } });
     if (result.ok) {
-      router.replace("/account");
+      router.replace(next);
       router.refresh();
       return;
     }

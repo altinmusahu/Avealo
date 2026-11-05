@@ -1,8 +1,9 @@
 import type { Mailer } from "@/server/core/mailer";
-import { TooManyRequestsError, ValidationError } from "@/server/core/errors";
+import { AppError, TooManyRequestsError, ValidationError } from "@/server/core/errors";
 import type { UserRepository } from "@/server/modules/users/user.repository";
 import type { PublicUser } from "@/server/modules/users/user.types";
 import { digestsEqual, generateVerificationCode, sha256 } from "./auth.crypto";
+import { verificationCodeEmail } from "./auth.emails";
 import type { VerificationStatus } from "./auth.types";
 import type { VerificationRepository } from "./verification.repository";
 
@@ -44,11 +45,18 @@ export class EmailVerificationService {
       { digest: sha256(code), attempts: 0 },
       new Date(Date.now() + CODE_TTL_MS),
     );
-    await this.mailer.send({
-      to: user.email,
-      subject: `${code} is your Avealo verification code`,
-      text: `Your Avealo verification code is ${code}.\n\nIt expires in 10 minutes. If you didn't create an Avealo account, you can ignore this email.`,
-    });
+    try {
+      await this.mailer.send(verificationCodeEmail(user.email, code));
+    } catch (err) {
+      // Drop the unsent code so the resend cooldown doesn't block a retry.
+      await this.verifications.deleteAll(identifierFor(user.id));
+      console.error("Verification email failed:", (err as Error).message);
+      throw new AppError(
+        503,
+        "EMAIL_NOT_SENT",
+        "We couldn’t send the verification email right now — please try again in a moment",
+      );
+    }
 
     return { email: user.email, resendAvailableAt: new Date(Date.now() + RESEND_COOLDOWN_MS) };
   }

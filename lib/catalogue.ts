@@ -166,6 +166,16 @@ export function findEntry(slug: string) {
   return CATALOGUE.find((entry) => entry.slug === slug) ?? null;
 }
 
+/**
+ * The plan page for a `?plan=` value from "Buy now" / "Choose" links: a plan
+ * option id ("japan-5gb") or a bare slug. Unknown values fall back to /plans.
+ */
+export function planPathFor(plan: unknown) {
+  if (typeof plan !== "string") return "/plans";
+  const entry = findEntry(plan.replace(/-\d+gb$/, ""));
+  return entry ? `/plans/${entry.slug}` : "/plans";
+}
+
 export function planOptions(entry: CatalogueEntry): PlanOption[] {
   const sizes: [number, number][] =
     entry.kind === "country"

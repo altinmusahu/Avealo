@@ -49,7 +49,11 @@ export function LoginForm({ next, staff }: { next?: string; staff: boolean }) {
       return;
     }
 
-    router.replace(user.emailVerified ? safeNextPath(next) : "/verify-email");
+    router.replace(
+      user.emailVerified
+        ? safeNextPath(next)
+        : `/verify-email?next=${encodeURIComponent(safeNextPath(next, "/plans"))}`,
+    );
     router.refresh();
   }
 
