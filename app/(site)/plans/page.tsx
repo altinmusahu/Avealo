@@ -10,6 +10,10 @@ export const metadata: Metadata = {
   description: "Travel eSIM plans for every destination, from one country to the whole world.",
   // Searches (?q=…) are the same page, so they all point at /plans.
   alternates: { canonical: "/plans" },
+  robots: {
+    index: false,
+    follow: true,
+  },
 };
 
 export default async function PlansPage({ searchParams }: PageProps<"/plans">) {

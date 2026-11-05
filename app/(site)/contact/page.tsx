@@ -10,6 +10,10 @@ export const metadata: Metadata = {
   title: "Contact · Avealo",
   description: "Questions before you buy, trouble installing, or a refund request — talk to the Avealo team.",
   alternates: { canonical: "/contact" },
+  robots: {
+    index: false,
+    follow: true,
+  },
 };
 
 export default async function ContactPage() {

@@ -9,6 +9,10 @@ import { Plans } from "@/components/marketing/Plans";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function Home() {

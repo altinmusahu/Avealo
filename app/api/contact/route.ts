@@ -7,6 +7,6 @@ import { contactSchema } from "@/server/modules/support/support.schema";
 export const POST = route(async (req) => {
   const input = await parseBody(req, contactSchema);
   const session = await getOptionalSession();
-  await supportService.sendContactMessage(input, getClientMeta(req), session?.user.id);
+  await supportService.sendContactMessage(input, getClientMeta(req), session?.user);
   return created({ received: true });
 });

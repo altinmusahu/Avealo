@@ -7,7 +7,7 @@
 export type TileTone = "blue" | "sky" | "navy" | "slate";
 
 export const navLinks = [
-  { href: "/plans", label: "Plans" },
+  { href: "/esims", label: "eSIMs" },
   { href: "/devices", label: "Devices" },
   { href: "/help", label: "Help" },
   { href: "/contact", label: "Contact" },

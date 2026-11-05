@@ -42,4 +42,5 @@ export const supportService = new SupportService(
   mailer,
   process.env.MAIL_FROM || "support@avealo.com",
   new RateLimiter(5, 10 * 60 * 1000),
+  new RateLimiter(3, 60 * 60 * 1000),
 );

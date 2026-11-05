@@ -11,6 +11,10 @@ export const metadata: Metadata = {
   title: "Compatible devices · Avealo",
   description: "Check whether your phone supports eSIM in five seconds, and see the full list of compatible models.",
   alternates: { canonical: "/devices" },
+  robots: {
+    index: false,
+    follow: true,
+  },
 };
 
 export default function DevicesPage() {

@@ -8,6 +8,10 @@ export const metadata: Metadata = {
   title: "Help centre · Avealo",
   description: "Answers about installing, using and topping up your Avealo eSIM.",
   alternates: { canonical: "/help" },
+  robots: {
+    index: false,
+    follow: true,
+  },
 };
 
 export default function HelpPage() {
