@@ -9,6 +9,10 @@ import { getOptionalSession } from "@/server/modules/auth/auth.guard";
 export const metadata: Metadata = {
   title: "Create your account · Avealo",
   alternates: { canonical: "/sign-up" },
+  robots: {
+    index: false,
+    follow: true,
+  },
 };
 
 export default async function SignUpPage({ searchParams }: PageProps<"/sign-up">) {

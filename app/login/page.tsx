@@ -6,7 +6,16 @@ import { LoginForm } from "@/components/auth/LoginForm";
 import { safeNextPath } from "@/lib/api";
 import { getOptionalSession } from "@/server/modules/auth/auth.guard";
 
-export const metadata: Metadata = { title: "Log in · Avealo", alternates: { canonical: "/login" } };
+export const metadata: Metadata = { 
+  title: "Log in · Avealo", 
+  alternates: { 
+    canonical: "/login"
+   },
+  robots: {
+    index: false,
+    follow: true,
+  }
+ };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { next, staff } = await searchParams;
