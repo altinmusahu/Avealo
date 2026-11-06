@@ -16,11 +16,11 @@ export default function Home() {
     <>
       <JsonLd data={[organizationSchema(), websiteSchema()]} />
       <Hero />
+      <Plans />
+      <Destinations />
       <HowItWorks />
       <AppShowcase />
-      <Destinations />
       <AppPromo />
-      <Plans />
       <FinalCta />
     </>
   );

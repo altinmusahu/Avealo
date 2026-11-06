@@ -7,6 +7,16 @@ const nextConfig: NextConfig = {
   // Canonical URLs end in "/" (/esim/albania/); "/esim/albania" 308-redirects to it.
   trailingSlash: true,
 
+  // Keep every route and public asset out of search while the site is in development.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }],
+      },
+    ];
+  },
+
   async redirects() {
     return [
       // Renamed destination slugs, before the generic rules so each old URL

@@ -10,10 +10,10 @@ export const SITE_NAME = "Avealo";
 
 /**
  * Global indexing switch. Until the site is ready to launch, every page ships
- * `noindex, follow`, whatever its own setting says. Set SITE_INDEXABLE=true in
- * the production environment to let search engines index public pages.
+ * `noindex, follow`, whatever its own setting or environment says.
+ * Change this switch only when the site is ready to appear in search results.
  */
-export const SITE_INDEXABLE = process.env.SITE_INDEXABLE === "true";
+export const SITE_INDEXABLE = false;
 
 /** Appended to every page title by the root layout ("FAQ · Avealo"). */
 export const TITLE_TEMPLATE = `%s · ${SITE_NAME}`;
