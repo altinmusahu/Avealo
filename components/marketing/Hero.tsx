@@ -1,65 +1,67 @@
-import Link from "next/link";
-import { CodeTile } from "@/components/ui/CodeTile";
-import { Search } from "@/components/ui/icons";
-import { heroChips } from "@/lib/content";
+import Image from "next/image";
+import { ArrowRight, Search, Shield } from "@/components/ui/icons";
+import { ROUTES } from "@/lib/routes";
 import styles from "@/styles/marketing/hero.module.css";
-import { BrandScene } from "./BrandScene";
-import { ROUTES, esimPath } from "@/lib/routes";
 
 export function Hero() {
   return (
-    <section className={styles.hero} id="top" aria-labelledby="hero-title">
-      <div className={styles.glow} aria-hidden="true" />
-
-      <div className={`container ${styles.copy}`}>
-        <p className={styles.badge}>
-          <span className={styles.pulse} aria-hidden="true" />
-          Travel eSIMs, installed in seconds
-        </p>
-
-        <h1 id="hero-title" className={`display ${styles.title}`}>
-          Fly anywhere.
+    <section
+      className={`container ${styles.hero}`}
+      id="top"
+      aria-labelledby="hero-title"
+    >
+      <div className={styles.copy}>
+        <p className={styles.eyebrow}>Global eSIM for travelers</p>
+        <h1 id="hero-title" className={styles.title}>
+          Stay connected
           <br />
-          <span className="accent">Land connected.</span>
+          wherever you <span>go</span>
         </h1>
-
         <p className={styles.lede}>
-          Avealo puts local mobile data on your phone before the wheels touch the runway. No plastic
-          SIMs, no shop queues, no roaming surprises.
+          Your next adventure. Already connected.
+          <br />
+          Travel eSIMs. Fast, flexible and hassle-free.
         </p>
-
-        <form action={ROUTES.destinations} className={styles.search} role="search">
+        <form
+          action={ROUTES.destinations}
+          className={styles.search}
+          role="search"
+        >
           <Search className={styles.searchIcon} />
           <label htmlFor="hero-search" className="visually-hidden">
-            Where are you flying?
+            Search a destination
           </label>
           <input
             id="hero-search"
             name="q"
             type="search"
-            className={styles.searchInput}
-            placeholder="Where are you flying?"
+            placeholder="Search a destination (e.g. Japan, USA, Italy)"
             autoComplete="off"
           />
-          <button type="submit" className="btn btn--primary btn--sm">
-            Find plans
+          <button type="submit" aria-label="Find destination plans">
+            <ArrowRight width={26} height={26} />
           </button>
         </form>
-
-        <ul className={styles.chips} aria-label="Popular destinations">
-          {heroChips.map((chip) => (
-            <li key={chip.code}>
-              <Link href={esimPath(chip.slug)} className={styles.chip}>
-                <CodeTile code={chip.code} tone={chip.tone} size="xs" shape="circle" />
-                {chip.name}
-              </Link>
-            </li>
-          ))}
-        </ul>
+  
       </div>
-
-      <div className={styles.stage}>
-        <BrandScene />
+      <div className={styles.art}>
+        <svg width="0" height="0" aria-hidden="true">
+          <defs>
+            <clipPath id="travel-window" clipPathUnits="objectBoundingBox">
+              <path d="M .75 0 H .87 Q 1 0 1 .13 V .83 Q 1 1 .83 1 H .16 Q -.04 1 .06 .8 L .39 .18 Q .48 0 .75 0 Z" />
+            </clipPath>
+          </defs>
+        </svg>
+        <span className={styles.swoosh} aria-hidden="true" />
+        <div className={styles.window}>
+          <Image
+            src="/images/flight.jpg"
+            alt="An airplane wing above sunlit clouds"
+            fill
+            priority
+            sizes="(max-width: 700px) 90vw, 48vw"
+          />
+        </div>
       </div>
     </section>
   );

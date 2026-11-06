@@ -1,7 +1,7 @@
 /* Shared frame for public inner pages (plans, help, devices, legal…). */
 .page {
   position: relative;
-  padding-top: 104px;
+  padding-top: 44px;
   padding-bottom: 96px;
   isolation: isolate;
 }
@@ -17,8 +17,8 @@
   height: 620px;
   transform: translateX(-50%);
   background:
-    radial-gradient(40% 60% at 20% 10%, rgba(124, 188, 255, 0.3), transparent 70%),
-    radial-gradient(35% 55% at 85% 20%, rgba(150, 200, 255, 0.28), transparent 70%);
+    radial-gradient(40% 60% at 20% 10%, rgba(230, 196, 153, 0.3), transparent 70%),
+    radial-gradient(35% 55% at 85% 20%, rgba(244, 218, 184, 0.28), transparent 70%);
   pointer-events: none;
 }
 

@@ -23,15 +23,15 @@
 
 .panel[data-tone="brand"] {
   background:
-    radial-gradient(60% 50% at 70% 25%, rgba(80, 180, 255, 0.45), transparent 70%),
-    linear-gradient(160deg, #1a6dff 0%, #1257e6 55%, #0b3fb5 100%);
+    radial-gradient(60% 50% at 70% 25%, rgba(217, 164, 88, 0.45), transparent 70%),
+    linear-gradient(160deg, #34434b 0%, #2b3941 55%, #232d33 100%);
   color: #fff;
 }
 
 .panel[data-tone="light"] {
   background:
     radial-gradient(60% 50% at 50% 30%, rgba(255, 255, 255, 0.9), transparent 70%),
-    linear-gradient(160deg, #eaf3ff 0%, #d7e8ff 100%);
+    linear-gradient(160deg, #fbecdc 0%, #f4d9bd 100%);
 }
 
 .panelLogo {

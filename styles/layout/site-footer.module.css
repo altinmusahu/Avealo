@@ -1,56 +1,90 @@
 .footer {
-  border-top: 1px solid var(--line);
-  background: var(--surface);
+  background: var(--bg);
 }
-
 .inner {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 32px 24px;
-  padding-block: 40px 28px;
+  padding-block: 17px 24px;
 }
-
-.brand p {
-  max-width: 200px;
-  margin-top: 12px;
-  color: var(--ink-soft);
-  font-size: 13px;
-}
-
-.column h2 {
-  font-family: var(--font-sans), system-ui, sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0;
-}
-
-.column ul {
+.top {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 12px 0 0;
-  padding: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 90px;
+}
+.top ul,
+.bottom ul {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   list-style: none;
-  color: var(--ink-soft);
+  padding: 0;
+  margin: 0;
+  gap: 32px;
+}
+.top nav {
+  margin-left: auto;
+  margin-right: auto;
+}
+.top nav a {
+  font-size: 13px;
+  font-weight: 500;
+}
+.top a:hover,
+.bottom a:hover {
+  color: var(--brand-deep);
+}
+.contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
   font-size: 13px;
 }
-
-.column a:hover {
-  color: var(--ink);
+.contact span {
+  font-size: 22px;
 }
-
-.copy {
-  grid-column: 1 / -1;
+.bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  padding-top: 20px;
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
   color: var(--ink-soft);
-  font-size: 12px;
+  font-size: 10px;
 }
-
-@media (max-width: 760px) {
-  .inner {
-    grid-template-columns: 1fr 1fr;
+.bottom ul {
+  gap: 9px 18px;
+  justify-content: flex-end;
+}
+.bottom p {
+  flex-shrink: 0;
+}
+@media (max-width: 700px) {
+  .top {
+    flex-wrap: wrap;
+    gap: 14px;
+    padding-bottom: 15px;
   }
-
-  .brand {
-    grid-column: 1 / -1;
+  .top nav {
+    order: 3;
+    width: 100%;
+    margin: 5px 0 0;
+  }
+  .top ul {
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .top .contact {
+    margin-left: auto;
+  }
+  .bottom {
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 0;
+  }
+  .bottom ul {
+    justify-content: flex-start;
+    gap: 10px 16px;
   }
 }

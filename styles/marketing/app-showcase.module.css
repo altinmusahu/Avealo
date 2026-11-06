@@ -2,7 +2,7 @@
 .panel {
   border-radius: 44px 44px 0 0;
   background: var(--surface);
-  box-shadow: 0 -20px 50px -40px rgba(16, 40, 90, 0.3);
+  box-shadow: 0 -20px 50px -40px rgba(81, 61, 38, 0.3);
 }
 
 .inner {

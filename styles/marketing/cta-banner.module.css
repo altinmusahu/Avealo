@@ -7,10 +7,10 @@
   padding: 32px clamp(24px, 4vw, 36px);
   border-radius: 32px;
   background:
-    radial-gradient(50% 90% at 85% 0%, rgba(80, 180, 255, 0.4), transparent 70%),
-    linear-gradient(120deg, #1a6dff 0%, #1257e6 60%, #0b3fb5 100%);
+    radial-gradient(50% 90% at 85% 0%, rgba(217, 164, 88, 0.4), transparent 70%),
+    linear-gradient(120deg, #34434b 0%, #2b3941 60%, #232d33 100%);
   color: #fff;
-  box-shadow: 0 30px 60px -36px rgba(11, 71, 201, 0.7);
+  box-shadow: 0 30px 60px -36px rgba(46, 59, 65, 0.7);
 }
 
 .title {

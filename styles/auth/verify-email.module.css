@@ -118,7 +118,7 @@
   outline: none;
   border-color: var(--brand);
   background: var(--surface);
-  box-shadow: 0 0 0 4px rgba(26, 109, 255, 0.12);
+  box-shadow: 0 0 0 4px rgba(174, 127, 67, 0.12);
 }
 
 .notice {

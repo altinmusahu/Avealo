@@ -27,7 +27,7 @@ h2,
 h3,
 h4 {
   margin: 0;
-  font-family: var(--font-display), system-ui, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
   letter-spacing: -0.02em;
 }
 

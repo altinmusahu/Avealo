@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Globe, Smartphone } from "@/components/ui/icons";
 import { Logo } from "@/components/ui/Logo";
 import { navLinks } from "@/lib/content";
 import styles from "@/styles/layout/site-header.module.css";
@@ -34,6 +35,10 @@ export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
   const close = () => setOpen(false);
 
   return (
@@ -49,7 +54,10 @@ export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
         <ul className={styles.links}>
           {navLinks.map((link) => (
             <li key={link.href}>
-              <Link href={link.href} aria-current={isActive(link.href) ? "page" : undefined}>
+              <Link
+                href={link.href}
+                aria-current={isActive(link.href) ? "page" : undefined}
+              >
                 {link.label}
               </Link>
             </li>
@@ -57,6 +65,12 @@ export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
         </ul>
 
         <div className={styles.actions}>
+          <span
+            className={styles.locale}
+            aria-label="Language English, prices in euros"
+          >
+            <Globe /> EN · EUR
+          </span>
           {account ? (
             <Link href={ROUTES.account} className={styles.account}>
               My account
@@ -69,8 +83,8 @@ export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
               Log in
             </Link>
           )}
-          <Link href={ROUTES.destinations} className="btn btn--primary btn--sm">
-            Get your eSIM
+          <Link href="/#app" className="btn btn--primary btn--sm">
+            <Smartphone width={17} height={19} /> Get the app
           </Link>
         </div>
 
@@ -97,7 +111,11 @@ export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
             </li>
           ))}
         </ul>
-        <Link href={ROUTES.destinations} className="btn btn--primary" onClick={close}>
+        <Link
+          href={ROUTES.destinations}
+          className="btn btn--primary"
+          onClick={close}
+        >
           Get your eSIM
         </Link>
         {account ? (

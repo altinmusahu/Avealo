@@ -107,7 +107,7 @@
   flex: none;
   width: 20px;
   height: 20px;
-  border: 2.5px solid rgba(26, 109, 255, 0.18);
+  border: 2.5px solid rgba(174, 127, 67, 0.18);
   border-top-color: var(--brand);
   border-radius: 50%;
   animation: spin 0.9s linear infinite;

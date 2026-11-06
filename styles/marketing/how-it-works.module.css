@@ -1,94 +1,106 @@
 .section {
-  padding-block: 96px 120px;
+  padding-block: 35px 58px;
 }
-
-.header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
+.section h2 {
+  font-size: clamp(25px, 3vw, 34px);
+  font-weight: 650;
+  letter-spacing: -0.045em;
 }
-
-.title {
-  margin-top: 14px;
-  font-size: clamp(38px, 5.4vw, 56px);
-}
-
-.lede {
-  max-width: 330px;
-  color: var(--ink-soft);
-  font-size: 15px;
-}
-
 .steps {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-  margin: 40px 0 0;
-  padding: 0;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 36px;
   list-style: none;
+  margin: 36px 0 0;
+  padding: 0 20px;
 }
-
 .step {
   position: relative;
   display: flex;
-  flex-direction: column;
-  min-height: 230px;
-  padding: 22px;
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  box-shadow: var(--shadow-soft);
+  gap: 22px;
+  align-items: flex-start;
 }
-
-/* Outlined step number, like the design's "01". */
-.number {
-  font-family: var(--font-display), system-ui, sans-serif;
-  font-size: 64px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  color: transparent;
-  -webkit-text-stroke: 1.5px #cfe0ff;
-}
-
-.icon {
+.step + .step::before {
+  content: "";
   position: absolute;
-  top: 22px;
-  right: 22px;
+  width: 1px;
+  height: 46px;
+  background: var(--line);
+  left: -22px;
+  top: 17px;
+}
+.icon {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 13px;
-  background: var(--brand-gradient);
-  color: #fff;
-  box-shadow: var(--shadow-brand);
+  flex-shrink: 0;
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  background: #fbe8d2;
 }
-
-.icon[data-dark] {
-  background: var(--navy);
-  box-shadow: 0 14px 30px -12px rgba(14, 23, 48, 0.55);
+.icon svg {
+  width: 29px;
+  height: 29px;
 }
-
-.stepTitle {
-  margin-top: auto;
-  font-size: 20px;
-  font-weight: 700;
+.step h3 {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  margin: 2px 0 7px;
 }
-
-.stepBody {
-  margin-top: 6px;
+.step p {
+  max-width: 195px;
+  font-size: 15px;
+  line-height: 1.6;
   color: var(--ink-soft);
-  font-size: 14px;
 }
-
-@media (max-width: 860px) {
+@media (max-width: 950px) {
+  .steps {
+    padding: 0;
+    gap: 26px;
+  }
+  .step {
+    gap: 12px;
+  }
+  .icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+  }
+  .step h3 {
+    font-size: 15px;
+  }
+  .step p {
+    font-size: 13px;
+  }
+  .step + .step::before {
+    left: -14px;
+  }
+}
+@media (max-width: 650px) {
+  .section {
+    padding-block: 25px 36px;
+  }
   .steps {
     grid-template-columns: 1fr;
+    gap: 26px;
+    margin-top: 27px;
   }
-
   .step {
-    min-height: 200px;
+    gap: 20px;
+  }
+  .icon {
+    width: 54px;
+    height: 54px;
+  }
+  .step h3 {
+    font-size: 17px;
+  }
+  .step p {
+    max-width: none;
+    font-size: 14px;
+  }
+  .step + .step::before {
+    display: none;
   }
 }

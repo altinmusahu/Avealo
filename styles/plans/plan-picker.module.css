@@ -52,7 +52,7 @@
 }
 
 .option:hover {
-  border-color: rgba(26, 109, 255, 0.4);
+  border-color: rgba(174, 127, 67, 0.4);
 }
 
 .option input {
@@ -63,7 +63,7 @@
 
 .option:has(input:checked) {
   border-color: var(--brand);
-  background: #f5f9ff;
+  background: #fff8ef;
   box-shadow: 0 0 0 1px var(--brand);
 }
 

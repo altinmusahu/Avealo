@@ -1,45 +1,59 @@
+import Image from "next/image";
 import Link from "next/link";
-import { CodeTile } from "@/components/ui/CodeTile";
-import { ArrowUpRight } from "@/components/ui/icons";
-import { destinations } from "@/lib/content";
-import styles from "@/styles/marketing/destinations.module.css";
+import { ArrowRight } from "@/components/ui/icons";
+import { CATALOGUE } from "@/lib/catalogue";
 import { ROUTES, esimPath } from "@/lib/routes";
+import styles from "@/styles/marketing/destinations.module.css";
 
+const POPULAR = ["switzerland", "italy", "turkey", "france"];
 export function Destinations() {
   return (
-    <section className={styles.panel} id="destinations" aria-labelledby="destinations-title">
-      <div className="container">
-        <header className={styles.header} data-reveal>
-          <div>
-            <p className="eyebrow">Destinations</p>
-            <h2 id="destinations-title" className={`display ${styles.title}`}>
-              Where to <span className="accent">next?</span>
-            </h2>
-          </div>
-          <Link href={ROUTES.destinations} className="btn btn--sm">
-            See all destinations
-          </Link>
-        </header>
-
-        <ul className={styles.grid}>
-          {destinations.map((destination, index) => (
-            <li
-              key={destination.code}
-              data-reveal
-              style={{ "--reveal-delay": `${(index % 4) * 70}ms` } as React.CSSProperties}
-            >
-              <Link href={esimPath(destination.slug)} className={styles.card}>
-                <span className={styles.cardTop}>
-                  <CodeTile code={destination.code} tone={destination.tone} size="sm" />
-                  <ArrowUpRight className={styles.arrow} />
+    <section
+      className={`container ${styles.section}`}
+      id="destinations"
+      aria-labelledby="destinations-title"
+    >
+      <header className={styles.header}>
+        <h2 id="destinations-title">Popular destinations</h2>
+        <Link href={ROUTES.destinations}>
+          View all destinations <ArrowRight width={22} height={22} />
+        </Link>
+      </header>
+      <div className={styles.grid}>
+        {POPULAR.map((slug) => {
+          const destination = CATALOGUE.find((entry) => entry.slug === slug)!;
+          return (
+            <Link key={slug} href={esimPath(slug)} className={styles.card}>
+              <div className={styles.photo}>
+                <Image
+                  src={`/images/${slug}.jpg`}
+                  alt={
+                    slug === "switzerland"
+                      ? "A turquoise lake in the Swiss Alps"
+                      : slug === "italy"
+                        ? "The Colosseum in Rome"
+                        : slug === "turkey"
+                          ? "Hot air balloons over Cappadocia"
+                          : "The Eiffel Tower in Paris"
+                  }
+                  fill
+                  sizes="(max-width: 600px) 46vw, 25vw"
+                />
+              </div>
+              <div className={styles.details}>
+                <div>
+                  <h3>{destination.name}</h3>
+                  <p>
+                    From <strong>€{destination.priceFrom}</strong>
+                  </p>
+                </div>
+                <span className={styles.arrow}>
+                  <ArrowRight width={23} height={23} />
                 </span>
-                <strong className={styles.name}>{destination.name}</strong>
-                <span className={styles.kind}>{destination.kind}</span>
-                <span className={styles.price}>from {destination.price}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+              </div>
+            </Link>
+          );
+        })}
       </div>
     </section>
   );

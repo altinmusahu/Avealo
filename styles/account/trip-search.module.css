@@ -29,7 +29,7 @@
 
 .search:focus-within {
   border-color: var(--brand);
-  box-shadow: 0 0 0 4px rgba(26, 109, 255, 0.12);
+  box-shadow: 0 0 0 4px rgba(174, 127, 67, 0.12);
 }
 
 .icon {

@@ -1,16 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Montserrat } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import { PAGE_SEO, SITE_NAME, TITLE_TEMPLATE } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 import "@/styles/globals.css";
-
-/** Headlines and card titles. */
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  variable: "--font-display",
-  display: "swap",
-});
 
 /** Body copy and UI. */
 const inter = Inter({
@@ -42,12 +34,16 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f4f8ff",
+  themeColor: "#fcf7f0",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <html lang="en" className={`${montserrat.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
       <body>{children}</body>
     </html>
   );

@@ -36,7 +36,7 @@
   min-height: 210px;
   background: var(--brand-gradient);
   color: #fff;
-  box-shadow: 0 40px 60px -26px rgba(26, 109, 255, 0.6);
+  box-shadow: 0 40px 60px -26px rgba(174, 127, 67, 0.6);
 }
 
 .name {

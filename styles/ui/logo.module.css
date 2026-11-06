@@ -1,28 +1,36 @@
 .logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  line-height: 1;
+  position: relative;
+  display: inline-block;
+  width: 151px;
+  height: 61px;
+  flex-shrink: 0;
+  overflow: hidden;
+  mix-blend-mode: multiply;
 }
-
 .mark {
-  width: 34px;
-  height: auto;
-  margin-top: -3px; /* the plane sits high; this centres the "A" on the text */
+  position: absolute;
+  width: 255px;
+  height: 85px;
+  max-width: none;
+  filter: brightness(1.13);
+  top: -5px;
+  left: -51px;
 }
-
-.word {
-  font-family: var(--font-display), system-ui, sans-serif;
-  font-size: 21px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  color: var(--ink);
+.logo[data-tone="light"] {
+  mix-blend-mode: screen;
 }
-
 .logo[data-tone="light"] .mark {
-  filter: brightness(0) invert(1);
+  filter: brightness(1.13) grayscale(1) invert(1);
 }
-
-.logo[data-tone="light"] .word {
-  color: #fff;
+@media (max-width: 700px) {
+  .logo {
+    width: 130px;
+    height: 53px;
+  }
+  .mark {
+    width: 220px;
+    height: auto;
+    left: -44px;
+    top: -4px;
+  }
 }

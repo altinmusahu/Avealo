@@ -1,31 +1,43 @@
 import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
-import { footerColumns } from "@/lib/content";
+import { navLinks, footerColumns } from "@/lib/content";
 import styles from "@/styles/layout/site-footer.module.css";
-
 export function SiteFooter() {
   return (
     <footer className={styles.footer}>
       <div className={`container ${styles.inner}`}>
-        <div className={styles.brand}>
+        <div className={styles.top}>
           <Logo href="/" />
-          <p>Travel eSIMs, installed before take-off.</p>
-        </div>
-
-        {footerColumns.map((column) => (
-          <nav key={column.title} className={styles.column} aria-label={column.title}>
-            <h2>{column.title}</h2>
+          <nav aria-label="Footer">
             <ul>
-              {column.links.map((link) => (
+              {navLinks.map((link) => (
                 <li key={link.href}>
                   <Link href={link.href}>{link.label}</Link>
                 </li>
               ))}
             </ul>
           </nav>
-        ))}
-
-        <p className={styles.copy}>© {new Date().getFullYear()} Avealo. All rights reserved.</p>
+          <Link className={styles.contact} href="/contact/">
+            Let’s talk <span aria-hidden="true">↗</span>
+          </Link>
+        </div>
+        <div className={styles.bottom}>
+          <p>© {new Date().getFullYear()} Avealo. Made for wherever you go.</p>
+          <nav aria-label="More information">
+            <ul>
+              {footerColumns
+                .flatMap<{ href: string; label: string }>(
+                  (column) => column.links,
+                )
+                .filter((link) => link.href !== "/esim/")
+                .map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href}>{link.label}</Link>
+                  </li>
+                ))}
+            </ul>
+          </nav>
+        </div>
       </div>
     </footer>
   );

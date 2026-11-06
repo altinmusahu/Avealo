@@ -8,13 +8,18 @@ import { ROUTES } from "./routes";
 export type TileTone = "blue" | "sky" | "navy" | "slate";
 
 export const navLinks = [
-  { href: ROUTES.destinations, label: "Destinations" },
-  { href: ROUTES.devices, label: "Devices" },
-  { href: ROUTES.faq, label: "FAQ" },
-  { href: ROUTES.contact, label: "Contact" },
+  { href: ROUTES.destinations, label: "eSIMs" },
+  { href: "/#destinations", label: "Destinations" },
+  { href: "/#how-it-works", label: "How it works" },
+  { href: ROUTES.faq, label: "Help" },
 ];
 
-export const heroChips: { code: string; name: string; slug: string; tone: TileTone }[] = [
+export const heroChips: {
+  code: string;
+  name: string;
+  slug: string;
+  tone: TileTone;
+}[] = [
   { code: "ZRH", slug: "switzerland", name: "Switzerland", tone: "blue" },
   { code: "HND", slug: "japan", name: "Japan", tone: "navy" },
   { code: "JFK", slug: "usa", name: "United States", tone: "sky" },
@@ -80,14 +85,70 @@ export type Destination = {
 };
 
 export const destinations: Destination[] = [
-  { slug: "switzerland", code: "ZRH", name: "Switzerland", kind: "Country plan", price: "12.99", tone: "blue" },
-  { slug: "japan", code: "HND", name: "Japan", kind: "Country plan", price: "12.99", tone: "navy" },
-  { slug: "usa", code: "JFK", name: "United States", kind: "Country plan", price: "12.99", tone: "blue" },
-  { slug: "turkey", code: "IST", name: "Türkiye", kind: "Country plan", price: "12.99", tone: "slate" },
-  { slug: "kosovo", code: "PRN", name: "Kosovo", kind: "Country plan", price: "12.99", tone: "sky" },
-  { slug: "portugal", code: "LIS", name: "Portugal", kind: "Country plan", price: "12.99", tone: "navy" },
-  { slug: "europe-plus", code: "EU", name: "Europe", kind: "Regional · [N] countries", price: "12.99", tone: "blue" },
-  { slug: "global", code: "GL", name: "Global", kind: "Worldwide · [N] countries", price: "12.99", tone: "slate" },
+  {
+    slug: "switzerland",
+    code: "ZRH",
+    name: "Switzerland",
+    kind: "Country plan",
+    price: "12.99",
+    tone: "blue",
+  },
+  {
+    slug: "japan",
+    code: "HND",
+    name: "Japan",
+    kind: "Country plan",
+    price: "12.99",
+    tone: "navy",
+  },
+  {
+    slug: "usa",
+    code: "JFK",
+    name: "United States",
+    kind: "Country plan",
+    price: "12.99",
+    tone: "blue",
+  },
+  {
+    slug: "turkey",
+    code: "IST",
+    name: "Türkiye",
+    kind: "Country plan",
+    price: "12.99",
+    tone: "slate",
+  },
+  {
+    slug: "kosovo",
+    code: "PRN",
+    name: "Kosovo",
+    kind: "Country plan",
+    price: "12.99",
+    tone: "sky",
+  },
+  {
+    slug: "portugal",
+    code: "LIS",
+    name: "Portugal",
+    kind: "Country plan",
+    price: "12.99",
+    tone: "navy",
+  },
+  {
+    slug: "europe-plus",
+    code: "EU",
+    name: "Europe",
+    kind: "Regional · [N] countries",
+    price: "12.99",
+    tone: "blue",
+  },
+  {
+    slug: "global",
+    code: "GL",
+    name: "Global",
+    kind: "Worldwide · [N] countries",
+    price: "12.99",
+    tone: "slate",
+  },
 ];
 
 export type Plan = {

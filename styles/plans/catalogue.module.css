@@ -20,7 +20,7 @@
 }
 
 .search:focus-within {
-  box-shadow: 0 0 0 4px rgba(26, 109, 255, 0.15), var(--shadow-lift);
+  box-shadow: 0 0 0 4px rgba(174, 127, 67, 0.15), var(--shadow-lift);
 }
 
 .searchIcon {
@@ -212,12 +212,12 @@
 }
 
 .superCard[data-theme="sky"] {
-  background: linear-gradient(135deg, #3aa7ff, #1a6dff);
-  box-shadow: 0 24px 40px -24px rgba(26, 109, 255, 0.8);
+  background: linear-gradient(135deg, #c8a375, #34434b);
+  box-shadow: 0 24px 40px -24px rgba(174, 127, 67, 0.8);
 }
 
 .superCard[data-theme="blue"] {
-  background: linear-gradient(135deg, #1f8dff, #1257e6);
+  background: linear-gradient(135deg, #997244, #2b3941);
   box-shadow: 0 24px 40px -24px rgba(18, 87, 230, 0.8);
 }
 

@@ -6,8 +6,8 @@
   background: #1c2235;
   box-shadow:
     inset 0 0 0 2px #39415a,
-    0 40px 60px -30px rgba(16, 40, 90, 0.5),
-    0 20px 80px -20px rgba(26, 109, 255, 0.35);
+    0 40px 60px -30px rgba(81, 61, 38, 0.5),
+    0 20px 80px -20px rgba(174, 127, 67, 0.35);
   transform: perspective(900px) rotateY(12deg) rotateZ(-4deg);
 }
 

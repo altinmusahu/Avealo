@@ -139,7 +139,7 @@ a.channel:hover {
 }
 
 .chip span:hover {
-  border-color: rgba(26, 109, 255, 0.5);
+  border-color: rgba(174, 127, 67, 0.5);
 }
 
 .chip input:checked + span {
@@ -199,7 +199,7 @@ a.channel:hover {
 .input:focus {
   outline: none;
   border-color: var(--brand);
-  box-shadow: 0 0 0 4px rgba(26, 109, 255, 0.12);
+  box-shadow: 0 0 0 4px rgba(174, 127, 67, 0.12);
 }
 
 .input[aria-invalid] {
