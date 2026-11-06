@@ -1,6 +1,5 @@
 import Image from "next/image";
-import { ArrowRight, Search, Shield } from "@/components/ui/icons";
-import { ROUTES } from "@/lib/routes";
+import { DestinationSearch } from "@/components/plans/DestinationSearch";
 import styles from "@/styles/marketing/hero.module.css";
 
 export function Hero() {
@@ -22,27 +21,7 @@ export function Hero() {
           <br />
           Travel eSIMs. Fast, flexible and hassle-free.
         </p>
-        <form
-          action={ROUTES.destinations}
-          className={styles.search}
-          role="search"
-        >
-          <Search className={styles.searchIcon} />
-          <label htmlFor="hero-search" className="visually-hidden">
-            Search a destination
-          </label>
-          <input
-            id="hero-search"
-            name="q"
-            type="search"
-            placeholder="Search a destination (e.g. Japan, USA, Italy)"
-            autoComplete="off"
-          />
-          <button type="submit" aria-label="Find destination plans">
-            <ArrowRight width={26} height={26} />
-          </button>
-        </form>
-  
+        <DestinationSearch />
       </div>
       <div className={styles.art}>
         <svg width="0" height="0" aria-hidden="true">

@@ -22,7 +22,10 @@ export function SiteFooter() {
           </Link>
         </div>
         <div className={styles.bottom}>
-          <p>© {new Date().getFullYear()} Avealo. Made for wherever you go.</p>
+          <p>
+            © {new Date().getFullYear()} Avealo. Made for wherever you go.{" "}
+            <Link href="/image-credits/">Image credits</Link>
+          </p>
           <nav aria-label="More information">
             <ul>
               {footerColumns

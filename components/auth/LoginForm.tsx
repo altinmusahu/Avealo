@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Shield } from "@/components/ui/icons";
+import { ArrowRight, Shield } from "@/components/ui/icons";
 import { api, safeNextPath } from "@/lib/api";
 import type { PublicUser } from "@/server/modules/users/user.types";
 import styles from "@/styles/auth/auth-form.module.css";
@@ -46,7 +46,10 @@ export function LoginForm({ next, staff }: { next?: string; staff: boolean }) {
     if (staff && user.role !== "ADMIN") {
       await api("/auth/logout", { method: "POST" });
       setPending(false);
-      setNotice({ tone: "error", text: "This account doesn’t have staff access." });
+      setNotice({
+        tone: "error",
+        text: "This account doesn’t have staff access.",
+      });
       return;
     }
 
@@ -63,44 +66,21 @@ export function LoginForm({ next, staff }: { next?: string; staff: boolean }) {
   return (
     <>
       <h1 className={styles.title}>
-        {staff ? (
-          <>
-            <span className="display">Staff</span> <span className="accent">sign-in</span>
-          </>
-        ) : (
-          <>
-            <span className="display">Log</span> <span className="accent">in</span>
-          </>
-        )}
+        {staff ? "Staff sign-in" : "Welcome back"}
       </h1>
       <p className={styles.subtitle}>
-        {staff ? (
-          <>
-            Avealo team accounts only.{" "}
-            <Link href="/login" className={styles.link}>
-              Customer log in
-            </Link>
-          </>
-        ) : (
-          <>
-            New to Avealo?{" "}
-            <Link href="/sign-up" className={styles.link}>
-              Create an account
-            </Link>
-          </>
-        )}
+        {staff
+          ? "Log in with your Avealo team account."
+          : "Log in to your Avealo account and manage your eSIMs, orders, and profile."}
       </p>
 
       <form className={styles.form} onSubmit={onSubmit} noValidate>
-        {!staff && (
-          <>
-            <SocialButtons layout="stack" onUnavailable={info} />
-            <p className={styles.divider}>or with email</p>
-          </>
-        )}
-
         {notice && (
-          <p className={styles.alert} data-tone={notice.tone} role={notice.tone === "error" ? "alert" : "status"}>
+          <p
+            className={styles.alert}
+            data-tone={notice.tone}
+            role={notice.tone === "error" ? "alert" : "status"}
+          >
             {notice.text}
           </p>
         )}
@@ -110,7 +90,7 @@ export function LoginForm({ next, staff }: { next?: string; staff: boolean }) {
           name="email"
           type="email"
           autoComplete="email"
-          placeholder="you@example.com"
+          placeholder="Enter your email"
           required
           error={errors.email}
         />
@@ -119,32 +99,48 @@ export function LoginForm({ next, staff }: { next?: string; staff: boolean }) {
           name="password"
           type="password"
           autoComplete="current-password"
-          placeholder="Your password"
+          placeholder="Enter your password"
           required
           error={errors.password}
-          action={
-            <button
-              type="button"
-              className={styles.forgot}
-              onClick={() => info("Password reset is coming soon — contact support if you’re locked out.")}
-            >
-              Forgot password?
-            </button>
-          }
         />
 
-        <label className={styles.check}>
-          <input type="checkbox" name="rememberMe" defaultChecked />
-          Keep me signed in on this device
-        </label>
+        <div className={styles.loginOptions}>
+          <label className={styles.check}>
+            <input type="checkbox" name="rememberMe" />
+            Remember me
+          </label>
+          <button
+            type="button"
+            className={styles.forgot}
+            onClick={() =>
+              info(
+                "Password reset is coming soon — contact support if you’re locked out.",
+              )
+            }
+          >
+            Forgot password?
+          </button>
+        </div>
 
-        <button type="submit" className={`btn btn--primary ${styles.submit}`} disabled={pending}>
+        <button
+          type="submit"
+          className={`btn btn--primary ${styles.submit}`}
+          disabled={pending}
+        >
           {pending ? "Logging in…" : "Log in"}
+          {!pending && <ArrowRight width={21} height={21} />}
         </button>
 
+        {!staff && (
+          <>
+            <p className={styles.divider}>or continue with</p>
+            <SocialButtons layout="row" onUnavailable={info} />
+          </>
+        )}
+
         <p className={styles.legal}>
-          By continuing you agree to our <Link href={ROUTES.terms}>Terms</Link> and{" "}
-          <Link href={ROUTES.privacy}>Privacy Policy</Link>.
+          By continuing you agree to our <Link href={ROUTES.terms}>Terms</Link>{" "}
+          and <Link href={ROUTES.privacy}>Privacy Policy</Link>.
         </p>
 
         {!staff && (

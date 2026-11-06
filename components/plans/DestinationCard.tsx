@@ -1,40 +1,37 @@
+import Image from "next/image";
 import Link from "next/link";
-import { CodeTile } from "@/components/ui/CodeTile";
 import { ArrowRight } from "@/components/ui/icons";
-import { kindLabel, regionLabel, sizeChips, toneFor, type CatalogueEntry } from "@/lib/catalogue";
+import type { CatalogueEntry } from "@/lib/catalogue";
+import {
+  cataloguePrice,
+  destinationPhoto,
+} from "@/lib/destination-presentation";
+import { DestinationFlag } from "./DestinationFlag";
 import styles from "@/styles/plans/destination-card.module.css";
 import { esimPath } from "@/lib/routes";
-
 export function DestinationCard({ entry }: { entry: CatalogueEntry }) {
   return (
-    <article className={styles.card}>
-      <header className={styles.header}>
-        <CodeTile code={entry.code} tone={toneFor(entry)} size="sm" />
-        <div className={styles.titles}>
-          <h3 className={styles.name}>{entry.name}</h3>
-          <p className={styles.region}>{regionLabel(entry.region)}</p>
+    <Link href={esimPath(entry.slug)} className={styles.card}>
+      <div className={styles.photo}>
+        <Image
+          src={destinationPhoto(entry)}
+          alt={`${entry.name} travel destination`}
+          fill
+          sizes="(max-width: 600px) 45vw, (max-width: 900px) 30vw, 25vw"
+        />
+        <DestinationFlag entry={entry} className={styles.flag} />
+      </div>
+      <div className={styles.details}>
+        <div>
+          <h3>{entry.name}</h3>
+          <p>
+            From <strong>{cataloguePrice(entry.priceFrom)}</strong>
+          </p>
         </div>
-        <span className={styles.kind} data-kind={entry.kind}>
-          {kindLabel(entry)}
+        <span className={styles.arrow}>
+          <ArrowRight width={20} height={20} />
         </span>
-      </header>
-
-      <ul className={styles.sizes} aria-label="Data sizes">
-        {sizeChips(entry).map((gb) => (
-          <li key={gb}>{gb} GB</li>
-        ))}
-      </ul>
-
-      <footer className={styles.footer}>
-        <span>
-          from <strong>{entry.priceFrom}</strong>
-        </span>
-        <Link href={esimPath(entry.slug)} className={styles.link}>
-          View plans
-          <ArrowRight width={13} height={13} />
-          <span className="visually-hidden"> for {entry.name}</span>
-        </Link>
-      </footer>
-    </article>
+      </div>
+    </Link>
   );
 }

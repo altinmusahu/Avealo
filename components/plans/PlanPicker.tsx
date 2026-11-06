@@ -1,68 +1,138 @@
 "use client";
-
 import Link from "next/link";
 import { useState } from "react";
-import { Smartphone } from "@/components/ui/icons";
-import type { PlanOption } from "@/lib/catalogue";
-import styles from "@/styles/plans/plan-picker.module.css";
+import { ArrowRight, Smartphone } from "@/components/ui/icons";
+import { planOptions, type CatalogueEntry } from "@/lib/catalogue";
+import { cataloguePrice } from "@/lib/destination-presentation";
 import { ROUTES } from "@/lib/routes";
-
-export function PlanPicker({ name, options }: { name: string; options: PlanOption[] }) {
-  const [selectedId, setSelectedId] = useState(
-    () => (options.find((option) => option.mostPicked) ?? options[0]).id,
+import styles from "@/styles/plans/plan-picker.module.css";
+export function PlanPicker({
+  entry,
+  regionalEntry,
+  initialPlanId,
+}: {
+  entry: CatalogueEntry;
+  regionalEntry: CatalogueEntry | null;
+  initialPlanId?: string;
+}) {
+  const [scope, setScope] = useState<"local" | "regional">("local");
+  const [selectedSize, setSelectedSize] = useState<number | null>(
+    () =>
+      (
+        planOptions(entry).find((option) => option.id === initialPlanId) ??
+        planOptions(entry).find((option) => option.mostPicked)!
+      ).dataGb,
   );
-  const selected = options.find((option) => option.id === selectedId) ?? options[0];
-
+  const current = scope === "regional" && regionalEntry ? regionalEntry : entry;
+  const options = planOptions(current);
+  const selected =
+    options.find((option) => option.dataGb === selectedSize) ??
+    options.find((option) => option.mostPicked) ??
+    options[0];
+  const dataLabel =
+    selected.dataGb === null ? "Unlimited" : `${selected.dataGb} GB`;
   return (
-    <aside className={styles.card} aria-labelledby="picker-title">
+    <section className={styles.section} aria-labelledby="picker-title">
       <header className={styles.header}>
-        <h2 id="picker-title" className={styles.title}>
-          Choose your plan
-        </h2>
-        <span className={styles.vat}>Prices incl. VAT</span>
+        <div>
+          <h2 id="picker-title">eSIM plans for {current.name}</h2>
+          <p>Choose the data plan that fits your trip.</p>
+        </div>
+        {entry.kind === "country" && regionalEntry && (
+          <div
+            className={styles.scopes}
+            role="group"
+            aria-label="Plan coverage"
+          >
+            <button
+              type="button"
+              aria-pressed={scope === "local"}
+              onClick={() => setScope("local")}
+            >
+              Local
+            </button>
+            <button
+              type="button"
+              aria-pressed={scope === "regional"}
+              onClick={() => setScope("regional")}
+            >
+              {regionalEntry.name}
+            </button>
+          </div>
+        )}
       </header>
-
-      <fieldset className={styles.options}>
-        <legend className="visually-hidden">Data plan for {name}</legend>
+      {scope === "regional" && (
+        <p className={styles.coverageNote}>
+          One regional eSIM for your trip across {current.name}. Check coverage
+          before travelling.
+        </p>
+      )}
+      <fieldset
+        className={styles.options}
+        style={{ "--plan-count": options.length } as React.CSSProperties}
+      >
+        <legend className="visually-hidden">
+          Choose a data plan for {current.name}
+        </legend>
         {options.map((option) => (
-          <label key={option.id} className={styles.option}>
-            <input
-              type="radio"
-              name="plan"
-              value={option.id}
-              checked={option.id === selectedId}
-              onChange={() => setSelectedId(option.id)}
-            />
-            <span className={styles.radio} aria-hidden="true" />
-            <span className={styles.optionText}>
-              <strong>
-                {option.dataGb} GB
-                {option.mostPicked && <span className={styles.badge}>Most picked</span>}
-              </strong>
-              <span>Valid {option.validityDays} days</span>
-            </span>
-            <span className={styles.price}>{option.price}</span>
-          </label>
+          <div
+            key={option.id}
+            className={styles.option}
+            data-selected={selected.id === option.id}
+          >
+            {option.mostPicked && (
+              <span className={styles.badge}>
+                <span aria-hidden="true">★</span> Most popular
+              </span>
+            )}
+            <label className={styles.selection}>
+              <input
+                type="radio"
+                name="data-plan"
+                value={option.id}
+                checked={selected.id === option.id}
+                onChange={() => setSelectedSize(option.dataGb)}
+              />
+              <span className={styles.data}>
+                {option.dataGb === null ? "Unlimited" : `${option.dataGb} GB`}
+              </span>
+              <span className={styles.validity}>
+                {option.validityDays} days
+              </span>
+            </label>
+            <div className={styles.bottom}>
+              <strong>{cataloguePrice(option.price)}</strong>
+              <Link
+                href={`${ROUTES.signUp}?plan=${option.id}`}
+                className={styles.buy}
+                aria-label={`Buy ${option.dataGb === null ? "unlimited data" : `${option.dataGb} GB`} for ${current.name}, ${cataloguePrice(option.price)}`}
+              >
+                <ArrowRight width={20} height={20} />
+              </Link>
+            </div>
+          </div>
         ))}
       </fieldset>
-
       <div className={styles.summary}>
-        <div>
-          <p className={styles.summaryLabel}>
-            {name} · {selected.dataGb} GB · {selected.validityDays} days
-          </p>
-          <p className={styles.summaryPrice}>{selected.price}</p>
-        </div>
-        {/* Checkout isn't built yet; buying starts with an account. */}
-        <Link href={`/sign-up?plan=${selected.id}`} className="btn btn--primary btn--sm">
-          Buy now
+        <p aria-live="polite">
+          <strong>
+            {current.name} · {dataLabel}
+          </strong>
+          <span>
+            {selected.validityDays} days · {cataloguePrice(selected.price)}
+          </span>
+        </p>
+        <Link
+          href={`${ROUTES.signUp}?plan=${selected.id}`}
+          className="btn btn--primary btn--sm"
+        >
+          Buy now <ArrowRight />
         </Link>
       </div>
-
       <Link href={ROUTES.devices} className={styles.compat}>
-        <Smartphone />
+        <Smartphone width={16} height={18} />
         Is my phone eSIM-compatible?
       </Link>
-    </aside>
+    </section>
   );
 }

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "@/components/ui/icons";
+import { cataloguePrice } from "@/lib/destination-presentation";
 import { CATALOGUE } from "@/lib/catalogue";
 import { ROUTES, esimPath } from "@/lib/routes";
 import styles from "@/styles/marketing/destinations.module.css";
@@ -44,7 +45,8 @@ export function Destinations() {
                 <div>
                   <h3>{destination.name}</h3>
                   <p>
-                    From <strong>€{destination.priceFrom}</strong>
+                    From{" "}
+                    <strong>{cataloguePrice(destination.priceFrom)}</strong>
                   </p>
                 </div>
                 <span className={styles.arrow}>

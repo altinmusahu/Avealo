@@ -67,9 +67,9 @@ export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
         <div className={styles.actions}>
           <span
             className={styles.locale}
-            aria-label="Language English, prices in euros"
+            aria-label="Language English, prices in Swiss francs"
           >
-            <Globe /> EN · EUR
+            <Globe /> EN · CHF
           </span>
           {account ? (
             <Link href={ROUTES.account} className={styles.account}>

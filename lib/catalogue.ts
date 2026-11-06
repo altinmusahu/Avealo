@@ -6,7 +6,13 @@
 import type { TileTone } from "./content";
 import { ROUTES, esimPath } from "./routes";
 
-export type RegionId = "europe" | "balkans" | "asia-pacific" | "americas" | "middle-east" | "worldwide";
+export type RegionId =
+  | "europe"
+  | "balkans"
+  | "asia-pacific"
+  | "americas"
+  | "middle-east"
+  | "worldwide";
 export type PlanKind = "country" | "super" | "global";
 
 export const REGIONS: { id: RegionId; label: string }[] = [
@@ -30,7 +36,7 @@ export const regionLabel = (id: RegionId) => REGION_LABEL[id];
 
 export type PlanOption = {
   id: string;
-  dataGb: number;
+  dataGb: number | null;
   validityDays: number;
   price: string;
   mostPicked?: boolean;
@@ -67,7 +73,16 @@ const country = (
   region: RegionId,
   rank: number,
   extra: Partial<CatalogueEntry> = {},
-): CatalogueEntry => ({ slug, name, code, region, kind: "country", rank, priceFrom: "12.99", ...extra });
+): CatalogueEntry => ({
+  slug,
+  name,
+  code,
+  region,
+  kind: "country",
+  rank,
+  priceFrom: "4.90",
+  ...extra,
+});
 
 const multi = (
   slug: string,
@@ -76,12 +91,22 @@ const multi = (
   region: RegionId,
   kind: "super" | "global",
   rank: number,
-): CatalogueEntry => ({ slug, name, code, region, kind, rank, priceFrom: "12.99", countryCount: "[N]" });
+): CatalogueEntry => ({
+  slug,
+  name,
+  code,
+  region,
+  kind,
+  rank,
+  priceFrom: "7.90",
+  countryCount: "[N]",
+});
 
 export const CATALOGUE: CatalogueEntry[] = [
   country("switzerland", "Switzerland", "CH", "europe", 1, {
     heroCode: "ZRH",
-    intro: "From Zürich’s trams to the Alps, stay online. Install at home, switch on when you land in Zürich or Geneva.",
+    intro:
+      "From Zürich’s trams to the Alps, stay online. Install at home, switch on when you land in Zürich or Geneva.",
     pins: [
       { name: "Basel", x: 34, y: 28 },
       { name: "Zürich", x: 55, y: 34 },
@@ -98,7 +123,9 @@ export const CATALOGUE: CatalogueEntry[] = [
     ],
   }),
   country("albania", "Albania", "AL", "balkans", 9, { heroCode: "TIA" }),
-  country("north-macedonia", "North Macedonia", "MK", "balkans", 14, { heroCode: "SKP" }),
+  country("north-macedonia", "North Macedonia", "MK", "balkans", 14, {
+    heroCode: "SKP",
+  }),
   country("serbia", "Serbia", "RS", "balkans", 12, { heroCode: "BEG" }),
   country("montenegro", "Montenegro", "ME", "balkans", 15, { heroCode: "TGD" }),
   country("germany", "Germany", "DE", "europe", 5, { heroCode: "FRA" }),
@@ -107,9 +134,21 @@ export const CATALOGUE: CatalogueEntry[] = [
   country("spain", "Spain", "ES", "europe", 8, { heroCode: "MAD" }),
   country("portugal", "Portugal", "PT", "europe", 10, { heroCode: "LIS" }),
   country("austria", "Austria", "AT", "europe", 13, { heroCode: "VIE" }),
-  country("united-kingdom", "United Kingdom", "GB", "europe", 11, { heroCode: "LHR" }),
-  country("turkey", "Türkiye", "TR", "middle-east", 4, { heroCode: "IST" }),
-  country("united-arab-emirates", "United Arab Emirates", "AE", "middle-east", 16, { heroCode: "DXB" }),
+  country("united-kingdom", "United Kingdom", "GB", "europe", 11, {
+    heroCode: "LHR",
+  }),
+  country("turkey", "Türkiye", "TR", "middle-east", 4, {
+    heroCode: "IST",
+    priceFrom: "5.90",
+  }),
+  country(
+    "united-arab-emirates",
+    "United Arab Emirates",
+    "AE",
+    "middle-east",
+    16,
+    { heroCode: "DXB" },
+  ),
   country("usa", "United States", "US", "americas", 3, {
     heroCode: "JFK",
     pins: [
@@ -139,8 +178,12 @@ export const CATALOGUE: CatalogueEntry[] = [
       },
     ],
   }),
-  country("south-korea", "South Korea", "KR", "asia-pacific", 17, { heroCode: "ICN" }),
-  country("thailand", "Thailand", "TH", "asia-pacific", 20, { heroCode: "BKK" }),
+  country("south-korea", "South Korea", "KR", "asia-pacific", 17, {
+    heroCode: "ICN",
+  }),
+  country("thailand", "Thailand", "TH", "asia-pacific", 20, {
+    heroCode: "BKK",
+  }),
   multi("europe-plus", "Europe Plus", "EU", "europe", "super", 0.5),
   multi("balkans", "Balkans", "BK", "balkans", "super", 21),
   multi("asia-pacific", "Asia Pacific", "AP", "asia-pacific", "super", 22),
@@ -163,7 +206,11 @@ export const RENAMED_SLUGS: Record<string, string> = {
 };
 
 /** Featured super plans for the banner row on /esim/. */
-export const SUPER_PLANS: { slug: string; label: string; theme: "sky" | "blue" | "indigo" | "navy" }[] = [
+export const SUPER_PLANS: {
+  slug: string;
+  label: string;
+  theme: "sky" | "blue" | "indigo" | "navy";
+}[] = [
   { slug: "europe-plus", label: "Most picked", theme: "sky" },
   { slug: "balkans", label: "Regional", theme: "blue" },
   { slug: "asia-pacific", label: "Regional", theme: "indigo" },
@@ -187,22 +234,37 @@ export function findEntry(slug: string) {
  */
 export function planPathFor(plan: unknown) {
   if (typeof plan !== "string") return ROUTES.destinations;
-  const entry = findEntry(plan.replace(/-\d+gb$/, ""));
-  return entry ? esimPath(entry.slug) : ROUTES.destinations;
+  const entry = findEntry(plan.replace(/-(?:\d+gb|unlimited)$/, ""));
+  if (!entry) return ROUTES.destinations;
+  return planOptions(entry).some((option) => option.id === plan)
+    ? `${esimPath(entry.slug)}?plan=${encodeURIComponent(plan)}`
+    : esimPath(entry.slug);
 }
 
+/** Sample catalogue prices from the approved design; replace with provider pricing before launch. */
 export function planOptions(entry: CatalogueEntry): PlanOption[] {
-  const sizes: [number, number][] =
-    entry.kind === "country"
-      ? [[1, 7], [3, 15], [5, 30], [10, 30], [20, 30]]
-      : [[3, 15], [5, 30], [10, 30], [20, 30]];
-  return sizes.map(([dataGb, validityDays]) => ({
-    id: `${entry.slug}-${dataGb}gb`,
-    dataGb,
-    validityDays,
-    price: "12.99",
-    mostPicked: dataGb === 5,
-  }));
+  const countrySizes: [number | null, number, number][] = [
+    [1, 7, 0],
+    [3, 15, 3],
+    [10, 30, 8],
+    [20, 30, 15],
+    [null, 7, 25],
+  ];
+  const regionalSizes: [number | null, number, number][] = [
+    [3, 15, 0],
+    [5, 30, 3],
+    [10, 30, 8],
+    [20, 30, 15],
+  ];
+  return (entry.kind === "country" ? countrySizes : regionalSizes).map(
+    ([dataGb, validityDays, extra]) => ({
+      id: `${entry.slug}-${dataGb === null ? "unlimited" : `${dataGb}gb`}`,
+      dataGb,
+      validityDays,
+      price: (Number(entry.priceFrom) + extra).toFixed(2),
+      mostPicked: dataGb === 10,
+    }),
+  );
 }
 
 /** The data sizes shown as chips on a list card. */
@@ -211,7 +273,11 @@ export function sizeChips(entry: CatalogueEntry) {
 }
 
 export function kindLabel(entry: CatalogueEntry) {
-  return entry.kind === "country" ? "Country" : entry.kind === "super" ? "Super plan" : "Global";
+  return entry.kind === "country"
+    ? "Country"
+    : entry.kind === "super"
+      ? "Super plan"
+      : "Global";
 }
 
 export function introFor(entry: CatalogueEntry) {
@@ -234,7 +300,8 @@ export function faqsFor(entry: CatalogueEntry): FaqItem[] {
     ]),
     {
       question: "Can I use WhatsApp, maps and ride apps?",
-      answer: "Yes. Your plan is regular mobile data, so every app that works online works with Avealo.",
+      answer:
+        "Yes. Your plan is regular mobile data, so every app that works online works with Avealo.",
     },
     {
       question: `Do I get a local phone number?`,
@@ -251,6 +318,8 @@ export function faqsFor(entry: CatalogueEntry): FaqItem[] {
 export function relatedEntries(entry: CatalogueEntry) {
   const others = CATALOGUE.filter((other) => other.slug !== entry.slug);
   const sameRegion = others.filter((other) => other.region === entry.region);
-  const rest = others.filter((other) => other.region !== entry.region).sort((a, b) => a.rank - b.rank);
+  const rest = others
+    .filter((other) => other.region !== entry.region)
+    .sort((a, b) => a.rank - b.rank);
   return [...sameRegion, ...rest].slice(0, 3);
 }

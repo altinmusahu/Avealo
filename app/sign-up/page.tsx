@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AuthSplit } from "@/components/auth/AuthSplit";
-import { SignUpArt } from "@/components/auth/AuthArt";
 import { SignUpForm } from "@/components/auth/SignUpForm";
 import { planPathFor } from "@/lib/catalogue";
 import { getOptionalSession } from "@/server/modules/auth/auth.guard";
@@ -16,16 +15,23 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function SignUpPage({ searchParams }: PageProps<"/sign-up">) {
+export default async function SignUpPage({
+  searchParams,
+}: PageProps<"/sign-up">) {
   // After verifying their email, people go back to the plan they picked (or all plans).
   const afterVerify = planPathFor((await searchParams).plan);
 
   const session = await getOptionalSession();
-  if (session?.user.emailVerified) redirect(afterVerify === ROUTES.destinations ? "/account" : afterVerify);
-  if (session) redirect(`/verify-email?next=${encodeURIComponent(afterVerify)}`);
+  if (session?.user.emailVerified)
+    redirect(afterVerify === ROUTES.destinations ? "/account" : afterVerify);
+  if (session)
+    redirect(`/verify-email?next=${encodeURIComponent(afterVerify)}`);
 
   return (
-    <AuthSplit tone="light" panel={<SignUpArt />}>
+    <AuthSplit
+      mode="signup"
+      switchHref={`/login/?next=${encodeURIComponent(afterVerify)}`}
+    >
       <SignUpForm afterVerify={afterVerify} />
     </AuthSplit>
   );

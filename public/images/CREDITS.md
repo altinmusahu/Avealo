@@ -7,3 +7,5 @@ Downloaded from Unsplash and served locally. User-supplied Avealo logo is in pub
 - Italy: https://images.unsplash.com/photo-1552832230-c0197dd311b5
 - Turkey: https://unsplash.com/photos/EFXqJ5YQOwg
 - France: https://images.unsplash.com/photo-1502602898657-3e91760cbb34
+
+- Authentication mountain panorama, Marek Piwnicki: https://unsplash.com/photos/ilC9bdW2UNc (Unsplash License).

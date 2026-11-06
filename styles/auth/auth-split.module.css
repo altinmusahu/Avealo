@@ -1,80 +1,134 @@
 .page {
-  display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
-  gap: clamp(24px, 6vw, 120px);
   min-height: 100vh;
   min-height: 100dvh;
-  padding: 14px;
+  padding: 25px;
+  background:
+    radial-gradient(ellipse at bottom left, #fde4d2a0, transparent 55%), #f5ece6;
 }
-
-.panel {
-  position: sticky;
-  top: 14px;
-  display: flex;
-  flex-direction: column;
-  height: calc(100dvh - 28px);
-  min-height: 560px;
-  padding: 40px 40px 48px;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
+.card {
+  position: relative;
   isolation: isolate;
-  container-type: inline-size;
+  overflow: hidden;
+  min-height: calc(100dvh - 50px);
+  max-width: 1180px;
+  margin-inline: auto;
+  border: 1px solid #ffffffb0;
+  border-radius: 36px;
+  background: #fcf7f1;
+  box-shadow: 0 18px 55px -35px #a88b7150;
 }
-
-.panel[data-tone="brand"] {
-  background:
-    radial-gradient(60% 50% at 70% 25%, rgba(217, 164, 88, 0.45), transparent 70%),
-    linear-gradient(160deg, #34434b 0%, #2b3941 55%, #232d33 100%);
-  color: #fff;
-}
-
-.panel[data-tone="light"] {
-  background:
-    radial-gradient(60% 50% at 50% 30%, rgba(255, 255, 255, 0.9), transparent 70%),
-    linear-gradient(160deg, #fbecdc 0%, #f4d9bd 100%);
-}
-
-.panelLogo {
+.header {
   position: relative;
   z-index: 2;
-  align-self: flex-start;
-}
-
-.main {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 32px 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  padding: 20px 45px;
+  background: #fcf7f1;
 }
-
-.form {
+.header p {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  font-size: 13px;
+}
+.header p a {
+  padding: 7px 18px;
+  border-radius: 25px;
+  background: #fce5ce;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+.header p a:hover {
+  background: #f5d6b6;
+}
+.main {
+  position: relative;
+  z-index: 1;
   width: 100%;
-  max-width: 420px;
+  max-width: 570px;
+  margin: 0 auto;
+  padding: 35px 24px 220px;
 }
-
-.mobileLogo {
-  display: none !important;
+.card[data-mode="signup"] .main {
+  max-width: 600px;
+  padding-top: 28px;
 }
-
-@media (max-width: 900px) {
-  .page {
-    grid-template-columns: 1fr;
-    padding: 0 var(--gutter);
+.landscape {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 210px;
+  z-index: 0;
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, #0008 22%, #000 65%);
+}
+.landscape img {
+  object-fit: cover;
+  object-position: center 22%;
+  filter: saturate(0.75) sepia(0.1);
+}
+.landscape::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, #fcf7f199, transparent 70%),
+    linear-gradient(90deg, #f9d1ae30, #ffe4c520);
+}
+@media (min-width: 1500px) {
+  .main {
+    padding-top: 55px;
   }
-
-  .panel {
+  .card[data-mode="signup"] .main {
+    padding-top: 45px;
+  }
+}
+@media (max-width: 700px) {
+  .page {
+    padding: 12px;
+  }
+  .card {
+    min-height: calc(100dvh - 24px);
+    border-radius: 26px;
+  }
+  .header {
+    padding: 14px 22px;
+    gap: 12px;
+  }
+  .header p {
+    gap: 9px;
+    font-size: 11px;
+  }
+  .header p span {
+    max-width: 120px;
+    text-align: right;
+    line-height: 1.4;
+  }
+  .header p a {
+    padding: 7px 14px;
+  }
+  .main,
+  .card[data-mode="signup"] .main {
+    padding: 28px 25px 170px;
+    max-width: 520px;
+  }
+  .landscape {
+    height: 155px;
+  }
+}
+@media (max-width: 400px) {
+  .header {
+    padding-inline: 17px;
+  }
+  .header p span {
     display: none;
   }
-
-  .main {
-    align-items: center;
-    justify-content: flex-start;
-    padding: 28px 0 48px;
-  }
-
-  .mobileLogo {
-    display: inline-flex !important;
-    align-self: flex-start;
-    margin-bottom: 40px;
+  .main,
+  .card[data-mode="signup"] .main {
+    padding-inline: 20px;
   }
 }

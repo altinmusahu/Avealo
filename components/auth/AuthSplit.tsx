@@ -1,25 +1,39 @@
+import Image from "next/image";
+import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
 import styles from "@/styles/auth/auth-split.module.css";
-
 type AuthSplitProps = {
-  /** Illustrated left panel; hidden on narrow screens. */
-  panel: React.ReactNode;
-  tone: "brand" | "light";
+  mode: "login" | "signup";
+  switchHref?: string;
   children: React.ReactNode;
 };
-
-export function AuthSplit({ panel, tone, children }: AuthSplitProps) {
+export function AuthSplit({ mode, switchHref, children }: AuthSplitProps) {
+  const signup = mode === "signup";
   return (
     <div className={styles.page}>
-      <aside className={styles.panel} data-tone={tone}>
-        <Logo href="/" className={styles.panelLogo} tone={tone === "brand" ? "light" : "dark"} />
-        {panel}
-      </aside>
-
-      <main className={styles.main}>
-        <Logo href="/" className={styles.mobileLogo} />
-        <div className={styles.form}>{children}</div>
-      </main>
+      <div className={styles.card} data-mode={mode}>
+        <header className={styles.header}>
+          <Logo href="/" />
+          <p>
+            <span>
+              {signup ? "Already have an account?" : "Don’t have an account?"}
+            </span>
+            <Link href={switchHref ?? (signup ? "/login/" : "/sign-up/")}>
+              {signup ? "Log in" : "Sign up"}
+            </Link>
+          </p>
+        </header>
+        <main className={styles.main}>{children}</main>
+        <div className={styles.landscape} aria-hidden="true">
+          <Image
+            src="/images/auth-mountains.jpg"
+            alt=""
+            fill
+            sizes="(max-width: 1180px) 100vw, 1180px"
+            priority
+          />
+        </div>
+      </div>
     </div>
   );
 }

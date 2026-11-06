@@ -1,0 +1,186 @@
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useId, useRef, useState } from "react";
+import { ArrowRight, Search } from "@/components/ui/icons";
+import { DestinationFlag } from "./DestinationFlag";
+import {
+  cataloguePrice,
+  destinationSuggestions,
+} from "@/lib/destination-presentation";
+import { ROUTES, esimPath } from "@/lib/routes";
+import styles from "@/styles/plans/destination-search.module.css";
+
+export function DestinationSearch() {
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const root = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const id = useId();
+  const router = useRouter();
+  const suggestions = destinationSuggestions(query);
+  useEffect(() => {
+    const close = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) {
+        setOpen(false);
+        setActive(-1);
+      }
+    };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, []);
+  return (
+    <div
+      className={styles.wrap}
+      ref={root}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+    >
+      <form
+        action={ROUTES.destinations}
+        className={styles.search}
+        role="search"
+        onSubmit={(event) => {
+          if (open && active >= 0 && suggestions[active]) {
+            event.preventDefault();
+            setOpen(false);
+            router.push(esimPath(suggestions[active].slug));
+          }
+        }}
+      >
+        <Search className={styles.searchIcon} />
+        <label htmlFor={id} className="visually-hidden">
+          Search a destination
+        </label>
+        <input
+          ref={input}
+          id={id}
+          name="q"
+          type="text"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={open}
+          aria-controls={`${id}-results`}
+          aria-activedescendant={
+            open && active >= 0 ? `${id}-option-${active}` : undefined
+          }
+          autoComplete="off"
+          placeholder="Search a destination (e.g. Japan, USA, Italy)"
+          value={query}
+          onFocus={() => setOpen(true)}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setOpen(true);
+            setActive(-1);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+              event.preventDefault();
+              setOpen(true);
+              const direction = event.key === "ArrowDown" ? 1 : -1;
+              setActive((current) =>
+                suggestions.length
+                  ? current < 0
+                    ? direction > 0
+                      ? 0
+                      : suggestions.length - 1
+                    : (current + direction + suggestions.length) %
+                      suggestions.length
+                  : -1,
+              );
+            }
+            if (event.key === "Escape") {
+              event.preventDefault();
+              setOpen(false);
+              setActive(-1);
+            }
+          }}
+        />
+        {query && (
+          <button
+            className={styles.clear}
+            type="button"
+            aria-label="Clear destination search"
+            onClick={() => {
+              setQuery("");
+              setActive(-1);
+              setOpen(true);
+              input.current?.focus();
+            }}
+          >
+            <svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                d="m5 5 10 10M15 5 5 15"
+                stroke="currentColor"
+                strokeWidth="1.6"
+              />
+            </svg>
+          </button>
+        )}
+        <button
+          className={styles.submit}
+          type="submit"
+          aria-label="Find destination plans"
+        >
+          <ArrowRight width={24} height={24} />
+        </button>
+      </form>
+      {open && (
+        <div className={styles.dropdown}>
+          <ul
+            id={`${id}-results`}
+            role="listbox"
+            aria-label="Destination suggestions"
+          >
+            {suggestions.map((entry, index) => (
+              <li
+                key={entry.slug}
+                id={`${id}-option-${index}`}
+                role="option"
+                aria-selected={active === index}
+                className={styles.option}
+              >
+                <Link
+                  href={esimPath(entry.slug)}
+                  tabIndex={-1}
+                  onMouseEnter={() => setActive(index)}
+                  onClick={() => setOpen(false)}
+                >
+                  <DestinationFlag entry={entry} />
+                  <span className={styles.text}>
+                    <strong>{entry.name}</strong>
+                    <small>
+                      {entry.kind === "country"
+                        ? `eSIM plans from ${cataloguePrice(entry.priceFrom)}`
+                        : entry.kind === "global"
+                          ? "One eSIM, across the world"
+                          : "Regional eSIM · multiple countries"}
+                    </small>
+                  </span>
+                  <ArrowRight width={20} height={20} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {!suggestions.length && (
+            <p className={styles.empty} role="status">
+              No destinations found for “{query}”.
+            </p>
+          )}
+          <Link
+            href={`${ROUTES.destinations}${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""}`}
+            className={styles.all}
+          >
+            View{" "}
+            {suggestions.length
+              ? "all destinations"
+              : "the destination catalogue"}
+            <ArrowRight width={17} height={17} />
+          </Link>
+        </div>
+      )}
+    </div>
+  );
+}

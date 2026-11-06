@@ -1,6 +1,7 @@
 import { AppPromo } from "@/components/marketing/AppPromo";
 import { Destinations } from "@/components/marketing/Destinations";
 import { Hero } from "@/components/marketing/Hero";
+import { Plans } from "@/components/marketing/Plans";
 import { HowItWorks } from "@/components/marketing/HowItWorks";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { organizationSchema, websiteSchema } from "@/lib/schema";
@@ -14,6 +15,7 @@ export default function Home() {
       <JsonLd data={[organizationSchema(), websiteSchema()]} />
       <Hero />
       <Destinations />
+      <Plans />
       <HowItWorks />
       <AppPromo />
     </>

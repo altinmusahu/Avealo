@@ -1,120 +1,88 @@
 "use client";
-
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Search } from "@/components/ui/icons";
 import {
   CATALOGUE,
   REGIONS,
-  SUPER_PLANS,
-  findEntry,
-  regionLabel,
-  type CatalogueEntry,
   type PlanKind,
   type RegionId,
 } from "@/lib/catalogue";
+import { matchesDestination } from "@/lib/destination-presentation";
 import styles from "@/styles/plans/catalogue.module.css";
 import { DestinationCard } from "./DestinationCard";
-import { esimPath } from "@/lib/routes";
-
-type KindFilter = "all" | PlanKind;
-type SortKey = "popular" | "name";
-
-const KIND_TABS: { id: KindFilter; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "country", label: "Countries" },
-  { id: "super", label: "Super plans" },
-  { id: "global", label: "Global" },
-];
-
-/** Lower-case and strip accents, so "turkiye" finds "Türkiye". */
-const fold = (text: string) =>
-  text
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase();
-
-function matches(entry: CatalogueEntry, query: string) {
-  if (!query) return true;
-  const haystack = fold(`${entry.name} ${entry.code} ${entry.heroCode ?? ""} ${regionLabel(entry.region)}`);
-  return haystack.includes(fold(query.trim()));
-}
-
-export function PlanCatalogue({ initialQuery = "" }: { initialQuery?: string }) {
+const FEATURED = ["switzerland", "italy", "turkey", "france"];
+export function PlanCatalogue({
+  initialQuery = "",
+}: {
+  initialQuery?: string;
+}) {
   const [query, setQuery] = useState(initialQuery);
-  const [kind, setKind] = useState<KindFilter>("all");
   const [region, setRegion] = useState<RegionId | "all">("all");
-  const [sort, setSort] = useState<SortKey>("popular");
-
-  const results = useMemo(() => {
-    const filtered = CATALOGUE.filter(
-      (entry) =>
-        (kind === "all" || entry.kind === kind) &&
-        (region === "all" || entry.region === region) &&
-        matches(entry, query),
-    );
-    return sort === "name"
-      ? filtered.sort((a, b) => a.name.localeCompare(b.name))
-      : // Countries first in popularity order, multi-country plans after them (as in the design).
-        filtered.sort((a, b) => Number(a.kind !== "country") - Number(b.kind !== "country") || a.rank - b.rank);
-  }, [query, kind, region, sort]);
-
-  const showSuperPlans = kind !== "country" && region === "all" && !query.trim();
-
+  const [kind, setKind] = useState<"all" | PlanKind>("all");
+  const [sort, setSort] = useState("popular");
+  const results = useMemo(
+    () =>
+      CATALOGUE.filter(
+        (entry) =>
+          (region === "all" ||
+            entry.region === region ||
+            (region === "europe" && entry.region === "balkans")) &&
+          (kind === "all" || entry.kind === kind) &&
+          matchesDestination(entry, query),
+      ).sort((a, b) => {
+        if (sort === "name") return a.name.localeCompare(b.name);
+        const aFeatured = FEATURED.indexOf(a.slug),
+          bFeatured = FEATURED.indexOf(b.slug);
+        return (
+          (aFeatured < 0
+            ? 100 + Number(a.kind !== "country") * 100 + a.rank
+            : aFeatured) -
+          (bFeatured < 0
+            ? 100 + Number(b.kind !== "country") * 100 + b.rank
+            : bFeatured)
+        );
+      }),
+    [query, region, kind, sort],
+  );
   function reset() {
     setQuery("");
-    setKind("all");
     setRegion("all");
+    setKind("all");
   }
-
   return (
     <div className={styles.catalogue}>
-      <form className={styles.search} role="search" onSubmit={(e) => e.preventDefault()}>
-        <Search className={styles.searchIcon} />
-        <label htmlFor="plan-search" className="visually-hidden">
-          Search a country or region
-        </label>
-        <input
-          id="plan-search"
-          type="search"
-          className={styles.searchInput}
-          placeholder="Search a country or region"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          autoComplete="off"
-        />
-      </form>
-
-      <div className={styles.toolbar}>
-        <div className={styles.tabs} role="group" aria-label="Plan type">
-          {KIND_TABS.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              className={styles.tab}
-              aria-pressed={kind === tab.id}
-              onClick={() => setKind(tab.id)}
-            >
-              {tab.label}
-            </button>
-          ))}
+      <header className={styles.header}>
+        <div>
+          <h1>eSIMs</h1>
+          <p>Find data plans for your trip.</p>
         </div>
-
-        <label className={styles.sort}>
-          <span>Sort</span>
-          <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
-            <option value="popular">Most popular</option>
-            <option value="name">Name A–Z</option>
-          </select>
-        </label>
-      </div>
-
+        <form
+          className={styles.search}
+          role="search"
+          onSubmit={(event) => event.preventDefault()}
+        >
+          <Search width={21} height={21} />
+          <label htmlFor="plan-search" className="visually-hidden">
+            Search a destination
+          </label>
+          <input
+            id="plan-search"
+            type="search"
+            placeholder="Search a destination"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            autoComplete="off"
+          />
+        </form>
+      </header>
       <div className={styles.regions} role="group" aria-label="Region">
-        {[{ id: "all" as const, label: "All regions" }, ...REGIONS].map((option) => (
+        {[
+          { id: "all" as const, label: "All destinations" },
+          ...REGIONS.filter((item) => item.id !== "balkans"),
+        ].map((option) => (
           <button
-            key={option.id}
             type="button"
-            className={styles.region}
+            key={option.id}
             aria-pressed={region === option.id}
             onClick={() => setRegion(option.id)}
           >
@@ -122,58 +90,61 @@ export function PlanCatalogue({ initialQuery = "" }: { initialQuery?: string }) 
           </button>
         ))}
       </div>
-
-      {showSuperPlans && (
-        <section aria-labelledby="super-title">
-          <h2 id="super-title" className={styles.sectionTitle}>
-            Super plans <span>· one eSIM, many countries</span>
-          </h2>
-          <ul className={styles.superGrid}>
-            {SUPER_PLANS.map(({ slug, label, theme }) => {
-              const entry = findEntry(slug)!;
-              return (
-                <li key={slug}>
-                  <Link href={esimPath(slug)} className={styles.superCard} data-theme={theme}>
-                    <span className={styles.superLabel}>{label}</span>
-                    <strong className={styles.superName}>{entry.name}</strong>
-                    <span className={styles.superMeta}>
-                      {entry.countryCount} countries · from {entry.priceFrom}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
+      <div className={styles.toolbar}>
+        <p aria-live="polite">
+          {results.length}{" "}
+          {results.length === 1 ? "destination" : "destinations"}
+        </p>
+        <div className={styles.controls}>
+          <label>
+            <span className="visually-hidden">Plan type</span>
+            <select
+              aria-label="Plan type"
+              value={kind}
+              onChange={(event) =>
+                setKind(event.target.value as "all" | PlanKind)
+              }
+            >
+              <option value="all">All plans</option>
+              <option value="country">Local eSIMs</option>
+              <option value="super">Regional eSIMs</option>
+              <option value="global">Global eSIMs</option>
+            </select>
+          </label>
+          <label>
+            <span className="visually-hidden">Sort destinations</span>
+            <select
+              aria-label="Sort destinations"
+              value={sort}
+              onChange={(event) => setSort(event.target.value)}
+            >
+              <option value="popular">Most popular</option>
+              <option value="name">Name A–Z</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      {results.length ? (
+        <ul className={styles.grid}>
+          {results.map((entry) => (
+            <li key={entry.slug}>
+              <DestinationCard entry={entry} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className={styles.empty}>
+          <h2>No destinations found</h2>
+          <p>Try another country or clear your filters.</p>
+          <button
+            type="button"
+            className="btn btn--primary btn--sm"
+            onClick={reset}
+          >
+            Clear filters
+          </button>
+        </div>
       )}
-
-      <section id="destinations" aria-labelledby="destinations-title" className={styles.results}>
-        <header className={styles.resultsHeader}>
-          <h2 id="destinations-title" className={styles.sectionTitle}>
-            Destinations
-          </h2>
-          <p aria-live="polite">
-            Showing {results.length} {results.length === 1 ? "destination" : "destinations"}
-          </p>
-        </header>
-
-        {results.length === 0 ? (
-          <div className={styles.empty}>
-            <p>No plans match “{query}”. Try a country, a region, or a plan type.</p>
-            <button type="button" className="btn btn--sm" onClick={reset}>
-              Clear filters
-            </button>
-          </div>
-        ) : (
-          <ul className={styles.grid}>
-            {results.map((entry) => (
-              <li key={entry.slug}>
-                <DestinationCard entry={entry} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
     </div>
   );
 }

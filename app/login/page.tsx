@@ -1,22 +1,21 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AuthSplit } from "@/components/auth/AuthSplit";
-import { LoginArt } from "@/components/auth/AuthArt";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { safeNextPath } from "@/lib/api";
 import { getOptionalSession } from "@/server/modules/auth/auth.guard";
 import { ROUTES } from "@/lib/routes";
 
-export const metadata: Metadata = { 
-  title: "Log in", 
-  alternates: { 
-    canonical: "/login"
-   },
+export const metadata: Metadata = {
+  title: "Log in",
+  alternates: {
+    canonical: "/login",
+  },
   robots: {
     index: false,
     follow: true,
-  }
- };
+  },
+};
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { next, staff } = await searchParams;
@@ -24,10 +23,20 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
   const session = await getOptionalSession();
   if (session?.user.emailVerified) redirect(safeNextPath(nextPath));
-  if (session) redirect(`/verify-email?next=${encodeURIComponent(safeNextPath(nextPath, ROUTES.destinations))}`);
+  if (session)
+    redirect(
+      `/verify-email?next=${encodeURIComponent(safeNextPath(nextPath, ROUTES.destinations))}`,
+    );
 
   return (
-    <AuthSplit tone="brand" panel={<LoginArt />}>
+    <AuthSplit
+      mode="login"
+      switchHref={
+        nextPath
+          ? `/sign-up/?plan=${encodeURIComponent(new URL(safeNextPath(nextPath), "https://avealo.invalid").searchParams.get("plan") ?? "")}`
+          : undefined
+      }
+    >
       <LoginForm next={nextPath} staff={staff === "1"} />
     </AuthSplit>
   );
