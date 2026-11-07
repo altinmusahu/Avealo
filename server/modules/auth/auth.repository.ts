@@ -65,6 +65,11 @@ export class AuthRepository {
     await this.db.session.deleteMany({ where: { token: tokenHash } });
   }
 
+  async deleteSessionsForUser(userId: string) {
+    const { count } = await this.db.session.deleteMany({ where: { userId } });
+    return count;
+  }
+
   async deleteSession(id: string) {
     await this.db.session.deleteMany({ where: { id } });
   }

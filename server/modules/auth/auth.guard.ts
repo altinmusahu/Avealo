@@ -1,6 +1,8 @@
 import "server-only";
-import { redirect } from "next/navigation";
+import { headers } from "next/headers";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
+import { isAdminHost } from "@/lib/admin-host";
 import { Prisma } from "@/lib/generated/prisma/client";
 import { UserRole } from "@/lib/generated/prisma/enums";
 import { authService } from "@/server/container";
@@ -45,9 +47,31 @@ export async function requireUser() {
 
 export async function requireAdmin() {
   const user = await requireUser();
-  if (user.role !== UserRole.ADMIN) throw new ForbiddenError();
+  if (user.role !== UserRole.ADMIN || !user.emailVerified) throw new ForbiddenError();
   return user;
 }
+
+/** The request's Host header (never X-Forwarded-Host, which clients can forge). */
+export async function requestHost() {
+  return (await headers()).get("host");
+}
+
+/**
+ * For every admin panel page. Unknown host → 404 (the panel doesn't exist on
+ * the public site); no session → admin login; signed in but not an admin →
+ * admin login with an error. Cached per request, so the layout and the page
+ * can both call it for one database lookup.
+ *
+ * Paths are admin-host paths ("/orders/"), not the internal "/admin/…" ones.
+ */
+export const requireAdminPage = cache(async () => {
+  if (!isAdminHost(await requestHost())) notFound();
+  const session = await getCurrentSession();
+  if (!session) redirect("/login/");
+  const { user } = session;
+  if (user.role !== UserRole.ADMIN || !user.emailVerified) redirect("/login/?error=forbidden");
+  return user;
+});
 
 /**
  * For pages under /account: redirects instead of throwing. Call it in each

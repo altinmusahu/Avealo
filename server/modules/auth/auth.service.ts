@@ -2,7 +2,15 @@ import { ConflictError, UnauthorizedError } from "@/server/core/errors";
 import type { UserRepository } from "@/server/modules/users/user.repository";
 import { generateSessionToken, hashPassword, sha256, verifyPassword } from "./auth.crypto";
 import type { AuthRepository } from "./auth.repository";
-import type { AuthSession, ClientMeta, IssuedSession, LoginInput, SignUpInput } from "./auth.types";
+import { UserRole } from "@/lib/generated/prisma/enums";
+import type {
+  AdminLoginInput,
+  AuthSession,
+  ClientMeta,
+  IssuedSession,
+  LoginInput,
+  SignUpInput,
+} from "./auth.types";
 import type { EmailVerificationService } from "./email-verification.service";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -10,6 +18,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export const PERSISTENT_SESSION_TTL_MS = 30 * DAY_MS;
 /** Unticked: the cookie dies with the browser, and the server forgets it after a day regardless. */
 export const BROWSER_SESSION_TTL_MS = DAY_MS;
+/** Admin panel sessions: browser-only cookie, and the server forgets them after 12 hours. */
+export const ADMIN_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 
 export class AuthService {
   // Hashed once on first use; verifying against it when the email is unknown
@@ -49,6 +59,30 @@ export class AuthService {
     return this.issueSession(credential.userId, meta, input.rememberMe);
   }
 
+  /**
+   * Admin panel sign-in. Non-admins and unverified admins get the same
+   * "invalid" answer as a wrong password, so the admin host reveals nothing
+   * about which emails exist or who is staff. The session is browser-only
+   * and short-lived.
+   */
+  async loginAdmin(input: AdminLoginInput, meta: ClientMeta): Promise<IssuedSession> {
+    const credential = await this.auth.findCredentialByEmail(input.email);
+    const hash = credential?.passwordHash ?? (await this.getDummyHash());
+    const valid = await verifyPassword(input.password, hash);
+    if (!credential || !valid) throw new UnauthorizedError("Invalid email or password");
+
+    const user = await this.users.findById(credential.userId);
+    if (!user || user.role !== UserRole.ADMIN || !user.emailVerified) {
+      throw new UnauthorizedError("Invalid email or password");
+    }
+    return this.issueSession(user.id, meta, false, ADMIN_SESSION_TTL_MS);
+  }
+
+  /** Signs a user out everywhere, e.g. after an admin changes their role. */
+  async revokeAllSessions(userId: string) {
+    return this.auth.deleteSessionsForUser(userId);
+  }
+
   async logout(token: string) {
     await this.auth.deleteSessionByTokenHash(sha256(token));
   }
@@ -68,9 +102,9 @@ export class AuthService {
     userId: string,
     meta: ClientMeta,
     persistent: boolean,
+    ttl = persistent ? PERSISTENT_SESSION_TTL_MS : BROWSER_SESSION_TTL_MS,
   ): Promise<IssuedSession> {
     const token = generateSessionToken();
-    const ttl = persistent ? PERSISTENT_SESSION_TTL_MS : BROWSER_SESSION_TTL_MS;
     const session = await this.auth.createSession({
       userId,
       tokenHash: sha256(token),

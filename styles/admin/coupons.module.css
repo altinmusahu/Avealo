@@ -1,0 +1,134 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 1180px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 14px;
+}
+
+/* A ticket: coloured stub + body, with punched notches on the seam. */
+.coupon {
+  --stub: var(--brand);
+  --stub-fg: #fff;
+  position: relative;
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr);
+  min-height: 112px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.coupon[data-variant="amount"] {
+  --stub: var(--ink);
+}
+
+.coupon[data-state="EXPIRED"],
+.coupon[data-state="EXHAUSTED"] {
+  --stub: #e8eaf3;
+  --stub-fg: #5d6382;
+}
+
+.coupon::before,
+.coupon::after {
+  content: "";
+  position: absolute;
+  left: 110px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #eef1f9;
+}
+
+.coupon::before {
+  top: -8px;
+}
+
+.coupon::after {
+  bottom: -8px;
+}
+
+.stub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+  border-right: 2px dashed rgba(255, 255, 255, 0.35);
+  background: var(--stub);
+  color: var(--stub-fg);
+}
+
+.coupon[data-state="EXPIRED"] .stub,
+.coupon[data-state="EXHAUSTED"] .stub {
+  border-right-color: #c6cae0;
+}
+
+.stub strong {
+  font-family: var(--font-display), sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.stub small {
+  margin-top: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px 16px;
+  font-size: 13px;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.code {
+  overflow: hidden;
+  font-family: var(--font-mono), monospace;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+}
+
+.redeemed {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-soft);
+}
+
+.redeemed strong {
+  color: var(--ink);
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--ink-soft);
+}

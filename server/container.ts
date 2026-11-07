@@ -2,6 +2,14 @@ import "server-only";
 import { db } from "@/lib/db";
 import { ConsoleMailer, ResendMailer, type Mailer } from "./core/mailer";
 import { RateLimiter } from "./core/rate-limit";
+import { StripeGateway } from "./core/stripe";
+import { AdminCouponsService } from "./modules/admin/coupons.service";
+import { AdminCustomersService } from "./modules/admin/customers.service";
+import { AdminDashboardService } from "./modules/admin/dashboard.service";
+import { AdminEsimsService } from "./modules/admin/esims.service";
+import { AdminOrdersService } from "./modules/admin/orders.service";
+import { AdminPlansService } from "./modules/admin/plans.service";
+import { AdminWebhooksService } from "./modules/admin/webhooks.service";
 import { AuthRepository } from "./modules/auth/auth.repository";
 import { AuthService } from "./modules/auth/auth.service";
 import { EmailVerificationService } from "./modules/auth/email-verification.service";
@@ -44,3 +52,18 @@ export const supportService = new SupportService(
   new RateLimiter(5, 10 * 60 * 1000),
   new RateLimiter(3, 60 * 60 * 1000),
 );
+
+// ─── Admin panel ─────────────────────────────────────────────────────────────
+
+const stripe = new StripeGateway(process.env.STRIPE_SECRET_KEY);
+
+/** Admin sign-in attempts: 10 per IP per 15 minutes. */
+export const adminLoginLimiter = new RateLimiter(10, 15 * 60 * 1000);
+
+export const adminDashboardService = new AdminDashboardService(db);
+export const adminOrdersService = new AdminOrdersService(db, stripe, mailer);
+export const adminEsimsService = new AdminEsimsService(db);
+export const adminCustomersService = new AdminCustomersService(db, authService);
+export const adminPlansService = new AdminPlansService(db);
+export const adminCouponsService = new AdminCouponsService(db);
+export const adminWebhooksService = new AdminWebhooksService(db);

@@ -1,9 +1,10 @@
 import type { z } from "zod";
 import type { PublicUser } from "@/server/modules/users/user.types";
-import type { loginSchema, signUpSchema, verifyEmailSchema } from "./auth.schema";
+import type { adminLoginSchema, loginSchema, signUpSchema, verifyEmailSchema } from "./auth.schema";
 
 export type SignUpInput = z.infer<typeof signUpSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
+export type AdminLoginInput = z.infer<typeof adminLoginSchema>;
 export type VerifyEmailInput = z.infer<typeof verifyEmailSchema>;
 
 /** Where a session was created from — stored for "active sessions" views. */

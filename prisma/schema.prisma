@@ -252,6 +252,8 @@ model Plan {
   /// Wholesale cost in minor units of the provider's billing currency
   costMinor           Int
   isFeatured          Boolean      @default(false)
+  /// Set when an admin archives the plan: hidden from sale, kept for order history
+  archivedAt          DateTime?
   createdAt           DateTime     @default(now())
   updatedAt           DateTime     @updatedAt
 
