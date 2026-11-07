@@ -1,90 +1,95 @@
 .footer {
-  background: var(--bg);
+  margin-top: clamp(64px, 9vw, 110px);
+  background: var(--navy-deep);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 14px;
 }
+
 .inner {
-  padding-block: 17px 24px;
+  padding-block: 56px 28px;
 }
+
 .top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  min-height: 90px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+  gap: 40px;
+  padding-bottom: 40px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
-.top ul,
-.bottom ul {
+
+.brand p {
+  max-width: 280px;
+  margin-top: 16px;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.social {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  list-style: none;
+  gap: 8px;
+  margin: 22px 0 0;
   padding: 0;
-  margin: 0;
-  gap: 32px;
+  list-style: none;
 }
-.top nav {
-  margin-left: auto;
-  margin-right: auto;
+
+.social span {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
 }
-.top nav a {
-  font-size: 13px;
-  font-weight: 500;
+
+.column h2 {
+  margin-bottom: 18px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
-.top a:hover,
-.bottom a:hover {
-  color: var(--brand-deep);
-}
-.contact {
-  display: inline-flex;
-  align-items: center;
+
+.column ul {
+  display: grid;
   gap: 12px;
-  font-size: 13px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.contact span {
-  font-size: 22px;
+
+.column a,
+.bottom a {
+  transition: color 0.2s;
 }
+
+.column a:hover,
+.bottom a:hover {
+  color: #fff;
+}
+
 .bottom {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 20px;
-  padding-top: 20px;
-  margin-top: 8px;
-  border-top: 1px solid var(--line);
-  color: var(--ink-soft);
-  font-size: 10px;
+  gap: 10px 24px;
+  padding-top: 24px;
+  font-size: 13px;
 }
-.bottom ul {
-  gap: 9px 18px;
-  justify-content: flex-end;
-}
-.bottom p {
-  flex-shrink: 0;
-}
-@media (max-width: 700px) {
+
+@media (max-width: 860px) {
   .top {
-    flex-wrap: wrap;
-    gap: 14px;
-    padding-bottom: 15px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .top nav {
-    order: 3;
-    width: 100%;
-    margin: 5px 0 0;
+
+  .brand {
+    grid-column: 1 / -1;
   }
-  .top ul {
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .top .contact {
-    margin-left: auto;
-  }
-  .bottom {
-    flex-direction: column;
-    gap: 12px;
-    margin-top: 0;
-  }
-  .bottom ul {
-    justify-content: flex-start;
-    gap: 10px 16px;
+}
+
+@media (max-width: 520px) {
+  .top {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px 20px;
   }
 }

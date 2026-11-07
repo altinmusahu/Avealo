@@ -13,7 +13,7 @@ export function AuthSplit({ mode, switchHref, children }: AuthSplitProps) {
     <div className={styles.page}>
       <div className={styles.card} data-mode={mode}>
         <header className={styles.header}>
-          <Logo href="/" />
+          <Logo href="/" animated />
           <p>
             <span>
               {signup ? "Already have an account?" : "Don’t have an account?"}
@@ -26,10 +26,10 @@ export function AuthSplit({ mode, switchHref, children }: AuthSplitProps) {
         <main className={styles.main}>{children}</main>
         <div className={styles.landscape} aria-hidden="true">
           <Image
-            src="/images/auth-mountains.jpg"
+            src="/images/backg.png"
             alt=""
             fill
-            sizes="(max-width: 1180px) 100vw, 1180px"
+            sizes="(max-width: 680px) 100vw, 640px"
             priority
           />
         </div>

@@ -3,9 +3,9 @@
 /** Big headline face. */
 .display {
   font-family: var(--font-display), system-ui, sans-serif;
-  font-weight: 650;
-  letter-spacing: -0.045em;
-  line-height: 1.06;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.04;
 }
 
 /** The blue second line of a headline ("Land connected."). */
@@ -19,8 +19,8 @@
 .eyebrow {
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.16em;
+  font-weight: 600;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--brand);
 }
@@ -61,6 +61,7 @@
   border-radius: 999px;
   background: var(--btn-bg);
   color: var(--btn-fg);
+  font-family: var(--font-display), var(--font-sans), sans-serif;
   font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -98,7 +99,20 @@
 
 .btn--primary:hover {
   filter: brightness(1.06);
-  box-shadow: 0 18px 34px -12px rgba(174, 127, 67, 0.65);
+  box-shadow: 0 18px 34px -12px rgba(91, 92, 230, 0.7);
+}
+
+/** Deep navy pill ("Buy now", "Get the app" on light pages). */
+.btn--navy {
+  --btn-fg: #fff;
+  background: var(--navy-gradient);
+  box-shadow: 0 14px 28px -14px rgba(17, 26, 72, 0.6);
+}
+
+/** Soft lavender pill ("See compatible devices"). */
+.btn--soft {
+  background: var(--surface-muted);
+  box-shadow: none;
 }
 
 .btn--sm {

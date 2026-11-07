@@ -1,106 +1,61 @@
 .section {
-  padding-block: 35px 58px;
+  padding-top: clamp(64px, 8vw, 96px);
+  text-align: center;
 }
+
 .section h2 {
-  font-size: clamp(25px, 3vw, 34px);
-  font-weight: 650;
-  letter-spacing: -0.045em;
+  margin-top: 10px;
+  font-size: clamp(28px, 3.2vw, 36px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
 }
+
 .steps {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 36px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 32px 0 0;
+  padding: 0;
   list-style: none;
-  margin: 36px 0 0;
-  padding: 0 20px;
+  text-align: left;
 }
+
 .step {
-  position: relative;
-  display: flex;
-  gap: 22px;
-  align-items: flex-start;
+  padding: 26px 22px 30px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
 }
-.step + .step::before {
-  content: "";
-  position: absolute;
-  width: 1px;
-  height: 46px;
-  background: var(--line);
-  left: -22px;
-  top: 17px;
-}
-.icon {
+
+.number {
   display: grid;
   place-items: center;
-  flex-shrink: 0;
-  width: 60px;
-  height: 60px;
-  border-radius: 18px;
-  background: #fbe8d2;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 20px;
+  border-radius: 9px;
+  background: var(--brand-gradient);
+  color: #fff;
+  font-family: var(--font-display), sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: var(--shadow-brand);
 }
-.icon svg {
-  width: 29px;
-  height: 29px;
-}
+
 .step h3 {
   font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  margin: 2px 0 7px;
+  font-weight: 700;
 }
+
 .step p {
-  max-width: 195px;
-  font-size: 15px;
-  line-height: 1.6;
+  margin-top: 8px;
   color: var(--ink-soft);
+  font-size: 14px;
 }
-@media (max-width: 950px) {
-  .steps {
-    padding: 0;
-    gap: 26px;
-  }
-  .step {
-    gap: 12px;
-  }
-  .icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 14px;
-  }
-  .step h3 {
-    font-size: 15px;
-  }
-  .step p {
-    font-size: 13px;
-  }
-  .step + .step::before {
-    left: -14px;
-  }
-}
-@media (max-width: 650px) {
-  .section {
-    padding-block: 25px 36px;
-  }
+
+@media (max-width: 800px) {
   .steps {
     grid-template-columns: 1fr;
-    gap: 26px;
-    margin-top: 27px;
-  }
-  .step {
-    gap: 20px;
-  }
-  .icon {
-    width: 54px;
-    height: 54px;
-  }
-  .step h3 {
-    font-size: 17px;
-  }
-  .step p {
-    max-width: none;
-    font-size: 14px;
-  }
-  .step + .step::before {
-    display: none;
   }
 }

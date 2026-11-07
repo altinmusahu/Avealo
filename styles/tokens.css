@@ -1,44 +1,56 @@
-/* Avealo: warm ivory, charcoal, and the gold of the airplane arc. */
+/* Avealo: deep alpine navy, electric indigo and a glacier-teal highlight. */
 :root {
-  --bg: #fcf7f0;
-  --surface: #fffaf4;
-  --surface-muted: #f5ece1;
-  --surface-sunken: #eee0cf;
-  --ink: #232d33;
-  --ink-soft: #526069;
-  --ink-mute: #7c817f;
-  --line: rgba(110, 82, 49, 0.1);
-  --line-strong: rgba(110, 82, 49, 0.2);
-  --gold: #d9a458;
-  --brand: #34434b;
-  --brand-deep: #825a2c;
-  --brand-bright: #d9a458;
-  --brand-soft: #f7e7d1;
-  --brand-glow: rgba(217, 164, 88, 0.2);
-  --brand-gradient: linear-gradient(135deg, #3d4a51, #232d33);
-  --text-gradient: linear-gradient(90deg, #a97739, #825a2c);
-  --navy: #29373e;
-  --slate: #6c716c;
-  --green: #279c65;
-  --green-soft: #e2f3e7;
-  --green-ink: #227147;
-  --sun: #d9a458;
-  --sun-soft: #fbecd5;
-  --sun-ink: #855800;
-  --danger: #cf3932;
-  --danger-deep: #a51d16;
-  --danger-soft: #fdecea;
-  --radius-xl: 30px;
-  --radius-lg: 24px;
+  --bg: #f5f7fc;
+  --surface: #ffffff;
+  --surface-muted: #eef0fb;
+  --surface-sunken: #e4e7f6;
+  --ink: #0f1533;
+  --ink-soft: #5b6180;
+  --ink-mute: #8a8fa8;
+  --line: rgba(30, 40, 110, 0.08);
+  --line-strong: rgba(30, 40, 110, 0.16);
+
+  /* Indigo — buttons, links, active states. */
+  --brand: #5b5ce6;
+  --brand-deep: #3f3fc4;
+  --brand-bright: #7c6cf7;
+  --brand-soft: #eceeff;
+  --brand-glow: rgba(91, 92, 230, 0.28);
+  --brand-gradient: linear-gradient(135deg, #5b5ce6 0%, #7c6cf7 100%);
+  --text-gradient: linear-gradient(90deg, #5b5ce6 0%, #8a7cf6 55%, #47c2c0 100%);
+
+  /* Navy — hero, dark cards, footer. */
+  --navy: #1e2a6e;
+  --navy-deep: #111a48;
+  --navy-gradient: linear-gradient(135deg, #263892 0%, #1a2463 55%, #121b4c 100%);
+
+  /* Glacier teal — highlights on dark, "Most popular" badges. */
+  --teal: #6fe3d3;
+  --teal-soft: #b6f3ea;
+  --teal-ink: #0b6b60;
+
+  --gold: #6fe3d3;
+  --slate: #6c7196;
+  --green: #1fa968;
+  --green-soft: #e1f6ec;
+  --green-ink: #137247;
+  --sun: #f5a524;
+  --sun-soft: #fff1d8;
+  --sun-ink: #8a5300;
+  --danger: #e0393e;
+  --danger-deep: #b21f24;
+  --danger-soft: #fdecec;
+
+  --radius-xl: 28px;
+  --radius-lg: 22px;
   --radius-md: 16px;
   --radius-sm: 12px;
   --shadow-soft:
-    0 2px 4px rgba(70, 49, 26, 0.025), 0 14px 35px -20px rgba(99, 69, 38, 0.17);
+    0 1px 2px rgba(17, 26, 72, 0.04), 0 12px 32px -18px rgba(30, 42, 110, 0.18);
   --shadow-lift:
-    0 4px 8px rgba(70, 49, 26, 0.03), 0 24px 48px -22px rgba(99, 69, 38, 0.25);
-  --shadow-brand: 0 12px 24px -16px rgba(35, 45, 51, 0.35);
-  --container: 1180px;
-  --gutter: clamp(20px, 4vw, 48px);
-  --font-display: var(--font-sans);
+    0 2px 6px rgba(17, 26, 72, 0.05), 0 24px 48px -22px rgba(30, 42, 110, 0.3);
+  --shadow-brand: 0 14px 28px -12px rgba(91, 92, 230, 0.55);
+  --container: 1200px;
+  --gutter: clamp(16px, 4vw, 48px);
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }

@@ -1,11 +1,15 @@
 "use client";
+
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Smartphone } from "@/components/ui/icons";
+import { ArrowRight, Star } from "@/components/ui/icons";
 import { planOptions, type CatalogueEntry } from "@/lib/catalogue";
 import { cataloguePrice } from "@/lib/destination-presentation";
 import { ROUTES } from "@/lib/routes";
 import styles from "@/styles/plans/plan-picker.module.css";
+
+const PERKS = ["Data only", "Hotspot allowed", "Starts when you land", "Top up anytime"];
+
 export function PlanPicker({
   entry,
   regionalEntry,
@@ -29,110 +33,77 @@ export function PlanPicker({
     options.find((option) => option.dataGb === selectedSize) ??
     options.find((option) => option.mostPicked) ??
     options[0];
-  const dataLabel =
-    selected.dataGb === null ? "Unlimited" : `${selected.dataGb} GB`;
+  const label = (dataGb: number | null) => (dataGb === null ? "Unlimited" : `${dataGb} GB`);
+
   return (
     <section className={styles.section} aria-labelledby="picker-title">
       <header className={styles.header}>
         <div>
-          <h2 id="picker-title">eSIM plans for {current.name}</h2>
+          <h2 id="picker-title">eSIM plans for {entry.name}</h2>
           <p>Choose the data plan that fits your trip.</p>
         </div>
         {entry.kind === "country" && regionalEntry && (
-          <div
-            className={styles.scopes}
-            role="group"
-            aria-label="Plan coverage"
-          >
-            <button
-              type="button"
-              aria-pressed={scope === "local"}
-              onClick={() => setScope("local")}
-            >
+          <div className={styles.scopes} role="group" aria-label="Plan coverage">
+            <button type="button" aria-pressed={scope === "local"} onClick={() => setScope("local")}>
               Local
             </button>
-            <button
-              type="button"
-              aria-pressed={scope === "regional"}
-              onClick={() => setScope("regional")}
-            >
+            <button type="button" aria-pressed={scope === "regional"} onClick={() => setScope("regional")}>
               {regionalEntry.name}
+              {regionalEntry.countryCount && ` (${regionalEntry.countryCount} countries)`}
             </button>
           </div>
         )}
       </header>
-      {scope === "regional" && (
-        <p className={styles.coverageNote}>
-          One regional eSIM for your trip across {current.name}. Check coverage
-          before travelling.
-        </p>
-      )}
-      <fieldset
-        className={styles.options}
-        style={{ "--plan-count": options.length } as React.CSSProperties}
-      >
-        <legend className="visually-hidden">
-          Choose a data plan for {current.name}
-        </legend>
+
+      <fieldset className={styles.options} style={{ "--plan-count": options.length } as React.CSSProperties}>
+        <legend className="visually-hidden">Choose a data plan for {current.name}</legend>
         {options.map((option) => (
-          <div
-            key={option.id}
-            className={styles.option}
-            data-selected={selected.id === option.id}
-          >
+          <label key={option.id} className={styles.option} data-selected={selected.id === option.id || undefined}>
+            <input
+              type="radio"
+              name="data-plan"
+              value={option.id}
+              checked={selected.id === option.id}
+              onChange={() => setSelectedSize(option.dataGb)}
+              className="visually-hidden"
+            />
             {option.mostPicked && (
               <span className={styles.badge}>
-                <span aria-hidden="true">★</span> Most popular
+                <Star width={10} height={10} /> Most popular
               </span>
             )}
-            <label className={styles.selection}>
-              <input
-                type="radio"
-                name="data-plan"
-                value={option.id}
-                checked={selected.id === option.id}
-                onChange={() => setSelectedSize(option.dataGb)}
-              />
-              <span className={styles.data}>
-                {option.dataGb === null ? "Unlimited" : `${option.dataGb} GB`}
-              </span>
-              <span className={styles.validity}>
-                {option.validityDays} days
-              </span>
-            </label>
-            <div className={styles.bottom}>
+            <span className={styles.data}>{label(option.dataGb)}</span>
+            <span className={styles.validity}>{option.validityDays} days</span>
+            <span className={styles.bottom}>
               <strong>{cataloguePrice(option.price)}</strong>
-              <Link
-                href={`${ROUTES.signUp}?plan=${option.id}`}
-                className={styles.buy}
-                aria-label={`Buy ${option.dataGb === null ? "unlimited data" : `${option.dataGb} GB`} for ${current.name}, ${cataloguePrice(option.price)}`}
-              >
-                <ArrowRight width={20} height={20} />
-              </Link>
-            </div>
-          </div>
+              <span className={styles.arrow} aria-hidden="true">
+                <ArrowRight />
+              </span>
+            </span>
+          </label>
         ))}
       </fieldset>
+
       <div className={styles.summary}>
-        <p aria-live="polite">
-          <strong>
-            {current.name} · {dataLabel}
-          </strong>
-          <span>
-            {selected.validityDays} days · {cataloguePrice(selected.price)}
-          </span>
-        </p>
-        <Link
-          href={`${ROUTES.signUp}?plan=${selected.id}`}
-          className="btn btn--primary btn--sm"
-        >
+        <div className={styles.summaryText} aria-live="polite">
+          <p className={styles.summaryLabel}>Your plan</p>
+          <p className={styles.summaryTitle}>
+            {current.name} · {label(selected.dataGb)} · {selected.validityDays} days
+          </p>
+          <ul className={styles.perks}>
+            {PERKS.map((perk) => (
+              <li key={perk}>{perk}</li>
+            ))}
+          </ul>
+        </div>
+        <div className={styles.total}>
+          <span>Total incl. VAT</span>
+          <strong>{cataloguePrice(selected.price)}</strong>
+        </div>
+        <Link href={`${ROUTES.signUp}?plan=${selected.id}`} className="btn btn--navy">
           Buy now <ArrowRight />
         </Link>
       </div>
-      <Link href={ROUTES.devices} className={styles.compat}>
-        <Smartphone width={16} height={18} />
-        Is my phone eSIM-compatible?
-      </Link>
     </section>
   );
 }

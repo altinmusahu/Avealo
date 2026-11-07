@@ -10,10 +10,19 @@ export type Crumb = { label: string; href: string };
  * item is the current page (rendered as text, but its href is still used as
  * its URL in the schema).
  */
-export function Breadcrumb({ items, align = "start" }: { items: Crumb[]; align?: "start" | "center" }) {
+export function Breadcrumb({
+  items,
+  align = "start",
+  tone = "dark",
+}: {
+  items: Crumb[];
+  align?: "start" | "center";
+  /** "light" for white text on a photo hero. */
+  tone?: "dark" | "light";
+}) {
   return (
     <nav aria-label="Breadcrumb">
-      <ol className={styles.list} data-align={align}>
+      <ol className={styles.list} data-align={align} data-tone={tone}>
         {items.map((item, index) =>
           index === items.length - 1 ? (
             <li key={item.href} aria-current="page">

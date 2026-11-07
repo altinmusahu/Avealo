@@ -1,45 +1,65 @@
+"use client";
+
 import Image from "next/image";
+import { useState } from "react";
 import { DestinationSearch } from "@/components/plans/DestinationSearch";
+import { Bolt, CreditCard, Globe, Layers, Signal } from "@/components/ui/icons";
+import type { PlanKind } from "@/lib/catalogue";
 import styles from "@/styles/marketing/hero.module.css";
 
+const TABS: { kind: PlanKind; label: string; icon: typeof Globe }[] = [
+  { kind: "country", label: "Country eSIM", icon: Globe },
+  { kind: "super", label: "Regional eSIM", icon: Layers },
+  { kind: "global", label: "Global eSIM", icon: Globe },
+];
+
 export function Hero() {
+  const [kind, setKind] = useState<PlanKind>("country");
   return (
-    <section
-      className={`container ${styles.hero}`}
-      id="top"
-      aria-labelledby="hero-title"
-    >
-      <div className={styles.copy}>
-        <p className={styles.eyebrow}>Global eSIM for travelers</p>
+    <section className={styles.hero} id="top" aria-labelledby="hero-title">
+      <div className={styles.photo}>
+        <Image
+          src="/images/backg.png"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className={styles.image}
+        />
+      </div>
+      <div className={`container ${styles.copy}`}>
         <h1 id="hero-title" className={styles.title}>
-          Stay connected
+          Data for your
           <br />
-          wherever you <span>go</span>
+          next <span>destination.</span>
         </h1>
         <p className={styles.lede}>
-          Your next adventure. Already connected.
+          Get online in 190+ countries with an eSIM.
           <br />
-          Travel eSIMs. Fast, flexible and hassle-free.
+          No physical SIM, no roaming fees, no hassle.
         </p>
-        <DestinationSearch />
       </div>
-      <div className={styles.art}>
-        <svg width="0" height="0" aria-hidden="true">
-          <defs>
-            <clipPath id="travel-window" clipPathUnits="objectBoundingBox">
-              <path d="M .75 0 H .87 Q 1 0 1 .13 V .83 Q 1 1 .83 1 H .16 Q -.04 1 .06 .8 L .39 .18 Q .48 0 .75 0 Z" />
-            </clipPath>
-          </defs>
-        </svg>
-        <span className={styles.swoosh} aria-hidden="true" />
-        <div className={styles.window}>
-          <Image
-            src="/images/flight.jpg"
-            alt="An airplane wing above sunlit clouds"
-            fill
-            priority
-            sizes="(max-width: 700px) 90vw, 48vw"
-          />
+
+      <div className={`container ${styles.cardWrap}`}>
+        <div className={styles.card}>
+          <div className={styles.tabs} role="tablist" aria-label="eSIM type">
+            {TABS.map(({ kind: id, label, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={kind === id}
+                aria-controls="hero-search"
+                onClick={() => setKind(id)}
+              >
+                <Icon width={16} height={16} />
+                {label}
+              </button>
+            ))}
+          </div>
+          <div id="hero-search" role="tabpanel" className={styles.panel}>
+            <DestinationSearch key={kind} kind={kind} />
+          </div>
         </div>
       </div>
     </section>

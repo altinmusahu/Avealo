@@ -8,10 +8,29 @@ import {
   cataloguePrice,
   destinationSuggestions,
 } from "@/lib/destination-presentation";
+import { CATALOGUE, type PlanKind } from "@/lib/catalogue";
 import { ROUTES, esimPath } from "@/lib/routes";
 import styles from "@/styles/plans/destination-search.module.css";
 
-export function DestinationSearch() {
+/** Placeholder per tab of the hero search card. */
+const PLACEHOLDER: Record<PlanKind, string> = {
+  country: "Where are you travelling?",
+  super: "Which region? Europe, Balkans, Asia…",
+  global: "Search the global eSIM",
+};
+
+/** Top suggestions for one plan type, or every type when `kind` is unset. */
+function suggestionsFor(query: string, kind?: PlanKind) {
+  if (!kind) return destinationSuggestions(query);
+  const ofKind = [...CATALOGUE]
+    .filter((entry) => entry.kind === kind)
+    .sort((a, b) => a.rank - b.rank);
+  if (!query.trim()) return ofKind.slice(0, 5);
+  const matches = destinationSuggestions(query).filter((entry) => entry.kind === kind);
+  return matches.length ? matches : ofKind.slice(0, 5);
+}
+
+export function DestinationSearch({ kind }: { kind?: PlanKind }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -19,7 +38,7 @@ export function DestinationSearch() {
   const input = useRef<HTMLInputElement>(null);
   const id = useId();
   const router = useRouter();
-  const suggestions = destinationSuggestions(query);
+  const suggestions = suggestionsFor(query, kind);
   useEffect(() => {
     const close = (event: PointerEvent) => {
       if (!root.current?.contains(event.target as Node)) {
@@ -67,7 +86,7 @@ export function DestinationSearch() {
             open && active >= 0 ? `${id}-option-${active}` : undefined
           }
           autoComplete="off"
-          placeholder="Search a destination (e.g. Japan, USA, Italy)"
+          placeholder={kind ? PLACEHOLDER[kind] : "Where are you travelling?"}
           value={query}
           onFocus={() => setOpen(true)}
           onChange={(event) => {
@@ -119,12 +138,9 @@ export function DestinationSearch() {
             </svg>
           </button>
         )}
-        <button
-          className={styles.submit}
-          type="submit"
-          aria-label="Find destination plans"
-        >
-          <ArrowRight width={24} height={24} />
+        {kind && <input type="hidden" name="type" value={kind} />}
+        <button className={styles.submit} type="submit">
+          Find plans <ArrowRight width={16} height={16} />
         </button>
       </form>
       {open && (

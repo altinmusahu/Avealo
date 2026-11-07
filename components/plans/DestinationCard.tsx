@@ -2,13 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "@/components/ui/icons";
 import type { CatalogueEntry } from "@/lib/catalogue";
-import {
-  cataloguePrice,
-  destinationPhoto,
-} from "@/lib/destination-presentation";
-import { DestinationFlag } from "./DestinationFlag";
-import styles from "@/styles/plans/destination-card.module.css";
+import { cataloguePrice, destinationPhoto } from "@/lib/destination-presentation";
 import { esimPath } from "@/lib/routes";
+import styles from "@/styles/plans/destination-card.module.css";
+import { DestinationFlag } from "./DestinationFlag";
+
+/** Photo card with the flag disc riding on the photo's bottom edge. */
 export function DestinationCard({ entry }: { entry: CatalogueEntry }) {
   return (
     <Link href={esimPath(entry.slug)} className={styles.card}>
@@ -17,9 +16,11 @@ export function DestinationCard({ entry }: { entry: CatalogueEntry }) {
           src={destinationPhoto(entry)}
           alt={`${entry.name} travel destination`}
           fill
-          sizes="(max-width: 600px) 45vw, (max-width: 900px) 30vw, 25vw"
+          sizes="(max-width: 600px) 90vw, (max-width: 1000px) 45vw, 280px"
         />
-        <DestinationFlag entry={entry} className={styles.flag} />
+        <span className={styles.flag}>
+          <DestinationFlag entry={entry} withCode size={30} />
+        </span>
       </div>
       <div className={styles.details}>
         <div>
@@ -28,8 +29,8 @@ export function DestinationCard({ entry }: { entry: CatalogueEntry }) {
             From <strong>{cataloguePrice(entry.priceFrom)}</strong>
           </p>
         </div>
-        <span className={styles.arrow}>
-          <ArrowRight width={20} height={20} />
+        <span className={styles.arrow} aria-hidden="true">
+          <ArrowRight />
         </span>
       </div>
     </Link>

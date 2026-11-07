@@ -1,45 +1,54 @@
 import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
-import { navLinks, footerColumns } from "@/lib/content";
+import { Facebook, Instagram, TikTok } from "@/components/ui/icons";
+import { footerColumns } from "@/lib/content";
 import styles from "@/styles/layout/site-footer.module.css";
+
 export function SiteFooter() {
   return (
     <footer className={styles.footer}>
       <div className={`container ${styles.inner}`}>
         <div className={styles.top}>
-          <Logo href="/" />
-          <nav aria-label="Footer">
-            <ul>
-              {navLinks.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href}>{link.label}</Link>
-                </li>
-              ))}
+          <div className={styles.brand}>
+            <Logo href="/" tone="light" />
+            <p>Travel eSIMs for 190+ countries. Made in Switzerland for wherever you go.</p>
+            <ul className={styles.social} aria-label="Avealo on social media">
+              <li>
+                <span aria-label="Instagram">
+                  <Instagram />
+                </span>
+              </li>
+              <li>
+                <span aria-label="Facebook">
+                  <Facebook />
+                </span>
+              </li>
+              <li>
+                <span aria-label="TikTok">
+                  <TikTok />
+                </span>
+              </li>
             </ul>
-          </nav>
-          <Link className={styles.contact} href="/contact/">
-            Let’s talk <span aria-hidden="true">↗</span>
-          </Link>
-        </div>
-        <div className={styles.bottom}>
-          <p>
-            © {new Date().getFullYear()} Avealo. Made for wherever you go.{" "}
-            <Link href="/image-credits/">Image credits</Link>
-          </p>
-          <nav aria-label="More information">
-            <ul>
-              {footerColumns
-                .flatMap<{ href: string; label: string }>(
-                  (column) => column.links,
-                )
-                .filter((link) => link.href !== "/esim/")
-                .map((link) => (
+          </div>
+          {footerColumns.map((column) => (
+            <nav key={column.title} aria-label={column.title} className={styles.column}>
+              <h2>{column.title}</h2>
+              <ul>
+                {column.links.map((link) => (
                   <li key={link.href}>
                     <Link href={link.href}>{link.label}</Link>
                   </li>
                 ))}
-            </ul>
-          </nav>
+              </ul>
+            </nav>
+          ))}
+        </div>
+        <div className={styles.bottom}>
+          <p>
+            © {new Date().getFullYear()} Avealo. All rights reserved. ·{" "}
+            <Link href="/image-credits/">Image credits</Link>
+          </p>
+          <p>Prices in CHF, incl. VAT</p>
         </div>
       </div>
     </footer>

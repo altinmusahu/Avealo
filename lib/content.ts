@@ -8,10 +8,11 @@ import { ROUTES } from "./routes";
 export type TileTone = "blue" | "sky" | "navy" | "slate";
 
 export const navLinks = [
-  { href: ROUTES.destinations, label: "eSIMs" },
-  { href: "/#destinations", label: "Destinations" },
-  { href: "/#how-it-works", label: "How it works" },
-  { href: ROUTES.faq, label: "Help" },
+  { href: ROUTES.destinations, label: "eSIM Plans", menu: true },
+  { href: `${ROUTES.destinations}#all-destinations`, label: "Destinations" },
+  { href: ROUTES.devices, label: "Devices" },
+  { href: ROUTES.faq, label: "FAQ" },
+  { href: ROUTES.contact, label: "Contact us" },
 ];
 
 export const heroChips: {
@@ -189,16 +190,19 @@ export const plans: Plan[] = [
 
 export const footerColumns = [
   {
-    title: "Product",
+    title: "eSIMs",
     links: [
-      { href: ROUTES.destinations, label: "All eSIM destinations" },
+      { href: `${ROUTES.destinations}?type=country`, label: "Country eSIMs" },
+      { href: `${ROUTES.destinations}?type=super`, label: "Regional eSIMs" },
+      { href: `${ROUTES.destinations}?type=global`, label: "Global eSIM" },
       { href: ROUTES.devices, label: "Compatible devices" },
     ],
   },
   {
     title: "Support",
     links: [
-      { href: ROUTES.faq, label: "FAQ" },
+      { href: ROUTES.faq, label: "Help centre" },
+      { href: "/#how-it-works", label: "How it works" },
       { href: ROUTES.contact, label: "Contact us" },
       { href: ROUTES.account, label: "My account" },
     ],
@@ -208,6 +212,7 @@ export const footerColumns = [
     links: [
       { href: ROUTES.terms, label: "Terms & conditions" },
       { href: ROUTES.privacy, label: "Privacy policy" },
+      { href: `${ROUTES.privacy}#cookies`, label: "Cookies" },
     ],
   },
 ];

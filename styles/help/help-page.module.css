@@ -33,9 +33,9 @@
 
 .supportBlue {
   border-color: transparent;
-  background: linear-gradient(135deg, #34434b 0%, #2b3941 55%, #232d33 100%);
+  background: var(--navy-gradient);
   color: #fff;
-  box-shadow: 0 30px 50px -34px rgba(46, 59, 65, 0.8);
+  box-shadow: 0 30px 50px -34px rgba(17, 26, 72, 0.8);
 }
 
 .supportBlue p {

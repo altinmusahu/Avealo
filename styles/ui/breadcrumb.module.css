@@ -29,3 +29,14 @@
 .list [aria-current] {
   font-weight: 600;
 }
+
+.list[data-tone="light"],
+.list[data-tone="light"] a,
+.list[data-tone="light"] li + li::before {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.list[data-tone="light"] a:hover,
+.list[data-tone="light"] [aria-current] {
+  color: #fff;
+}

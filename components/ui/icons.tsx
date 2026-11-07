@@ -294,3 +294,130 @@ export function Send(props: IconProps) {
     </svg>
   );
 }
+
+export function ChevronDown(props: IconProps) {
+  return (
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" {...props}>
+      <path d="m3 4.5 3 3 3-3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** Four rising bars, for 4G / 5G. */
+export function Signal(props: IconProps) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" {...props}>
+      <path d="M2.5 13v-1.5M6 13V9.5M9.5 13V6.5M13 13V3.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** Stacked layers, for regional plans. */
+export function Layers(props: IconProps) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" {...props}>
+      <path d="M8 2 1.75 5.25 8 8.5l6.25-3.25L8 2Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+      <path d="m1.75 8.25 6.25 3.25 6.25-3.25M1.75 11 8 14.25 14.25 11" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** A small chip outline, for "Instant eSIM". */
+export function Chip(props: IconProps) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" {...props}>
+      <path d="M8 1.75 13.4 4.9v6.2L8 14.25 2.6 11.1V4.9L8 1.75Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function Bolt(props: IconProps) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" {...props}>
+      <path d="M9 1.75 3 9.25h4.5L7 14.25l6-7.5H8.5L9 1.75Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function ShieldCheck(props: IconProps) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" {...props}>
+      <path d="M8 1.75 13 3.6v4.1c0 3.1-2.1 5.4-5 6.55C5.1 13.1 3 10.8 3 7.7V3.6l5-1.85Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+      <path d="m5.75 8 1.6 1.6 2.9-3.1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function ArrowLeft(props: IconProps) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" {...props}>
+      <path d="M13 8H3m0 0 4.5-4.5M3 8l4.5 4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function Cart(props: IconProps) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" {...props}>
+      <path d="M1.75 2.5h1.7l1.6 7.6h7.15l1.55-5.35H4.1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="6" cy="12.9" r="1" fill="currentColor" />
+      <circle cx="11.6" cy="12.9" r="1" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function Grid(props: IconProps) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" {...props}>
+      <rect x="2.25" y="2.25" width="4.5" height="4.5" rx="1" stroke="currentColor" strokeWidth="1.4" />
+      <rect x="9.25" y="2.25" width="4.5" height="4.5" rx="1" stroke="currentColor" strokeWidth="1.4" />
+      <rect x="2.25" y="9.25" width="4.5" height="4.5" rx="1" stroke="currentColor" strokeWidth="1.4" />
+      <path d="M9.25 9.25h4.5v4.5h-4.5z" stroke="currentColor" strokeWidth="1.4" strokeDasharray="2 1.5" />
+    </svg>
+  );
+}
+
+export function AppleLogo(props: IconProps) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1ZM13.9 4.9c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.1.1 2.3-.6 3-1.5Z" />
+    </svg>
+  );
+}
+
+export function PlayLogo(props: IconProps) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 26" fill="none" aria-hidden="true" {...props}>
+      <path d="M2 2 15 13 2 24V2Z" fill="#5b5ce6" />
+      <path d="m2 2 16 8-3 3L2 2Z" fill="#7c9cf7" />
+      <path d="m15 13 3 3-16 8 13-11Z" fill="#3f3fc4" />
+      <path d="m15 13 3-3 5 3-5 3-3-3Z" fill="#6fe3d3" />
+    </svg>
+  );
+}
+
+export function Instagram(props: IconProps) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" {...props}>
+      <rect x="2" y="2" width="12" height="12" rx="3.5" stroke="currentColor" strokeWidth="1.4" />
+      <circle cx="8" cy="8" r="2.75" stroke="currentColor" strokeWidth="1.4" />
+      <circle cx="11.5" cy="4.5" r=".8" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function Facebook(props: IconProps) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M9.2 14V8.6h1.8l.3-2.1H9.2V5.2c0-.6.2-1 1-1h1.1V2.3c-.2 0-.9-.1-1.6-.1-1.6 0-2.7 1-2.7 2.8v1.5H5.2v2.1H7V14h2.2Z" />
+    </svg>
+  );
+}
+
+export function TikTok(props: IconProps) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M10.9 1.75h-2.2v8.5a1.9 1.9 0 1 1-1.4-1.85V6.15a4.1 4.1 0 1 0 3.6 4.1V5.9a5 5 0 0 0 2.9.95V4.6a2.9 2.9 0 0 1-2.9-2.85Z" />
+    </svg>
+  );
+}

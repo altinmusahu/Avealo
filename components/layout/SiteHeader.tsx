@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Globe, Smartphone } from "@/components/ui/icons";
+import { ChevronDown, Globe, Layers, Smartphone } from "@/components/ui/icons";
 import { Logo } from "@/components/ui/Logo";
 import { navLinks } from "@/lib/content";
 import styles from "@/styles/layout/site-header.module.css";
@@ -12,17 +12,29 @@ import { ROUTES, stripSlash } from "@/lib/routes";
 /** Present when someone is signed in: swaps "Log in" for their account. */
 export type HeaderAccount = { initials: string };
 
+/** Pages that open on the dark mountain hero, where the bar floats on top in white. */
+const OVERLAY_PATHS = ["/", "/esim"];
+
+const PLAN_MENU = [
+  { href: `${ROUTES.destinations}?type=country`, label: "Country eSIM", hint: "One country, best price", icon: Globe },
+  { href: `${ROUTES.destinations}?type=super`, label: "Regional eSIM", hint: "Many countries, one eSIM", icon: Layers },
+  { href: `${ROUTES.destinations}?type=global`, label: "Global eSIM", hint: "120+ countries worldwide", icon: Globe },
+];
+
 export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
   const pathname = usePathname();
+  const path = stripSlash(pathname);
   const isActive = (href: string) => {
-    const [path, base] = [stripSlash(pathname), stripSlash(href)];
-    return path === base || path.startsWith(`${base}/`);
+    if (href.includes("#")) return false;
+    const base = stripSlash(href.split("?")[0]);
+    return base !== "/" && (path === base || path.startsWith(`${base}/`));
   };
+  const overlay = OVERLAY_PATHS.includes(path);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -42,49 +54,56 @@ export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
   const close = () => setOpen(false);
 
   return (
-    <header className={styles.wrap}>
-      <nav
-        className={styles.bar}
-        data-scrolled={scrolled || undefined}
-        data-open={open || undefined}
-        aria-label="Main"
-      >
-        <Logo href="/" />
+    <header
+      className={styles.wrap}
+      data-overlay={overlay || undefined}
+      data-scrolled={scrolled || undefined}
+      data-open={open || undefined}
+    >
+      <nav className={styles.bar} aria-label="Main">
+        <Logo href="/" tone={overlay && !open ? "light" : "dark"} animated />
 
         <ul className={styles.links}>
           {navLinks.map((link) => (
-            <li key={link.href}>
-              <Link
-                href={link.href}
-                aria-current={isActive(link.href) ? "page" : undefined}
-              >
+            <li key={link.href} className={link.menu ? styles.hasMenu : undefined}>
+              <Link href={link.href} aria-current={isActive(link.href) ? "page" : undefined}>
                 {link.label}
+                {link.menu && <ChevronDown />}
               </Link>
+              {link.menu && (
+                <div className={styles.menu}>
+                  {PLAN_MENU.map(({ href, label, hint, icon: Icon }) => (
+                    <Link key={href} href={href}>
+                      <span className={styles.menuIcon}>
+                        <Icon width={16} height={16} />
+                      </span>
+                      <span>
+                        <strong>{label}</strong>
+                        <small>{hint}</small>
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              )}
             </li>
           ))}
         </ul>
 
         <div className={styles.actions}>
-          <span
-            className={styles.locale}
-            aria-label="Language English, prices in Swiss francs"
-          >
-            <Globe /> EN · CHF
+          <span className={styles.locale} aria-label="Language English, prices in Swiss francs">
+            <Globe /> EN · CHF <ChevronDown />
           </span>
           {account ? (
-            <Link href={ROUTES.account} className={styles.account}>
-              My account
-              <span className={styles.avatar} aria-hidden="true">
-                {account.initials}
-              </span>
+            <Link href={ROUTES.account} className={styles.login} aria-label="My account">
+              <span className={styles.avatar}>{account.initials}</span>
             </Link>
           ) : (
             <Link href={ROUTES.login} className={styles.login}>
               Log in
             </Link>
           )}
-          <Link href="/#app" className="btn btn--primary btn--sm">
-            <Smartphone width={17} height={19} /> Get the app
+          <Link href="/#app" className={styles.app}>
+            <Smartphone width={16} height={16} /> Get the App
           </Link>
         </div>
 
@@ -111,11 +130,7 @@ export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
             </li>
           ))}
         </ul>
-        <Link
-          href={ROUTES.destinations}
-          className="btn btn--primary"
-          onClick={close}
-        >
+        <Link href={ROUTES.destinations} className="btn btn--primary" onClick={close}>
           Get your eSIM
         </Link>
         {account ? (

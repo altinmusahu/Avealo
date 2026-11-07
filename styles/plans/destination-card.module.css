@@ -1,111 +1,82 @@
 .card {
+  position: relative;
   display: block;
-  height: 100%;
-  overflow: hidden;
-  border: 1px solid #eee4d9;
-  border-radius: 22px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
   background: var(--surface);
-  box-shadow: 0 12px 24px -23px #a38b70;
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
   transition:
-    transform 0.25s,
-    box-shadow 0.25s;
+    transform 0.25s var(--ease-out),
+    box-shadow 0.25s var(--ease-out);
 }
+
 .card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 17px 32px -23px #a38b70;
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lift);
 }
+
 .photo {
   position: relative;
-  height: 205px;
-  margin: -1px -1px 0;
-  border-radius: 21px 21px 13px 13px;
+  aspect-ratio: 1.6 / 1;
+  background: var(--navy);
 }
-.photo > img {
-  border-radius: inherit;
+
+.photo img {
   object-fit: cover;
-  filter: saturate(0.85) sepia(0.08);
 }
+
 .flag {
   position: absolute;
-  bottom: -7px;
-  left: 16px;
-  width: 36px;
-  height: 32px;
+  left: 12px;
+  bottom: -15px;
+  display: flex;
   z-index: 1;
-  box-shadow: 0 2px 6px #26333b20;
 }
+
 .details {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 20px 16px 15px;
+  gap: 12px;
+  min-height: 62px;
+  padding: 22px 12px 14px;
 }
+
+.details > div {
+  flex: 1;
+  min-width: 0;
+}
+
 .details h3 {
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 1.25;
+  font-size: 16px;
+  font-weight: 700;
 }
+
 .details p {
-  margin-top: 4px;
-  font-size: 12px;
-  white-space: nowrap;
+  color: var(--ink-soft);
+  font-size: 12.5px;
 }
+
 .details strong {
-  font-weight: 550;
+  color: var(--ink);
+  font-weight: 700;
 }
+
 .arrow {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 34px;
-  height: 34px;
-  border: 1px solid #e9dac8;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #c9caf8;
   border-radius: 50%;
+  color: var(--brand);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
 }
-@media (max-width: 900px) {
-  .photo {
-    height: 180px;
-  }
-  .details {
-    padding: 19px 12px 13px;
-  }
-  .details h3 {
-    font-size: 16px;
-  }
-}
-@media (max-width: 600px) {
-  .photo {
-    height: 155px;
-  }
-  .card {
-    border-radius: 18px;
-  }
-  .photo {
-    border-radius: 17px 17px 12px 12px;
-  }
-  .details h3 {
-    font-size: 15px;
-  }
-  .details p {
-    font-size: 10px;
-  }
-  .details {
-    gap: 4px;
-    padding: 18px 10px 13px;
-  }
-  .arrow {
-    width: 27px;
-    height: 27px;
-  }
-  .arrow svg {
-    width: 17px;
-  }
-  .flag {
-    width: 30px;
-    height: 27px;
-    left: 11px;
-    border-radius: 8px;
-  }
+
+.card:hover .arrow {
+  background: var(--brand);
+  color: #fff;
 }

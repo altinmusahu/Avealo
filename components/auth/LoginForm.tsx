@@ -138,11 +138,6 @@ export function LoginForm({ next, staff }: { next?: string; staff: boolean }) {
           </>
         )}
 
-        <p className={styles.legal}>
-          By continuing you agree to our <Link href={ROUTES.terms}>Terms</Link>{" "}
-          and <Link href={ROUTES.privacy}>Privacy Policy</Link>.
-        </p>
-
         {!staff && (
           <Link href="/login?staff=1" className={styles.staff}>
             <Shield />

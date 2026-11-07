@@ -1,17 +1,27 @@
-import { PlanCatalogue } from "@/components/plans/PlanCatalogue";
+import { HowItWorksStrip } from "@/components/plans/HowItWorksStrip";
+import { PlanCatalogue, type CatalogueKind } from "@/components/plans/PlanCatalogue";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { CATALOGUE } from "@/lib/catalogue";
 import { ROUTES, esimPath } from "@/lib/routes";
 import { itemListSchema, webPageSchema } from "@/lib/schema";
 import { PAGE_SEO, pageMetadata } from "@/lib/seo";
+
 export const metadata = pageMetadata("destinations");
-export default async function DestinationsPage({
-  searchParams,
-}: PageProps<"/esim">) {
-  const { q } = await searchParams;
+
+/** ?type= from the header menu, footer and hero search tabs. */
+const KIND_FROM_TYPE: Record<string, CatalogueKind> = {
+  country: "country",
+  super: "regional",
+  regional: "regional",
+  global: "regional",
+};
+
+export default async function DestinationsPage({ searchParams }: PageProps<"/esim">) {
+  const { q, type } = await searchParams;
   const query = typeof q === "string" ? q : "";
+  const kind = (typeof type === "string" && KIND_FROM_TYPE[type]) || "all";
   return (
-    <div className="container">
+    <>
       <JsonLd
         data={[
           webPageSchema({
@@ -28,7 +38,10 @@ export default async function DestinationsPage({
           ),
         ]}
       />
-      <PlanCatalogue key={query} initialQuery={query} />
-    </div>
+      <PlanCatalogue key={`${query}|${kind}`} initialQuery={query} initialKind={kind} />
+      <div className="container" style={{ paddingTop: 56 }}>
+        <HowItWorksStrip />
+      </div>
+    </>
   );
 }

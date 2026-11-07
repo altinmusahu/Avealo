@@ -1,36 +1,88 @@
 .logo {
-  position: relative;
-  display: inline-block;
-  width: 151px;
-  height: 61px;
+  --leaf: #34c5b2;
+  display: inline-flex;
+  align-items: center;
   flex-shrink: 0;
-  overflow: hidden;
-  mix-blend-mode: multiply;
+  color: #1a2463;
 }
-.mark {
-  position: absolute;
-  width: 255px;
-  height: 85px;
-  max-width: none;
-  filter: brightness(1.13);
-  top: -5px;
-  left: -51px;
-}
+
 .logo[data-tone="light"] {
-  mix-blend-mode: screen;
+  --leaf: #6ee7d8;
+  color: #fff;
 }
-.logo[data-tone="light"] .mark {
-  filter: brightness(1.13) grayscale(1) invert(1);
+
+.mark {
+  display: block;
+  width: 116px;
+  height: auto;
+  overflow: visible;
 }
-@media (max-width: 700px) {
-  .logo {
-    width: 130px;
-    height: 53px;
+
+.leaf {
+  fill: var(--leaf);
+}
+
+.ring {
+  stroke: var(--leaf);
+  opacity: 0;
+}
+
+/* ---------- Intro: word wipes in, leaf drops onto the "o", ring pulses. ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .logo[data-animated] .word {
+    animation: wipe 0.9s cubic-bezier(0.65, 0, 0.25, 1) 0.15s both;
   }
+
+  .logo[data-animated] .leaf {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: drop 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) 0.85s both;
+  }
+
+  .logo[data-animated] .ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ring 0.9s ease-out 1.25s both;
+  }
+}
+
+@keyframes wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes drop {
+  from {
+    transform: translateY(-160px) rotate(-40deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes ring {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 700px) {
   .mark {
-    width: 220px;
-    height: auto;
-    left: -44px;
-    top: -4px;
+    width: 100px;
   }
 }

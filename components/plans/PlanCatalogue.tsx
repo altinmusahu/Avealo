@@ -1,150 +1,234 @@
 "use client";
+
+import Image from "next/image";
+import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Search } from "@/components/ui/icons";
-import {
-  CATALOGUE,
-  REGIONS,
-  type PlanKind,
-  type RegionId,
-} from "@/lib/catalogue";
-import { matchesDestination } from "@/lib/destination-presentation";
+import { Breadcrumb } from "@/components/ui/Breadcrumb";
+import { ArrowRight, ChevronDown, Search } from "@/components/ui/icons";
+import { CATALOGUE, REGIONS, type CatalogueEntry, type RegionId } from "@/lib/catalogue";
+import { cataloguePrice, matchesDestination } from "@/lib/destination-presentation";
+import { ROUTES, esimPath } from "@/lib/routes";
 import styles from "@/styles/plans/catalogue.module.css";
 import { DestinationCard } from "./DestinationCard";
-const FEATURED = ["switzerland", "italy", "turkey", "france"];
+import { DestinationFlag } from "./DestinationFlag";
+
+/** "All / Country / Regional" segmented control. Regional covers super and global plans. */
+export type CatalogueKind = "all" | "country" | "regional";
+type Region = RegionId | "all";
+
+const POPULAR = ["switzerland", "italy", "turkey", "france"];
+const KINDS: { id: CatalogueKind; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "country", label: "Country" },
+  { id: "regional", label: "Regional" },
+];
+
+/** Balkans countries and the Balkans plan show under "Europe". */
+const inRegion = (entry: CatalogueEntry, region: Region) =>
+  region === "all" ||
+  entry.region === region ||
+  (region === "europe" && entry.region === "balkans") ||
+  entry.kind === "global";
+
+const lowestPrice = Math.min(...CATALOGUE.map((entry) => Number(entry.priceFrom))).toFixed(2);
+
 export function PlanCatalogue({
   initialQuery = "",
+  initialKind = "all",
 }: {
   initialQuery?: string;
+  initialKind?: CatalogueKind;
 }) {
   const [query, setQuery] = useState(initialQuery);
-  const [region, setRegion] = useState<RegionId | "all">("all");
-  const [kind, setKind] = useState<"all" | PlanKind>("all");
-  const [sort, setSort] = useState("popular");
-  const results = useMemo(
+  const [region, setRegion] = useState<Region>("all");
+  const [kind, setKind] = useState<CatalogueKind>(initialKind);
+  const [sort, setSort] = useState<"popular" | "name" | "price">("popular");
+
+  const matches = useMemo(
     () =>
-      CATALOGUE.filter(
-        (entry) =>
-          (region === "all" ||
-            entry.region === region ||
-            (region === "europe" && entry.region === "balkans")) &&
-          (kind === "all" || entry.kind === kind) &&
-          matchesDestination(entry, query),
-      ).sort((a, b) => {
-        if (sort === "name") return a.name.localeCompare(b.name);
-        const aFeatured = FEATURED.indexOf(a.slug),
-          bFeatured = FEATURED.indexOf(b.slug);
-        return (
-          (aFeatured < 0
-            ? 100 + Number(a.kind !== "country") * 100 + a.rank
-            : aFeatured) -
-          (bFeatured < 0
-            ? 100 + Number(b.kind !== "country") * 100 + b.rank
-            : bFeatured)
-        );
-      }),
-    [query, region, kind, sort],
+      CATALOGUE.filter((entry) => inRegion(entry, region) && matchesDestination(entry, query)).sort((a, b) =>
+        sort === "name"
+          ? a.name.localeCompare(b.name)
+          : sort === "price"
+            ? Number(a.priceFrom) - Number(b.priceFrom) || a.rank - b.rank
+            : a.rank - b.rank,
+      ),
+    [query, region, sort],
   );
+  const countries = kind === "regional" ? [] : matches.filter((entry) => entry.kind === "country");
+  const regional = kind === "country" ? [] : matches.filter((entry) => entry.kind !== "country");
+  const showPopular = !query.trim() && region === "all" && kind !== "regional";
+  const empty = !countries.length && !regional.length;
+
   function reset() {
     setQuery("");
     setRegion("all");
     setKind("all");
   }
+
   return (
-    <div className={styles.catalogue}>
-      <header className={styles.header}>
-        <div>
-          <h1>eSIMs</h1>
-          <p>Find data plans for your trip.</p>
+    <>
+      <section className={styles.hero} aria-labelledby="catalogue-title">
+        <Image src="/images/backg.png" alt="" fill priority sizes="100vw" className={styles.heroImage} />
+        <div className={`container ${styles.heroInner}`}>
+          <div className={styles.heroCopy}>
+            <Breadcrumb
+              tone="light"
+              items={[
+                { label: "Home", href: ROUTES.home },
+                { label: "eSIMs", href: ROUTES.destinations },
+              ]}
+            />
+            <h1 id="catalogue-title">
+              eSIMs<span>.</span>
+            </h1>
+            <p className={styles.lede}>Find data plans for your next trip.</p>
+            <p className={styles.meta}>
+              190+ destinations · from {cataloguePrice(lowestPrice)} · install in minutes
+            </p>
+          </div>
+          <form className={styles.search} role="search" onSubmit={(event) => event.preventDefault()}>
+            <Search width={17} height={17} />
+            <label htmlFor="plan-search" className="visually-hidden">
+              Search a destination
+            </label>
+            <input
+              id="plan-search"
+              type="search"
+              placeholder="Search a destination"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              autoComplete="off"
+            />
+          </form>
         </div>
-        <form
-          className={styles.search}
-          role="search"
-          onSubmit={(event) => event.preventDefault()}
-        >
-          <Search width={21} height={21} />
-          <label htmlFor="plan-search" className="visually-hidden">
-            Search a destination
-          </label>
-          <input
-            id="plan-search"
-            type="search"
-            placeholder="Search a destination"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            autoComplete="off"
-          />
-        </form>
-      </header>
-      <div className={styles.regions} role="group" aria-label="Region">
-        {[
-          { id: "all" as const, label: "All destinations" },
-          ...REGIONS.filter((item) => item.id !== "balkans"),
-        ].map((option) => (
-          <button
-            type="button"
-            key={option.id}
-            aria-pressed={region === option.id}
-            onClick={() => setRegion(option.id)}
-          >
-            {option.label}
-          </button>
-        ))}
+      </section>
+
+      <div className="container">
+        <div className={styles.filters}>
+          <div className={styles.regions} role="group" aria-label="Region">
+            {[{ id: "all" as const, label: "All destinations" }, ...REGIONS].map((option) => (
+              <button
+                type="button"
+                key={option.id}
+                aria-pressed={region === option.id}
+                onClick={() => setRegion(option.id)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+          <div className={styles.controls}>
+            <div className={styles.segmented} role="group" aria-label="Plan type">
+              {KINDS.map((option) => (
+                <button
+                  type="button"
+                  key={option.id}
+                  aria-pressed={kind === option.id}
+                  onClick={() => setKind(option.id)}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+            <label className={styles.sort}>
+              <span className="visually-hidden">Sort by</span>
+              <select value={sort} onChange={(event) => setSort(event.target.value as typeof sort)}>
+                <option value="popular">Most popular</option>
+                <option value="price">Lowest price</option>
+                <option value="name">Name A–Z</option>
+              </select>
+              <ChevronDown />
+            </label>
+          </div>
+        </div>
+
+        {showPopular && (
+          <section className={styles.section} aria-labelledby="popular-title">
+            <header className={styles.sectionHead}>
+              <h2 id="popular-title">Popular right now</h2>
+              <p className={styles.note}>Prices per plan, incl. VAT</p>
+            </header>
+            <ul className={styles.popular}>
+              {POPULAR.map((slug) => {
+                const entry = CATALOGUE.find((item) => item.slug === slug)!;
+                return (
+                  <li key={slug}>
+                    <DestinationCard entry={entry} />
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+
+        {regional.length > 0 && (
+          <section className={styles.section} aria-labelledby="regional-title">
+            <header className={styles.sectionHead}>
+              <div>
+                <h2 id="regional-title">Regional &amp; Global eSIMs</h2>
+                <p>One eSIM for many countries. Perfect for road trips and multi-stop journeys.</p>
+              </div>
+            </header>
+            <ul className={styles.regional}>
+              {regional.map((entry) => (
+                <li key={entry.slug}>
+                  <Link href={esimPath(entry.slug)} className={styles.regionCard}>
+                    {entry.tagline && <span className={styles.tag}>{entry.tagline}</span>}
+                    <h3>{entry.name}</h3>
+                    <p>{entry.countryCount} countries</p>
+                    <div className={styles.regionFoot}>
+                      <span>
+                        From <strong>{cataloguePrice(entry.priceFrom)}</strong>
+                      </span>
+                      <span className={styles.regionArrow} aria-hidden="true">
+                        <ArrowRight />
+                      </span>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {countries.length > 0 && (
+          <section className={styles.section} id="all-destinations" aria-labelledby="all-title">
+            <header className={styles.sectionHead}>
+              <h2 id="all-title">All destinations</h2>
+              <p className={styles.note} aria-live="polite">
+                {countries.length} {countries.length === 1 ? "destination" : "destinations"}
+              </p>
+            </header>
+            <ul className={styles.list}>
+              {countries.map((entry) => (
+                <li key={entry.slug}>
+                  <Link href={esimPath(entry.slug)} className={styles.row}>
+                    <DestinationFlag entry={entry} withCode size={34} />
+                    <span className={styles.rowText}>
+                      <strong>{entry.name}</strong>
+                      <small>From {cataloguePrice(entry.priceFrom)}</small>
+                    </span>
+                    <span className={styles.rowArrow} aria-hidden="true">
+                      <ArrowRight />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {empty && (
+          <div className={styles.empty}>
+            <h2>No destinations found</h2>
+            <p>Try another country or clear your filters.</p>
+            <button type="button" className="btn btn--primary btn--sm" onClick={reset}>
+              Clear filters
+            </button>
+          </div>
+        )}
       </div>
-      <div className={styles.toolbar}>
-        <p aria-live="polite">
-          {results.length}{" "}
-          {results.length === 1 ? "destination" : "destinations"}
-        </p>
-        <div className={styles.controls}>
-          <label>
-            <span className="visually-hidden">Plan type</span>
-            <select
-              aria-label="Plan type"
-              value={kind}
-              onChange={(event) =>
-                setKind(event.target.value as "all" | PlanKind)
-              }
-            >
-              <option value="all">All plans</option>
-              <option value="country">Local eSIMs</option>
-              <option value="super">Regional eSIMs</option>
-              <option value="global">Global eSIMs</option>
-            </select>
-          </label>
-          <label>
-            <span className="visually-hidden">Sort destinations</span>
-            <select
-              aria-label="Sort destinations"
-              value={sort}
-              onChange={(event) => setSort(event.target.value)}
-            >
-              <option value="popular">Most popular</option>
-              <option value="name">Name A–Z</option>
-            </select>
-          </label>
-        </div>
-      </div>
-      {results.length ? (
-        <ul className={styles.grid}>
-          {results.map((entry) => (
-            <li key={entry.slug}>
-              <DestinationCard entry={entry} />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <div className={styles.empty}>
-          <h2>No destinations found</h2>
-          <p>Try another country or clear your filters.</p>
-          <button
-            type="button"
-            className="btn btn--primary btn--sm"
-            onClick={reset}
-          >
-            Clear filters
-          </button>
-        </div>
-      )}
-    </div>
+    </>
   );
 }

@@ -1,161 +1,173 @@
 .wrap {
   position: relative;
-  width: 110%;
-  max-width: 620px;
-  margin-top: 34px;
+  width: 100%;
   z-index: 10;
 }
+
 .search {
   display: flex;
   align-items: center;
-  gap: 14px;
-  min-height: 70px;
-  padding: 8px 10px 8px 23px;
-  border: 1px solid #e4dcd2;
-  border-radius: 45px;
-  background: #fffcf9;
-  box-shadow: 0 12px 30px -23px #a98d6d;
+  gap: 12px;
+  min-height: 58px;
+  padding: 6px 6px 6px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
 }
+
 .search:focus-within {
-  border-color: #b9b2a8;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 4px var(--brand-glow);
 }
+
 .searchIcon {
-  width: 24px;
-  height: 24px;
+  width: 17px;
+  height: 17px;
   flex-shrink: 0;
+  color: var(--ink);
 }
-.search input {
+
+.search input[type="text"] {
   width: 100%;
   min-width: 0;
   border: 0;
   background: transparent;
   font: inherit;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--ink);
   outline: none;
 }
+
 .search input::placeholder {
-  color: var(--ink-soft);
+  color: var(--ink-mute);
 }
+
 .search button {
-  display: grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
   cursor: pointer;
   border: 0;
 }
+
 .submit {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
+  gap: 8px;
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 11px;
   background: var(--brand-gradient);
-  color: white;
+  color: #fff;
+  font-family: var(--font-display), sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: var(--shadow-brand);
+  transition: filter 0.2s;
 }
+
+.submit:hover {
+  filter: brightness(1.07);
+}
+
 .clear {
-  width: 24px;
-  height: 35px;
+  width: 28px;
+  height: 36px;
   padding: 0;
   background: transparent;
+  color: var(--ink-soft);
 }
+
 .dropdown {
   position: absolute;
-  top: calc(100% + 5px);
+  top: calc(100% + 8px);
   left: 0;
   right: 0;
-  padding: 9px;
-  border: 1px solid #d6cfc4;
-  border-radius: 25px;
-  background: #fffcf9fa;
-  backdrop-filter: blur(18px);
-  box-shadow: 0 18px 40px -14px #5d493730;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-lift);
   overflow: hidden;
 }
+
 .dropdown ul {
   list-style: none;
   margin: 0;
   padding: 0;
-  max-height: 335px;
+  max-height: 320px;
   overflow-y: auto;
 }
+
 .option a {
   display: flex;
   align-items: center;
-  gap: 15px;
-  padding: 13px;
-  border-radius: 17px;
+  gap: 14px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  color: var(--ink);
 }
+
+.option a > svg {
+  color: var(--brand);
+}
+
 .option[aria-selected="true"] a,
 .option a:hover {
-  background: #f6eee5;
+  background: var(--surface-muted);
 }
+
 .text {
   flex: 1;
   min-width: 0;
 }
+
 .text strong {
   display: block;
   font-size: 15px;
   font-weight: 600;
 }
+
 .text small {
   display: block;
-  font-size: 12px;
-  margin-top: 3px;
+  margin-top: 2px;
+  font-size: 12.5px;
   color: var(--ink-soft);
 }
+
 .all {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin: 5px 12px 0;
-  padding: 10px 0 5px;
+  margin: 6px 12px 0;
+  padding: 10px 0 4px;
   border-top: 1px solid var(--line);
-  font-size: 11px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brand);
+}
+
+.empty {
+  padding: 18px 12px;
+  font-size: 14px;
   color: var(--ink-soft);
 }
-.empty {
-  padding: 20px 13px;
-  font-size: 14px;
-}
-@media (max-width: 1000px) {
+
+@media (max-width: 560px) {
   .search {
-    gap: 10px;
-    padding-left: 18px;
+    padding-left: 14px;
   }
-  .search input {
-    font-size: 12px;
-  }
-}
-@media (max-width: 700px) {
-  .wrap {
-    width: 100%;
-    margin-top: 25px;
-  }
-  .search {
-    min-height: 62px;
-  }
+
   .submit {
-    width: 44px;
-    height: 44px;
+    width: 46px;
+    padding: 0;
+    font-size: 0;
   }
-  .search input {
-    font-size: 12px;
-  }
-  .searchIcon {
-    width: 20px;
-    height: 20px;
-  }
-  .dropdown {
-    border-radius: 22px;
-  }
-  .option a {
-    gap: 10px;
-    padding: 11px 9px;
-  }
-  .text strong {
+
+  .search input[type="text"] {
     font-size: 14px;
-  }
-  .text small {
-    font-size: 11px;
   }
 }

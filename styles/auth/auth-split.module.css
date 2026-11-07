@@ -1,134 +1,101 @@
+/* Lavender page with a soft indigo glow top-left and a teal glow bottom-right. */
 .page {
   min-height: 100vh;
   min-height: 100dvh;
-  padding: 25px;
+  padding: 36px 16px;
   background:
-    radial-gradient(ellipse at bottom left, #fde4d2a0, transparent 55%), #f5ece6;
+    radial-gradient(40% 35% at 8% 0%, rgba(124, 140, 247, 0.16), transparent 70%),
+    radial-gradient(35% 35% at 92% 70%, rgba(111, 227, 211, 0.18), transparent 70%),
+    #eef1fa;
 }
+
 .card {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: calc(100dvh - 50px);
-  max-width: 1180px;
+  max-width: 640px;
   margin-inline: auto;
-  border: 1px solid #ffffffb0;
+  border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: 36px;
-  background: #fcf7f1;
-  box-shadow: 0 18px 55px -35px #a88b7150;
+  background: #f9fafe;
+  box-shadow: 0 30px 70px -40px rgba(30, 42, 110, 0.35);
 }
+
 .header {
   position: relative;
   z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 22px;
-  padding: 20px 45px;
-  background: #fcf7f1;
+  gap: 16px;
+  padding: 30px 50px 0;
 }
+
 .header p {
   display: flex;
   align-items: center;
-  gap: 15px;
-  font-size: 13px;
+  gap: 10px;
+  font-size: 14px;
 }
+
 .header p a {
-  padding: 7px 18px;
-  border-radius: 25px;
-  background: #fce5ce;
-  font-weight: 500;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+  font-weight: 700;
   white-space: nowrap;
-  transition: background 0.2s;
+  transition: background-color 0.2s;
 }
+
 .header p a:hover {
-  background: #f5d6b6;
+  background: #dfe2ff;
 }
+
 .main {
   position: relative;
   z-index: 1;
-  width: 100%;
-  max-width: 570px;
-  margin: 0 auto;
-  padding: 35px 24px 220px;
+  padding: 36px 96px 0;
 }
+
 .card[data-mode="signup"] .main {
-  max-width: 600px;
-  padding-top: 28px;
+  padding-inline: 78px;
+  padding-top: 26px;
 }
+
+/* The alpine panorama rises out of the card's white at the bottom. */
 .landscape {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 210px;
-  z-index: 0;
+  position: relative;
+  height: 270px;
+  margin-top: 6px;
   pointer-events: none;
-  mask-image: linear-gradient(transparent, #0008 22%, #000 65%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 30%);
 }
+
 .landscape img {
   object-fit: cover;
-  object-position: center 22%;
-  filter: saturate(0.75) sepia(0.1);
+  object-position: 50% 60%;
 }
-.landscape::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(180deg, #fcf7f199, transparent 70%),
-    linear-gradient(90deg, #f9d1ae30, #ffe4c520);
-}
-@media (min-width: 1500px) {
-  .main {
-    padding-top: 55px;
-  }
-  .card[data-mode="signup"] .main {
-    padding-top: 45px;
-  }
-}
-@media (max-width: 700px) {
+
+@media (max-width: 520px) {
   .page {
     padding: 12px;
   }
-  .card {
-    min-height: calc(100dvh - 24px);
-    border-radius: 26px;
-  }
+
   .header {
-    padding: 14px 22px;
-    gap: 12px;
+    padding: 18px 20px 0;
   }
-  .header p {
-    gap: 9px;
-    font-size: 11px;
-  }
-  .header p span {
-    max-width: 120px;
-    text-align: right;
-    line-height: 1.4;
-  }
-  .header p a {
-    padding: 7px 14px;
-  }
-  .main,
-  .card[data-mode="signup"] .main {
-    padding: 28px 25px 170px;
-    max-width: 520px;
-  }
-  .landscape {
-    height: 155px;
-  }
-}
-@media (max-width: 400px) {
-  .header {
-    padding-inline: 17px;
-  }
+
   .header p span {
     display: none;
   }
+
   .main,
   .card[data-mode="signup"] .main {
     padding-inline: 20px;
+  }
+
+  .landscape {
+    height: 160px;
   }
 }

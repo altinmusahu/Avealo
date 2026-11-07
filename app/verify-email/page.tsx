@@ -86,7 +86,7 @@ function Envelope() {
         strokeWidth="1.6"
         strokeLinejoin="round"
       />
-      <circle cx="80" cy="10" r="9" fill="#34434b" />
+      <circle cx="80" cy="10" r="9" fill="#1e2a6e" />
       <path
         d="m76 10 3 3 5-6"
         stroke="#fff"

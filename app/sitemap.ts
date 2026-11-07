@@ -15,6 +15,8 @@ const PAGES: { key: RouteKey; priority: number; changeFrequency: Entry["changeFr
   { key: "devices", priority: 0.6, changeFrequency: "monthly" },
   { key: "faq", priority: 0.6, changeFrequency: "monthly" },
   { key: "contact", priority: 0.5, changeFrequency: "yearly" },
+  { key: "terms", priority: 0.3, changeFrequency: "yearly" },
+  { key: "privacy", priority: 0.3, changeFrequency: "yearly" },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

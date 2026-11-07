@@ -11,24 +11,30 @@ export type RegionId =
   | "balkans"
   | "asia-pacific"
   | "americas"
+  | "africa"
   | "middle-east"
+  | "oceania"
   | "worldwide";
 export type PlanKind = "country" | "super" | "global";
 
+/** Region filter chips on /esim/. Balkans countries count as Europe there. */
 export const REGIONS: { id: RegionId; label: string }[] = [
   { id: "europe", label: "Europe" },
-  { id: "balkans", label: "Balkans" },
-  { id: "asia-pacific", label: "Asia Pacific" },
+  { id: "asia-pacific", label: "Asia" },
   { id: "americas", label: "Americas" },
+  { id: "africa", label: "Africa" },
   { id: "middle-east", label: "Middle East" },
+  { id: "oceania", label: "Oceania" },
 ];
 
 const REGION_LABEL: Record<RegionId, string> = {
   europe: "Europe",
-  balkans: "Balkans",
-  "asia-pacific": "Asia Pacific",
-  americas: "Americas",
-  "middle-east": "Middle East",
+  balkans: "the Balkans",
+  "asia-pacific": "Asia",
+  americas: "the Americas",
+  africa: "Africa",
+  "middle-east": "the Middle East",
+  oceania: "Oceania",
   worldwide: "Worldwide",
 };
 
@@ -61,6 +67,8 @@ export type CatalogueEntry = {
   priceFrom: string;
   /** Super and global plans only. */
   countryCount?: string;
+  /** Super and global plans only: the small label on the /esim/ card ("Road trip"). */
+  tagline?: string;
   intro?: string;
   pins?: CoveragePin[];
   faqs?: FaqItem[];
@@ -91,6 +99,9 @@ const multi = (
   region: RegionId,
   kind: "super" | "global",
   rank: number,
+  priceFrom: string,
+  countryCount: string,
+  tagline: string,
 ): CatalogueEntry => ({
   slug,
   name,
@@ -98,8 +109,9 @@ const multi = (
   region,
   kind,
   rank,
-  priceFrom: "7.90",
-  countryCount: "[N]",
+  priceFrom,
+  countryCount,
+  tagline,
 });
 
 export const CATALOGUE: CatalogueEntry[] = [
@@ -114,30 +126,32 @@ export const CATALOGUE: CatalogueEntry[] = [
       { name: "Geneva", x: 16, y: 74 },
     ],
   }),
-  country("kosovo", "Kosovo", "XK", "balkans", 2, {
+  country("kosovo", "Kosovo", "XK", "balkans", 9, {
     heroCode: "PRN",
+    priceFrom: "3.90",
     pins: [
       { name: "Prizren", x: 36, y: 72 },
       { name: "Pristina", x: 58, y: 42 },
       { name: "Peja", x: 26, y: 38 },
     ],
   }),
-  country("albania", "Albania", "AL", "balkans", 9, { heroCode: "TIA" }),
-  country("north-macedonia", "North Macedonia", "MK", "balkans", 14, {
+  country("albania", "Albania", "AL", "balkans", 10, { heroCode: "TIA", priceFrom: "3.90" }),
+  country("north-macedonia", "North Macedonia", "MK", "balkans", 20, {
     heroCode: "SKP",
+    priceFrom: "3.90",
   }),
-  country("serbia", "Serbia", "RS", "balkans", 12, { heroCode: "BEG" }),
-  country("montenegro", "Montenegro", "ME", "balkans", 15, { heroCode: "TGD" }),
+  country("serbia", "Serbia", "RS", "balkans", 19, { heroCode: "BEG", priceFrom: "3.90" }),
+  country("montenegro", "Montenegro", "ME", "balkans", 21, { heroCode: "TGD", priceFrom: "3.90" }),
   country("germany", "Germany", "DE", "europe", 5, { heroCode: "FRA" }),
-  country("italy", "Italy", "IT", "europe", 6, { heroCode: "FCO" }),
-  country("france", "France", "FR", "europe", 7, { heroCode: "CDG" }),
-  country("spain", "Spain", "ES", "europe", 8, { heroCode: "MAD" }),
-  country("portugal", "Portugal", "PT", "europe", 10, { heroCode: "LIS" }),
-  country("austria", "Austria", "AT", "europe", 13, { heroCode: "VIE" }),
+  country("italy", "Italy", "IT", "europe", 2, { heroCode: "FCO" }),
+  country("france", "France", "FR", "europe", 4, { heroCode: "CDG" }),
+  country("spain", "Spain", "ES", "europe", 6, { heroCode: "MAD" }),
+  country("portugal", "Portugal", "PT", "europe", 14, { heroCode: "LIS" }),
+  country("austria", "Austria", "AT", "europe", 16, { heroCode: "VIE" }),
   country("united-kingdom", "United Kingdom", "GB", "europe", 11, {
     heroCode: "LHR",
   }),
-  country("turkey", "Türkiye", "TR", "middle-east", 4, {
+  country("turkey", "Türkiye", "TR", "middle-east", 3, {
     heroCode: "IST",
     priceFrom: "5.90",
   }),
@@ -146,10 +160,10 @@ export const CATALOGUE: CatalogueEntry[] = [
     "United Arab Emirates",
     "AE",
     "middle-east",
-    16,
-    { heroCode: "DXB" },
+    12,
+    { heroCode: "DXB", priceFrom: "6.90" },
   ),
-  country("usa", "United States", "US", "americas", 3, {
+  country("usa", "United States", "US", "americas", 7, {
     heroCode: "JFK",
     pins: [
       { name: "San Francisco", x: 10, y: 44 },
@@ -158,9 +172,9 @@ export const CATALOGUE: CatalogueEntry[] = [
       { name: "Miami", x: 78, y: 80 },
     ],
   }),
-  country("canada", "Canada", "CA", "americas", 18, { heroCode: "YYZ" }),
-  country("mexico", "Mexico", "MX", "americas", 19, { heroCode: "MEX" }),
-  country("japan", "Japan", "JP", "asia-pacific", 2.5, {
+  country("canada", "Canada", "CA", "americas", 24, { heroCode: "YYZ", priceFrom: "5.90" }),
+  country("mexico", "Mexico", "MX", "americas", 25, { heroCode: "MEX", priceFrom: "5.90" }),
+  country("japan", "Japan", "JP", "asia-pacific", 8, {
     heroCode: "HND",
     intro:
       "From Tokyo’s subway to Kyoto’s temples, land online. Install at home, switch on when you touch down at Haneda or Narita.",
@@ -178,17 +192,43 @@ export const CATALOGUE: CatalogueEntry[] = [
       },
     ],
   }),
-  country("south-korea", "South Korea", "KR", "asia-pacific", 17, {
+  country("south-korea", "South Korea", "KR", "asia-pacific", 26, {
     heroCode: "ICN",
+    priceFrom: "5.90",
   }),
-  country("thailand", "Thailand", "TH", "asia-pacific", 20, {
+  country("thailand", "Thailand", "TH", "asia-pacific", 13, {
     heroCode: "BKK",
   }),
-  multi("europe-plus", "Europe Plus", "EU", "europe", "super", 0.5),
-  multi("balkans", "Balkans", "BK", "balkans", "super", 21),
-  multi("asia-pacific", "Asia Pacific", "AP", "asia-pacific", "super", 22),
-  multi("americas", "Americas", "AM", "americas", "super", 23),
-  multi("global", "Global", "GL", "worldwide", "global", 24),
+  country("greece", "Greece", "GR", "europe", 15, { heroCode: "ATH" }),
+  country("croatia", "Croatia", "HR", "balkans", 17, { heroCode: "ZAG" }),
+  country("netherlands", "Netherlands", "NL", "europe", 18, { heroCode: "AMS" }),
+  country("egypt", "Egypt", "EG", "africa", 22, { heroCode: "CAI", priceFrom: "5.90" }),
+  country("morocco", "Morocco", "MA", "africa", 23, { heroCode: "RAK", priceFrom: "5.90" }),
+  country("singapore", "Singapore", "SG", "asia-pacific", 27, { heroCode: "SIN" }),
+  country("indonesia", "Indonesia", "ID", "asia-pacific", 28, { heroCode: "DPS" }),
+  country("vietnam", "Vietnam", "VN", "asia-pacific", 29, { heroCode: "SGN" }),
+  country("india", "India", "IN", "asia-pacific", 30, { heroCode: "DEL", priceFrom: "5.90" }),
+  country("malaysia", "Malaysia", "MY", "asia-pacific", 31, { heroCode: "KUL" }),
+  country("saudi-arabia", "Saudi Arabia", "SA", "middle-east", 32, { heroCode: "RUH", priceFrom: "6.90" }),
+  country("qatar", "Qatar", "QA", "middle-east", 33, { heroCode: "DOH", priceFrom: "6.90" }),
+  country("jordan", "Jordan", "JO", "middle-east", 34, { heroCode: "AMM", priceFrom: "6.90" }),
+  country("brazil", "Brazil", "BR", "americas", 35, { heroCode: "GRU", priceFrom: "6.90" }),
+  country("argentina", "Argentina", "AR", "americas", 36, { heroCode: "EZE", priceFrom: "6.90" }),
+  country("colombia", "Colombia", "CO", "americas", 37, { heroCode: "BOG", priceFrom: "6.90" }),
+  country("peru", "Peru", "PE", "americas", 38, { heroCode: "LIM", priceFrom: "6.90" }),
+  country("south-africa", "South Africa", "ZA", "africa", 39, { heroCode: "CPT", priceFrom: "6.90" }),
+  country("kenya", "Kenya", "KE", "africa", 40, { heroCode: "NBO", priceFrom: "6.90" }),
+  country("tanzania", "Tanzania", "TZ", "africa", 41, { heroCode: "DAR", priceFrom: "6.90" }),
+  country("tunisia", "Tunisia", "TN", "africa", 42, { heroCode: "TUN", priceFrom: "5.90" }),
+  country("australia", "Australia", "AU", "oceania", 43, { heroCode: "SYD", priceFrom: "5.90" }),
+  country("new-zealand", "New Zealand", "NZ", "oceania", 44, { heroCode: "AKL", priceFrom: "5.90" }),
+  multi("europe-plus", "Europe", "EU", "europe", "super", 0.5, "9.90", "39", "Most popular"),
+  multi("balkans", "Balkans", "BK", "balkans", "super", 50, "7.90", "8", "Road trip"),
+  multi("asia-pacific", "Asia", "AP", "asia-pacific", "super", 51, "9.90", "14", "Backpacker"),
+  multi("middle-east", "Middle East", "MDE", "middle-east", "super", 52, "11.90", "9", "Business"),
+  multi("americas", "Americas", "AM", "americas", "super", 53, "12.90", "6", "North & South"),
+  multi("africa", "Africa", "AF", "africa", "super", 54, "14.90", "12", "Safari"),
+  multi("global", "Global", "GL", "worldwide", "global", 55, "19.90", "120+", "Worldwide"),
 ];
 
 // Every destination shares /esim/{slug}/, so a duplicate slug would make two pages collide.

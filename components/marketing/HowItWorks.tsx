@@ -1,42 +1,33 @@
-import { Check, Globe, QrCode } from "@/components/ui/icons";
 import styles from "@/styles/marketing/how-it-works.module.css";
+
 const STEPS = [
   {
-    title: "Choose a plan",
-    body: "Pick your destination and data package.",
-    icon: <Globe />,
+    title: "Choose your destination",
+    body: "Search a country, region or go global and pick the data you need.",
   },
   {
-    title: "Install your eSIM",
-    body: "Scan the QR code and set it up in minutes.",
-    icon: <QrCode />,
+    title: "Scan the QR code",
+    body: "Install your eSIM in under two minutes. Do it at home before you fly.",
   },
   {
-    title: "Stay connected",
-    body: "Enjoy fast, reliable data wherever you go.",
-    icon: <Check />,
+    title: "Land and connect",
+    body: "Switch on data roaming when you arrive. You’re online on 4G/5G.",
   },
 ];
+
 export function HowItWorks() {
   return (
-    <section
-      className={`container ${styles.section}`}
-      id="how-it-works"
-      aria-labelledby="how-title"
-    >
-      <h2 id="how-title">Get your eSIM in 3 simple steps</h2>
+    <section className={`container ${styles.section}`} id="how-it-works" aria-labelledby="how-title">
+      <p className="eyebrow">How it works</p>
+      <h2 id="how-title">Online in three simple steps</h2>
       <ol className={styles.steps}>
         {STEPS.map((step, index) => (
-          <li key={step.title} className={styles.step}>
-            <span className={styles.icon} aria-hidden="true">
-              {step.icon}
+          <li key={step.title} className={styles.step} data-reveal style={{ "--reveal-delay": `${index * 90}ms` } as React.CSSProperties}>
+            <span className={styles.number} aria-hidden="true">
+              {index + 1}
             </span>
-            <div>
-              <h3>
-                {index + 1}. {step.title}
-              </h3>
-              <p>{step.body}</p>
-            </div>
+            <h3>{step.title}</h3>
+            <p>{step.body}</p>
           </li>
         ))}
       </ol>
