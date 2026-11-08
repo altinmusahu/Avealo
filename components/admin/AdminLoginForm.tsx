@@ -1,12 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, safeNextPath } from "@/lib/api";
 import styles from "@/styles/admin/login.module.css";
 import ui from "@/styles/admin/ui.module.css";
 
-export function AdminLoginForm({ next, notice }: { next?: string; notice?: string }) {
+export function AdminLoginForm({ next, notice, info }: { next?: string; notice?: string; info?: string }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(notice ?? null);
@@ -34,10 +35,16 @@ export function AdminLoginForm({ next, notice }: { next?: string; notice?: strin
 
   return (
     <form className={ui.form} onSubmit={onSubmit} noValidate>
-      {error && (
+      {error ? (
         <p className={ui.alert} role="alert">
           {error}
         </p>
+      ) : (
+        info && (
+          <p className={ui.note} role="status">
+            {info}
+          </p>
+        )
       )}
       <label className={ui.field}>
         Email
@@ -50,6 +57,9 @@ export function AdminLoginForm({ next, notice }: { next?: string; notice?: strin
       <button type="submit" className={`${ui.btn} ${ui.primary} ${ui.block} ${styles.submit}`} disabled={pending}>
         {pending ? "Signing in…" : "Sign in"}
       </button>
+      <Link href="/forgot-password/" className={styles.link}>
+        Forgot password?
+      </Link>
     </form>
   );
 }

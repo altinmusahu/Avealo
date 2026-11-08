@@ -37,8 +37,8 @@ export function proxy(request: NextRequest) {
 
   if (isStaticAsset(pathname)) return NextResponse.next();
 
-  const isLogin = pathname === "/login" || pathname === "/login/";
-  if (!isLogin && !request.cookies.has(SESSION_COOKIE)) {
+  const isPublic = PUBLIC_ADMIN_PAGES.has(pathname.replace(/\/+$/, ""));
+  if (!isPublic && !request.cookies.has(SESSION_COOKIE)) {
     const login = publicUrl(request, "/login/");
     if (pathname !== "/") login.searchParams.set("next", pathname + search);
     return secure(NextResponse.redirect(login));
@@ -58,6 +58,9 @@ function publicUrl(request: NextRequest, path: string) {
     request.nextUrl.protocol.replace(/:$/, "");
   return new URL(path, `${proto === "https" ? "https" : "http"}://${request.headers.get("host")}`);
 }
+
+/** Admin pages that work signed out: sign-in and the password-reset flow. */
+const PUBLIC_ADMIN_PAGES = new Set(["/login", "/forgot-password", "/reset-password"]);
 
 /** Assets the admin pages load from the shared app (bundles, logo, icons). */
 function isStaticAsset(pathname: string) {

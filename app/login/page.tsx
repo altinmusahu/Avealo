@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
-  const { next, staff } = await searchParams;
+  const { next, staff, reset } = await searchParams;
   const nextPath = typeof next === "string" ? next : undefined;
 
   const session = await getOptionalSession();
@@ -37,7 +37,13 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           : undefined
       }
     >
-      <LoginForm next={nextPath} staff={staff === "1"} />
+      <LoginForm
+        next={nextPath}
+        staff={staff === "1"}
+        initialNotice={
+          reset === "done" ? "Your password was changed — log in with the new one." : undefined
+        }
+      />
     </AuthSplit>
   );
 }

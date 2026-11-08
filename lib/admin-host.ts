@@ -44,3 +44,15 @@ export function isAdminInternalPath(pathname: string) {
     pathname.startsWith("/api/admin/")
   );
 }
+
+/**
+ * "https://adminpanel.avealo.com" for links in emails, from a request already
+ * known to be on an admin host (so the Host header is on the allow-list).
+ */
+export function adminOrigin(headers: Headers) {
+  const host = headers.get("host");
+  if (!isAdminHost(host)) throw new Error("adminOrigin() called off the admin host");
+  const proto = headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  const local = /localhost(:\d+)?$/i.test(host!);
+  return `${proto === "http" || (local && proto !== "https") ? "http" : "https"}://${host}`;
+}

@@ -12,10 +12,20 @@ import { ROUTES } from "@/lib/routes";
 
 type Notice = { tone: "error" | "info"; text: string };
 
-export function LoginForm({ next, staff }: { next?: string; staff: boolean }) {
+export function LoginForm({
+  next,
+  staff,
+  initialNotice,
+}: {
+  next?: string;
+  staff: boolean;
+  initialNotice?: string;
+}) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
-  const [notice, setNotice] = useState<Notice | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(
+    initialNotice ? { tone: "info", text: initialNotice } : null,
+  );
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -109,17 +119,9 @@ export function LoginForm({ next, staff }: { next?: string; staff: boolean }) {
             <input type="checkbox" name="rememberMe" />
             Remember me
           </label>
-          <button
-            type="button"
-            className={styles.forgot}
-            onClick={() =>
-              info(
-                "Password reset is coming soon — contact support if you’re locked out.",
-              )
-            }
-          >
+          <Link href="/forgot-password/" className={styles.forgot}>
             Forgot password?
-          </button>
+          </Link>
         </div>
 
         <button

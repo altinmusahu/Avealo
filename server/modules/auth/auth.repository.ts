@@ -65,6 +65,24 @@ export class AuthRepository {
     await this.db.session.deleteMany({ where: { token: tokenHash } });
   }
 
+  /**
+   * Sets the email + password login's password, creating that login for
+   * accounts that so far only signed in with Google or Apple.
+   */
+  async setPassword(userId: string, email: string, passwordHash: string) {
+    const existing = await this.db.account.findFirst({
+      where: { userId, providerId: CREDENTIAL_PROVIDER },
+      select: { id: true },
+    });
+    if (existing) {
+      await this.db.account.update({ where: { id: existing.id }, data: { password: passwordHash } });
+    } else {
+      await this.db.account.create({
+        data: { userId, providerId: CREDENTIAL_PROVIDER, accountId: email, password: passwordHash },
+      });
+    }
+  }
+
   async deleteSessionsForUser(userId: string) {
     const { count } = await this.db.session.deleteMany({ where: { userId } });
     return count;

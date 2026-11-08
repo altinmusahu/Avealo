@@ -108,4 +108,11 @@ Setup:
 2. Make yourself an admin (an existing, email-verified account): `UPDATE users SET role = 'ADMIN' WHERE email = 'you@example.com';` — or use `npm run db:studio`.
 3. Refunds and cancelling open payments call Stripe and need `STRIPE_SECRET_KEY`; without it those actions explain that Stripe isn't configured.
 
-Not connected yet (shown disabled in the UI): syncing usage and importing plans from the eSIM provider, and password-reset emails. "Retry fulfilment" and "Replay event" put records back in the queue (`PENDING` / `RECEIVED`) for the fulfilment and webhook workers to pick up.
+Not connected yet (shown disabled in the UI): syncing usage and importing plans from the eSIM provider. "Retry fulfilment" and "Replay event" put records back in the queue (`PENDING` / `RECEIVED`) for the fulfilment and webhook workers to pick up.
+
+## Password reset
+
+"Forgot password?" on `/login` → `/forgot-password` emails a link to `/reset-password/?token=…` (`server/modules/auth/password-reset.service.ts`). The link carries `<userId>.<secret>`; only sha256(secret) is stored, in `verifications`. It works once, expires after 30 minutes, and a newer link replaces older ones. The customer form says "This email doesn’t exist" for unknown emails (a deliberate choice: it reveals which emails have accounts, and the limits below slow down bulk checking); the admin-host form always answers the same way so it never reveals who is staff. There's a 1-minute cooldown per account and 5 requests per IP per 15 minutes. Setting the new password signs the user out everywhere, marks the email verified, and adds an email + password login to Google/Apple-only accounts.
+
+- **Customer links point to `SITE_URL`** — set it to the address customers actually use (e.g. `https://avealo.com`), otherwise the link in the email goes to the wrong site.
+- **Admin panel:** the admin host has its own `/forgot-password` and `/reset-password`. They only email admin accounts, and the link points back to the admin host. In Customers, **Send password reset** emails that user a link (admins get an admin-host link, customers a `SITE_URL` link).

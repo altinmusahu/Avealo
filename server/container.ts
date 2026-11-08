@@ -13,6 +13,7 @@ import { AdminWebhooksService } from "./modules/admin/webhooks.service";
 import { AuthRepository } from "./modules/auth/auth.repository";
 import { AuthService } from "./modules/auth/auth.service";
 import { EmailVerificationService } from "./modules/auth/email-verification.service";
+import { PasswordResetService } from "./modules/auth/password-reset.service";
 import { VerificationRepository } from "./modules/auth/verification.repository";
 import { UserRepository } from "./modules/users/user.repository";
 import { SupportService } from "./modules/support/support.service";
@@ -46,6 +47,14 @@ export const emailVerificationService = new EmailVerificationService(
   mailer,
 );
 export const authService = new AuthService(authRepository, userRepository, emailVerificationService);
+export const passwordResetService = new PasswordResetService(
+  verificationRepository,
+  userRepository,
+  authRepository,
+  mailer,
+);
+/** "Forgot password" requests: 5 per IP per 15 minutes (plus a 1-minute cooldown per account). */
+export const passwordResetLimiter = new RateLimiter(5, 15 * 60 * 1000);
 export const supportService = new SupportService(
   mailer,
   process.env.MAIL_FROM || "support@avealo.com",

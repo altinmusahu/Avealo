@@ -61,3 +61,14 @@
   color: var(--ink-mute);
   text-align: center;
 }
+
+.link {
+  align-self: center;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--brand);
+}
+
+.link:hover {
+  text-decoration: underline;
+}

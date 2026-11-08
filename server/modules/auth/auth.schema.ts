@@ -3,13 +3,16 @@ import { Currency } from "@/lib/generated/prisma/enums";
 
 const email = z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address"));
 
+/** The password policy, shared by sign-up and password reset. */
+const newPassword = z
+  .string()
+  .min(8, "Password must be at least 8 characters")
+  .max(128, "Password must be at most 128 characters");
+
 export const signUpSchema = z
   .object({
     email,
-    password: z
-      .string()
-      .min(8, "Password must be at least 8 characters")
-      .max(128, "Password must be at most 128 characters"),
+    password: newPassword,
     name: z.string().trim().min(1, "Enter your name").max(100).optional(),
     preferredCurrency: z.enum(Currency).default(Currency.EUR),
     acceptTerms: z.literal(true, "You need to accept the Terms and Privacy Policy"),
@@ -32,5 +35,14 @@ export const adminLoginSchema = loginSchema.omit({ rememberMe: true });
 export const verifyEmailSchema = z
   .object({
     code: z.string().regex(/^\d{6}$/, "Enter the 6-digit code"),
+  })
+  .strict();
+
+export const forgotPasswordSchema = z.object({ email }).strict();
+
+export const resetPasswordSchema = z
+  .object({
+    token: z.string().min(20, "This reset link is incomplete").max(300),
+    password: newPassword,
   })
   .strict();

@@ -201,14 +201,12 @@ export default async function AdminCustomersPage({ searchParams }: PageProps<"/a
               <div className={ui.wide}>
                 <CreateOrderButton plans={plans} email={detail.email} label="Create order for customer" block />
               </div>
-              <button
-                type="button"
-                className={ui.btn}
-                disabled
-                title="Password reset emails aren’t built yet — the customer can contact support"
+              <ActionButton
+                endpoint={`/admin/customers/${detail.id}/password-reset`}
+                success={`Reset link sent to ${detail.email}`}
               >
                 Send password reset
-              </button>
+              </ActionButton>
               {detail.id === admin.id ? (
                 <p className={`${ui.hint} ${ui.wide}`}>This is your account — role, sessions and deletion are managed by another admin.</p>
               ) : (

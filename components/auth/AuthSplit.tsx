@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
 import styles from "@/styles/auth/auth-split.module.css";
 type AuthSplitProps = {
-  mode: "login" | "signup";
+  mode: "login" | "signup" | "reset";
   switchHref?: string;
   children: React.ReactNode;
 };
@@ -16,10 +16,14 @@ export function AuthSplit({ mode, switchHref, children }: AuthSplitProps) {
           <Logo href="/" animated />
           <p>
             <span>
-              {signup ? "Already have an account?" : "Don’t have an account?"}
+              {signup
+                ? "Already have an account?"
+                : mode === "reset"
+                  ? "Remembered it?"
+                  : "Don’t have an account?"}
             </span>
-            <Link href={switchHref ?? (signup ? "/login/" : "/sign-up/")}>
-              {signup ? "Log in" : "Sign up"}
+            <Link href={switchHref ?? (mode === "login" ? "/sign-up/" : "/login/")}>
+              {mode === "login" ? "Sign up" : "Log in"}
             </Link>
           </p>
         </header>
