@@ -5,9 +5,41 @@ import type { ClientMeta } from "./auth.types";
 
 /** Better Auth's provider id for email + password accounts. */
 export const CREDENTIAL_PROVIDER = "credential";
+const GOOGLE_PROVIDER = "google";
 
 export class AuthRepository {
   constructor(private readonly db: DbClient) {}
+
+  async findGoogleUser(subject: string) {
+    const account = await this.db.account.findUnique({
+      where: { providerId_accountId: { providerId: GOOGLE_PROVIDER, accountId: subject } },
+      select: { user: { select: publicUserSelect } },
+    });
+    return account?.user;
+  }
+
+  findGoogleAccount(userId: string) {
+    return this.db.account.findFirst({
+      where: { userId, providerId: GOOGLE_PROVIDER },
+      select: { createdAt: true },
+    });
+  }
+
+  createGoogleUser({ subject, email, name }: { subject: string; email: string; name?: string }) {
+    return this.db.user.create({
+      data: {
+        email,
+        name,
+        emailVerified: true,
+        accounts: { create: { providerId: GOOGLE_PROVIDER, accountId: subject } },
+      },
+      select: publicUserSelect,
+    });
+  }
+
+  linkGoogleAccount(userId: string, subject: string) {
+    return this.db.account.create({ data: { userId, providerId: GOOGLE_PROVIDER, accountId: subject } });
+  }
 
   async findCredentialByEmail(email: string) {
     const account = await this.db.account.findFirst({

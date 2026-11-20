@@ -16,15 +16,18 @@ export function LoginForm({
   next,
   staff,
   initialNotice,
+  googleNotice,
 }: {
   next?: string;
   staff: boolean;
   initialNotice?: string;
+  googleNotice?: string;
 }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(
-    initialNotice ? { tone: "info", text: initialNotice } : null,
+    googleNotice ? { tone: "error", text: googleNotice } :
+      initialNotice ? { tone: "info", text: initialNotice } : null,
   );
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
 
@@ -136,7 +139,12 @@ export function LoginForm({
         {!staff && (
           <>
             <p className={styles.divider}>or continue with</p>
-            <SocialButtons layout="row" onUnavailable={info} />
+            <SocialButtons layout="row" next={safeNextPath(next)} onUnavailable={info} />
+            <p className={styles.googleTerms}>
+              By creating an account with Google, you agree to our{" "}
+              <Link href={ROUTES.terms}>Terms of Service</Link> and{" "}
+              <Link href={ROUTES.privacy}>Privacy Policy</Link>.
+            </p>
           </>
         )}
 

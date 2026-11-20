@@ -8,11 +8,17 @@ import { ROUTES } from "@/lib/routes";
 import styles from "@/styles/auth/auth-form.module.css";
 import { Field, SocialButtons, firstErrors } from "./fields";
 type Notice = { tone: "error" | "info"; text: string };
-export function SignUpForm({ afterVerify }: { afterVerify: string }) {
+export function SignUpForm({ afterVerify, plan, googleNotice }: {
+  afterVerify: string;
+  plan?: string;
+  googleNotice?: string;
+}) {
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
-  const [notice, setNotice] = useState<Notice | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(
+    googleNotice ? { tone: "error", text: googleNotice } : null,
+  );
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -127,6 +133,9 @@ export function SignUpForm({ afterVerify }: { afterVerify: string }) {
         <p className={styles.divider}>or continue with</p>
         <SocialButtons
           layout="row"
+          next={afterVerify === ROUTES.destinations ? "/account/" : afterVerify}
+          signup
+          plan={plan}
           onUnavailable={(text) => setNotice({ tone: "info", text })}
         />
         <div className={styles.field}>

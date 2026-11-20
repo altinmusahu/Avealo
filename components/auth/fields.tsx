@@ -101,30 +101,45 @@ function AppleMark() {
 }
 export function SocialButtons({
   layout,
+  next,
+  signup = false,
+  plan,
   onUnavailable,
 }: {
   layout: "stack" | "row";
+  next: string;
+  signup?: boolean;
+  plan?: string;
   onUnavailable: (message: string) => void;
 }) {
+  const params = new URLSearchParams({ next });
+  if (signup) params.set("signup", "1");
+  if (plan) params.set("plan", plan);
+
   return (
     <div
       className={`${styles.social} ${layout === "row" ? styles.socialRow : ""}`}
     >
-      {["Google", "Apple"].map((name) => (
-        <button
-          key={name}
-          type="button"
-          className={styles.socialButton}
-          onClick={() =>
-            onUnavailable(
-              `${name} sign-in is coming soon — use your email for now.`,
-            )
-          }
-        >
-          {name === "Google" ? <GoogleMark /> : <AppleMark />}
-          <span>Continue with {name}</span>
-        </button>
-      ))}
+      <button
+        type="button"
+        className={styles.socialButton}
+        onClick={(event) => {
+          const terms = event.currentTarget.form?.elements.namedItem("acceptTerms");
+          if (signup && terms instanceof HTMLInputElement && !terms.reportValidity()) return;
+          window.location.assign(`/api/auth/google/?${params}`);
+        }}
+      >
+        <GoogleMark />
+        <span>Continue with Google</span>
+      </button>
+      <button
+        type="button"
+        className={styles.socialButton}
+        onClick={() => onUnavailable("Apple sign-in is coming soon — use your email for now.")}
+      >
+        <AppleMark />
+        <span>Continue with Apple</span>
+      </button>
     </div>
   );
 }

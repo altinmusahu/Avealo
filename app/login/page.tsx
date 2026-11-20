@@ -5,6 +5,7 @@ import { LoginForm } from "@/components/auth/LoginForm";
 import { safeNextPath } from "@/lib/api";
 import { getOptionalSession } from "@/server/modules/auth/auth.guard";
 import { ROUTES } from "@/lib/routes";
+import { googleSignInNotice } from "@/server/modules/auth/google";
 
 export const metadata: Metadata = {
   title: "Log in",
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
-  const { next, staff, reset } = await searchParams;
+  const { next, staff, reset, google } = await searchParams;
   const nextPath = typeof next === "string" ? next : undefined;
 
   const session = await getOptionalSession();
@@ -39,6 +40,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
     >
       <LoginForm
         next={nextPath}
+        googleNotice={googleSignInNotice(google)}
         staff={staff === "1"}
         initialNotice={
           reset === "done" ? "Your password was changed — log in with the new one." : undefined

@@ -3,6 +3,7 @@ import type { UserRepository } from "@/server/modules/users/user.repository";
 import { generateSessionToken, hashPassword, sha256, verifyPassword } from "./auth.crypto";
 import type { AuthRepository } from "./auth.repository";
 import { UserRole } from "@/lib/generated/prisma/enums";
+import { Prisma } from "@/lib/generated/prisma/client";
 import type {
   AdminLoginInput,
   AuthSession,
@@ -57,6 +58,37 @@ export class AuthService {
     const valid = await verifyPassword(input.password, hash);
     if (!credential || !valid) throw new UnauthorizedError("Invalid email or password");
     return this.issueSession(credential.userId, meta, input.rememberMe);
+  }
+
+  async loginWithGoogle(identity: { subject: string; email: string; name?: string }, meta: ClientMeta) {
+    let user = await this.auth.findGoogleUser(identity.subject);
+    if (!user) {
+      try {
+        user = await this.auth.createGoogleUser(identity);
+      } catch (error) {
+        if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== "P2002") throw error;
+        user = await this.auth.findGoogleUser(identity.subject);
+        if (!user) throw new ConflictError();
+      }
+    }
+    if (user.role !== UserRole.CUSTOMER) throw new UnauthorizedError();
+    return this.issueSession(user.id, meta, false);
+  }
+
+  async linkGoogle(user: AuthSession["user"], identity: { subject: string; email: string }) {
+    if (user.role !== UserRole.CUSTOMER || !user.emailVerified || user.email !== identity.email) {
+      throw new UnauthorizedError();
+    }
+    try {
+      await this.auth.linkGoogleAccount(user.id, identity.subject);
+    } catch (error) {
+      if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== "P2002") throw error;
+      if ((await this.auth.findGoogleUser(identity.subject))?.id !== user.id) throw new ConflictError();
+    }
+  }
+
+  findGoogleAccount(userId: string) {
+    return this.auth.findGoogleAccount(userId);
   }
 
   /**

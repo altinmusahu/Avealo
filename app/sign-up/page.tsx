@@ -5,6 +5,7 @@ import { SignUpForm } from "@/components/auth/SignUpForm";
 import { planPathFor } from "@/lib/catalogue";
 import { getOptionalSession } from "@/server/modules/auth/auth.guard";
 import { ROUTES } from "@/lib/routes";
+import { googleSignInNotice } from "@/server/modules/auth/google";
 
 export const metadata: Metadata = {
   title: "Create your account",
@@ -19,7 +20,8 @@ export default async function SignUpPage({
   searchParams,
 }: PageProps<"/sign-up">) {
   // After verifying their email, people go back to the plan they picked (or all plans).
-  const afterVerify = planPathFor((await searchParams).plan);
+  const { plan, google } = await searchParams;
+  const afterVerify = planPathFor(plan);
 
   const session = await getOptionalSession();
   if (session?.user.emailVerified)
@@ -32,7 +34,11 @@ export default async function SignUpPage({
       mode="signup"
       switchHref={`/login/?next=${encodeURIComponent(afterVerify)}`}
     >
-      <SignUpForm afterVerify={afterVerify} />
+      <SignUpForm
+        afterVerify={afterVerify}
+        plan={typeof plan === "string" ? plan : undefined}
+        googleNotice={googleSignInNotice(google)}
+      />
     </AuthSplit>
   );
 }

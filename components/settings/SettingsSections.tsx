@@ -96,7 +96,7 @@ const PROVIDERS = {
   credential: { name: "Email & password", mark: null },
 } as const;
 
-export function SignInSection({ methods }: { methods: SignInMethod[] }) {
+export function SignInSection({ methods, notice }: { methods: SignInMethod[]; notice?: string }) {
   const comingSoon = useComingSoon();
 
   return (
@@ -108,6 +108,7 @@ export function SignInSection({ methods }: { methods: SignInMethod[] }) {
         <p className={styles.cardLede}>Connect more than one so you never get locked out.</p>
       </header>
 
+      {notice && <p role="status">{notice}</p>}
       <ul className={styles.rows}>
         {methods.map((method) => {
           const provider = PROVIDERS[method.provider];
@@ -121,7 +122,11 @@ export function SignInSection({ methods }: { methods: SignInMethod[] }) {
                 <span>{describeMethod(method)}</span>
               </span>
               <span className={styles.rowActions}>
-                {method.provider === "credential" ? (
+                {method.provider === "google" ? (
+                  method.connected ? <Badge tone="green">Connected</Badge> : (
+                    <a className={styles.outline} href="/api/auth/google/?link=1">Connect Google</a>
+                  )
+                ) : method.provider === "credential" ? (
                   <button type="button" className={styles.outline} onClick={() => comingSoon("Changing your password")}>
                     Change password
                   </button>

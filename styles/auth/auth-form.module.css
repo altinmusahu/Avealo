@@ -11,6 +11,17 @@
   font-size: 42px;
 }
 
+.googleTerms {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.googleTerms a {
+  text-decoration: underline;
+}
+
 .subtitle {
   margin: 8.4px auto 0;
   max-width: 364px;
