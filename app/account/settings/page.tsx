@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { SettingsNav } from "@/components/settings/SettingsNav";
 import {
   DeleteAccountSection,
-  NotificationsSection,
   PreferencesSection,
   ProfileSection,
   SessionsSection,
@@ -19,7 +18,7 @@ export const metadata: Metadata = { title: "Account settings" };
 
 export default async function SettingsPage({ searchParams }: PageProps<"/account/settings">) {
   const user = await requireAccountUser("/account/settings");
-  const [{ signInMethods, sessions, pushDevices }, googleAccount, { google }] = await Promise.all([
+  const [{ signInMethods, sessions }, googleAccount, { google }] = await Promise.all([
     getAccountSettings(user.id),
     authService.findGoogleAccount(user.id),
     searchParams,
@@ -55,7 +54,6 @@ export default async function SettingsPage({ searchParams }: PageProps<"/account
           <SignInSection methods={methods} notice={googleNotice} />
           <SessionsSection sessions={sessions} />
           <PreferencesSection locale={user.locale} currency={user.preferredCurrency} />
-          <NotificationsSection devices={pushDevices} />
           <DeleteAccountSection />
         </div>
       </div>

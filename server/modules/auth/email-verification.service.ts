@@ -29,7 +29,6 @@ export class EmailVerificationService {
     };
   }
 
-  /** Emails a fresh code. Throws 429 inside the resend cooldown. */
   async sendCode(user: PublicUser): Promise<VerificationStatus> {
     if (user.emailVerified) throw new ValidationError("Your email is already verified");
 

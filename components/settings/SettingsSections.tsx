@@ -285,49 +285,6 @@ export function PreferencesSection({ locale, currency }: { locale: string; curre
   );
 }
 
-export function NotificationsSection({ devices }: { devices: PushDevice[] }) {
-  const comingSoon = useComingSoon();
-
-  return (
-    <section id="notifications" className={styles.card} aria-labelledby="notifications-title">
-      <header>
-        <h2 id="notifications-title" className={styles.cardTitle}>
-          Push notifications
-        </h2>
-        <p className={styles.cardLede}>Low-data warnings, expiry reminders and “your eSIM is ready”.</p>
-      </header>
-
-      {devices.length === 0 ? (
-        <p className={styles.cardLede}>Install the Avealo app to get notifications on your phone.</p>
-      ) : (
-        <ul className={styles.rows}>
-          {devices.map((device) => (
-            <li key={device.id} className={styles.row}>
-              <span className={`${styles.rowIcon} ${styles.platformTag}`} aria-hidden="true">
-                {device.platform === "IOS" ? "iOS" : "AND"}
-              </span>
-              <span className={styles.rowText}>
-                <strong>{device.name}</strong>
-                <span>Avealo app · added {formatDate(device.addedAt)}</span>
-              </span>
-              <span className={styles.rowActions}>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={device.enabled}
-                  aria-label={`Notifications on ${device.name}`}
-                  className={styles.switch}
-                  onClick={() => comingSoon("Changing notification settings")}
-                />
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
-
 export function DeleteAccountSection() {
   const comingSoon = useComingSoon();
 
