@@ -61,7 +61,7 @@ export function ContactForm({ name, email }: { name?: string; email?: string }) 
         </span>
         <h2 className={styles.cardTitle}>Message sent</h2>
         <p className={styles.sentText}>
-          Thanks — we’ll reply to <strong>{sentTo}</strong> within 2-3 hours.
+          Thanks — we’ll reply to <strong>{sentTo}</strong> within minutes.
         </p>
         <button type="button" className={`btn btn--sm ${styles.again}`} onClick={() => setSentTo(undefined)}>
           Send another message

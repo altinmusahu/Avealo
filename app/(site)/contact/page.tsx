@@ -34,8 +34,7 @@ export default async function ContactPage() {
           <span className="accent">wherever you land.</span>
         </h1>
         <p className={styles.lede}>
-          Questions before you buy, trouble installing, or a refund request. Our team replies within
-          2-3 hours.
+          Questions before you buy, trouble installing, or a refund request. Our team replies within minutes.
         </p>
 
         <ul className={styles.channels}>

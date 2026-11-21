@@ -34,7 +34,7 @@ export default function FaqPage() {
       <div className={styles.support}>
         <section className={`${styles.supportCard} ${styles.supportBlue}`} aria-labelledby="stuck-title">
           <h2 id="stuck-title">Still stuck?</h2>
-          <p>Send us your order number and we’ll sort it out. Replies within 2-3 hours.</p>
+          <p>Send us your order number and we’ll sort it out. Replies within minutes.</p>
           <Link href={ROUTES.contact} className="btn btn--sm">
             Contact support
           </Link>
