@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { DestinationSearch } from "@/components/plans/DestinationSearch";
-import { Bolt, CreditCard, Globe, Layers, Signal } from "@/components/ui/icons";
+import { Globe, Layers } from "@/components/ui/icons";
 import type { PlanKind } from "@/lib/catalogue";
 import styles from "@/styles/marketing/hero.module.css";
 
@@ -29,14 +29,12 @@ export function Hero() {
       </div>
       <div className={`container ${styles.copy}`}>
         <h1 id="hero-title" className={styles.title}>
-          Data for your
+          Travel eSIMs for
           <br />
-          next <span>destination.</span>
+          <span>wherever you’re going.</span>
         </h1>
         <p className={styles.lede}>
-          Get online in 190+ countries with an eSIM.
-          <br />
-          No physical SIM, no roaming fees, no hassle.
+          Get connected abroad. Choose a data plan for your trip, without swapping physical SIM cards.
         </p>
       </div>
 

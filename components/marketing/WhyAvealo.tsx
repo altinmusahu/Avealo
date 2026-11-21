@@ -1,9 +1,9 @@
 import styles from "@/styles/marketing/why-avealo.module.css";
 
 const STATS = [
-  { value: "190+", label: "countries and regions" },
-  { value: "4G/5G", label: "on top local networks" },
-  { value: "2 min", label: "average setup time" },
+  { value: "Global", label: "coverage varies by plan" },
+  { value: "4G/5G", label: "on supported networks" },
+  { value: "No SIM swap", label: "keep your regular SIM" },
   { value: "24/7", label: "support in English" },
 ];
 
@@ -13,9 +13,9 @@ export function WhyAvealo() {
       <div className={styles.panel}>
         <div className={styles.copy}>
           <h2 id="why-title">
-            Why travelers pick <span>Avealo.</span>
+            Why choose <span>Avealo?</span>
           </h2>
-          <p>One app for every trip. Keep your WhatsApp number, top up anytime and never pay roaming again.</p>
+          <p>Keep your regular SIM and use an eSIM for mobile data when you travel.</p>
         </div>
         <dl className={styles.stats}>
           {STATS.map((stat) => (

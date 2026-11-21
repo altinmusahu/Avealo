@@ -5,15 +5,9 @@
  */
 import type { Metadata } from "next";
 import { ROUTES, type RouteKey } from "./routes";
+import { SITE_INDEXABLE } from "./site";
 
 export const SITE_NAME = "Avealo";
-
-/**
- * Global indexing switch. Until the site is ready to launch, every page ships
- * `noindex, follow`, whatever its own setting or environment says.
- * Change this switch only when the site is ready to appear in search results.
- */
-export const SITE_INDEXABLE = false;
 
 /** Appended to every page title by the root layout ("FAQ · Avealo"). */
 export const TITLE_TEMPLATE = `%s · ${SITE_NAME}`;
@@ -33,9 +27,9 @@ export type PageSeo = {
  */
 export const PAGE_SEO = {
   home: {
-    title: "Avealo — Travel eSIM data plans, installed in seconds",
+    title: "Avealo — Travel eSIM data plans",
     description:
-      "Buy a travel eSIM in minutes and land connected. Local mobile data in Europe, the Balkans, the USA and beyond. No plastic SIM, no roaming fees.",
+      "Find a travel eSIM data plan for your destination. Choose from country, regional and global plans and install your eSIM before travelling.",
   },
   howItWorks: {
     title: "How a travel eSIM works",
@@ -75,10 +69,12 @@ export const PAGE_SEO = {
   terms: {
     title: "Terms & conditions",
     description: "The terms that apply when you buy and use an Avealo travel eSIM.",
+    index: false, // The page still contains draft legal details.
   },
   privacy: {
     title: "Privacy policy",
     description: "How Avealo collects, uses and protects your personal data.",
+    index: false, // The page still contains draft legal details.
   },
   refund: {
     title: "Refund policy",

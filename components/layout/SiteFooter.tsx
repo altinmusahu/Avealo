@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
-import { Facebook, Instagram, TikTok } from "@/components/ui/icons";
+import { ArrowRight } from "@/components/ui/icons";
 import { footerColumns } from "@/lib/content";
+import { ROUTES } from "@/lib/routes";
 import styles from "@/styles/layout/site-footer.module.css";
 
 export function SiteFooter() {
@@ -10,25 +11,12 @@ export function SiteFooter() {
       <div className={`container ${styles.inner}`}>
         <div className={styles.top}>
           <div className={styles.brand}>
-            <Logo href="/" tone="light" />
-            <p>Travel eSIMs for 190+ countries. Made in Switzerland for wherever you go.</p>
-            <ul className={styles.social} aria-label="Avealo on social media">
-              <li>
-                <span aria-label="Instagram">
-                  <Instagram />
-                </span>
-              </li>
-              <li>
-                <span aria-label="Facebook">
-                  <Facebook />
-                </span>
-              </li>
-              <li>
-                <span aria-label="TikTok">
-                  <TikTok />
-                </span>
-              </li>
-            </ul>
+            <Logo href={ROUTES.home} tone="light" />
+            <p className={styles.tagline}>The world is big. Your SIM can stay put.</p>
+            <p>Travel eSIMs for countries and regions around the world. Pick your destination, find your data, and get back to planning the fun stuff.</p>
+            <Link href={ROUTES.destinations} className={`btn btn--sm ${styles.cta}`}>
+              Explore destinations <ArrowRight />
+            </Link>
           </div>
           {footerColumns.map((column) => (
             <nav key={column.title} aria-label={column.title} className={styles.column}>

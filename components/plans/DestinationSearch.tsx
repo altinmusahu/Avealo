@@ -58,7 +58,7 @@ export function DestinationSearch({ kind }: { kind?: PlanKind }) {
       }}
     >
       <form
-        action={ROUTES.destinations}
+        action={kind === "global" ? esimPath("global") : ROUTES.destinations}
         className={styles.search}
         role="search"
         onSubmit={(event) => {
@@ -138,7 +138,7 @@ export function DestinationSearch({ kind }: { kind?: PlanKind }) {
             </svg>
           </button>
         )}
-        {kind && <input type="hidden" name="type" value={kind} />}
+        {kind && kind !== "global" && <input type="hidden" name="type" value={kind} />}
         <button className={styles.submit} type="submit">
           Find plans <ArrowRight width={16} height={16} />
         </button>

@@ -54,6 +54,10 @@
   font-size: 14px;
 }
 
+.cta {
+  margin-top: 24px;
+}
+
 @media (max-width: 800px) {
   .steps {
     grid-template-columns: 1fr;

@@ -19,10 +19,7 @@ export function PopularPlans() {
   return (
     <section className={`container ${styles.section}`} id="destinations" aria-labelledby="popular-title">
       <header className={styles.header}>
-        <div>
-          <h2 id="popular-title">Popular eSIM plans</h2>
-          <p>Top destinations, best value, ready in seconds.</p>
-        </div>
+        <h2 id="popular-title">Popular eSIM plans</h2>
         <Link href={ROUTES.destinations} className={styles.all}>
           See all destinations <ArrowRight />
         </Link>
@@ -55,7 +52,7 @@ export function PopularPlans() {
                     </li>
                     <li>
                       <Chip width={12} height={12} />
-                      {entry.kind === "country" ? "Instant eSIM" : "39 countries"}
+                      {entry.countryCount ? `${entry.countryCount} countries` : "Instant eSIM"}
                     </li>
                   </ul>
                   <div className={styles.foot}>
@@ -64,8 +61,8 @@ export function PopularPlans() {
                       <small>{plan.validityDays} days</small>
                     </div>
                     <span className={styles.price}>{cataloguePrice(plan.price)}</span>
-                    <span className={styles.arrow} aria-hidden="true">
-                      <ArrowRight />
+                    <span className={styles.viewPlan}>
+                      View plan <ArrowRight width={14} height={14} />
                     </span>
                   </div>
                 </div>

@@ -7,7 +7,7 @@ import { ChevronDown, Globe, Layers, Smartphone } from "@/components/ui/icons";
 import { Logo } from "@/components/ui/Logo";
 import { navLinks } from "@/lib/content";
 import styles from "@/styles/layout/site-header.module.css";
-import { ROUTES, stripSlash } from "@/lib/routes";
+import { ROUTES, esimPath, stripSlash } from "@/lib/routes";
 
 /** Present when someone is signed in: swaps "Log in" for their account. */
 export type HeaderAccount = { initials: string };
@@ -18,7 +18,7 @@ const OVERLAY_PATHS = ["/", "/esim"];
 const PLAN_MENU = [
   { href: `${ROUTES.destinations}?type=country`, label: "Country eSIM", hint: "One country, best price", icon: Globe },
   { href: `${ROUTES.destinations}?type=super`, label: "Regional eSIM", hint: "Many countries, one eSIM", icon: Layers },
-  { href: `${ROUTES.destinations}?type=global`, label: "Global eSIM", hint: "120+ countries worldwide", icon: Globe },
+  { href: esimPath("global"), label: "Global eSIM", hint: "One eSIM for multiple countries", icon: Globe },
 ];
 
 export function SiteHeader({ account }: { account?: HeaderAccount | null }) {

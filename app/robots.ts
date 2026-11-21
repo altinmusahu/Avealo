@@ -3,7 +3,7 @@ import { SITE_URL } from "@/lib/site";
 
 /**
  * Crawlers may fetch every public page. Whether a page is *indexed* is decided
- * per page by its robots meta tag (see SITE_INDEXABLE in lib/seo.ts), which
+ * per page by its robots meta tag (see SITE_INDEXABLE in lib/site.ts), which
  * only works if the page can be crawled, so nothing public is blocked here.
  */
 const CRAWLERS = [

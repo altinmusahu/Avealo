@@ -19,27 +19,19 @@
 
 .brand p {
   max-width: 280px;
-  margin-top: 16px;
+  margin-top: 8px;
   font-size: 13.5px;
   line-height: 1.6;
 }
 
-.social {
-  display: flex;
-  gap: 8px;
-  margin: 22px 0 0;
-  padding: 0;
-  list-style: none;
+.brand .tagline {
+  margin-top: 16px;
+  color: #fff;
+  font-weight: 700;
 }
 
-.social span {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+.cta {
+  margin-top: 16px;
 }
 
 .column h2 {

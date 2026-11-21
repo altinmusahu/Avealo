@@ -64,6 +64,7 @@
 }
 
 .lede {
+  max-width: 510px;
   margin-top: 22px;
   color: rgba(255, 255, 255, 0.9);
   font-size: clamp(16px, 1.6vw, 19px);
@@ -164,10 +165,6 @@
     height: 36px;
     padding: 0 16px;
     font-size: 13px;
-  }
-
-  .lede br {
-    display: none;
   }
 
   .perks {

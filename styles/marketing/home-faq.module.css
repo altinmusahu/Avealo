@@ -11,11 +11,6 @@
   letter-spacing: -0.04em;
 }
 
-.intro p {
-  margin-top: 10px;
-  color: var(--ink-soft);
-}
-
 .contact {
   display: inline-block;
   margin-top: 22px;

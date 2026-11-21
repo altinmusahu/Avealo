@@ -84,7 +84,7 @@ export function PlanCatalogue({
             </h1>
             <p className={styles.lede}>Find data plans for your next trip.</p>
             <p className={styles.meta}>
-              190+ destinations · from {cataloguePrice(lowestPrice)} · install in minutes
+              Country, regional and global plans · from {cataloguePrice(lowestPrice)}
             </p>
           </div>
           <form className={styles.search} role="search" onSubmit={(event) => event.preventDefault()}>

@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { RENAMED_SLUGS } from "./lib/catalogue";
+import { SITE_INDEXABLE } from "./lib/site";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -7,8 +8,9 @@ const nextConfig: NextConfig = {
   // Canonical URLs end in "/" (/esim/albania/); "/esim/albania" 308-redirects to it.
   trailingSlash: true,
 
-  // Keep every route and public asset out of search while the site is in development.
+  // Preview builds also keep public assets out of search.
   async headers() {
+    if (SITE_INDEXABLE) return [];
     return [
       {
         source: "/:path*",

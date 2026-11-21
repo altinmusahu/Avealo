@@ -8,7 +8,7 @@ import { cataloguePrice } from "@/lib/destination-presentation";
 import { ROUTES } from "@/lib/routes";
 import styles from "@/styles/plans/plan-picker.module.css";
 
-const PERKS = ["Data only", "Hotspot allowed", "Starts when you land", "Top up anytime"];
+const PERKS = ["Data only", "Hotspot allowed"];
 
 export function PlanPicker({
   entry,

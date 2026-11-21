@@ -20,6 +20,29 @@ export type HelpArticle = {
   answer: string;
 };
 
+export const TRAVEL_FAQ = {
+  keepNumber: {
+    id: "keep-my-number",
+    topic: "getting-started",
+    question: "Can I keep my number with an eSIM?",
+    answer:
+      "Yes. On compatible dual-SIM phones, you can keep your regular number for calls and texts while using an Avealo eSIM for mobile data. Your home carrier may charge roaming fees for calls or texts abroad.",
+  },
+  installation: {
+    id: "when-to-install",
+    topic: "installing",
+    question: "When should I install and activate my eSIM?",
+    answer:
+      "Install your eSIM before travelling while connected to Wi-Fi. Activation and validity rules depend on your plan, so check your plan details before departure.",
+  },
+  dataRunsOut: {
+    id: "data-runs-out",
+    topic: "billing",
+    question: "What happens when my eSIM data runs out?",
+    answer: "You can top up eligible eSIM plans or purchase a new plan when your data runs out.",
+  },
+} satisfies Record<string, HelpArticle>;
+
 export const HELP_ARTICLES: HelpArticle[] = [
   {
     id: "what-is-an-esim",
@@ -28,20 +51,8 @@ export const HELP_ARTICLES: HelpArticle[] = [
     answer:
       "An eSIM is a digital SIM built into your phone. Instead of inserting a plastic card, you scan a QR code and the plan downloads to your phone.",
   },
-  {
-    id: "keep-my-number",
-    topic: "getting-started",
-    question: "Will I keep my phone number?",
-    answer:
-      "Yes. Your home SIM stays on for calls and texts. Avealo runs alongside it as a second line used only for mobile data.",
-  },
-  {
-    id: "when-to-install",
-    topic: "installing",
-    question: "When should I install my eSIM?",
-    answer:
-      "Install it at home, on Wi‑Fi, a day or two before you fly. Your plan’s validity only starts when it first connects at your destination, so installing early doesn’t use any days.",
-  },
+  TRAVEL_FAQ.keepNumber,
+  TRAVEL_FAQ.installation,
   {
     id: "qr-wont-scan",
     topic: "installing",
@@ -70,12 +81,13 @@ export const HELP_ARTICLES: HelpArticle[] = [
     answer:
       "Yes, you can share your data with a laptop or a travel buddy wherever the local network allows it. Hotspot data counts towards your plan like any other data.",
   },
+  TRAVEL_FAQ.dataRunsOut,
   {
     id: "top-up",
     topic: "billing",
     question: "How do I top up?",
     answer:
-      "Open My eSIMs, choose the eSIM you’re using, and pick a size under “Add more data”. The data is added to the same eSIM, with no reinstall needed.",
+      "If your plan is eligible, open My eSIMs, choose the eSIM you’re using, and pick a size under “Add more data”. The data is added to the same eSIM without reinstalling it.",
   },
   {
     id: "refund",

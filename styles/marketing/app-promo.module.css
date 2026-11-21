@@ -58,10 +58,21 @@
   gap: 10px;
   height: 46px;
   padding: 0 16px 0 14px;
+  border: 0;
   border-radius: 10px;
   background: #fff;
   color: var(--ink);
+  text-align: left;
   box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.5);
+}
+
+.store:disabled {
+  opacity: 0.8;
+}
+
+.copy .availability {
+  margin-top: 8px;
+  font-size: 13px;
 }
 
 .store small {

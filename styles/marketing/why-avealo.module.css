@@ -82,3 +82,13 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 480px) {
+  .stat {
+    padding: 14px 12px;
+  }
+
+  .stat dd {
+    font-size: clamp(20px, 5vw, 26px);
+  }
+}

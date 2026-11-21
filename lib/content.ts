@@ -2,7 +2,7 @@
  * Landing page copy and data. Values in [BRACKETS] are placeholders carried
  * over from the design — replace them with real plan data before launch.
  */
-import { ROUTES } from "./routes";
+import { ROUTES, esimPath } from "./routes";
 
 /** Colour of a destination code tile. */
 export type TileTone = "blue" | "sky" | "navy" | "slate";
@@ -190,21 +190,21 @@ export const plans: Plan[] = [
 
 export const footerColumns = [
   {
-    title: "eSIMs",
+    title: "Explore",
     links: [
       { href: `${ROUTES.destinations}?type=country`, label: "Country eSIMs" },
       { href: `${ROUTES.destinations}?type=super`, label: "Regional eSIMs" },
-      { href: `${ROUTES.destinations}?type=global`, label: "Global eSIM" },
-      { href: ROUTES.devices, label: "Compatible devices" },
+      { href: esimPath("global"), label: "Global eSIMs" },
+      { href: ROUTES.destinations, label: "All destinations" },
     ],
   },
   {
     title: "Support",
     links: [
       { href: ROUTES.faq, label: "Help centre" },
-      { href: "/#how-it-works", label: "How it works" },
+      { href: `${ROUTES.home}#how-it-works`, label: "How it works" },
+      { href: ROUTES.devices, label: "Compatible devices" },
       { href: ROUTES.contact, label: "Contact us" },
-      { href: ROUTES.account, label: "My account" },
     ],
   },
   {
