@@ -2,6 +2,9 @@
   "name": "avealo",
   "version": "0.1.0",
   "private": true,
+  "scarfSettings": {
+    "enabled": false
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -24,6 +27,7 @@
     "react-dom": "^19.3.1",
     "server-only": "^0.0.1",
     "sharp": "^0.35.5",
+    "swagger-ui-dist": "5.35.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {

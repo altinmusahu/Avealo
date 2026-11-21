@@ -75,6 +75,14 @@ API lives in `app/api/**/route.ts`; the logic behind it in `server/`:
 
 Responses are `{ data }` / `{ data, meta }` on success and `{ error: { code, message, details? } }` on failure.
 
+### API documentation
+
+Open [Swagger UI](http://localhost:3000/api/docs/) to browse every operation in the [combined OpenAPI document](http://localhost:3000/api/openapi/). Import that JSON into your mobile project. After sign-up or login, retain the session cookie and send it on authenticated requests.
+
+Swagger?s **Try it out** uses the current host?s browser session. To execute staff operations on the admin host, open the [same documentation on the admin host](http://adminpanel.localhost:3000/api/admin/docs/) after signing in as a verified administrator.
+
+When adding or changing an API operation, update its entry in `server/openapi/customer.ts` or `server/openapi/admin.ts`. The documented JSON request fields reuse the route's Zod validators.
+
 Auth uses an opaque session token in an httpOnly, SameSite=Lax cookie (`__Host-` prefixed in production); only its SHA-256 hash is stored in `sessions`. Passwords are hashed with scrypt.
 
 Pages: `/login` (plus `/login?staff=1` for admins), `/sign-up`, `/verify-email` (6-digit code, 10-minute expiry, 60 s resend cooldown) and the signed-in area under `/account`. Account pages call `requireAccountUser()`, which redirects anonymous users to log in and unverified ones to `/verify-email`.
