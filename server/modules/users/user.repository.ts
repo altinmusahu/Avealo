@@ -51,4 +51,9 @@ export class UserRepository {
   update(id: string, data: UserChanges) {
     return this.db.user.update({ where: { id }, data, select: publicUserSelect });
   }
+
+  async replaceImage(id: string, previous: string | null, image: string | null) {
+    const { count } = await this.db.user.updateMany({ where: { id, image: previous }, data: { image } });
+    return count === 1;
+  }
 }

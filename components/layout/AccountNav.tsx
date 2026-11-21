@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/ui/Logo";
+import { ProfileAvatar } from "@/components/ui/ProfileAvatar";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import styles from "@/styles/layout/account-nav.module.css";
 
@@ -17,9 +18,10 @@ type Props = {
   name: string | null;
   email: string;
   initials: string;
+  image: string | null;
 };
 
-export function AccountNav({ name, email, initials }: Props) {
+export function AccountNav({ name, email, initials, image }: Props) {
   const pathname = usePathname();
   const isActive = (href: string) =>
     href === "/account" ? pathname === href : pathname.startsWith(href);
@@ -47,14 +49,14 @@ export function AccountNav({ name, email, initials }: Props) {
           <Link href="/#plans" className={`btn btn--primary btn--sm ${styles.buy}`}>
             Buy an eSIM
           </Link>
-          <AvatarMenu name={name} email={email} initials={initials} />
+          <AvatarMenu name={name} email={email} initials={initials} image={image} />
         </div>
       </nav>
     </header>
   );
 }
 
-function AvatarMenu({ name, email, initials }: Props) {
+function AvatarMenu({ name, email, initials, image }: Props) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
 
@@ -82,7 +84,7 @@ function AvatarMenu({ name, email, initials }: Props) {
         aria-label="Account menu"
         onClick={() => setOpen((v) => !v)}
       >
-        {initials}
+        <ProfileAvatar image={image} initials={initials} size={40} />
       </button>
 
       {open && (

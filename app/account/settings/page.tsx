@@ -49,6 +49,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/account
             name={user.name}
             email={user.email}
             emailVerified={user.emailVerified}
+            image={user.image}
             initials={initials(user.name, user.email)}
           />
           <SignInSection methods={methods} notice={googleNotice} />

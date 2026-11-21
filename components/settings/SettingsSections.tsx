@@ -1,27 +1,53 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
+import { ProfileAvatar } from "@/components/ui/ProfileAvatar";
 import { useComingSoon, useToast } from "@/components/ui/Toast";
 import { api } from "@/lib/api";
 import type { ActiveSession, PushDevice, SignInMethod } from "@/lib/account/types";
 import { formatDate, formatRelative } from "@/lib/format";
+import { PROFILE_PHOTO_MAX_BYTES, PROFILE_PHOTO_PATH, PROFILE_PHOTO_TYPES, profilePhotoVersion } from "@/lib/profile-photo";
 import styles from "@/styles/settings/settings.module.css";
 
-/* Profile, name and preferences save through PATCH /api/users/me. Everything
- * else shows mock data and says "coming soon" until its endpoint exists. */
+type ProfileProps = { name: string | null; email: string; emailVerified: boolean; initials: string; image: string | null };
 
-type ProfileProps = { name: string | null; email: string; emailVerified: boolean; initials: string };
-
-export function ProfileSection({ name, email, emailVerified, initials }: ProfileProps) {
+export function ProfileSection({ name, email, emailVerified, initials, image }: ProfileProps) {
   const router = useRouter();
   const toast = useToast();
-  const comingSoon = useComingSoon();
+  const photoInput = useRef<HTMLInputElement>(null);
+  const [photoPending, setPhotoPending] = useState(false);
+  const [photoError, setPhotoError] = useState<string>();
+  const [lastPhoto, setLastPhoto] = useState<{ previous: string | null; current: string | null }>();
+  const photo = lastPhoto && lastPhoto.previous === image ? lastPhoto.current : image;
   const [value, setValue] = useState(name ?? "");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string>();
   const dirty = value.trim() !== (name ?? "");
+
+  async function changePhoto(file?: File) {
+    setPhotoError(undefined);
+    if (file && (!PROFILE_PHOTO_TYPES.includes(file.type) || file.size > PROFILE_PHOTO_MAX_BYTES)) {
+      setPhotoError("Choose a JPEG, PNG, or WebP image up to 5 MB.");
+      return;
+    }
+    setPhotoPending(true);
+    try {
+      const response = await fetch(PROFILE_PHOTO_PATH, file
+        ? { method: "POST", body: file, headers: { "Content-Type": file.type } }
+        : { method: "DELETE" });
+      const payload = response.status === 204 ? null : await response.json().catch(() => null);
+      if (!response.ok) throw new Error(payload?.error?.message ?? "Please try again.");
+      setLastPhoto({ previous: image, current: payload?.data?.image ?? null });
+      toast(file ? "Profile photo updated" : "Profile photo removed");
+      router.refresh();
+    } catch (error) {
+      setPhotoError(error instanceof Error ? error.message : "Please try again.");
+    } finally {
+      setPhotoPending(false);
+    }
+  }
 
   async function save(event: React.FormEvent) {
     event.preventDefault();
@@ -45,15 +71,29 @@ export function ProfileSection({ name, email, emailVerified, initials }: Profile
 
       <div className={styles.avatarRow}>
         <span className={styles.avatar} aria-hidden="true">
-          {initials}
+          <ProfileAvatar image={photo} initials={initials} size={64} />
         </span>
-        <button type="button" className={styles.outline} onClick={() => comingSoon("Photo upload")}>
-          Upload photo
+        <input
+          ref={photoInput}
+          type="file"
+          accept={PROFILE_PHOTO_TYPES.join(",")}
+          hidden
+          onChange={(event) => {
+            const file = event.currentTarget.files?.[0];
+            event.currentTarget.value = "";
+            if (file) void changePhoto(file);
+          }}
+        />
+        <button type="button" className={styles.outline} disabled={photoPending} onClick={() => photoInput.current?.click()}>
+          {photoPending ? "Updating photo…" : profilePhotoVersion(photo) ? "Change photo" : "Upload photo"}
         </button>
-        <button type="button" className={styles.textButton} onClick={() => comingSoon("Photo removal")}>
-          Remove
-        </button>
+        {profilePhotoVersion(photo) && (
+          <button type="button" className={styles.textButton} disabled={photoPending} onClick={() => void changePhoto()}>
+            Remove
+          </button>
+        )}
       </div>
+      {photoError && <p className={styles.error} role="alert">{photoError}</p>}
 
       <form className={styles.profileForm} onSubmit={save}>
         <div className={styles.fields}>

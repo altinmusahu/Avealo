@@ -11,10 +11,10 @@ export default async function AccountLayout({ children }: LayoutProps<"/account"
   const session = await getCurrentSession();
   if (!session) return children;
 
-  const { name, email } = session.user;
+  const { name, email, image } = session.user;
   return (
     <ToastProvider>
-      <AccountNav name={name} email={email} initials={initials(name, email)} />
+      <AccountNav name={name} email={email} initials={initials(name, email)} image={image} />
       {children}
     </ToastProvider>
   );
