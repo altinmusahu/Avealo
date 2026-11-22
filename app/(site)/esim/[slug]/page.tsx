@@ -6,20 +6,16 @@ import { DestinationFlag } from "@/components/plans/DestinationFlag";
 import { HowItWorksStrip } from "@/components/plans/HowItWorksStrip";
 import { PlanPicker } from "@/components/plans/PlanPicker";
 import { ArrowLeft, Bolt, ShieldCheck, Signal } from "@/components/ui/icons";
-import { CATALOGUE, findEntry, introFor } from "@/lib/catalogue";
+import { findEntry, introFor } from "@/lib/catalogue";
 import { destinationPhoto, regionalEntryFor } from "@/lib/destination-presentation";
 import { ROUTES, esimPath } from "@/lib/routes";
 import { buildMetadata } from "@/lib/seo";
+import { getCatalogue, getMegaEsimPlans } from "@/server/modules/catalogue/megaesim";
 import styles from "@/styles/plans/country-page.module.css";
 
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return CATALOGUE.map((entry) => ({ slug: entry.slug }));
-}
-
 export async function generateMetadata({ params }: PageProps<"/esim/[slug]">): Promise<Metadata> {
-  const entry = findEntry((await params).slug);
+  const [{ slug }, { entries }] = await Promise.all([params, getCatalogue()]);
+  const entry = findEntry(slug, entries);
   if (!entry) return {};
   return buildMetadata({
     title: `${entry.name} eSIM — travel data plans`,
@@ -35,10 +31,18 @@ const FEATURES = [
 ];
 
 export default async function DestinationPage({ params, searchParams }: PageProps<"/esim/[slug]">) {
-  const entry = findEntry((await params).slug);
+  const [{ slug }, { plan }, { entries, unavailable }] = await Promise.all([params, searchParams, getCatalogue()]);
+  if (unavailable) {
+    return <div className={`container ${styles.page}`} role="status">
+      <h1>The eSIM catalogue is temporarily unavailable</h1>
+      <Link href={ROUTES.destinations}>Browse destinations</Link>
+    </div>;
+  }
+  const entry = findEntry(slug, entries);
   if (!entry) notFound();
-  const { plan } = await searchParams;
-  const regional = entry.kind === "country" ? regionalEntryFor(entry) : null;
+  const preview = Boolean(entry.providerSlug);
+  const regional = entry.kind === "country" && !preview ? regionalEntryFor(entry, entries) : null;
+  const providerPlans = preview ? await getMegaEsimPlans(entry) : undefined;
   // Switzerland gets the alpine panorama, as in the design.
   const photo = entry.slug === "switzerland" ? "/images/backg.png" : destinationPhoto(entry);
 
@@ -55,7 +59,7 @@ export default async function DestinationPage({ params, searchParams }: PageProp
               <DestinationFlag entry={entry} size={46} />
               <h1 id="destination-title">{entry.name}</h1>
             </div>
-            <ul className={styles.features}>
+            {!preview && <ul className={styles.features}>
               {FEATURES.map(({ icon: Icon, title, body }) => (
                 <li key={title}>
                   <Icon width={22} height={22} />
@@ -65,7 +69,7 @@ export default async function DestinationPage({ params, searchParams }: PageProp
                   </span>
                 </li>
               ))}
-            </ul>
+            </ul>}
           </div>
         </section>
 
@@ -73,6 +77,7 @@ export default async function DestinationPage({ params, searchParams }: PageProp
           key={entry.slug + String(plan ?? "")}
           entry={entry}
           regionalEntry={regional}
+          providerPlans={providerPlans}
           initialPlanId={typeof plan === "string" ? plan : undefined}
         />
 

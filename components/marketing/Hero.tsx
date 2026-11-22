@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { DestinationSearch } from "@/components/plans/DestinationSearch";
 import { Globe, Layers } from "@/components/ui/icons";
-import type { PlanKind } from "@/lib/catalogue";
+import type { CatalogueEntry, PlanKind } from "@/lib/catalogue";
 import styles from "@/styles/marketing/hero.module.css";
 
 const TABS: { kind: PlanKind; label: string; icon: typeof Globe }[] = [
@@ -13,7 +13,7 @@ const TABS: { kind: PlanKind; label: string; icon: typeof Globe }[] = [
   { kind: "global", label: "Global eSIM", icon: Globe },
 ];
 
-export function Hero() {
+export function Hero({ entries }: { entries: CatalogueEntry[] }) {
   const [kind, setKind] = useState<PlanKind>("country");
   return (
     <section className={styles.hero} id="top" aria-labelledby="hero-title">
@@ -56,7 +56,7 @@ export function Hero() {
             ))}
           </div>
           <div id="hero-search" role="tabpanel" className={styles.panel}>
-            <DestinationSearch key={kind} kind={kind} />
+            <DestinationSearch key={kind} kind={kind} entries={entries} />
           </div>
         </div>
       </div>

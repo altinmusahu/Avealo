@@ -244,6 +244,17 @@
   white-space: nowrap;
 }
 
+.planNote {
+  margin-top: 12px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.planNote summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
 @media (max-width: 900px) {
   .options {
     grid-template-columns: repeat(3, minmax(0, 1fr));

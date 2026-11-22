@@ -2,12 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { Breadcrumb } from "@/components/ui/Breadcrumb";
+import { useMemo, useState, type ReactNode } from "react";
 import { ArrowRight, ChevronDown, Search } from "@/components/ui/icons";
-import { CATALOGUE, REGIONS, type CatalogueEntry, type RegionId } from "@/lib/catalogue";
+import { REGIONS, findEntry, type CatalogueEntry, type RegionId } from "@/lib/catalogue";
 import { cataloguePrice, matchesDestination } from "@/lib/destination-presentation";
-import { ROUTES, esimPath } from "@/lib/routes";
+import { esimPath } from "@/lib/routes";
 import styles from "@/styles/plans/catalogue.module.css";
 import { DestinationCard } from "./DestinationCard";
 import { DestinationFlag } from "./DestinationFlag";
@@ -30,12 +29,16 @@ const inRegion = (entry: CatalogueEntry, region: Region) =>
   (region === "europe" && entry.region === "balkans") ||
   entry.kind === "global";
 
-const lowestPrice = Math.min(...CATALOGUE.map((entry) => Number(entry.priceFrom))).toFixed(2);
-
 export function PlanCatalogue({
+  breadcrumb,
+  entries,
+  unavailable,
   initialQuery = "",
   initialKind = "all",
 }: {
+  breadcrumb: ReactNode;
+  entries: CatalogueEntry[];
+  unavailable: boolean;
   initialQuery?: string;
   initialKind?: CatalogueKind;
 }) {
@@ -46,18 +49,21 @@ export function PlanCatalogue({
 
   const matches = useMemo(
     () =>
-      CATALOGUE.filter((entry) => inRegion(entry, region) && matchesDestination(entry, query)).sort((a, b) =>
+      entries.filter((entry) => inRegion(entry, region) && matchesDestination(entry, query)).sort((a, b) =>
         sort === "name"
           ? a.name.localeCompare(b.name)
           : sort === "price"
             ? Number(a.priceFrom) - Number(b.priceFrom) || a.rank - b.rank
             : a.rank - b.rank,
       ),
-    [query, region, sort],
+    [entries, query, region, sort],
   );
   const countries = kind === "regional" ? [] : matches.filter((entry) => entry.kind === "country");
   const regional = kind === "country" ? [] : matches.filter((entry) => entry.kind !== "country");
-  const showPopular = !query.trim() && region === "all" && kind !== "regional";
+  const popular = POPULAR.map((slug) => findEntry(slug, entries)).filter((entry) => entry !== null);
+  const showPopular = popular.length > 0 && !query.trim() && region === "all" && kind !== "regional";
+  const prices = entries.flatMap(({ priceFrom }) => priceFrom === null ? [] : [Number(priceFrom)]);
+  const lowestPrice = prices.length ? Math.min(...prices).toFixed(2) : null;
   const empty = !countries.length && !regional.length;
 
   function reset() {
@@ -72,19 +78,13 @@ export function PlanCatalogue({
         <Image src="/images/backg.png" alt="" fill priority sizes="100vw" className={styles.heroImage} />
         <div className={`container ${styles.heroInner}`}>
           <div className={styles.heroCopy}>
-            <Breadcrumb
-              tone="light"
-              items={[
-                { label: "Home", href: ROUTES.home },
-                { label: "eSIMs", href: ROUTES.destinations },
-              ]}
-            />
+            {breadcrumb}
             <h1 id="catalogue-title">
               eSIMs<span>.</span>
             </h1>
             <p className={styles.lede}>Find data plans for your next trip.</p>
             <p className={styles.meta}>
-              Country, regional and global plans · from {cataloguePrice(lowestPrice)}
+              Country, regional and global plans{lowestPrice !== null && ` · from ${cataloguePrice(lowestPrice)}`}
             </p>
           </div>
           <form className={styles.search} role="search" onSubmit={(event) => event.preventDefault()}>
@@ -135,7 +135,7 @@ export function PlanCatalogue({
               <span className="visually-hidden">Sort by</span>
               <select value={sort} onChange={(event) => setSort(event.target.value as typeof sort)}>
                 <option value="popular">Most popular</option>
-                <option value="price">Lowest price</option>
+                {lowestPrice !== null && <option value="price">Lowest price</option>}
                 <option value="name">Name A–Z</option>
               </select>
               <ChevronDown />
@@ -147,17 +147,12 @@ export function PlanCatalogue({
           <section className={styles.section} aria-labelledby="popular-title">
             <header className={styles.sectionHead}>
               <h2 id="popular-title">Popular right now</h2>
-              <p className={styles.note}>Prices per plan, incl. VAT</p>
+              {lowestPrice !== null && <p className={styles.note}>Prices per plan, incl. VAT</p>}
             </header>
             <ul className={styles.popular}>
-              {POPULAR.map((slug) => {
-                const entry = CATALOGUE.find((item) => item.slug === slug)!;
-                return (
-                  <li key={slug}>
-                    <DestinationCard entry={entry} />
-                  </li>
-                );
-              })}
+              {popular.map((entry) => (
+                <li key={entry.slug}><DestinationCard entry={entry} /></li>
+              ))}
             </ul>
           </section>
         )}
@@ -178,9 +173,9 @@ export function PlanCatalogue({
                     <h3>{entry.name}</h3>
                     <p>{entry.countryCount} countries</p>
                     <div className={styles.regionFoot}>
-                      <span>
-                        From <strong>{cataloguePrice(entry.priceFrom)}</strong>
-                      </span>
+                      {entry.priceFrom !== null && (
+                        <span>From <strong>{cataloguePrice(entry.priceFrom)}</strong></span>
+                      )}
                       <span className={styles.regionArrow} aria-hidden="true">
                         <ArrowRight />
                       </span>
@@ -207,7 +202,7 @@ export function PlanCatalogue({
                     <DestinationFlag entry={entry} withCode size={34} />
                     <span className={styles.rowText}>
                       <strong>{entry.name}</strong>
-                      <small>From {cataloguePrice(entry.priceFrom)}</small>
+                      {entry.priceFrom !== null && <small>From {cataloguePrice(entry.priceFrom)}</small>}
                     </span>
                     <span className={styles.rowArrow} aria-hidden="true">
                       <ArrowRight />
@@ -219,7 +214,12 @@ export function PlanCatalogue({
           </section>
         )}
 
-        {empty && (
+        {unavailable ? (
+          <div className={styles.empty} role="status">
+            <h2>The eSIM catalogue is temporarily unavailable</h2>
+            <p>Reload the page to try again.</p>
+          </div>
+        ) : empty && (
           <div className={styles.empty}>
             <h2>No destinations found</h2>
             <p>Try another country or clear your filters.</p>

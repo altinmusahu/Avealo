@@ -25,9 +25,9 @@ export function DestinationCard({ entry }: { entry: CatalogueEntry }) {
       <div className={styles.details}>
         <div>
           <h3>{entry.name}</h3>
-          <p>
-            From <strong>{cataloguePrice(entry.priceFrom)}</strong>
-          </p>
+          {entry.priceFrom !== null && (
+            <p>From <strong>{cataloguePrice(entry.priceFrom)}</strong></p>
+          )}
         </div>
         <span className={styles.arrow} aria-hidden="true">
           <ArrowRight />

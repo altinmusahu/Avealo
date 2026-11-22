@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { DestinationFlag } from "@/components/plans/DestinationFlag";
 import { ArrowRight, Chip, Signal, Star } from "@/components/ui/icons";
-import { findEntry, planOptions } from "@/lib/catalogue";
+import { findEntry, planOptions, type CatalogueEntry } from "@/lib/catalogue";
 import { cataloguePrice } from "@/lib/destination-presentation";
 import { ROUTES, esimPath } from "@/lib/routes";
 import styles from "@/styles/marketing/popular-plans.module.css";
@@ -15,24 +15,31 @@ const FEATURED = [
   { slug: "europe-plus", gb: 20, photo: "/images/italy.jpg", alt: "The Colosseum in Rome", name: "Europe" },
 ];
 
-export function PopularPlans() {
+export function PopularPlans({ entries }: { entries: CatalogueEntry[] }) {
+  const featured = FEATURED.flatMap((item) => {
+    const entry = findEntry(item.slug, entries);
+    return entry ? [{ item, entry }] : [];
+  });
+  if (featured.length === 0) return null;
+
+  const preview = featured.some(({ entry }) => entry.providerSlug);
   return (
     <section className={`container ${styles.section}`} id="destinations" aria-labelledby="popular-title">
       <header className={styles.header}>
-        <h2 id="popular-title">Popular eSIM plans</h2>
+        <h2 id="popular-title">{preview ? "Popular destinations" : "Popular eSIM plans"}</h2>
         <Link href={ROUTES.destinations} className={styles.all}>
           See all destinations <ArrowRight />
         </Link>
       </header>
 
       <ul className={styles.grid}>
-        {FEATURED.map((item) => {
-          const entry = findEntry(item.slug)!;
-          const plan = planOptions(entry).find((option) => option.dataGb === item.gb)!;
+        {featured.map(({ item, entry }) => {
+          const plan = planOptions(entry).find((option) => option.dataGb === item.gb);
           const name = item.name ?? entry.name;
+          const path = esimPath(entry.slug);
           return (
             <li key={item.slug} className={styles.card} data-popular={item.popular || undefined}>
-              <Link href={`${esimPath(entry.slug)}?plan=${plan.id}`} className={styles.link}>
+              <Link href={plan ? `${path}?plan=${plan.id}` : path} className={styles.link}>
                 <div className={styles.photo}>
                   <Image src={item.photo} alt={item.alt} fill sizes="(max-width: 640px) 90vw, (max-width: 1000px) 45vw, 280px" />
                   {item.popular && (
@@ -46,7 +53,7 @@ export function PopularPlans() {
                   </span>
                 </div>
                 <div className={styles.body}>
-                  <ul className={styles.chips}>
+                  {plan && <ul className={styles.chips}>
                     <li>
                       <Signal width={12} height={12} /> 5G
                     </li>
@@ -54,15 +61,17 @@ export function PopularPlans() {
                       <Chip width={12} height={12} />
                       {entry.countryCount ? `${entry.countryCount} countries` : "Instant eSIM"}
                     </li>
-                  </ul>
+                  </ul>}
                   <div className={styles.foot}>
-                    <div>
-                      <strong className={styles.data}>{plan.dataGb} GB</strong>
-                      <small>{plan.validityDays} days</small>
-                    </div>
-                    <span className={styles.price}>{cataloguePrice(plan.price)}</span>
+                    {plan && <>
+                      <div>
+                        <strong className={styles.data}>{plan.dataGb} GB</strong>
+                        <small>{plan.validityDays} days</small>
+                      </div>
+                      <span className={styles.price}>{cataloguePrice(plan.price)}</span>
+                    </>}
                     <span className={styles.viewPlan}>
-                      View plan <ArrowRight width={14} height={14} />
+                      {plan ? "View plan" : "View plans"} <ArrowRight width={14} height={14} />
                     </span>
                   </div>
                 </div>

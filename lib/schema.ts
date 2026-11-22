@@ -3,6 +3,7 @@
  * <JsonLd data={…} />. Validate changes at https://validator.schema.org/ and
  * https://search.google.com/test/rich-results.
  */
+import "server-only";
 import { ROUTES } from "./routes";
 import { SITE_NAME } from "./seo";
 import { SITE_URL } from "./site";

@@ -8,7 +8,7 @@ import {
   cataloguePrice,
   destinationSuggestions,
 } from "@/lib/destination-presentation";
-import { CATALOGUE, type PlanKind } from "@/lib/catalogue";
+import type { CatalogueEntry, PlanKind } from "@/lib/catalogue";
 import { ROUTES, esimPath } from "@/lib/routes";
 import styles from "@/styles/plans/destination-search.module.css";
 
@@ -20,17 +20,17 @@ const PLACEHOLDER: Record<PlanKind, string> = {
 };
 
 /** Top suggestions for one plan type, or every type when `kind` is unset. */
-function suggestionsFor(query: string, kind?: PlanKind) {
-  if (!kind) return destinationSuggestions(query);
-  const ofKind = [...CATALOGUE]
+function suggestionsFor(query: string, entries: CatalogueEntry[], kind?: PlanKind) {
+  if (!kind) return destinationSuggestions(query, entries);
+  const ofKind = entries
     .filter((entry) => entry.kind === kind)
     .sort((a, b) => a.rank - b.rank);
   if (!query.trim()) return ofKind.slice(0, 5);
-  const matches = destinationSuggestions(query).filter((entry) => entry.kind === kind);
+  const matches = destinationSuggestions(query, ofKind);
   return matches.length ? matches : ofKind.slice(0, 5);
 }
 
-export function DestinationSearch({ kind }: { kind?: PlanKind }) {
+export function DestinationSearch({ entries, kind }: { entries: CatalogueEntry[]; kind?: PlanKind }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -38,7 +38,8 @@ export function DestinationSearch({ kind }: { kind?: PlanKind }) {
   const input = useRef<HTMLInputElement>(null);
   const id = useId();
   const router = useRouter();
-  const suggestions = suggestionsFor(query, kind);
+  const suggestions = suggestionsFor(query, entries, kind);
+  const global = kind === "global" ? entries.find((entry) => entry.kind === "global") : null;
   useEffect(() => {
     const close = (event: PointerEvent) => {
       if (!root.current?.contains(event.target as Node)) {
@@ -58,7 +59,7 @@ export function DestinationSearch({ kind }: { kind?: PlanKind }) {
       }}
     >
       <form
-        action={kind === "global" ? esimPath("global") : ROUTES.destinations}
+        action={global ? esimPath(global.slug) : ROUTES.destinations}
         className={styles.search}
         role="search"
         onSubmit={(event) => {
@@ -169,7 +170,7 @@ export function DestinationSearch({ kind }: { kind?: PlanKind }) {
                     <strong>{entry.name}</strong>
                     <small>
                       {entry.kind === "country"
-                        ? `eSIM plans from ${cataloguePrice(entry.priceFrom)}`
+                        ? entry.priceFrom === null ? "Country eSIM plans" : `eSIM plans from ${cataloguePrice(entry.priceFrom)}`
                         : entry.kind === "global"
                           ? "One eSIM, across the world"
                           : "Regional eSIM · multiple countries"}

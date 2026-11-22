@@ -1,6 +1,5 @@
 /**
- * Plan catalogue for the public site (/esim/ and /esim/{slug}/). Static for
- * now; shaped so it can later come from the plans / countries tables.
+ * Shared public catalogue types and the sample catalogue used without a provider key.
  * Values in [BRACKETS] are placeholders from the design.
  */
 import type { TileTone } from "./content";
@@ -46,6 +45,14 @@ export type PlanOption = {
   validityDays: number;
   price: string;
   mostPicked?: boolean;
+  details?: {
+    name: string;
+    kind: "data" | "number";
+    network: string | null;
+    hotspot: boolean | null;
+    fairUse: string | null;
+    terms: string[];
+  };
 };
 
 /** A city pin on the coverage map; x / y are percentages of the map box. */
@@ -64,7 +71,8 @@ export type CatalogueEntry = {
   kind: PlanKind;
   /** Lower = more popular; drives the default sort. */
   rank: number;
-  priceFrom: string;
+  priceFrom: string | null;
+  providerSlug?: string;
   /** Super and global plans only. */
   countryCount?: string;
   /** Super and global plans only: the small label on the /esim/ card ("Road trip"). */
@@ -264,8 +272,8 @@ export function toneFor(entry: CatalogueEntry): TileTone {
   return TONES[CATALOGUE.indexOf(entry) % TONES.length];
 }
 
-export function findEntry(slug: string) {
-  return CATALOGUE.find((entry) => entry.slug === slug) ?? null;
+export function findEntry(slug: string, entries = CATALOGUE) {
+  return entries.find((entry) => entry.slug === slug) ?? null;
 }
 
 /**
@@ -283,6 +291,8 @@ export function planPathFor(plan: unknown) {
 
 /** Sample catalogue prices from the approved design; replace with provider pricing before launch. */
 export function planOptions(entry: CatalogueEntry): PlanOption[] {
+  if (entry.priceFrom === null) return [];
+  const priceFrom = Number(entry.priceFrom);
   const countrySizes: [number | null, number, number][] = [
     [1, 7, 0],
     [3, 15, 3],
@@ -301,7 +311,7 @@ export function planOptions(entry: CatalogueEntry): PlanOption[] {
       id: `${entry.slug}-${dataGb === null ? "unlimited" : `${dataGb}gb`}`,
       dataGb,
       validityDays,
-      price: (Number(entry.priceFrom) + extra).toFixed(2),
+      price: (priceFrom + extra).toFixed(2),
       mostPicked: dataGb === 10,
     }),
   );
