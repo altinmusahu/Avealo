@@ -3,55 +3,42 @@ import { Globe } from "@/components/ui/icons";
 import type { CatalogueEntry } from "@/lib/catalogue";
 import styles from "@/styles/plans/destination-flag.module.css";
 
-/** Flags shipped in /public/images/flags. */
-const FLAGS = new Set([
-  "ae", "al", "at", "ca", "ch", "de", "es", "eu", "fr", "gb", "it",
-  "jp", "kr", "me", "mk", "mx", "pt", "rs", "th", "tr", "us", "xk",
-]);
+// Country and territory codes with a bundled SVG in public/images/flags.
+const FLAGS = new Set(
+  `ad ae af ag ai al am ao aq ar as at au aw ax az ba bb bd be bf bg bh bi bj bl bm bn bo bq br
+bs bt bv bw by bz ca cc cd cf cg ch ci ck cl cm cn co cp cr cu cv cw cx cy cz de dg dj dk dm
+do dz ec ee eg eh er es et eu fi fj fk fm fo fr ga gb gd ge gf gg gh gi gl gm gn gp gq gr gs
+gt gu gw gy hk hm hn hr ht hu ic id ie il im in io iq ir is it je jm jo jp ke kg kh ki km kn
+kp kr kw ky kz la lb lc li lk lr ls lt lu lv ly ma mc md me mf mg mh mk ml mm mn mo mp mq mr
+ms mt mu mv mw mx my mz na nc ne nf ng ni nl no np nr nu nz om pa pe pf pg ph pk pl pm pn pr
+ps pt pw py qa re ro rs ru rw sa sb sc sd se sg sh si sj sk sl sm sn so sr ss st sv sx sy sz
+tc td tf tg th tj tk tl tm tn to tr tt tv tw tz ua ug um us uy uz va vc ve vg vi vn vu wf ws
+xk ye yt za zm zw`.split(/\s+/),
+);
 
-/** Each country's dominant flag colour, for the code discs ("CH" on red). */
-const DISC: Record<string, string> = {
-  ch: "#d52b1e", it: "#0f8a49", tr: "#e30a17", fr: "#1f4e9e", de: "#111111", es: "#c60b1e",
-  us: "#3c3b6e", jp: "#bc002d", xk: "#244aa5", al: "#e41e20", gb: "#012169", ae: "#00843d",
-  th: "#2d2a4a", pt: "#046a38", gr: "#0d5eaf", at: "#c8102e", hr: "#171796", nl: "#ae1c28",
-  rs: "#0c4076", mk: "#d20000", me: "#c40308", eg: "#ce1126", ma: "#c1272d", ca: "#d80621",
-  mx: "#006847", kr: "#0047a0", sg: "#ef3340", id: "#ce1126", vn: "#da251d", in: "#ff9933",
-  my: "#010066", sa: "#006c35", qa: "#8a1538", jo: "#007a3d", br: "#009c3b", ar: "#74acdf",
-  co: "#c9a800", pe: "#d91023", za: "#007749", ke: "#006600", tz: "#1eb53a", tn: "#e70013",
-  au: "#012169", nz: "#00247d", eu: "#003399",
-};
-
-/**
- * A round destination badge. By default the flag image; with `withCode`, the
- * design's solid disc in the flag's colour with the country code on it.
- */
 export function DestinationFlag({
   entry,
   className = "",
-  withCode = false,
   size = 36,
 }: {
-  entry: Pick<CatalogueEntry, "kind" | "code" | "slug">;
+  entry: Pick<CatalogueEntry, "kind" | "code">;
   className?: string;
-  withCode?: boolean;
   size?: number;
 }) {
-  const code =
-    entry.kind === "country"
-      ? entry.code.toLowerCase()
-      : entry.slug === "europe-plus"
-        ? "eu"
-        : null;
-  const showImage = code && !withCode && FLAGS.has(code);
+  const code = entry.code.toLowerCase();
+  const hasFlag = FLAGS.has(code) && (entry.kind === "country" || (entry.kind === "super" && code === "eu"));
+
   return (
     <span
       className={`${styles.flag} ${className}`}
-      style={{ "--size": `${size}px`, background: code ? DISC[code] : undefined } as React.CSSProperties}
+      style={{ "--size": `${size}px` } as React.CSSProperties}
       aria-hidden="true"
     >
-      {showImage && <Image src={`/images/flags/${code}.svg`} alt="" width={size} height={size} unoptimized />}
-      {!code && <Globe width={size * 0.55} height={size * 0.55} />}
-      {code && !showImage && <span className={styles.code}>{code.toUpperCase()}</span>}
+      {hasFlag ? (
+        <Image src={`/images/flags/${code}.svg`} alt="" width={size} height={size} unoptimized />
+      ) : (
+        <Globe width={size * 0.55} height={size * 0.55} />
+      )}
     </span>
   );
 }

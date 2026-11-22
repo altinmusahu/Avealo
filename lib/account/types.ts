@@ -1,3 +1,4 @@
+import type { CatalogueEntry } from "@/lib/catalogue";
 import type { Currency, EsimStatus, OrderStatus } from "@/lib/generated/prisma/enums";
 
 /** Colour of a destination's code tile (matches the boarding-pass themes). */
@@ -30,12 +31,7 @@ export type OrderSummary = {
   currency: Currency;
 };
 
-export type DestinationShortcut = {
-  slug: string;
-  code: string;
-  name: string;
-  tone: DestinationTone;
-};
+export type DestinationShortcut = Pick<CatalogueEntry, "slug" | "code" | "name" | "kind">;
 
 export type AccountOverview = {
   esims: EsimSummary[];

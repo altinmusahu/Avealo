@@ -240,11 +240,11 @@ export async function getAccountOverview(userId: string): Promise<AccountOvervie
       },
     ],
     popularDestinations: [
-      { slug: "kosovo", code: "PRN", name: "Kosovo", tone: "sea" },
-      { slug: "united-states", code: "JFK", name: "United States", tone: "ink" },
-      { slug: "europe", code: "EU", name: "Europe", tone: "peach" },
-      { slug: "turkiye", code: "IST", name: "Türkiye", tone: "red" },
-      { slug: "global", code: "GL", name: "Global", tone: "sand" },
+      { slug: "kosovo", code: "XK", name: "Kosovo", kind: "country" },
+      { slug: "united-states", code: "US", name: "United States", kind: "country" },
+      { slug: "europe", code: "EU", name: "Europe", kind: "super" },
+      { slug: "turkiye", code: "TR", name: "Türkiye", kind: "country" },
+      { slug: "global", code: "GL", name: "Global", kind: "global" },
     ],
   };
 }

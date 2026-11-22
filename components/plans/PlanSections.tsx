@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { CodeTile } from "@/components/ui/CodeTile";
+import { DestinationFlag } from "./DestinationFlag";
 import { Clock, Handset, Plus, Wifi } from "@/components/ui/icons";
-import { toneFor, type CatalogueEntry } from "@/lib/catalogue";
+import type { CatalogueEntry } from "@/lib/catalogue";
 import styles from "@/styles/plans/plan-detail.module.css";
 import { esimPath } from "@/lib/routes";
 
@@ -90,7 +90,7 @@ export function RelatedPlans({ entries }: { entries: CatalogueEntry[] }) {
         {entries.map((entry) => (
           <li key={entry.slug}>
             <Link href={esimPath(entry.slug)} className={styles.relatedCard}>
-              <CodeTile code={entry.code} tone={toneFor(entry)} size="sm" />
+              <DestinationFlag entry={entry} />
               <span className={styles.relatedText}>
                 <strong>
                   {entry.name}

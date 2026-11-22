@@ -93,42 +93,6 @@
   box-shadow: var(--shadow-soft);
 }
 
-.code {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--code-bg, var(--brand));
-  color: var(--code-fg, #fff);
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: -0.02em;
-}
-
-.code[data-tone="sea"] {
-  --code-bg: var(--brand-deep);
-}
-
-.code[data-tone="ink"] {
-  --code-bg: var(--ink);
-}
-
-.code[data-tone="peach"] {
-  --code-bg: var(--brand-soft);
-  --code-fg: var(--ink);
-}
-
-.code[data-tone="sun"] {
-  --code-bg: var(--sun);
-  --code-fg: var(--ink);
-}
-
-.code[data-tone="sand"] {
-  --code-bg: var(--surface-sunken);
-  --code-fg: var(--ink);
-}
-
 @media (max-width: 860px) {
   .card {
     grid-template-columns: 1fr;

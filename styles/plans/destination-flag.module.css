@@ -21,15 +21,3 @@
   height: 100%;
   object-fit: cover;
 }
-
-/* A soft shadow keeps the code legible on any flag. */
-.code {
-  position: relative;
-  font-family: var(--font-display), sans-serif;
-  font-size: calc(var(--size, 36px) * 0.3);
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  color: #fff;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
-}
-

@@ -48,7 +48,7 @@ export function PopularPlans({ entries }: { entries: CatalogueEntry[] }) {
                     </span>
                   )}
                   <span className={styles.place}>
-                    <DestinationFlag entry={entry} withCode size={30} />
+                    <DestinationFlag entry={entry} size={30} />
                     <h3>{name}</h3>
                   </span>
                 </div>

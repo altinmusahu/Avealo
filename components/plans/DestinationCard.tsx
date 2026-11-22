@@ -19,7 +19,7 @@ export function DestinationCard({ entry }: { entry: CatalogueEntry }) {
           sizes="(max-width: 600px) 90vw, (max-width: 1000px) 45vw, 280px"
         />
         <span className={styles.flag}>
-          <DestinationFlag entry={entry} withCode size={30} />
+          <DestinationFlag entry={entry} size={30} />
         </span>
       </div>
       <div className={styles.details}>

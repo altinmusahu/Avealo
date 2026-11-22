@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DestinationFlag } from "@/components/plans/DestinationFlag";
 import { Search } from "@/components/ui/icons";
 import type { DestinationShortcut } from "@/lib/account/types";
 import styles from "@/styles/account/trip-search.module.css";
@@ -33,9 +34,7 @@ export function TripSearch({ destinations }: { destinations: DestinationShortcut
         {destinations.map((destination) => (
           <li key={destination.slug}>
             <Link href={`/account/buy?destination=${destination.slug}`} className={styles.chip}>
-              <span className={styles.code} data-tone={destination.tone} aria-hidden="true">
-                {destination.code}
-              </span>
+              <DestinationFlag entry={destination} size={30} />
               {destination.name}
             </Link>
           </li>

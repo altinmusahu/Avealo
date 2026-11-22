@@ -199,7 +199,7 @@ export function PlanCatalogue({
               {countries.map((entry) => (
                 <li key={entry.slug}>
                   <Link href={esimPath(entry.slug)} className={styles.row}>
-                    <DestinationFlag entry={entry} withCode size={34} />
+                    <DestinationFlag entry={entry} size={34} />
                     <span className={styles.rowText}>
                       <strong>{entry.name}</strong>
                       {entry.priceFrom !== null && <small>From {cataloguePrice(entry.priceFrom)}</small>}
