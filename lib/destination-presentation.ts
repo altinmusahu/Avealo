@@ -29,12 +29,19 @@ export function regionalEntryFor(entry: CatalogueEntry, entries = CATALOGUE) {
   }[entry.region];
   return findEntry(slug, entries);
 }
-/** Photos in /public/images (top level) and /public/images/destinations. */
-const TOP_LEVEL_PHOTOS = new Set(["italy", "turkey", "france", "switzerland", "flight"]);
+/**
+ * 2400px photos in /public/images/destinations, one per destination slug.
+ * Credits live in destination-photo-credits.json; add an entry there with each new photo.
+ */
 const DESTINATION_PHOTOS = new Set([
-  "albania", "austria", "canada", "germany", "japan", "kosovo", "mexico",
-  "montenegro", "north-macedonia", "portugal", "serbia", "south-korea",
-  "spain", "thailand", "united-arab-emirates", "united-kingdom", "usa",
+  "africa", "albania", "argentina", "australia", "austria", "brazil", "canada",
+  "colombia", "croatia", "egypt", "france", "germany", "greece", "india",
+  "indonesia", "italy", "japan", "jordan", "kenya", "kosovo", "malaysia",
+  "mexico", "montenegro", "morocco", "netherlands", "new-zealand",
+  "north-macedonia", "peru", "portugal", "qatar", "saudi-arabia", "serbia",
+  "singapore", "south-africa", "south-korea", "spain", "switzerland",
+  "tanzania", "thailand", "tunisia", "turkey", "united-arab-emirates",
+  "united-kingdom", "usa", "vietnam",
 ]);
 const REGION_PHOTOS: Record<string, string> = {
   "europe-plus": "italy",
@@ -42,12 +49,11 @@ const REGION_PHOTOS: Record<string, string> = {
   "asia-pacific": "japan",
   americas: "usa",
   "middle-east": "united-arab-emirates",
-  global: "flight",
 };
 /** The destination's photo, or the alpine hero shot when there isn't one yet. */
 export function destinationPhoto(entry: CatalogueEntry) {
+  if (entry.slug === "global") return "/images/flight.jpg";
   const slug = REGION_PHOTOS[entry.slug] ?? entry.slug;
-  if (TOP_LEVEL_PHOTOS.has(slug)) return `/images/${slug}.jpg`;
   if (DESTINATION_PHOTOS.has(slug)) return `/images/destinations/${slug}.jpg`;
   return "/images/backg.png";
 }
