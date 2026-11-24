@@ -1,5 +1,5 @@
 import type { DbClient } from "@/lib/db";
-import { UserRole, type Currency } from "@/lib/generated/prisma/enums";
+import type { Currency } from "@/lib/generated/prisma/enums";
 import { publicUserSelect } from "@/server/modules/users/user.repository";
 import type { ClientMeta } from "./auth.types";
 
@@ -48,7 +48,8 @@ export class AuthRepository {
    * password with "Forgot password".
    *
    * Returns null when the account is already linked to a different Google
-   * login. Staff accounts are returned unlinked, for the caller to reject.
+   * login. Staff accounts link like any other: this signs them in to the
+   * public site only, since the admin panel keeps its own password sign-in.
    */
   linkGoogleByEmail({ subject, email }: { subject: string; email: string }) {
     return this.db.$transaction(async (tx) => {
@@ -58,7 +59,6 @@ export class AuthRepository {
       });
       if (!user || user.accounts.length > 0) return null;
       const { accounts: _accounts, ...publicUser } = user;
-      if (publicUser.role !== UserRole.CUSTOMER) return publicUser;
 
       await tx.account.create({ data: { userId: user.id, providerId: GOOGLE_PROVIDER, accountId: subject } });
       if (!publicUser.emailVerified) {

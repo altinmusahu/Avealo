@@ -54,6 +54,8 @@ export async function GET(request: NextRequest) {
     await setSessionCookie(session.token, session.expiresAt, session.persistent);
     return finish(googleDestination(flow.next, config.origin));
   } catch (error) {
+    // The page only says "couldn't be completed"; the real reason goes to the server logs.
+    console.error("Google sign-in failed:", error);
     if (flow.linkSession) return fail("link-failed");
     return fail(error instanceof ConflictError ? "existing" : "failed");
   }

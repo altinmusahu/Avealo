@@ -75,12 +75,13 @@ export class AuthService {
         if (!user) throw new ConflictError();
       }
     }
-    if (user.role !== UserRole.CUSTOMER) throw new UnauthorizedError();
+    // Staff accounts may use Google too. The session cookie is host-only, so this
+    // signs in to the public site; the admin panel host keeps its password sign-in.
     return this.issueSession(user.id, meta, false);
   }
 
   async linkGoogle(user: AuthSession["user"], identity: { subject: string; email: string }) {
-    if (user.role !== UserRole.CUSTOMER || !user.emailVerified || user.email !== identity.email) {
+    if (!user.emailVerified || user.email !== identity.email) {
       throw new UnauthorizedError();
     }
     try {
