@@ -29,7 +29,8 @@ export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
     const base = stripSlash(href.split("?")[0]);
     return base !== "/" && (path === base || path.startsWith(`${base}/`));
   };
-  const overlay = OVERLAY_PATHS.includes(path);
+  // Destination pages (/esim/germany/) open on a navy band too.
+  const overlay = OVERLAY_PATHS.includes(path) || path.startsWith(`${stripSlash(ROUTES.destinations)}/`);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 

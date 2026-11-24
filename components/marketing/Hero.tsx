@@ -2,8 +2,10 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { StoreBadges } from "@/components/marketing/StoreBadges";
 import { DestinationSearch } from "@/components/plans/DestinationSearch";
 import { Globe, Layers } from "@/components/ui/icons";
+import type { AppStoreLinks } from "@/lib/app-stores";
 import type { CatalogueEntry, PlanKind } from "@/lib/catalogue";
 import styles from "@/styles/marketing/hero.module.css";
 
@@ -13,7 +15,7 @@ const TABS: { kind: PlanKind; label: string; icon: typeof Globe }[] = [
   { kind: "global", label: "Global eSIM", icon: Globe },
 ];
 
-export function Hero({ entries }: { entries: CatalogueEntry[] }) {
+export function Hero({ entries, stores }: { entries: CatalogueEntry[]; stores: AppStoreLinks }) {
   const [kind, setKind] = useState<PlanKind>("country");
   return (
     <section className={styles.hero} id="top" aria-labelledby="hero-title">
@@ -36,6 +38,7 @@ export function Hero({ entries }: { entries: CatalogueEntry[] }) {
         <p className={styles.lede}>
           Get connected abroad. Choose a data plan for your trip, without swapping physical SIM cards.
         </p>
+        <StoreBadges links={stores} tone="glass" className={styles.stores} />
       </div>
 
       <div className={`container ${styles.cardWrap}`}>

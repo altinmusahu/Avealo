@@ -1,0 +1,64 @@
+.section {
+  padding-top: clamp(40px, 5vw, 56px);
+  scroll-margin-top: 96px;
+}
+
+.tabs {
+  display: flex;
+  gap: clamp(8px, 3vw, 32px);
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--line-strong);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabs button {
+  position: relative;
+  padding: 12px 14px;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font-family: var(--font-display), sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tabs button[aria-selected="true"] {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.tabs button[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--brand);
+}
+
+.tabs button:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+
+/* The grid inside "Plan details" brings its own top margin. */
+.section [role="tabpanel"] > div:first-child {
+  margin-top: 0;
+}
+
+.note {
+  margin-top: 12px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.note summary {
+  cursor: pointer;
+  font-weight: 600;
+}

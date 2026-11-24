@@ -1,13 +1,36 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { DestinationFlag } from "@/components/plans/DestinationFlag";
-import { HowItWorksStrip } from "@/components/plans/HowItWorksStrip";
 import { PlanPicker } from "@/components/plans/PlanPicker";
-import { ArrowLeft, Bolt, ShieldCheck, Signal } from "@/components/ui/icons";
-import { findEntry, introFor } from "@/lib/catalogue";
-import { destinationPhoto, regionalEntryFor } from "@/lib/destination-presentation";
+import { PlanSelectionProvider } from "@/components/plans/PlanSelection";
+import { PlanTabs } from "@/components/plans/PlanTabs";
+import {
+  Antenna,
+  ArrowRight,
+  Bolt,
+  BookOpen,
+  Calendar,
+  Cart,
+  Check,
+  Globe,
+  Grid,
+  Handset,
+  Headset,
+  Layers,
+  Lock,
+  MapPin,
+  NoEntry,
+  Plane,
+  Signal,
+  Smartphone,
+  Wifi,
+} from "@/components/ui/icons";
+import { findEntry, introFor, faqsFor, planOptions, type CatalogueEntry } from "@/lib/catalogue";
+import { regionalEntryFor } from "@/lib/destination-presentation";
 import { ROUTES, esimPath } from "@/lib/routes";
 import { buildMetadata } from "@/lib/seo";
 import { getCatalogue, getMegaEsimPlans } from "@/server/modules/catalogue/megaesim";
@@ -24,72 +47,282 @@ export async function generateMetadata({ params }: PageProps<"/esim/[slug]">): P
   });
 }
 
-const FEATURES = [
-  { icon: Signal, title: "4G / 5G", body: "High-speed data" },
-  { icon: Bolt, title: "Instant setup", body: "Get online in minutes" },
-  { icon: ShieldCheck, title: "No roaming fees", body: "Stay connected locally" },
+const CHIPS = [
+  { icon: Signal, label: "4G / 5G" },
+  { icon: Bolt, label: "Instant setup" },
+  { icon: NoEntry, label: "No roaming fees" },
+  { icon: Wifi, label: "Hotspot allowed" },
+  { icon: Layers, label: "Top-up available" },
 ];
+
+const STEPS = [
+  { icon: Cart, title: "Choose a plan", body: "Pick the data amount and duration that fits your trip." },
+  { icon: Grid, title: "Install your eSIM", body: "Follow the simple steps in our installation guide." },
+  { icon: Plane, title: "Land connected", body: (place: string) => `Activate on arrival in ${place} and get online right away.` },
+];
+
+/** Country outlines generated from Natural Earth into public/images/maps/{code}.svg. */
+function mapFor(entry: CatalogueEntry) {
+  if (entry.kind !== "country") return null;
+  const code = entry.code.toLowerCase();
+  return existsSync(path.join(process.cwd(), "public", "images", "maps", `${code}.svg`)) ? `/images/maps/${code}.svg` : null;
+}
+
+function coverageLine(entry: CatalogueEntry) {
+  if (entry.kind !== "country") return entry.countryCount ? `${entry.countryCount} countries` : "Multi-country";
+  const row = entry.coverage?.find((country) => country.code === entry.code);
+  return row?.status === "covered" && row.networks?.length ? row.networks.join(" · ") : `Partner networks in ${entry.name}`;
+}
 
 export default async function DestinationPage({ params, searchParams }: PageProps<"/esim/[slug]">) {
   const [{ slug }, { plan }, { entries, unavailable }] = await Promise.all([params, searchParams, getCatalogue()]);
   if (unavailable) {
-    return <div className={`container ${styles.page}`} role="status">
-      <h1>The eSIM catalogue is temporarily unavailable</h1>
-      <Link href={ROUTES.destinations}>Browse destinations</Link>
-    </div>;
+    return (
+      <div className={`container ${styles.unavailable}`} role="status">
+        <h1>The eSIM catalogue is temporarily unavailable</h1>
+        <Link href={ROUTES.destinations}>Browse destinations</Link>
+      </div>
+    );
   }
   const entry = findEntry(slug, entries);
   if (!entry) notFound();
   const preview = Boolean(entry.providerSlug);
   const regional = entry.kind === "country" && !preview ? regionalEntryFor(entry, entries) : null;
+  const global = entry.slug === "global" ? null : findEntry("global", entries);
   const providerPlans = preview ? await getMegaEsimPlans(entry) : undefined;
-  // Switzerland gets the alpine panorama, as in the design.
-  const photo = entry.slug === "switzerland" ? "/images/backg.png" : destinationPhoto(entry);
+  const map = mapFor(entry);
+  const place = entry.kind === "country" ? entry.name : "a covered country";
+  const days = (providerPlans ?? planOptions(entry)).map((option) => option.validityDays);
+  const minDays = days.length ? Math.min(...days) : null;
+  const maxDays = days.length ? Math.max(...days) : null;
+  // "Travelling beyond…?": the region for a country, Global for a region.
+  const beyond =
+    entry.kind === "country" ? regionalEntryFor(entry, entries) : entry.kind === "super" ? global : null;
+
+  const faqs = [
+    ...faqsFor(entry),
+    ...(preview
+      ? []
+      : [
+          {
+            question: "Can I use my phone as a hotspot?",
+            answer: "Yes. Hotspot sharing is allowed, so you can share your data with a laptop or a travel companion.",
+          },
+          {
+            question: "What are the refund terms?",
+            answer:
+              "If the eSIM hasn’t been installed or activated, you can cancel for a full refund within 5 days of purchase. Once it’s installed or activated it can’t be refunded, unless it doesn’t work because of a fault we can’t fix.",
+          },
+        ]),
+  ];
+
+  // Provider plans say per plan whether hotspot and calls are included; only claim what every plan has.
+  const plans = providerPlans ?? [];
+  const allData = !preview || plans.every((option) => option.details?.kind !== "number");
+  const allHotspot = !preview || (plans.length > 0 && plans.every((option) => option.details?.hotspot === true));
+  const chips = CHIPS.filter(({ label }) =>
+    label === "Hotspot allowed" ? allHotspot : label === "Top-up available" ? !preview : true,
+  );
+
+  const facts = [
+    { icon: Calendar, title: "Starts", body: `When it first connects in ${entry.kind === "country" ? entry.name : "a covered country"}` },
+    {
+      icon: Calendar,
+      title: "Validity",
+      body: minDays === null ? "Depends on the plan" : minDays === maxDays ? `${minDays} days` : `From ${minDays} to ${maxDays} days`,
+    },
+    {
+      icon: Handset,
+      title: "Calls & texts",
+      body: allData ? "Data only — keep your home number" : "Some plans include a phone number",
+    },
+    { icon: Wifi, title: "Hotspot", body: allHotspot ? "Allowed" : "Depends on the plan" },
+  ];
 
   return (
-    <>
-      <div className={`container ${styles.page}`}>
-        <section className={styles.hero} aria-labelledby="destination-title">
-          <Image src={photo} alt="" fill priority sizes="(max-width: 1200px) 95vw, 1120px" className={styles.photo} />
-          <Link href={ROUTES.destinations} className={styles.back} aria-label="Back to all destinations">
-            <ArrowLeft width={18} height={18} />
-          </Link>
-          <div className={styles.heroContent}>
-            <div className={styles.title}>
-              <DestinationFlag entry={entry} size={46} />
-              <h1 id="destination-title">{entry.name}</h1>
+    <PlanSelectionProvider
+      key={entry.slug + String(plan ?? "")}
+      entry={entry}
+      regionalEntry={regional}
+      globalEntry={preview ? null : global}
+      providerPlans={providerPlans}
+      initialPlanId={typeof plan === "string" ? plan : undefined}
+    >
+      <div className={styles.page}>
+        <div className={`container ${styles.layout}`}>
+          <section className={styles.intro} aria-labelledby="destination-title">
+            <Breadcrumb
+              tone="light"
+              items={[
+                { label: "Home", href: ROUTES.home },
+                { label: "eSIM", href: ROUTES.destinations },
+                { label: entry.name, href: esimPath(entry.slug) },
+              ]}
+            />
+
+            <div className={styles.titleRow}>
+              <div className={styles.titleText}>
+                <div className={styles.title}>
+                  <DestinationFlag entry={entry} size={52} className={styles.flag} />
+                  <h1 id="destination-title">{entry.name} eSIM</h1>
+                </div>
+                <p className={styles.lead}>
+                  {entry.kind === "country"
+                    ? `Get online in ${entry.name} in minutes with reliable 4G/5G data, instant setup, and zero roaming surprises.`
+                    : introFor(entry)}
+                </p>
+              </div>
+              <div className={styles.territory} aria-hidden="true">
+                {map ? (
+                  <>
+                    <span className={styles.territoryShape} style={{ "--map": `url(${map})` } as React.CSSProperties} />
+                    <MapPin className={styles.pin} width={30} height={30} />
+                  </>
+                ) : (
+                  <Globe className={styles.territoryGlobe} />
+                )}
+              </div>
             </div>
-            {!preview && <ul className={styles.features}>
-              {FEATURES.map(({ icon: Icon, title, body }) => (
+
+            <ul className={styles.chips}>
+              {chips.map(({ icon: Icon, label }) => (
+                <li key={label}>
+                  <Icon width={16} height={16} />
+                  {label}
+                </li>
+              ))}
+            </ul>
+
+            <ul className={styles.trust}>
+              <li>
+                <Lock width={14} height={14} /> Secure checkout
+              </li>
+              <li>
+                <Bolt width={14} height={14} /> QR code delivered by email
+              </li>
+            </ul>
+          </section>
+
+          <aside className={styles.picker}>
+            <PlanPicker pageSlug={entry.slug} />
+          </aside>
+
+          <section className={styles.info} aria-label={`${entry.name} plan at a glance`}>
+            <div className={styles.coverage}>
+              <span className={styles.factIcon}>
+                <Antenna width={22} height={22} />
+              </span>
+              <div>
+                <strong>Coverage &amp; networks</strong>
+                <span>{coverageLine(entry)}</span>
+              </div>
+              <ul>
+                <li>
+                  <Check width={14} height={14} /> High-speed data
+                </li>
+                <li>
+                  <Check width={14} height={14} /> Works across {entry.kind === "country" ? entry.name : "the region"}
+                </li>
+              </ul>
+            </div>
+
+            <ul className={styles.facts}>
+              {facts.map(({ icon: Icon, title, body }) => (
                 <li key={title}>
-                  <Icon width={22} height={22} />
+                  <span className={styles.factIcon}>
+                    <Icon width={20} height={20} />
+                  </span>
                   <span>
                     <strong>{title}</strong>
-                    <small>{body}</small>
+                    {body}
                   </span>
                 </li>
               ))}
-            </ul>}
-          </div>
-        </section>
+            </ul>
 
-        <PlanPicker
-          key={entry.slug + String(plan ?? "")}
-          entry={entry}
-          regionalEntry={regional}
-          providerPlans={providerPlans}
-          initialPlanId={typeof plan === "string" ? plan : undefined}
-        />
+            <ul className={styles.quickLinks}>
+              <li>
+                <Link href={`${ROUTES.devices}?back=${encodeURIComponent(esimPath(entry.slug))}`}>
+                  <Smartphone width={16} height={16} /> Check my phone <ArrowRight width={12} height={12} />
+                </Link>
+              </li>
+              <li>
+                <a href="#installation">
+                  <BookOpen width={16} height={16} /> Installation guide <ArrowRight width={12} height={12} />
+                </a>
+              </li>
+              <li>
+                <Link href={`${ROUTES.contact}?topic=before-buying`}>
+                  <Headset width={16} height={16} /> Support <ArrowRight width={12} height={12} />
+                </Link>
+              </li>
+            </ul>
+          </section>
+        </div>
 
-        <div className={styles.strip}>
-          <HowItWorksStrip />
+        <div className="container">
+          <section className={styles.how} aria-labelledby="how-title">
+            <h2 id="how-title">How it works</h2>
+            <ol>
+              {STEPS.map(({ icon: Icon, title, body }, index) => (
+                <li key={title}>
+                  <span className={styles.stepIcon} aria-hidden="true">
+                    <Icon width={34} height={34} />
+                  </span>
+                  <span className={styles.stepNumber} aria-hidden="true">
+                    {index + 1}
+                  </span>
+                  <span className={styles.stepText}>
+                    <strong>{title}</strong>
+                    {typeof body === "function" ? body(place) : body}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <PlanTabs faqs={faqs} />
+
+          {beyond && (
+            <section className={styles.beyond} aria-labelledby="beyond-title">
+              <span className={styles.beyondMark} aria-hidden="true">
+                {beyond.code === "EU" ? <EuStars /> : <Globe width={64} height={64} />}
+              </span>
+              <div>
+                <h2 id="beyond-title">Traveling beyond {entry.name}?</h2>
+                <p className={styles.beyondLead}>Explore {beyond.name} eSIMs.</p>
+                <p>
+                  One eSIM for {beyond.countryCount ?? "many"} countries, with the same easy setup and reliable data.
+                </p>
+              </div>
+              <Link href={esimPath(beyond.slug)} className={styles.beyondLink}>
+                View {beyond.name} eSIMs <ArrowRight />
+              </Link>
+            </section>
+          )}
         </div>
       </div>
+    </PlanSelectionProvider>
+  );
+}
 
-      <svg className={styles.mountains} viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 140V70l120-40 110 45 150-60 120 50 140-55 160 70 130-45 150 50 140-60 120 40v125Z" fill="#e9ebf6" />
-        <path d="M0 140V95l160-45 140 50 170-40 150 45 160-55 170 60 140-35 170 40 180-50v120Z" fill="#dfe2f2" />
-      </svg>
-    </>
+/** The ring of twelve stars from the European flag. */
+function EuStars() {
+  return (
+    <svg viewBox="0 0 80 80" width="80" height="80">
+      {Array.from({ length: 12 }, (_, i) => {
+        const angle = (i / 12) * Math.PI * 2;
+        const x = 40 + Math.sin(angle) * 30;
+        const y = 40 - Math.cos(angle) * 30;
+        return (
+          <path
+            key={i}
+            transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(0.32)`}
+            d="M0-15 3.5-4.8H14.3L5.6 1.6 8.9 12 0 5.7-8.9 12-5.6 1.6-14.3-4.8H-3.5Z"
+            fill="#ffcc00"
+          />
+        );
+      })}
+    </svg>
   );
 }

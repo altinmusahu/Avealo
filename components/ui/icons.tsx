@@ -421,3 +421,60 @@ export function TikTok(props: IconProps) {
     </svg>
   );
 }
+
+export function Calendar(props: IconProps) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" {...props}>
+      <rect x="2.25" y="3.25" width="11.5" height="10.5" rx="2" stroke="currentColor" strokeWidth="1.4" />
+      <path d="M2.25 6.5h11.5M5.5 1.75v3M10.5 1.75v3M5 9.25h1.5M7.25 9.25h1.5M9.5 9.25H11M5 11.5h1.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** A cell tower with radio waves, for coverage & networks. */
+export function Antenna(props: IconProps) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" {...props}>
+      <circle cx="8" cy="6" r="1.25" stroke="currentColor" strokeWidth="1.4" />
+      <path d="M5.4 3.4a3.7 3.7 0 0 0 0 5.2M10.6 3.4a3.7 3.7 0 0 1 0 5.2M3.3 1.6a6.4 6.4 0 0 0 0 8.8M12.7 1.6a6.4 6.4 0 0 1 0 8.8M8 7.25 5.25 14.25M8 7.25l2.75 7M6.1 12h3.8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function BookOpen(props: IconProps) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" {...props}>
+      <path d="M8 4.25C6.6 3 4.6 2.6 1.75 2.75v9.5C4.6 12.1 6.6 12.5 8 13.75m0-9.5c1.4-1.25 3.4-1.65 6.25-1.5v9.5c-2.85-.15-4.85.25-6.25 1.5m0-9.5v9.5" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function Headset(props: IconProps) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" {...props}>
+      <path d="M2.75 9.5V8a5.25 5.25 0 0 1 10.5 0v1.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      <rect x="1.75" y="8.5" width="3" height="4.25" rx="1.2" stroke="currentColor" strokeWidth="1.4" />
+      <rect x="11.25" y="8.5" width="3" height="4.25" rx="1.2" stroke="currentColor" strokeWidth="1.4" />
+      <path d="M12.75 12.75c0 1-1 1.5-3 1.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** A struck-through circle, for "No roaming fees". */
+export function NoEntry(props: IconProps) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" {...props}>
+      <circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="1.4" />
+      <path d="m3.9 3.9 8.2 8.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function MapPin(props: IconProps) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" {...props}>
+      <path d="M8 14.25s4.75-4.2 4.75-8A4.75 4.75 0 0 0 3.25 6.25c0 3.8 4.75 8 4.75 8Z" fill="currentColor" />
+      <circle cx="8" cy="6.25" r="1.75" fill="#fff" />
+    </svg>
+  );
+}

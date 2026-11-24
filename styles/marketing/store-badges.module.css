@@ -1,0 +1,72 @@
+.stores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.store {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 50px;
+  padding: 0 18px 0 14px;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  text-align: left;
+  box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.5);
+  transition: transform 0.2s var(--ease-out);
+}
+
+a.store:hover {
+  transform: translateY(-2px);
+}
+
+.store small {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 10px;
+  line-height: 1.1;
+}
+
+.store strong {
+  display: block;
+  font-family: var(--font-display), sans-serif;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+/* Not published yet: the caption reads "Coming soon". */
+.store[data-soon] small {
+  color: var(--brand);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- Glass: over the hero photo ---------- */
+
+.stores[data-tone="glass"] .store {
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  box-shadow: none;
+  backdrop-filter: blur(10px);
+}
+
+.stores[data-tone="glass"] .store small {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.stores[data-tone="glass"] .store[data-soon] small {
+  color: var(--teal);
+}
+
+/* The Apple logo inherits the text colour; on glass it turns white. */
+.stores[data-tone="glass"] .store svg {
+  color: #fff;
+}

@@ -1,18 +1,23 @@
 import Image from "next/image";
 import Link from "next/link";
 import { DestinationFlag } from "@/components/plans/DestinationFlag";
+import { Carousel } from "@/components/ui/Carousel";
 import { ArrowRight, Chip, Signal, Star } from "@/components/ui/icons";
 import { findEntry, planOptions, type CatalogueEntry } from "@/lib/catalogue";
 import { cataloguePrice } from "@/lib/destination-presentation";
 import { ROUTES, esimPath } from "@/lib/routes";
 import styles from "@/styles/marketing/popular-plans.module.css";
 
-/** The four featured plans: which destination, which data size, which photo. */
+/** The featured plans in the slider: which destination, which data size, which photo. */
 const FEATURED = [
   { slug: "switzerland", gb: 10, photo: "/images/switzerland.jpg", alt: "Snowy peaks of the Swiss Alps", popular: true },
   { slug: "germany", gb: 10, photo: "/images/destinations/germany.jpg", alt: "A landmark in Germany" },
   { slug: "turkey", gb: 10, photo: "/images/turkey.jpg", alt: "Hot air balloons over Cappadocia" },
   { slug: "europe-plus", gb: 20, photo: "/images/italy.jpg", alt: "The Colosseum in Rome", name: "Europe" },
+  { slug: "italy", gb: 10, photo: "/images/destinations/italy.jpg", alt: "A landmark in Italy" },
+  { slug: "france", gb: 10, photo: "/images/destinations/france.jpg", alt: "A landmark in France" },
+  { slug: "spain", gb: 10, photo: "/images/destinations/spain.jpg", alt: "A landmark in Spain" },
+  { slug: "greece", gb: 10, photo: "/images/destinations/greece.jpg", alt: "A landmark in Greece" },
 ];
 
 export function PopularPlans({ entries }: { entries: CatalogueEntry[] }) {
@@ -32,6 +37,7 @@ export function PopularPlans({ entries }: { entries: CatalogueEntry[] }) {
         </Link>
       </header>
 
+      <Carousel label="Popular destinations">
       <ul className={styles.grid}>
         {featured.map(({ item, entry }) => {
           const plan = planOptions(entry).find((option) => option.dataGb === item.gb);
@@ -80,6 +86,7 @@ export function PopularPlans({ entries }: { entries: CatalogueEntry[] }) {
           );
         })}
       </ul>
+      </Carousel>
     </section>
   );
 }

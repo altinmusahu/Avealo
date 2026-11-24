@@ -1,0 +1,84 @@
+.carousel {
+  position: relative;
+}
+
+/* The track scrolls; the list inside lays its items out in one row. */
+.track {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  /* Room for card shadows and the hover lift, which overflow would clip. */
+  margin: -16px -16px -40px;
+  padding: 16px 16px 40px;
+  scroll-padding-inline: 16px;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 6px;
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    opacity 0.2s;
+}
+
+.arrow:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--brand);
+  color: #fff;
+}
+
+.arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.dots {
+  display: flex;
+  gap: 8px;
+}
+
+.dots button {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--line-strong);
+  cursor: pointer;
+  transition:
+    width 0.25s var(--ease-out),
+    background-color 0.25s;
+}
+
+.dots button[aria-current] {
+  width: 24px;
+  background: var(--brand);
+}
+
+.arrow:focus-visible,
+.dots button:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}

@@ -1,193 +1,205 @@
-.section {
-  padding-top: clamp(40px, 5vw, 56px);
+/* The "Choose your plan" card beside the destination hero. */
+
+.card {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: 0 30px 60px -30px rgba(17, 26, 72, 0.45), 0 2px 6px rgba(17, 26, 72, 0.05);
 }
 
-.header {
+/* ---------- Local / regional / global ---------- */
+
+.scopes {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.scopes button {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 28px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 50px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-muted);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s, box-shadow 0.2s;
 }
 
-.header h2 {
-  font-size: clamp(24px, 2.8vw, 30px);
+.scopes button > span:last-child {
+  min-width: 0;
+}
+
+.scopes small {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 10.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.scopes button[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--brand-gradient);
+  color: #fff;
+  box-shadow: var(--shadow-brand);
+}
+
+.scopes button[aria-pressed="true"] small {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.title {
+  margin: 0 4px 10px;
+  font-size: 20px;
   font-weight: 800;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
 }
 
-.header p {
-  margin-top: 4px;
+.title small {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.empty {
+  margin: 0 4px 8px;
   color: var(--ink-soft);
   font-size: 14px;
 }
 
-.scopes {
-  display: flex;
-  gap: 2px;
-  padding: 4px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-}
-
-.scopes button {
-  height: 34px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.scopes button[aria-pressed="true"] {
-  background: var(--navy-gradient);
-  color: #fff;
-}
-
-/* ---------- Plan cards ---------- */
+/* ---------- Plan rows ---------- */
 
 .options {
-  display: grid;
-  grid-template-columns: repeat(var(--plan-count, 5), minmax(0, 1fr));
-  align-items: end;
-  gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
 
+/* Long provider catalogues scroll inside the card so the buy button stays in view. */
+.options[data-scroll] {
+  max-height: 330px;
+  margin-right: -6px;
+  padding: 2px 6px 2px 2px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  mask-image: linear-gradient(180deg, #000 calc(100% - 24px), transparent);
+}
+
 .option {
-  position: relative;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 20px minmax(60px, auto) 1fr auto auto;
   align-items: center;
-  min-height: 150px;
-  padding: 36px 14px 14px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
+  gap: 10px;
+  min-height: 48px;
+  padding: 6px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
   background: var(--surface);
-  box-shadow: var(--shadow-soft);
   cursor: pointer;
-  transition:
-    transform 0.25s var(--ease-out),
-    box-shadow 0.25s var(--ease-out);
+  transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
 }
 
 .option:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-lift);
+  border-color: #c9caf8;
+}
+
+.option[data-selected] {
+  border-color: var(--brand);
+  background: #f6f6ff;
+  box-shadow: 0 8px 18px -12px var(--brand-glow);
 }
 
 .option:has(input:focus-visible) {
   outline: 2px solid var(--brand);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
-/* The chosen plan lifts into a taller navy card. */
-.option[data-selected] {
-  min-height: 186px;
-  padding-top: 28px;
-  border-color: transparent;
-  background:
-    radial-gradient(circle at 80% 0%, rgba(111, 140, 230, 0.35), transparent 50%),
-    var(--navy-gradient);
-  color: #fff;
-  box-shadow: 0 30px 50px -26px rgba(17, 26, 72, 0.75);
+.radio {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 2px solid #c2c5dc;
+  border-radius: 50%;
+  cursor: pointer;
 }
 
-.badge {
-  position: absolute;
-  top: 10px;
-  left: 50%;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: var(--teal-soft);
-  color: var(--ink);
-  font-size: 10.5px;
-  font-weight: 700;
-  white-space: nowrap;
-  transform: translateX(-50%);
+.radio:checked {
+  border-color: var(--brand);
 }
 
-.option:not([data-selected]) .badge {
-  top: -11px;
-}
-
-.option[data-selected] .badge + .data {
-  margin-top: 8px;
+.radio:checked::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--brand);
 }
 
 .data {
   font-family: var(--font-display), sans-serif;
-  font-size: clamp(20px, 2vw, 24px);
+  font-size: 16.5px;
   font-weight: 800;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .validity {
-  margin-top: 2px;
   color: var(--ink-soft);
-  font-size: 12px;
+  font-size: 12.5px;
+  white-space: nowrap;
 }
 
-.option[data-selected] .validity {
-  color: rgba(255, 255, 255, 0.75);
+.badge {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--brand-gradient);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
-.bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  align-self: stretch;
-  margin-top: auto;
-  padding-top: 20px;
-}
-
-.bottom strong {
+/* Keep the price in the last column when there's no badge. */
+.price {
+  grid-column: 5;
   font-family: var(--font-display), sans-serif;
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 800;
   white-space: nowrap;
 }
 
-.arrow {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  border: 1px solid #c9caf8;
-  border-radius: 50%;
-  color: var(--brand);
-}
-
-.option[data-selected] .arrow {
-  border-color: #fff;
-  background: #fff;
-  color: var(--navy);
-}
-
-/* ---------- "Your plan" bar ---------- */
+/* ---------- "Your plan" ---------- */
 
 .summary {
   display: flex;
   align-items: center;
-  gap: 24px;
-  margin-top: 18px;
-  padding: 18px 20px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--surface);
-  box-shadow: var(--shadow-soft);
+  gap: 16px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--surface-muted);
 }
 
 .summaryText {
@@ -196,101 +208,128 @@
 }
 
 .summaryLabel {
-  color: var(--ink-soft);
-  font-size: 12px;
+  font-family: var(--font-display), sans-serif;
+  font-size: 15px;
+  font-weight: 800;
 }
 
 .summaryTitle {
-  margin-top: 4px;
-  font-family: var(--font-display), sans-serif;
-  font-size: 17px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .perks {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 10px 0 0;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0 0;
   padding: 0;
   list-style: none;
+  color: var(--ink-soft);
+  font-size: 12.5px;
 }
 
 .perks li {
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--surface-muted);
-  color: var(--ink-soft);
-  font-size: 11.5px;
-  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.perks svg {
+  flex-shrink: 0;
+  color: var(--brand);
 }
 
 .total {
-  text-align: right;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: 16px;
+  border-left: 1px solid var(--line-strong);
 }
 
 .total span {
-  display: block;
   color: var(--ink-soft);
-  font-size: 11px;
+  font-size: 11.5px;
 }
 
 .total strong {
   font-family: var(--font-display), sans-serif;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 800;
   letter-spacing: -0.03em;
   white-space: nowrap;
 }
 
+/* ---------- Actions ---------- */
+
 .actions {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
   gap: 8px;
-  text-align: center;
+  margin-top: 14px;
+}
+
+.buy,
+.checkPhone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 52px;
+  border-radius: 14px;
+  font-family: var(--font-display), sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out), filter 0.2s;
+}
+
+.buy {
+  background: var(--brand-gradient);
+  color: #fff;
+  box-shadow: var(--shadow-brand);
+}
+
+.buy:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
 }
 
 .checkPhone {
+  height: 46px;
+  border: 1px solid #d5d8f5;
+  background: var(--brand-soft);
   color: var(--brand-deep);
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  font-size: 15px;
+  font-weight: 700;
 }
 
-.planNote {
+.checkPhone:hover {
+  transform: translateY(-1px);
+}
+
+.payments {
   margin-top: 12px;
-  color: var(--ink-soft);
-  font-size: 14px;
 }
 
-.planNote summary {
-  cursor: pointer;
-  font-weight: 600;
-}
-
-@media (max-width: 900px) {
-  .options {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: stretch;
-    row-gap: 22px;
+@media (max-width: 420px) {
+  .option {
+    grid-template-columns: 20px auto 1fr auto;
+    row-gap: 2px;
+    padding-block: 8px;
   }
 
-  .option[data-selected] {
-    min-height: 150px;
-  }
-}
-
-@media (max-width: 640px) {
-  .header {
-    flex-direction: column;
-    align-items: flex-start;
+  .badge {
+    grid-column: 2 / 4;
+    grid-row: 2;
+    justify-self: start;
   }
 
-  .options {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .price {
+    grid-column: 4;
+    grid-row: 1;
   }
 
   .summary {
@@ -302,7 +341,9 @@
   }
 
   .total {
-    flex: 1;
-    text-align: left;
+    padding: 10px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--line-strong);
+    flex-basis: 100%;
   }
 }

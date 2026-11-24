@@ -34,16 +34,21 @@
   transform: translateX(3px);
 }
 
+/* One row inside the carousel: four cards per view on desktop. */
 .grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  --per-view: 4;
+  --gap: 16px;
+  display: flex;
+  gap: var(--gap);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .card {
+  flex: 0 0 calc((100% - (var(--per-view) - 1) * var(--gap)) / var(--per-view));
+  min-width: 0;
+  scroll-snap-align: start;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--surface);
@@ -207,7 +212,7 @@
 
 @media (max-width: 1000px) {
   .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    --per-view: 2;
   }
 }
 
@@ -217,7 +222,9 @@
     align-items: flex-start;
   }
 
+  /* One card with the next one peeking in, so it's clear you can swipe. */
   .grid {
-    grid-template-columns: 1fr;
+    --per-view: 1.15;
+    --gap: 12px;
   }
 }

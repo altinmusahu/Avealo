@@ -90,6 +90,10 @@
 
 /* ---------- Search card ---------- */
 
+.stores {
+  margin-top: 26px;
+}
+
 .cardWrap {
   position: relative;
   z-index: 2;

@@ -34,21 +34,10 @@ export function regionalEntryFor(entry: CatalogueEntry, entries = CATALOGUE) {
  * Credits live in destination-photo-credits.json; add an entry there with each new photo.
  */
 const DESTINATION_PHOTOS = new Set([
-  "africa", "albania", "argentina", "australia", "austria", "brazil", "canada",
-  "colombia", "croatia", "egypt", "france", "germany", "greece", "india",
-  "indonesia", "italy", "japan", "jordan", "kenya", "kosovo", "malaysia",
-  "mexico", "montenegro", "morocco", "netherlands", "new-zealand",
-  "north-macedonia", "peru", "portugal", "qatar", "saudi-arabia", "serbia",
-  "singapore", "south-africa", "south-korea", "spain", "switzerland",
-  "tanzania", "thailand", "tunisia", "turkey", "united-arab-emirates",
-  "united-kingdom", "usa", "vietnam",
+  "france", "germany", "greece", "italy", "spain", "switzerland", "turkey",
 ]);
 const REGION_PHOTOS: Record<string, string> = {
   "europe-plus": "italy",
-  balkans: "montenegro",
-  "asia-pacific": "japan",
-  americas: "usa",
-  "middle-east": "united-arab-emirates",
 };
 /** The destination's photo, or the alpine hero shot when there isn't one yet. */
 export function destinationPhoto(entry: CatalogueEntry) {
