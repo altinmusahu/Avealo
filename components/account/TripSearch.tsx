@@ -2,6 +2,7 @@ import Link from "next/link";
 import { DestinationFlag } from "@/components/plans/DestinationFlag";
 import { Search } from "@/components/ui/icons";
 import type { DestinationShortcut } from "@/lib/account/types";
+import { ROUTES, esimPath } from "@/lib/routes";
 import styles from "@/styles/account/trip-search.module.css";
 
 export function TripSearch({ destinations }: { destinations: DestinationShortcut[] }) {
@@ -11,7 +12,7 @@ export function TripSearch({ destinations }: { destinations: DestinationShortcut
         <h2 id="trip-search-title" className={styles.title}>
           Planning another trip?
         </h2>
-        <form action="/account/buy" className={styles.search} role="search">
+        <form action={ROUTES.destinations} className={styles.search} role="search">
           <Search className={styles.icon} />
           <label htmlFor="trip-search" className="visually-hidden">
             Search a country or region
@@ -33,7 +34,7 @@ export function TripSearch({ destinations }: { destinations: DestinationShortcut
       <ul className={styles.chips} aria-label="Popular destinations">
         {destinations.map((destination) => (
           <li key={destination.slug}>
-            <Link href={`/account/buy?destination=${destination.slug}`} className={styles.chip}>
+            <Link href={esimPath(destination.slug)} className={styles.chip}>
               <DestinationFlag entry={destination} size={30} />
               {destination.name}
             </Link>

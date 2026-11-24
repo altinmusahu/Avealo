@@ -1,0 +1,202 @@
+.page {
+  padding-block: 120px clamp(56px, 7vw, 96px);
+}
+
+.card {
+  max-width: 760px;
+  margin-inline: auto;
+  padding: clamp(28px, 4vw, 48px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-lift);
+  text-align: center;
+}
+
+.card h1 {
+  margin-top: 18px;
+  font-size: clamp(28px, 3.6vw, 40px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.lead {
+  max-width: 540px;
+  margin: 12px auto 0;
+  color: var(--ink-soft);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.lead a {
+  color: var(--brand-deep);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.badge {
+  display: inline-grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.badge[data-tone="ok"] {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.badge[data-tone="error"] {
+  background: var(--sun-soft);
+  color: var(--sun-ink);
+}
+
+.spinner {
+  display: inline-block;
+  width: 56px;
+  height: 56px;
+  border: 5px solid var(--brand-soft);
+  border-top-color: var(--brand);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 3s;
+  }
+}
+
+.install {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  align-items: center;
+  gap: 28px;
+  margin-top: 28px;
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-muted);
+  text-align: left;
+}
+
+.qr {
+  padding: 14px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--shadow-soft);
+}
+
+.qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.installText {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.installText strong {
+  color: var(--ink);
+}
+
+.oneTap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.oneTap a {
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.code span {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.code code {
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 36px;
+  margin: 32px 0 0;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.meta div {
+  text-align: left;
+}
+
+.meta dt {
+  color: var(--ink-mute);
+  font-size: 12px;
+}
+
+.meta dd {
+  margin: 2px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .install {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+
+  .qr {
+    width: 200px;
+  }
+
+  .oneTap,
+  .code {
+    justify-content: center;
+  }
+}

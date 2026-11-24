@@ -47,7 +47,6 @@ export function PlanPicker({ pageSlug }: { pageSlug: string }) {
 
       <h2 id="picker-title" className={styles.title}>
         Choose your plan
-        {preview && <small>MegaEsim catalogue preview · Suggested retail prices</small>}
       </h2>
 
       {!selected ? (
@@ -97,17 +96,23 @@ export function PlanPicker({ pageSlug }: { pageSlug: string }) {
               </ul>
             </div>
             <div className={styles.total}>
-              <span>{preview ? "Suggested retail price" : "Total incl. VAT"}</span>
+              <span>{preview ? "Total (US dollars)" : "Total incl. VAT"}</span>
               <strong>{cataloguePrice(selected.price, currency)}</strong>
             </div>
           </div>
 
           <div className={styles.actions}>
-            {!preview && (
-              <Link href={`${ROUTES.signUp}?plan=${encodeURIComponent(selected.id)}`} className={styles.buy}>
-                <Cart width={18} height={18} /> Buy eSIM now <ArrowRight />
-              </Link>
-            )}
+            {/* Live MegaEsim plans go to checkout; the built-in sample plans can't be bought yet. */}
+            <Link
+              href={
+                preview
+                  ? `/checkout/?${new URLSearchParams({ plan: selected.id, from: current.slug })}`
+                  : `${ROUTES.signUp}?plan=${encodeURIComponent(selected.id)}`
+              }
+              className={styles.buy}
+            >
+              <Cart width={18} height={18} /> Buy eSIM now <ArrowRight />
+            </Link>
             <Link
               href={`${ROUTES.devices}?back=${encodeURIComponent(`${esimPath(pageSlug)}?plan=${selected.id}`)}`}
               className={styles.checkPhone}

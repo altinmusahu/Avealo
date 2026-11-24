@@ -8,7 +8,7 @@ import styles from "@/styles/esim/esim-detail.module.css";
 import { InstallCard } from "@/components/esim/InstallCard";
 import { TopUpPicker } from "@/components/esim/TopUpPicker";
 import type { EsimStatus } from "@/lib/generated/prisma/enums";
-import { getEsim } from "@/lib/account/mock";
+import { getEsim } from "@/server/modules/orders/account.queries";
 import { describePlan } from "@/lib/format";
 import { requireAccountUser } from "@/server/modules/auth/auth.guard";
 

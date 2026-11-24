@@ -11,6 +11,8 @@ import { AdminOrdersService } from "./modules/admin/orders.service";
 import { AdminPlansService } from "./modules/admin/plans.service";
 import { AdminWebhooksService } from "./modules/admin/webhooks.service";
 import { AuthRepository } from "./modules/auth/auth.repository";
+import { CheckoutService } from "./modules/orders/checkout.service";
+import { MegaEsimClient } from "./modules/orders/megaesim.client";
 import { AuthService } from "./modules/auth/auth.service";
 import { EmailVerificationService } from "./modules/auth/email-verification.service";
 import { PasswordResetService } from "./modules/auth/password-reset.service";
@@ -35,6 +37,7 @@ function createMailer(): Mailer {
 }
 
 const mailer = createMailer();
+const stripe = new StripeGateway(process.env.STRIPE_SECRET_KEY);
 
 const userRepository = new UserRepository(db);
 const authRepository = new AuthRepository(db);
@@ -64,7 +67,6 @@ export const supportService = new SupportService(
 
 // ─── Admin panel ─────────────────────────────────────────────────────────────
 
-const stripe = new StripeGateway(process.env.STRIPE_SECRET_KEY);
 
 /** Admin sign-in attempts: 10 per IP per 15 minutes. */
 export const adminLoginLimiter = new RateLimiter(10, 15 * 60 * 1000);
@@ -76,3 +78,11 @@ export const adminCustomersService = new AdminCustomersService(db, authService);
 export const adminPlansService = new AdminPlansService(db);
 export const adminCouponsService = new AdminCouponsService(db);
 export const adminWebhooksService = new AdminWebhooksService(db);
+
+// ─── Checkout & fulfilment ───────────────────────────────────────────────────
+
+export const megaEsim = new MegaEsimClient(process.env.MEGAESIM_API_KEY?.trim(), process.env.MEGAESIM_WEBHOOK_SECRET?.trim());
+export const checkoutService = new CheckoutService(db, stripe, megaEsim, mailer);
+export { stripe };
+/** Starting a checkout: 10 per IP per 10 minutes. */
+export const checkoutLimiter = new RateLimiter(10, 10 * 60 * 1000);

@@ -22,6 +22,7 @@ import {
   planSummarySelect,
 } from "./admin.shared";
 import type { CreateOrderInput, OrdersQuery, RefundInput } from "./admin.schema";
+import { createWithOrderNumber } from "@/server/modules/orders/order-number";
 import { esimDetailsEmail } from "./orders.emails";
 
 const orderDetailSelect = {
@@ -352,36 +353,21 @@ export class AdminOrdersService {
     }
     const user = await this.db.user.findUnique({ where: { email: input.email }, select: { id: true } });
 
-    // Order numbers are sequential; a concurrent insert of the same number retries.
-    for (let attempt = 0; attempt < 3; attempt++) {
-      try {
-        return await this.db.order.create({
-          data: {
-            orderNumber: await this.nextOrderNumber(),
-            email: input.email,
-            userId: user?.id,
-            currency: input.currency,
-            totalMinor: 0,
-            source: OrderSource.ADMIN,
-            status: OrderStatus.PAID,
-            items: { create: { planId: plan.id, type: OrderItemType.NEW_ESIM, unitPriceMinor: 0 } },
-          },
-          select: { id: true, orderNumber: true },
-        });
-      } catch (err) {
-        const duplicate = err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002";
-        if (!duplicate || attempt === 2) throw err;
-      }
-    }
-    throw new ConflictError("Couldn’t allocate an order number — try again");
-  }
-
-  private async nextOrderNumber() {
-    const [row] = await this.db.$queryRaw<{ max: number | null }[]>`
-      SELECT MAX(CAST(SUBSTRING("orderNumber" FROM 4) AS INTEGER)) AS max
-      FROM orders
-      WHERE "orderNumber" ~ '^AV-[0-9]{1,9}$'`;
-    return `AV-${Math.max(10_000, Number(row?.max ?? 0)) + 1}`;
+    return createWithOrderNumber(this.db, (orderNumber) =>
+      this.db.order.create({
+        data: {
+          orderNumber,
+          email: input.email,
+          userId: user?.id,
+          currency: input.currency,
+          totalMinor: 0,
+          source: OrderSource.ADMIN,
+          status: OrderStatus.PAID,
+          items: { create: { planId: plan.id, type: OrderItemType.NEW_ESIM, unitPriceMinor: 0 } },
+        },
+        select: { id: true, orderNumber: true },
+      }),
+    );
   }
 }
 

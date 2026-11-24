@@ -17,6 +17,7 @@ export const DEVICE_BRANDS: DeviceBrand[] = [
     id: "apple",
     label: "Apple",
     models: [
+      "iPhone 18 series",
       "iPhone 17 series",
       "iPhone Air",
       "iPhone 16 / 16 Plus / 16 Pro / 16 Pro Max",

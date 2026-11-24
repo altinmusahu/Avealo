@@ -20,7 +20,8 @@ export const googleFlowSchema = z.object({
 export function googleSignInNotice(status: unknown) {
   switch (status) {
     case "existing":
-      return "This email already has an Avealo account. Log in with your password, then connect Google in Account Settings.";
+      // Only reached now when the account is already linked to a different Google login.
+      return "This email’s Avealo account is connected to a different Google account. Log in with that Google account or with your password.";
     case "cancelled":
       return "Google sign-in was cancelled.";
     case "failed":

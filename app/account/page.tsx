@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { EsimCard } from "@/components/account/EsimCards";
 import { RecentOrders } from "@/components/account/RecentOrders";
 import { TripSearch } from "@/components/account/TripSearch";
-import { getAccountOverview } from "@/lib/account/mock";
+import { getAccountOverview } from "@/server/modules/orders/account.queries";
 import { formatToday } from "@/lib/format";
 import { requireAccountUser } from "@/server/modules/auth/auth.guard";
 import styles from "@/styles/pages/account-overview.module.css";

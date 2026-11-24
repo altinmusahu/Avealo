@@ -67,7 +67,11 @@ export class AuthService {
         user = await this.auth.createGoogleUser(identity);
       } catch (error) {
         if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== "P2002") throw error;
-        user = await this.auth.findGoogleUser(identity.subject);
+        // The email already has an account (or a parallel sign-in just linked it): connect Google to it.
+        user =
+          (await this.auth.findGoogleUser(identity.subject)) ??
+          (await this.auth.linkGoogleByEmail(identity)) ??
+          undefined;
         if (!user) throw new ConflictError();
       }
     }

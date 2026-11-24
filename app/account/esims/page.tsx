@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
 import { EsimCard } from "@/components/account/EsimCards";
-import { getEsims } from "@/lib/account/mock";
+import { getEsims } from "@/server/modules/orders/account.queries";
 import { describePlan, formatDate } from "@/lib/format";
+import { ROUTES } from "@/lib/routes";
 import { requireAccountUser } from "@/server/modules/auth/auth.guard";
 import styles from "@/styles/pages/esims.module.css";
 
@@ -27,7 +28,7 @@ export default async function EsimsPage() {
         <section className={styles.empty}>
           <h2>No eSIMs yet</h2>
           <p>Pick a destination and your eSIM arrives in under a minute.</p>
-          <Link href="/account/buy" className="btn btn--primary btn--sm">
+          <Link href={ROUTES.destinations} className="btn btn--primary btn--sm">
             Buy an eSIM
           </Link>
         </section>

@@ -1,5 +1,5 @@
 import type { DbClient } from "@/lib/db";
-import type { Currency } from "@/lib/generated/prisma/enums";
+import { UserRole, type Currency } from "@/lib/generated/prisma/enums";
 import { publicUserSelect } from "@/server/modules/users/user.repository";
 import type { ClientMeta } from "./auth.types";
 
@@ -34,6 +34,40 @@ export class AuthRepository {
         accounts: { create: { providerId: GOOGLE_PROVIDER, accountId: subject } },
       },
       select: publicUserSelect,
+    });
+  }
+
+  /**
+   * Google sign-in for an email that already has an account. Google has
+   * confirmed the address, so the Google login is linked to that account.
+   *
+   * If the account's email was never verified, whoever set its password may
+   * not own the inbox (someone can sign up with another person's address).
+   * Then the password and any open sessions are removed and the email is
+   * marked verified, so only the inbox owner keeps access; they can set a new
+   * password with "Forgot password".
+   *
+   * Returns null when the account is already linked to a different Google
+   * login. Staff accounts are returned unlinked, for the caller to reject.
+   */
+  linkGoogleByEmail({ subject, email }: { subject: string; email: string }) {
+    return this.db.$transaction(async (tx) => {
+      const user = await tx.user.findUnique({
+        where: { email },
+        select: { ...publicUserSelect, accounts: { where: { providerId: GOOGLE_PROVIDER }, select: { id: true } } },
+      });
+      if (!user || user.accounts.length > 0) return null;
+      const { accounts: _accounts, ...publicUser } = user;
+      if (publicUser.role !== UserRole.CUSTOMER) return publicUser;
+
+      await tx.account.create({ data: { userId: user.id, providerId: GOOGLE_PROVIDER, accountId: subject } });
+      if (!publicUser.emailVerified) {
+        await tx.account.deleteMany({ where: { userId: user.id, providerId: CREDENTIAL_PROVIDER } });
+        await tx.session.deleteMany({ where: { userId: user.id } });
+        await tx.user.update({ where: { id: user.id }, data: { emailVerified: true } });
+        return { ...publicUser, emailVerified: true };
+      }
+      return publicUser;
     });
   }
 
