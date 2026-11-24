@@ -120,11 +120,49 @@
   mask: var(--map) center / contain no-repeat;
 }
 
+/* The logo's teal drop, centred on the capital, with the logo's pulsing ring. */
 .pin {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 12%;
+  min-width: 18px;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+
+.pin svg {
   position: relative;
-  margin-top: -12%;
-  color: #fff;
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.4));
+  width: 100%;
+  height: 100%;
+  fill: #6ee7d8;
+  filter: drop-shadow(0 0 6px rgba(110, 231, 216, 0.85)) drop-shadow(0 3px 6px rgba(5, 10, 40, 0.5));
+}
+
+.pin::before {
+  content: "";
+  position: absolute;
+  inset: -10%;
+  border: 2px solid #6ee7d8;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pin::before {
+    animation: capital-pulse 2.4s ease-out infinite;
+  }
+}
+
+@keyframes capital-pulse {
+  0% {
+    opacity: 0.8;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.8);
+  }
 }
 
 .territoryGlobe {

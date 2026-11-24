@@ -9,6 +9,7 @@ import { findEntry } from "@/lib/catalogue";
 import { formatMoney } from "@/lib/format";
 import { ROUTES, esimPath } from "@/lib/routes";
 import { checkoutService } from "@/server/container";
+import { ProviderError } from "@/server/modules/orders/megaesim.client";
 import { requireAccountUser } from "@/server/modules/auth/auth.guard";
 import { getCatalogue, getMegaEsimPlans } from "@/server/modules/catalogue/megaesim";
 import styles from "@/styles/checkout/checkout.module.css";
@@ -26,18 +27,29 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/checkou
   const listed = entry ? await getMegaEsimPlans(entry) : null;
   if (!entry || !listed?.some((option) => option.id === planId)) notFound();
 
-  const plan = await checkoutService.quote(planId).catch(() => null);
+  const quoted = await checkoutService.quote(planId).catch((error: Error) => error);
   const back = `${esimPath(entry.slug)}?plan=${encodeURIComponent(planId)}`;
-  if (!plan) {
+  if (quoted instanceof Error) {
+    // Logged in full for the server logs (Railway › Deployments › Logs); shown briefly on the page.
+    console.error(`Checkout: couldn’t load plan ${planId} from MegaEsim:`, quoted);
+    const providerCode = quoted instanceof ProviderError ? quoted.providerCode : null;
     return (
       <main className={`container ${styles.page}`}>
         <h1 className={styles.title}>This plan isn’t available right now</h1>
         <p className={styles.lead}>
-          It may have just sold out or changed. <Link href={back}>Choose another plan</Link>.
+          {providerCode === "plan_unavailable" || providerCode === "invalid_plan"
+            ? "It has just sold out or changed."
+            : "We couldn’t reach our network partner to confirm the price. Please try again in a moment."}{" "}
+          <Link href={back}>Choose another plan</Link>.
+        </p>
+        <p className={styles.small}>
+          Reason: {quoted.message}
+          {providerCode ? ` (${providerCode})` : ""}
         </p>
       </main>
     );
   }
+  const plan = quoted;
 
   const data = plan.is_unlimited || plan.data_gb === null ? "Unlimited data" : `${plan.data_gb} GB data`;
   const total = formatMoney(plan.priceMinor, "USD");

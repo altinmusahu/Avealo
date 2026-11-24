@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
+import { LEAF } from "@/components/ui/Logo";
 import { DestinationFlag } from "@/components/plans/DestinationFlag";
 import { PlanPicker } from "@/components/plans/PlanPicker";
 import { PlanSelectionProvider } from "@/components/plans/PlanSelection";
@@ -22,7 +23,6 @@ import {
   Headset,
   Layers,
   Lock,
-  MapPin,
   NoEntry,
   Plane,
   Signal,
@@ -30,6 +30,7 @@ import {
   Wifi,
 } from "@/components/ui/icons";
 import { findEntry, introFor, faqsFor, planOptions, type CatalogueEntry } from "@/lib/catalogue";
+import capitals from "@/lib/map-capitals.json";
 import { regionalEntryFor } from "@/lib/destination-presentation";
 import { ROUTES, esimPath } from "@/lib/routes";
 import { buildMetadata } from "@/lib/seo";
@@ -53,11 +54,17 @@ const STEPS = [
   { icon: Plane, title: "Land connected", body: (place: string) => `Activate on arrival in ${place} and get online right away.` },
 ];
 
-/** Country outlines generated from Natural Earth into public/images/maps/{code}.svg. */
+/**
+ * Country outlines generated from Natural Earth into public/images/maps/{code}.svg,
+ * with the capital's position on that outline (percent of the square map box)
+ * in lib/map-capitals.json. Without a known capital the pin sits in the middle.
+ */
 function mapFor(entry: CatalogueEntry) {
   if (entry.kind !== "country") return null;
   const code = entry.code.toLowerCase();
-  return existsSync(path.join(process.cwd(), "public", "images", "maps", `${code}.svg`)) ? `/images/maps/${code}.svg` : null;
+  if (!existsSync(path.join(process.cwd(), "public", "images", "maps", `${code}.svg`))) return null;
+  const capital = (capitals as Record<string, { name: string; x: number; y: number } | undefined>)[code];
+  return { src: `/images/maps/${code}.svg`, capital: capital ?? null };
 }
 
 function coverageLine(entry: CatalogueEntry) {
@@ -164,8 +171,17 @@ export default async function DestinationPage({ params, searchParams }: PageProp
               <div className={styles.territory} aria-hidden="true">
                 {map ? (
                   <>
-                    <span className={styles.territoryShape} style={{ "--map": `url(${map})` } as React.CSSProperties} />
-                    <MapPin className={styles.pin} width={30} height={30} />
+                    <span className={styles.territoryShape} style={{ "--map": `url(${map.src})` } as React.CSSProperties} />
+                    {/* The teal drop from the Avealo logo, on the capital. */}
+                    <span
+                      className={styles.pin}
+                      style={{ left: `${map.capital?.x ?? 50}%`, top: `${map.capital?.y ?? 50}%` }}
+                      title={map.capital?.name}
+                    >
+                      <svg viewBox="1212 114 86 72">
+                        <path d={LEAF} />
+                      </svg>
+                    </span>
                   </>
                 ) : (
                   <Globe className={styles.territoryGlobe} />

@@ -11,6 +11,7 @@ import { AdminOrdersService } from "./modules/admin/orders.service";
 import { AdminPlansService } from "./modules/admin/plans.service";
 import { AdminWebhooksService } from "./modules/admin/webhooks.service";
 import { AuthRepository } from "./modules/auth/auth.repository";
+import { megaEsimKey } from "./modules/catalogue/megaesim";
 import { CheckoutService } from "./modules/orders/checkout.service";
 import { MegaEsimClient } from "./modules/orders/megaesim.client";
 import { AuthService } from "./modules/auth/auth.service";
@@ -81,7 +82,10 @@ export const adminWebhooksService = new AdminWebhooksService(db);
 
 // ─── Checkout & fulfilment ───────────────────────────────────────────────────
 
-export const megaEsim = new MegaEsimClient(process.env.MEGAESIM_API_KEY?.trim(), process.env.MEGAESIM_WEBHOOK_SECRET?.trim());
+export const megaEsim = new MegaEsimClient(
+  megaEsimKey(),
+  process.env.MEGAESIM_WEBHOOK_SECRET?.trim().replace(/^(["'])(.*)\1$/, "$2") || undefined,
+);
 export const checkoutService = new CheckoutService(db, stripe, megaEsim, mailer);
 export { stripe };
 /** Starting a checkout: 10 per IP per 10 minutes. */

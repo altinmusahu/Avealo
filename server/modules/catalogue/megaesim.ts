@@ -5,6 +5,15 @@ import { z } from "zod";
 import { CATALOGUE, findEntry, type CatalogueEntry, type PlanOption, type RegionId } from "@/lib/catalogue";
 
 const BASE_URL = "https://megaesim.com/api/v1/partner/";
+
+/**
+ * The MegaEsim key from the environment. Surrounding quotes are dropped: a .env
+ * file strips them, but hosting dashboards (Railway, Vercel…) keep them as part
+ * of the value, which MegaEsim then rejects.
+ */
+export function megaEsimKey() {
+  return process.env.MEGAESIM_API_KEY?.trim().replace(/^(["'])(.*)\1$/, "$2").trim() || undefined;
+}
 const REVALIDATE_SECONDS = 3600;
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 const amount = z.union([z.number(), z.string().regex(/^\d+(?:\.\d+)?$/).transform(Number)]).pipe(z.number().nonnegative());
@@ -125,7 +134,7 @@ async function loadEntries(key: string): Promise<CatalogueEntry[]> {
 }
 
 export const getCatalogue = cache(async () => {
-  const key = process.env.MEGAESIM_API_KEY?.trim();
+  const key = megaEsimKey();
   if (!key) return { entries: CATALOGUE, unavailable: false };
 
   await connection();
@@ -138,7 +147,7 @@ export const getCatalogue = cache(async () => {
 });
 
 export async function getMegaEsimPlans(entry: CatalogueEntry): Promise<PlanOption[] | null> {
-  const key = process.env.MEGAESIM_API_KEY?.trim();
+  const key = megaEsimKey();
   if (!key || !entry.providerSlug) return null;
 
   const query = entry.kind === "country"
