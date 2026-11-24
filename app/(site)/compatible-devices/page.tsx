@@ -11,7 +11,13 @@ import page from "@/styles/layout/inner-page.module.css";
 
 export const metadata = pageMetadata("devices");
 
-export default function CompatibleDevicesPage() {
+/** Only our own plan pages, e.g. /esim/kosovo/?plan=balkans-10gb, so `back` can't send people off-site. */
+const PLAN_PATH = /^\/esim\/[a-z0-9-]+\/(?:\?plan=[A-Za-z0-9-]+)?$/;
+
+export default async function CompatibleDevicesPage({ searchParams }: PageProps<"/compatible-devices">) {
+  const { back } = await searchParams;
+  const backToPlan = typeof back === "string" && PLAN_PATH.test(back) ? back : null;
+
   return (
     <div className={`container ${page.page} ${styles.narrow}`}>
       <div className={styles.hero}>
@@ -32,6 +38,12 @@ export default function CompatibleDevicesPage() {
             The 5-second check: open your phone’s dialler and type <strong>*#06#</strong>. If you see an{" "}
             <strong>EID</strong> number, your phone supports eSIM.
           </p>
+
+          {backToPlan && (
+            <Link href={backToPlan} className={`btn btn--navy ${styles.backToPlan}`}>
+              Back to your plan
+            </Link>
+          )}
 
           <div className={styles.unlocked}>
             <span className={styles.unlockedIcon} aria-hidden="true">
@@ -56,8 +68,8 @@ export default function CompatibleDevicesPage() {
 
       <div className={page.after}>
         <CtaBanner title="Your phone is ready?" body="Pick your destination and be online before you land.">
-          <Link href={ROUTES.destinations} className={CtaBanner.primary}>
-            Browse destinations
+          <Link href={backToPlan ?? ROUTES.destinations} className={CtaBanner.primary}>
+            {backToPlan ? "Back to your plan" : "Browse destinations"}
           </Link>
         </CtaBanner>
       </div>

@@ -4,21 +4,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { Check, Send } from "@/components/ui/icons";
 import { api } from "@/lib/api";
+import { CONTACT_TOPICS, type ContactTopic } from "@/lib/help";
 import styles from "@/styles/contact/contact.module.css";
 import { ROUTES } from "@/lib/routes";
 
-/* Mirrors SUPPORT_TOPIC_LABELS on the server; the API validates the value. */
-const TOPICS = [
-  { value: "before-buying", label: "Before buying" },
-  { value: "installing", label: "Installing" },
-  { value: "no-connection", label: "No connection" },
-  { value: "billing", label: "Billing & refunds" },
-  { value: "other", label: "Something else" },
-];
-
 type Errors = Record<string, string | undefined>;
 
-export function ContactForm({ name, email }: { name?: string; email?: string }) {
+export function ContactForm({ name, email, topic: initialTopic = "installing" }: { name?: string; email?: string; topic?: ContactTopic }) {
   const [pending, setPending] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [notice, setNotice] = useState<string>();
@@ -77,9 +69,9 @@ export function ContactForm({ name, email }: { name?: string; email?: string }) 
       <fieldset className={styles.topics}>
         <legend className={styles.label}>What’s it about?</legend>
         <div className={styles.chips}>
-          {TOPICS.map((topic) => (
+          {CONTACT_TOPICS.map((topic) => (
             <label key={topic.value} className={styles.chip}>
-              <input type="radio" name="topic" value={topic.value} defaultChecked={topic.value === "installing"} />
+              <input type="radio" name="topic" value={topic.value} defaultChecked={topic.value === initialTopic} />
               <span>{topic.label}</span>
             </label>
           ))}

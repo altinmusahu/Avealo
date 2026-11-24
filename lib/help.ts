@@ -13,6 +13,22 @@ export const HELP_TOPICS: { id: HelpTopicId; label: string; icon: "star" | "down
   { id: "account", label: "My account", icon: "user" },
 ];
 
+/**
+ * The three questions people arrive with. Each opens the right topic (and
+ * article), and offers the contact form with the matching topic selected.
+ */
+export const HELP_ENTRY_POINTS: {
+  label: string;
+  body: string;
+  topic: HelpTopicId;
+  article?: string;
+  contactTopic: "before-buying" | "installing" | "no-connection";
+}[] = [
+  { label: "Before you buy", body: "Coverage, compatibility and keeping your number.", topic: "getting-started", contactTopic: "before-buying" },
+  { label: "Install my eSIM", body: "QR codes, manual codes and installing on the same phone.", topic: "installing", contactTopic: "installing" },
+  { label: "I landed but have no internet", body: "Three settings to check before you contact us.", topic: "using-abroad", article: "no-internet", contactTopic: "no-connection" },
+];
+
 export type HelpArticle = {
   id: string;
   topic: HelpTopicId;
@@ -104,3 +120,14 @@ export const HELP_ARTICLES: HelpArticle[] = [
       "Go to My account › Settings › Delete account. Installed eSIMs keep working until they expire, and receipts are kept as long as the law requires.",
   },
 ];
+
+/* Mirrors SUPPORT_TOPIC_LABELS on the server; the API validates the value. */
+export const CONTACT_TOPICS = [
+  { value: "before-buying", label: "Before buying" },
+  { value: "installing", label: "Installing" },
+  { value: "no-connection", label: "No connection" },
+  { value: "billing", label: "Billing & refunds" },
+  { value: "other", label: "Something else" },
+] as const;
+
+export type ContactTopic = (typeof CONTACT_TOPICS)[number]["value"];

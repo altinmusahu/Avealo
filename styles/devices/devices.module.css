@@ -228,3 +228,7 @@
     flex-basis: 100%;
   }
 }
+
+.backToPlan {
+  margin-top: 18px;
+}

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ChevronDown, Globe, Layers, Smartphone } from "@/components/ui/icons";
+import { ChevronDown, Globe, Layers, Search } from "@/components/ui/icons";
 import { Logo } from "@/components/ui/Logo";
 import { navLinks } from "@/lib/content";
 import styles from "@/styles/layout/site-header.module.css";
@@ -102,8 +102,9 @@ export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
               Log in
             </Link>
           )}
-          <Link href="/#app" className={styles.app}>
-            <Smartphone width={16} height={16} /> Get the App
+          {/* Until the apps are live, the main button opens the catalogue instead of disabled store links. */}
+          <Link href={ROUTES.destinations} className={styles.app}>
+            <Search width={16} height={16} /> Find an eSIM
           </Link>
         </div>
 

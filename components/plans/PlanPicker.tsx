@@ -5,8 +5,10 @@ import { useState } from "react";
 import { ArrowRight, Star } from "@/components/ui/icons";
 import { planOptions, type CatalogueEntry, type PlanOption } from "@/lib/catalogue";
 import { cataloguePrice } from "@/lib/destination-presentation";
-import { ROUTES } from "@/lib/routes";
+import { ROUTES, esimPath } from "@/lib/routes";
+import info from "@/styles/plans/plan-info.module.css";
 import styles from "@/styles/plans/plan-picker.module.css";
+import { CoverageNetworks, InstallHelp, PlanDetails } from "./PlanInfo";
 
 const PERKS = ["Data only", "Hotspot allowed"];
 
@@ -21,7 +23,10 @@ export function PlanPicker({
   initialPlanId?: string;
   providerPlans?: PlanOption[] | null;
 }) {
-  const [scope, setScope] = useState<"local" | "regional">("local");
+  // A shared or "back to your plan" link can point at the regional option (?plan=balkans-10gb).
+  const [scope, setScope] = useState<"local" | "regional">(() =>
+    regionalEntry && planOptions(regionalEntry).some((option) => option.id === initialPlanId) ? "regional" : "local",
+  );
   const [selectedId, setSelectedId] = useState(initialPlanId);
   const preview = providerPlans !== undefined;
   const current = scope === "regional" && regionalEntry ? regionalEntry : entry;
@@ -112,11 +117,19 @@ export function PlanPicker({
               <span>{preview ? "Suggested retail price" : "Total incl. VAT"}</span>
               <strong>{cataloguePrice(selected.price, currency)}</strong>
             </div>
-            {!preview && (
-              <Link href={`${ROUTES.signUp}?plan=${selected.id}`} className="btn btn--navy">
-                Buy now <ArrowRight />
+            <div className={styles.actions}>
+              {!preview && (
+                <Link href={`${ROUTES.signUp}?plan=${encodeURIComponent(selected.id)}`} className="btn btn--navy">
+                  Buy now <ArrowRight />
+                </Link>
+              )}
+              <Link
+                href={`${ROUTES.devices}?back=${encodeURIComponent(`${esimPath(entry.slug)}?plan=${selected.id}`)}`}
+                className={styles.checkPhone}
+              >
+                Check my phone
               </Link>
-            )}
+            </div>
           </div>
           {details?.fairUse && <p className={styles.planNote}>{details.fairUse}</p>}
           {details && details.terms.length > 0 && (
@@ -125,6 +138,11 @@ export function PlanPicker({
               <ul>{details.terms.map((term, index) => <li key={index}>{term}</li>)}</ul>
             </details>
           )}
+          <div className={info.grid}>
+            <CoverageNetworks entry={current} />
+            <PlanDetails entry={current} option={selected} />
+          </div>
+          <InstallHelp />
         </>
       )}
     </section>

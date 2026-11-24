@@ -55,6 +55,23 @@ export type PlanOption = {
   };
 };
 
+/**
+ * Whether the supplier has confirmed a country on a plan. Only "covered" may be
+ * shown as working; "pending" means we list it but are still confirming it.
+ */
+export type CoverageStatus = "covered" | "excluded" | "pending";
+
+export type CoverageCountry = {
+  name: string;
+  /** ISO 3166-1 alpha-2, or "XK" for Kosovo. */
+  code: string;
+  status: CoverageStatus;
+  /** Confirmed carriers, e.g. ["Vala", "IPKO"]. Empty until the supplier confirms them. */
+  networks?: string[];
+  /** "4G", "5G" or "4G/5G", once confirmed. */
+  technology?: string;
+};
+
 /** A city pin on the coverage map; x / y are percentages of the map box. */
 export type CoveragePin = { name: string; x: number; y: number };
 
@@ -80,7 +97,16 @@ export type CatalogueEntry = {
   intro?: string;
   pins?: CoveragePin[];
   faqs?: FaqItem[];
+  /**
+   * Country plans: the one-row list of confirmed carriers in that country.
+   * Super and global plans: every country the plan lists, with its status.
+   * Leave it out until the supplier has sent the list.
+   */
+  coverage?: CoverageCountry[];
 };
+
+/** Not yet confirmed by the supplier: shown as "Awaiting confirmation", never as covered. */
+const pending = (name: string, code: string): CoverageCountry => ({ name, code, status: "pending" });
 
 const country = (
   slug: string,
@@ -231,7 +257,21 @@ export const CATALOGUE: CatalogueEntry[] = [
   country("australia", "Australia", "AU", "oceania", 43, { heroCode: "SYD", priceFrom: "5.90" }),
   country("new-zealand", "New Zealand", "NZ", "oceania", 44, { heroCode: "AKL", priceFrom: "5.90" }),
   multi("europe-plus", "Europe", "EU", "europe", "super", 0.5, "9.90", "39", "Most popular"),
-  multi("balkans", "Balkans", "BK", "balkans", "super", 50, "7.90", "8", "Road trip"),
+  {
+    ...multi("balkans", "Balkans", "BK", "balkans", "super", 50, "7.90", "8", "Road trip"),
+    // The eight countries the Balkans plan is sold as covering. Switch each to
+    // "covered" (with its networks) once the supplier confirms it.
+    coverage: [
+      pending("Albania", "AL"),
+      pending("Bosnia and Herzegovina", "BA"),
+      pending("Croatia", "HR"),
+      pending("Kosovo", "XK"),
+      pending("Montenegro", "ME"),
+      pending("North Macedonia", "MK"),
+      pending("Serbia", "RS"),
+      pending("Slovenia", "SI"),
+    ],
+  },
   multi("asia-pacific", "Asia", "AP", "asia-pacific", "super", 51, "9.90", "14", "Backpacker"),
   multi("middle-east", "Middle East", "MDE", "middle-east", "super", 52, "11.90", "9", "Business"),
   multi("americas", "Americas", "AM", "americas", "super", 53, "12.90", "6", "North & South"),
@@ -315,6 +355,42 @@ export function planOptions(entry: CatalogueEntry): PlanOption[] {
       mostPicked: dataGb === 10,
     }),
   );
+}
+
+/** One row under "Plan details". `null` means the supplier hasn't confirmed it yet. */
+export type PlanFact = { label: string; value: string | null };
+
+/**
+ * The answers a traveller needs before buying, for the selected option.
+ * Provider plans use the supplier's fields; sample plans use what the site
+ * already promises (starts on first connection, hotspot, top-ups). Anything
+ * the supplier hasn't confirmed stays `null` rather than being guessed.
+ */
+export function planFacts(entry: CatalogueEntry, option: PlanOption): PlanFact[] {
+  const details = option.details;
+  const place = entry.kind === "country" ? entry.name : "a covered country";
+  const yesNo = (value: boolean | null | undefined, sample: string) =>
+    details ? (value == null ? null : value ? "Allowed" : "Not allowed") : sample;
+  const facts: PlanFact[] = [
+    { label: "When it starts", value: `When it first connects to a network in ${place}, not when you buy or install it` },
+    { label: "Validity", value: `${option.validityDays} ${option.validityDays === 1 ? "day" : "days"} from that first connection` },
+    { label: "Calls & texts", value: details?.kind === "number" ? "Includes a phone number" : "Data only. Your home SIM keeps your number" },
+    { label: "Hotspot sharing", value: yesNo(details?.hotspot, "Allowed") },
+    { label: "Top-ups", value: details ? null : "Add data to the same eSIM" },
+  ];
+  if (details) facts.push({ label: "Network", value: details.network });
+  if (option.dataGb === null) {
+    if (details?.fairUse) {
+      facts.push({ label: "Fair use", value: details.fairUse });
+    } else {
+      facts.push(
+        { label: "Full-speed data per day", value: null },
+        { label: "Speed after that", value: null },
+        { label: "Hotspot limit", value: null },
+      );
+    }
+  }
+  return facts;
 }
 
 /** The data sizes shown as chips on a list card. */

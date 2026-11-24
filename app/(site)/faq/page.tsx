@@ -2,7 +2,7 @@ import Link from "next/link";
 import { HelpCentre } from "@/components/help/HelpCentre";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
-import { HELP_ARTICLES } from "@/lib/help";
+import { HELP_ARTICLES, HELP_TOPICS } from "@/lib/help";
 import { ROUTES } from "@/lib/routes";
 import { faqSchema } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
@@ -11,7 +11,10 @@ import page from "@/styles/layout/inner-page.module.css";
 
 export const metadata = pageMetadata("faq");
 
-export default function FaqPage() {
+export default async function FaqPage({ searchParams }: PageProps<"/faq">) {
+  // Deep links from plan pages and emails: /faq/?article=no-internet or /faq/?topic=installing
+  const { topic, article } = await searchParams;
+  const initialTopic = HELP_TOPICS.find((t) => t.id === topic)?.id;
   return (
     <div className={`container ${page.page} ${styles.narrow}`}>
       <JsonLd data={faqSchema(HELP_ARTICLES)} />
@@ -29,7 +32,10 @@ export default function FaqPage() {
         </h1>
       </header>
 
-      <HelpCentre />
+      <HelpCentre
+        initialTopic={initialTopic}
+        initialArticle={typeof article === "string" ? article : undefined}
+      />
 
       <div className={styles.support}>
         <section className={`${styles.supportCard} ${styles.supportBlue}`} aria-labelledby="stuck-title">

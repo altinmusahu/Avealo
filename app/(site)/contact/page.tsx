@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ContactForm } from "@/components/contact/ContactForm";
+import { CONTACT_TOPICS } from "@/lib/help";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { Chat, HelpCircle, Mail } from "@/components/ui/icons";
@@ -12,8 +13,10 @@ import page from "@/styles/layout/inner-page.module.css";
 
 export const metadata = pageMetadata("contact");
 
-export default async function ContactPage() {
-  const session = await getOptionalSession();
+export default async function ContactPage({ searchParams }: PageProps<"/contact">) {
+  // Help links open the form with the right topic already selected: /contact/?topic=no-connection
+  const [session, { topic }] = await Promise.all([getOptionalSession(), searchParams]);
+  const initialTopic = CONTACT_TOPICS.find((t) => t.value === topic)?.value;
 
   return (
     <div className={`container ${page.page} ${styles.layout}`}>
@@ -76,7 +79,7 @@ export default async function ContactPage() {
         </p>
       </div>
 
-      <ContactForm name={session?.user.name ?? undefined} email={session?.user.email} />
+      <ContactForm name={session?.user.name ?? undefined} email={session?.user.email} topic={initialTopic} />
     </div>
   );
 }

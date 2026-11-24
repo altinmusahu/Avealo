@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Accordion } from "@/components/ui/Accordion";
 import { CreditCard, Download, ListIcon, PlaneLanding, Search, Star, User } from "@/components/ui/icons";
-import { HELP_ARTICLES, HELP_TOPICS, type HelpTopicId } from "@/lib/help";
+import { HELP_ARTICLES, HELP_ENTRY_POINTS, HELP_TOPICS, type HelpTopicId } from "@/lib/help";
+import { ROUTES } from "@/lib/routes";
 import styles from "@/styles/help/help-centre.module.css";
 
 const ICONS = {
@@ -25,9 +27,12 @@ const fold = (text: string) =>
 
 const countLabel = (n: number) => `${n} ${n === 1 ? "article" : "articles"}`;
 
-export function HelpCentre() {
+/** `initialArticle` (from /faq/?article=no-internet) opens that article in its topic. */
+export function HelpCentre({ initialTopic, initialArticle }: { initialTopic?: HelpTopicId; initialArticle?: string }) {
+  const linked = HELP_ARTICLES.find((article) => article.id === initialArticle);
   const [query, setQuery] = useState("");
-  const [topic, setTopic] = useState<HelpTopicId | "all">("all");
+  const [topic, setTopic] = useState<HelpTopicId | "all">(linked?.topic ?? initialTopic ?? "all");
+  const [openId, setOpenId] = useState(linked?.id);
 
   const articles = useMemo(() => {
     const words = fold(query).split(/\s+/).filter(Boolean);
@@ -45,6 +50,26 @@ export function HelpCentre() {
 
   return (
     <>
+      <ul className={styles.entries}>
+        {HELP_ENTRY_POINTS.map((entry) => (
+          <li key={entry.label} className={styles.entry}>
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setTopic(entry.topic);
+                setOpenId(entry.article);
+                document.getElementById("articles-title")?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
+            >
+              <strong>{entry.label}</strong>
+              <span>{entry.body}</span>
+            </button>
+            <Link href={`${ROUTES.contact}?topic=${entry.contactTopic}`}>Contact us about this</Link>
+          </li>
+        ))}
+      </ul>
+
       <form className={styles.search} role="search" onSubmit={(e) => e.preventDefault()}>
         <Search className={styles.searchIcon} />
         <label htmlFor="help-search" className="visually-hidden">
@@ -56,7 +81,10 @@ export function HelpCentre() {
           className={styles.searchInput}
           placeholder="Try “install”, “top up” or “refund”"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setOpenId(undefined);
+          }}
           autoComplete="off"
         />
       </form>
@@ -68,7 +96,10 @@ export function HelpCentre() {
             type="button"
             className={styles.topic}
             aria-pressed={topic === t.id}
-            onClick={() => setTopic(t.id)}
+            onClick={() => {
+              setTopic(t.id);
+              setOpenId(undefined);
+            }}
           >
             <span className={styles.topicIcon} aria-hidden="true">
               {ICONS[t.icon]}
@@ -94,10 +125,10 @@ export function HelpCentre() {
         ) : (
           <Accordion
             // Re-mount when the list changes so the first match opens.
-            key={`${topic}:${query}`}
+            key={`${topic}:${query}:${openId ?? ""}`}
             name="help"
             variant="cards"
-            defaultOpen={articles[0].id}
+            defaultOpen={articles.some((a) => a.id === openId) ? openId : articles[0].id}
             items={articles.map((article) => ({
               id: article.id,
               eyebrow: TOPIC_LABEL[article.topic],
