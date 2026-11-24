@@ -47,14 +47,6 @@ export async function generateMetadata({ params }: PageProps<"/esim/[slug]">): P
   });
 }
 
-const CHIPS = [
-  { icon: Signal, label: "4G / 5G" },
-  { icon: Bolt, label: "Instant setup" },
-  { icon: NoEntry, label: "No roaming fees" },
-  { icon: Wifi, label: "Hotspot allowed" },
-  { icon: Layers, label: "Top-up available" },
-];
-
 const STEPS = [
   { icon: Cart, title: "Choose a plan", body: "Pick the data amount and duration that fits your trip." },
   { icon: Grid, title: "Install your eSIM", body: "Follow the simple steps in our installation guide." },
@@ -120,9 +112,6 @@ export default async function DestinationPage({ params, searchParams }: PageProp
   const plans = providerPlans ?? [];
   const allData = !preview || plans.every((option) => option.details?.kind !== "number");
   const allHotspot = !preview || (plans.length > 0 && plans.every((option) => option.details?.hotspot === true));
-  const chips = CHIPS.filter(({ label }) =>
-    label === "Hotspot allowed" ? allHotspot : label === "Top-up available" ? !preview : true,
-  );
 
   const facts = [
     { icon: Calendar, title: "Starts", body: `When it first connects in ${entry.kind === "country" ? entry.name : "a covered country"}` },
@@ -184,23 +173,6 @@ export default async function DestinationPage({ params, searchParams }: PageProp
               </div>
             </div>
 
-            <ul className={styles.chips}>
-              {chips.map(({ icon: Icon, label }) => (
-                <li key={label}>
-                  <Icon width={16} height={16} />
-                  {label}
-                </li>
-              ))}
-            </ul>
-
-            <ul className={styles.trust}>
-              <li>
-                <Lock width={14} height={14} /> Secure checkout
-              </li>
-              <li>
-                <Bolt width={14} height={14} /> QR code delivered by email
-              </li>
-            </ul>
           </section>
 
           <aside className={styles.picker}>
