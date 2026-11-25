@@ -116,10 +116,6 @@ export function DetailsCard({ esim }: { esim: EsimDetail }) {
           <dd>{planLabel}</dd>
         </div>
         <div>
-          <dt>Network partner</dt>
-          <dd>{esim.providerName}</dd>
-        </div>
-        <div>
           <dt>Order</dt>
           <dd className={`${styles.mono} ${styles.order}`}>{esim.orderNumber}</dd>
         </div>
