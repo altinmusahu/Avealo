@@ -8,6 +8,14 @@ export type MailMessage = {
   html?: string;
   /** Where replies go, e.g. the customer who filled in the contact form. */
   replyTo?: string;
+  /** Files sent with the email, e.g. the invoice PDF. */
+  attachments?: MailAttachment[];
+};
+
+export type MailAttachment = {
+  /** The extension sets the file type, e.g. "invoice.pdf". */
+  filename: string;
+  content: Uint8Array;
 };
 
 export interface Mailer {
@@ -16,9 +24,12 @@ export interface Mailer {
 
 /** Development mailer: prints the email to the server console instead of sending it. */
 export class ConsoleMailer implements Mailer {
-  async send({ to, subject, text, replyTo }: MailMessage) {
+  async send({ to, subject, text, replyTo, attachments = [] }: MailMessage) {
     const reply = replyTo ? `\n   Reply-To: ${replyTo}` : "";
-    console.info(`\n✉  To: ${to}${reply}\n   Subject: ${subject}\n\n${text.replace(/^/gm, "   ")}\n`);
+    const files = attachments
+      .map((file) => `\n   Attachment: ${file.filename} (${Math.ceil(file.content.byteLength / 1024)} KB)`)
+      .join("");
+    console.info(`\n✉  To: ${to}${reply}\n   Subject: ${subject}${files}\n\n${text.replace(/^/gm, "   ")}\n`);
   }
 }
 
@@ -41,13 +52,18 @@ export class ResendMailer implements Mailer {
     private readonly from: string,
   ) {}
 
-  async send({ to, subject, text, html, replyTo }: MailMessage) {
+  async send({ to, subject, text, html, replyTo, attachments }: MailMessage) {
+    // Resend takes file contents base64-encoded.
+    const files = attachments?.map(({ filename, content }) => ({
+      filename,
+      content: Buffer.from(content).toString("base64"),
+    }));
     let res: Response;
     try {
       res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${this.apiKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: this.from, to: [to], subject, text, html, reply_to: replyTo }),
+        body: JSON.stringify({ from: this.from, to: [to], subject, text, html, reply_to: replyTo, attachments: files }),
         signal: AbortSignal.timeout(10_000),
       });
     } catch (err) {

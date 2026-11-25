@@ -20,6 +20,7 @@ import { planSummarySelect } from "@/server/modules/admin/admin.shared";
 import { esimDetailsEmail } from "@/server/modules/admin/orders.emails";
 import type { AuthSession } from "@/server/modules/auth/auth.types";
 import { ProviderError, type MegaEsimClient, type ProviderOrder, type ProviderPlan } from "./megaesim.client";
+import { invoiceAttachmentFor } from "./invoice";
 import { createWithOrderNumber } from "./order-number";
 
 const PROVIDER_SLUG = "megaesim";
@@ -333,7 +334,7 @@ export class CheckoutService {
     ]);
   }
 
-  /** Rolls item states up to the order, and emails the eSIMs the moment the order is complete. */
+  /** Rolls item states up to the order, and emails the eSIMs (with the invoice) the moment the order is complete. */
   private async settleOrder(orderId: string) {
     const order = await this.db.order.findUnique({
       where: { id: orderId },
@@ -368,7 +369,8 @@ export class CheckoutService {
     const esims = order.items.flatMap((item) =>
       item.esim ? [{ label: planLabel(item.plan), iccid: item.esim.iccid, lpaString: item.esim.lpaString }] : [],
     );
-    await this.mailer.send(esimDetailsEmail(order.email, order.orderNumber, esims)).catch((error) => {
+    const invoice = await invoiceAttachmentFor(this.db, orderId);
+    await this.mailer.send(esimDetailsEmail(order.email, order.orderNumber, esims, invoice)).catch((error) => {
       // The eSIM is in their account either way; a failed email mustn't undo the order.
       console.error(`eSIM email for ${order.orderNumber} failed:`, error);
     });

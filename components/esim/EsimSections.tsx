@@ -1,4 +1,5 @@
 import { CopyButton } from "@/components/ui/CopyButton";
+import { Download } from "@/components/ui/icons";
 import type { EsimDetail } from "@/lib/account/types";
 import {
   daysUntil,
@@ -158,6 +159,17 @@ export function HistoryCard({ esim }: { esim: EsimDetail }) {
               </span>
             </span>
             <span className={styles.historyAmount}>{formatMoney(entry.amountMinor, entry.currency)}</span>
+            {entry.invoiceUrl && (
+              <a
+                href={entry.invoiceUrl}
+                download
+                className={styles.historyInvoice}
+                aria-label={`Download invoice for order ${entry.orderNumber}`}
+                title="Download invoice (PDF)"
+              >
+                <Download />
+              </a>
+            )}
           </li>
         ))}
       </ul>

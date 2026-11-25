@@ -393,6 +393,29 @@
   font-weight: 800;
 }
 
+.historyInvoice {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin-left: -4px;
+  border-radius: 9px;
+  color: var(--ink-soft);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.historyInvoice:hover,
+.historyInvoice:focus-visible {
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+}
+
+.historyInvoice svg {
+  width: 17px;
+  height: 17px;
+}
+
 /* ---------- Install ---------- */
 
 .platforms {

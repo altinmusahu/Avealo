@@ -6,6 +6,7 @@ import {
   signUpSchema,
   verifyEmailSchema,
 } from "@/server/modules/auth/auth.schema";
+import { orderIdParams } from "@/server/modules/orders/orders.schema";
 import { contactSchema } from "@/server/modules/support/support.schema";
 import {
   listUsersQuery,
@@ -40,6 +41,7 @@ const profile = ["Profile"];
 const photos = ["Profile photo"];
 const users = ["Staff user management"];
 const support = ["Support"];
+const orders = ["Orders"];
 const user = schemaRef("User");
 const sent = object({ sent: { const: true, type: "boolean" } });
 const password = { format: "password" };
@@ -229,6 +231,17 @@ export const customerPaths: Paths = {
       responses: { 204: noContent, ...errors(401, 403, 409, 500, 503) },
     },
   },
+  "/api/orders/{id}/invoice/": {
+    get: {
+      operationId: "downloadInvoice",
+      summary: "Download an order invoice",
+      description: "PDF invoice for one of the signed-in customer's paid orders. Unpaid, cancelled and other customers' orders return 404.",
+      tags: orders,
+      security: signedIn,
+      parameters: idParameter(orderIdParams),
+      responses: { 200: content("application/pdf", binary, "Invoice PDF, sent as an attachment."), ...errors(400, 401, 404, 500) },
+    },
+  },
   "/api/contact/": {
     post: {
       operationId: "sendContactMessage",
@@ -289,4 +302,4 @@ export const customerPaths: Paths = {
   },
 };
 
-export const customerTags = [...auth, ...profile, ...photos, ...support, ...users];
+export const customerTags = [...auth, ...profile, ...photos, ...orders, ...support, ...users];

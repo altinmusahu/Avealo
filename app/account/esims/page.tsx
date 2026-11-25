@@ -4,7 +4,7 @@ import Link from "next/link";
 import { TripSearch } from "@/components/account/TripSearch";
 import { DestinationFlag } from "@/components/plans/DestinationFlag";
 import { Badge, type BadgeTone } from "@/components/ui/Badge";
-import { ArrowRight, Bolt, ChevronDown, Clock } from "@/components/ui/icons";
+import { ArrowRight, Bolt, ChevronDown, Clock, Download } from "@/components/ui/icons";
 import type { EsimSummary, OrderSummary } from "@/lib/account/types";
 import type { EsimStatus } from "@/lib/generated/prisma/enums";
 import { describePlan, formatDate, formatGb, formatMoney } from "@/lib/format";
@@ -253,6 +253,19 @@ function RecentOrderList({ orders }: { orders: OrderSummary[] }) {
               <span className={styles.orderItem}>{order.item}</span>
               <span className={styles.orderDate}>{formatDate(order.createdAt)}</span>
               <span className={styles.orderTotal}>{formatMoney(order.totalMinor, order.currency)}</span>
+              {order.invoiceUrl ? (
+                <a
+                  href={order.invoiceUrl}
+                  download
+                  className={styles.orderInvoice}
+                  aria-label={`Download invoice for order ${order.orderNumber}`}
+                  title="Download invoice (PDF)"
+                >
+                  <Download />
+                </a>
+              ) : (
+                <span className={styles.orderInvoice} aria-hidden="true" />
+              )}
             </li>
           ))}
         </ul>

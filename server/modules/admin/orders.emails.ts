@@ -1,5 +1,5 @@
 import { detailsTable, escapeHtml, renderEmail } from "@/server/core/email-layout";
-import type { MailMessage } from "@/server/core/mailer";
+import type { MailAttachment, MailMessage } from "@/server/core/mailer";
 
 export type EsimForEmail = { label: string; iccid: string; lpaString: string };
 
@@ -9,7 +9,14 @@ function splitLpa(lpa: string) {
   return { smdp, code };
 }
 
-export function esimDetailsEmail(to: string, orderNumber: string, esims: EsimForEmail[]): MailMessage {
+/** `invoice`, when given, is attached and mentioned in the email. */
+export function esimDetailsEmail(
+  to: string,
+  orderNumber: string,
+  esims: EsimForEmail[],
+  invoice?: MailAttachment,
+): MailMessage {
+  const invoiceNote = invoice ? `Your invoice for order ${orderNumber} is attached as a PDF.` : null;
   const text = [
     `Here are the eSIM details for your Avealo order ${orderNumber}.`,
     "",
@@ -47,7 +54,10 @@ export function esimDetailsEmail(to: string, orderNumber: string, esims: EsimFor
       heading: "Your eSIM details",
       intro: `Here are the installation details for order ${orderNumber}.`,
       bodyHtml,
-      footnote: "Install the eSIM before you travel, and only install each eSIM once.",
+      footnote: ["Install the eSIM before you travel, and only install each eSIM once.", invoiceNote]
+        .filter(Boolean)
+        .join(" "),
     }),
+    attachments: invoice ? [invoice] : undefined,
   };
 }

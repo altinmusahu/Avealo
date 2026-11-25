@@ -11,6 +11,7 @@ import type { Prisma } from "@/lib/generated/prisma/client";
 import { EsimStatus, FulfilmentStatus, OrderItemType, OrderStatus } from "@/lib/generated/prisma/enums";
 import { humanize, planDestination, planLabel } from "@/lib/admin/labels";
 import { planSummarySelect } from "@/server/modules/admin/admin.shared";
+import { INVOICEABLE_STATUSES, invoicePath } from "./invoice";
 
 /*
  * The account area's eSIMs and orders, read from the database. Same shapes as
@@ -37,6 +38,13 @@ const planSelect = {
   provider: { select: { name: true } },
 } satisfies Prisma.PlanSelect;
 
+const orderSelect = { id: true, orderNumber: true, status: true, currency: true, createdAt: true } satisfies Prisma.OrderSelect;
+type OrderRef = Prisma.OrderGetPayload<{ select: typeof orderSelect }>;
+
+/** The order's invoice download link, once it's been paid. */
+const invoiceUrl = (order: Pick<OrderRef, "id" | "status">) =>
+  INVOICEABLE_STATUSES.includes(order.status) ? invoicePath(order.id) : null;
+
 const esimSelect = {
   id: true,
   iccid: true,
@@ -51,7 +59,7 @@ const esimSelect = {
     select: {
       unitPriceMinor: true,
       plan: { select: planSelect },
-      order: { select: { orderNumber: true, currency: true, createdAt: true } },
+      order: { select: orderSelect },
     },
   },
 } satisfies Prisma.EsimSelect;
@@ -62,7 +70,7 @@ const pendingItemSelect = {
   unitPriceMinor: true,
   createdAt: true,
   plan: { select: planSelect },
-  order: { select: { orderNumber: true, currency: true, createdAt: true } },
+  order: { select: orderSelect },
 } satisfies Prisma.OrderItemSelect;
 
 type Plan = Prisma.PlanGetPayload<{ select: typeof planSelect }>;
@@ -134,7 +142,7 @@ export async function getEsim(userId: string, id: string): Promise<EsimDetail | 
 function detail(
   base: EsimSummary,
   plan: Plan,
-  order: { orderNumber: string; currency: EsimDetail["history"][number]["currency"]; createdAt: Date },
+  order: OrderRef,
   priceMinor: number,
   esim: EsimRow | null,
 ): EsimDetail {
@@ -156,6 +164,7 @@ function detail(
         orderNumber: order.orderNumber,
         amountMinor: priceMinor,
         currency: order.currency,
+        invoiceUrl: invoiceUrl(order),
       },
     ],
     // Top-ups aren't sold on the site yet.
@@ -188,6 +197,7 @@ export async function getRecentOrders(userId: string, take = 5): Promise<OrderSu
     status: order.status,
     totalMinor: order.totalMinor,
     currency: order.currency,
+    invoiceUrl: invoiceUrl(order),
   }));
 }
 

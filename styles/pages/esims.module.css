@@ -450,7 +450,7 @@
 
 .orderRow {
   display: grid;
-  grid-template-columns: auto 90px minmax(0, 1fr) auto auto;
+  grid-template-columns: auto 90px minmax(0, 1fr) auto auto 32px;
   align-items: center;
   gap: 16px;
   padding: 10px 0;
@@ -489,6 +489,27 @@
   font-weight: 800;
   text-align: right;
   white-space: nowrap;
+}
+
+.orderInvoice {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  color: var(--ink-soft);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+a.orderInvoice:hover,
+a.orderInvoice:focus-visible {
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+}
+
+.orderInvoice svg {
+  width: 17px;
+  height: 17px;
 }
 
 /* ── Responsive ───────────────────────────────────────── */
@@ -560,7 +581,7 @@
   }
 
   .orderRow {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto 32px;
     gap: 2px 14px;
   }
 
@@ -585,6 +606,11 @@
 
   .orderTotal {
     grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+
+  .orderInvoice {
+    grid-column: 4;
     grid-row: 1 / span 2;
   }
 

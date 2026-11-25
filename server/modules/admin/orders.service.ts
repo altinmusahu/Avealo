@@ -22,6 +22,7 @@ import {
   planSummarySelect,
 } from "./admin.shared";
 import type { CreateOrderInput, OrdersQuery, RefundInput } from "./admin.schema";
+import { invoiceAttachmentFor } from "@/server/modules/orders/invoice";
 import { createWithOrderNumber } from "@/server/modules/orders/order-number";
 import { esimDetailsEmail } from "./orders.emails";
 
@@ -268,7 +269,8 @@ export class AdminOrdersService {
         : [],
     );
     if (esims.length === 0) throw new ConflictError("This order has no delivered eSIMs to send");
-    await this.mailer.send(esimDetailsEmail(order.email, order.orderNumber, esims));
+    const invoice = await invoiceAttachmentFor(this.db, order.id);
+    await this.mailer.send(esimDetailsEmail(order.email, order.orderNumber, esims, invoice));
     return { sentTo: order.email, esims: esims.length };
   }
 

@@ -31,6 +31,8 @@ export type OrderSummary = {
   status: OrderStatus;
   totalMinor: number;
   currency: Currency;
+  /** Download link for the order's PDF invoice; null when the order has none (unpaid). */
+  invoiceUrl: string | null;
 };
 
 export type DestinationShortcut = Pick<CatalogueEntry, "slug" | "code" | "name" | "kind">;
@@ -44,6 +46,8 @@ export type EsimHistoryEntry = {
   orderNumber: string;
   amountMinor: number;
   currency: Currency;
+  /** Download link for the PDF invoice of the order behind this entry. */
+  invoiceUrl?: string | null;
 };
 
 export type TopUpOption = {
