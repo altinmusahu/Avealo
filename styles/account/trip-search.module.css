@@ -9,6 +9,12 @@
   box-shadow: var(--shadow-soft);
 }
 
+.card[data-layout="stacked"] {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+
 .title {
   font-size: 19px;
   font-weight: 800;
@@ -97,4 +103,14 @@
   .card {
     grid-template-columns: 1fr;
   }
+}
+
+/* Stacked: Enter submits, so the field stands alone like the design. */
+.card[data-layout="stacked"] .submit {
+  display: none;
+}
+
+.card[data-layout="stacked"] .input {
+  height: 46px;
+  font-size: 14px;
 }

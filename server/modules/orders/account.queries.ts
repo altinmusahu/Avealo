@@ -1,6 +1,5 @@
 import "server-only";
 import type {
-  AccountOverview,
   DestinationShortcut,
   DestinationTone,
   EsimDetail,
@@ -84,15 +83,17 @@ function destination(plan: Plan) {
   return {
     countryName: planDestination(plan),
     code: country?.airportCode ?? country?.isoCode ?? (plan.coverage === "GLOBAL" ? "GLB" : "REG"),
+    flagCode: plan.coverage === "COUNTRY" && country ? country.isoCode.toLowerCase() : null,
   };
 }
 
 function summary(id: string, plan: Plan, status: EsimStatus, dataUsedMb: number, expiresAt: Date | null): EsimSummary {
-  const { countryName, code } = destination(plan);
+  const { countryName, code, flagCode } = destination(plan);
   return {
     id,
     countryName,
     code,
+    flagCode,
     tone: toneFor(countryName),
     planName: humanize(plan.tier),
     dataTotalMb: plan.dataMb,
@@ -162,26 +163,24 @@ function detail(
   };
 }
 
-export async function getAccountOverview(userId: string): Promise<AccountOverview> {
-  const [esims, orders] = await Promise.all([
-    getEsims(userId),
-    db.order.findMany({
-      // Unpaid checkouts the customer walked away from aren't orders to them.
-      where: { userId, status: { notIn: [OrderStatus.PENDING, OrderStatus.CANCELLED] } },
-      orderBy: { createdAt: "desc" },
-      take: 5,
-      select: {
-        id: true,
-        orderNumber: true,
-        createdAt: true,
-        status: true,
-        totalMinor: true,
-        currency: true,
-        items: { select: { type: true, plan: { select: planSummarySelect } } },
-      },
-    }),
-  ]);
-  const recentOrders: OrderSummary[] = orders.map((order) => ({
+/** The customer's latest orders, newest first. */
+export async function getRecentOrders(userId: string, take = 5): Promise<OrderSummary[]> {
+  const orders = await db.order.findMany({
+    // Unpaid checkouts the customer walked away from aren't orders to them.
+    where: { userId, status: { notIn: [OrderStatus.PENDING, OrderStatus.CANCELLED] } },
+    orderBy: { createdAt: "desc" },
+    take,
+    select: {
+      id: true,
+      orderNumber: true,
+      createdAt: true,
+      status: true,
+      totalMinor: true,
+      currency: true,
+      items: { select: { type: true, plan: { select: planSummarySelect } } },
+    },
+  });
+  return orders.map((order) => ({
     id: order.id,
     orderNumber: order.orderNumber,
     createdAt: order.createdAt,
@@ -190,6 +189,8 @@ export async function getAccountOverview(userId: string): Promise<AccountOvervie
     totalMinor: order.totalMinor,
     currency: order.currency,
   }));
-  const current = esims.filter((esim) => ["ACTIVE", "READY", "PROVISIONING"].includes(esim.status));
-  return { esims: current, recentOrders, popularDestinations: POPULAR_DESTINATIONS };
+}
+
+export function getPopularDestinations(): DestinationShortcut[] {
+  return POPULAR_DESTINATIONS;
 }

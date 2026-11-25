@@ -95,7 +95,7 @@ export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
             <Globe /> EN · CHF <ChevronDown />
           </span>
           {account ? (
-            <Link href={ROUTES.account} className={styles.login} aria-label="My account">
+            <Link href={ROUTES.accountHome} className={styles.login} aria-label="My account">
               <span className={styles.avatar}>{account.initials}</span>
             </Link>
           ) : (
@@ -136,7 +136,7 @@ export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
           Get your eSIM
         </Link>
         {account ? (
-          <Link href={ROUTES.account} className="btn" onClick={close}>
+          <Link href={ROUTES.accountHome} className="btn" onClick={close}>
             My account
           </Link>
         ) : (

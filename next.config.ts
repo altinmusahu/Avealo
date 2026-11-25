@@ -35,6 +35,9 @@ const nextConfig: NextConfig = {
       { source: "/help", destination: "/faq/", permanent: true },
       { source: "/privacy", destination: "/privacy-policy/", permanent: true },
       { source: "/terms", destination: "/terms-and-conditions/", permanent: true },
+
+      // The account overview was folded into My eSIMs (Nov 2026).
+      { source: "/account", destination: "/account/esims/", permanent: false },
     ];
   },
 };

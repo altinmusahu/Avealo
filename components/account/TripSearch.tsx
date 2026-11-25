@@ -5,9 +5,20 @@ import type { DestinationShortcut } from "@/lib/account/types";
 import { ROUTES, esimPath } from "@/lib/routes";
 import styles from "@/styles/account/trip-search.module.css";
 
-export function TripSearch({ destinations }: { destinations: DestinationShortcut[] }) {
+export function TripSearch({
+  destinations,
+  stacked = false,
+}: {
+  destinations: DestinationShortcut[];
+  /** Title, search and chips in one column, for half-width slots. */
+  stacked?: boolean;
+}) {
   return (
-    <section className={styles.card} aria-labelledby="trip-search-title">
+    <section
+      className={styles.card}
+      data-layout={stacked ? "stacked" : undefined}
+      aria-labelledby="trip-search-title"
+    >
       <div className={styles.searchCol}>
         <h2 id="trip-search-title" className={styles.title}>
           Planning another trip?

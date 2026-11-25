@@ -25,7 +25,7 @@ export default async function SignUpPage({
 
   const session = await getOptionalSession();
   if (session?.user.emailVerified)
-    redirect(afterVerify === ROUTES.destinations ? "/account" : afterVerify);
+    redirect(afterVerify === ROUTES.destinations ? ROUTES.accountHome : afterVerify);
   if (session)
     redirect(`/verify-email?next=${encodeURIComponent(afterVerify)}`);
 

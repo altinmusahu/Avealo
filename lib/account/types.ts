@@ -9,6 +9,8 @@ export type EsimSummary = {
   countryName: string;
   /** Three-letter tile label, e.g. "ZRH". */
   code: string;
+  /** ISO 3166 alpha-2 code for the flag ("ch"); null for regional and global plans. */
+  flagCode?: string | null;
   tone: DestinationTone;
   planName: string;
   /** null = unlimited. */
@@ -32,12 +34,6 @@ export type OrderSummary = {
 };
 
 export type DestinationShortcut = Pick<CatalogueEntry, "slug" | "code" | "name" | "kind">;
-
-export type AccountOverview = {
-  esims: EsimSummary[];
-  recentOrders: OrderSummary[];
-  popularDestinations: DestinationShortcut[];
-};
 
 /** One line in an eSIM's history: the original purchase or a top-up. */
 export type EsimHistoryEntry = {

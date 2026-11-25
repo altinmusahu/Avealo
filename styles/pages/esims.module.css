@@ -1,136 +1,604 @@
+/*
+ * My eSIMs: a sky-and-mountains hero with stat tiles, then two rows of cards.
+ * The design uses a royal blue rather than the site indigo, scoped to this page.
+ */
 .page {
+  --blue: #1f4fe0;
+  --blue-deep: #1238b8;
+  --blue-soft: #e8efff;
+  --card-shadow:
+    0 1px 2px rgba(17, 26, 72, 0.03), 0 14px 36px -20px rgba(30, 60, 140, 0.22);
+
   display: flex;
   flex-direction: column;
-  gap: 22px;
-  padding-block: 40px 80px;
+  gap: 18px;
+  padding-block: 24px 80px;
+}
+
+/* ── Hero ─────────────────────────────────────────────── */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  overflow: hidden;
+  padding: 22px 36px 14px;
+  border-radius: 24px;
+  background: #dce9fb;
+}
+
+.heroImage {
+  z-index: -1;
+  object-fit: cover;
+  object-position: center 22%;
+}
+
+.heroText {
+  max-width: 400px;
+}
+
+.eyebrow {
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
 }
 
 .title {
-  margin-bottom: 6px;
-  font-size: clamp(36px, 5.4vw, 56px);
+  margin: 8px 0 8px;
+  color: var(--ink);
+  font-size: clamp(32px, 3.6vw, 44px);
+  line-height: 1;
 }
 
-.grid {
+.titleAccent {
+  color: var(--blue);
+}
+
+.lead {
+  color: #2a3150;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: var(--card-shadow);
+  backdrop-filter: blur(6px);
+}
+
+.statIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--blue-soft);
+  color: var(--blue-deep);
+}
+
+.statIcon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.statText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.statText strong {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.statText span {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+/* ── Layout rows ──────────────────────────────────────── */
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 18px;
+}
+
+.rowEven {
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 18px;
+}
+
+.card {
+  padding: 16px 0 6px;
+  border: 1px solid rgba(30, 60, 140, 0.05);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 22px 8px;
+}
+
+.cardTitle {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.viewAll {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.viewAll svg {
+  transition: transform 0.2s var(--ease-out);
+}
+
+.viewAll:hover svg {
+  transform: translateX(3px);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list > li + li {
+  border-top: 1px solid var(--line);
 }
 
 .empty {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
-  padding: 28px;
-  border-radius: 24px;
-  background: var(--surface);
-  box-shadow: var(--shadow-soft);
-}
-
-.empty h2 {
-  font-size: 19px;
-  font-weight: 800;
-}
-
-.empty p {
+  gap: 12px;
+  padding: 6px 22px 16px;
   color: var(--ink-soft);
 }
 
-.past {
-  padding: 22px 0 8px;
-  border-radius: 24px;
-  background: var(--surface);
-  box-shadow: var(--shadow-soft);
+.emptyText {
+  padding: 6px 22px 16px;
+  color: var(--ink-soft);
 }
 
-.pastTitle {
-  padding: 0 22px 10px;
-  font-size: 19px;
-  font-weight: 800;
-}
+/* ── eSIM rows ────────────────────────────────────────── */
 
-.pastList {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.pastRow {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 22px;
+.esims .list {
+  margin-inline: 22px;
   border-top: 1px solid var(--line);
-  transition: background-color 0.2s;
 }
 
-.pastRow:hover {
-  background: var(--surface-muted);
+.esimRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1.1fr) minmax(0, 1fr) minmax(72px, auto) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 11px 0;
 }
 
-.tile {
+/* Rounded-square flags, as in the design (the shared component draws circles). */
+.esimRow .flag {
+  border-radius: 10px;
+  box-shadow: 0 4px 10px -6px rgba(17, 26, 72, 0.5);
+}
+
+.esimText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.esimText strong {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.esimText span {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.usage {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 190px;
+  font-size: 13px;
+}
+
+.usageLabel {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--ink-soft);
+}
+
+.usageLabel strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.usageLabel > strong {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.usageNote {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.unlimited {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.infinity {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 0.8;
+}
+
+.bar {
+  display: block;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--blue-soft);
+}
+
+.bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--blue);
+}
+
+.status > span {
+  gap: 5px;
+  padding: 3px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.status > span > i {
+  width: 5px;
+  height: 5px;
+}
+
+.chevron {
   display: grid;
   place-items: center;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: var(--tile-bg, var(--brand));
-  color: var(--tile-fg, #fff);
-  font-size: 11px;
-  font-weight: 900;
-  opacity: 0.7;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--blue-soft);
+  color: var(--ink);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
 }
 
-.tile[data-tone="ink"] {
-  --tile-bg: var(--ink);
+.chevron svg {
+  width: 15px;
+  height: 15px;
+  transform: rotate(-90deg);
 }
 
-.tile[data-tone="sea"] {
-  --tile-bg: var(--brand-deep);
+.esimRow:hover .chevron {
+  background: var(--blue);
+  color: #fff;
 }
 
-.tile[data-tone="sun"] {
-  --tile-bg: var(--sun);
-  --tile-fg: var(--ink);
-}
+/* ── Promo card ───────────────────────────────────────── */
 
-.pastText {
+.promo {
+  position: relative;
+  isolation: isolate;
   display: flex;
-  flex: 1;
+  min-height: 240px;
+  overflow: hidden;
+  padding: 28px 28px 32px;
+  border-radius: 20px;
+  background: linear-gradient(150deg, #0d2a86 0%, #1645c4 52%, #4f86ea 100%);
+  color: #fff;
+  box-shadow: var(--card-shadow);
+}
+
+/* The mountain photo, desaturated into the blue so only the snowy peaks show. */
+.promoImage {
+  z-index: -2;
+  object-fit: cover;
+  object-position: 60% 78%;
+  opacity: 0.55;
+  mix-blend-mode: luminosity;
+  mask-image: linear-gradient(180deg, transparent 35%, #000 80%);
+}
+
+.promo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, rgba(13, 42, 134, 0.85) 0%, rgba(22, 69, 196, 0.35) 55%, transparent 100%);
+}
+
+.promoText {
+  display: flex;
   flex-direction: column;
-  min-width: 0;
-  font-size: 15px;
+  align-items: flex-start;
+  max-width: 230px;
 }
 
-.pastText span {
-  color: var(--ink-soft);
+.promoTitle {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: clamp(22px, 2.1vw, 27px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.promoText p {
+  margin-top: 12px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.promoButton {
+  height: 40px;
+  margin-top: 20px;
+  padding-inline: 24px;
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+/* A tilted phone rising from the bottom-right corner. */
+.phone {
+  position: absolute;
+  right: 26px;
+  bottom: -40px;
+  width: 122px;
+  height: 245px;
+  padding: 6px;
+  border-radius: 24px;
+  background: linear-gradient(160deg, #4a5068 0%, #11131f 40%, #05060c 100%);
+  box-shadow:
+    -18px 30px 40px -18px rgba(5, 10, 40, 0.7),
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.25);
+  transform: rotate(14deg);
+  transform-origin: bottom right;
+}
+
+.phoneScreen {
+  display: grid;
+  place-items: start center;
+  height: 100%;
+  padding-top: 56px;
+  border-radius: 19px;
+  background:
+    radial-gradient(circle at 50% 70%, rgba(255, 196, 120, 0.35), transparent 30%),
+    linear-gradient(180deg, #0f2e8f 0%, #1c4fd0 45%, rgba(28, 79, 208, 0.2) 100%),
+    url("/images/backg.png") 58% 82% / cover;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 24px;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+/* ── Trip search slot ─────────────────────────────────── */
+
+.rowEven > section:first-child {
+  border-radius: 20px;
+  box-shadow: var(--card-shadow);
+}
+
+.rowEven > section:first-child h2 {
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+
+/* ── Recent orders ────────────────────────────────────── */
+
+.orders .list {
+  margin-inline: 22px;
+}
+
+.orderRow {
+  display: grid;
+  grid-template-columns: auto 90px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 0;
   font-size: 13px;
 }
 
-.pastDate {
-  min-width: 120px;
+.orderIcon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #f6f8ff;
+  color: var(--ink);
+}
+
+.orderNumber {
+  font-weight: 500;
+}
+
+.orderItem {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.orderDate {
   color: var(--ink-soft);
-  font-size: 13px;
+  white-space: nowrap;
+}
+
+.orderTotal {
+  min-width: 72px;
+  font-size: 14px;
+  font-weight: 800;
   text-align: right;
+  white-space: nowrap;
 }
 
-@media (max-width: 960px) {
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+/* ── Responsive ───────────────────────────────────────── */
 
-  .grid > :first-child {
-    grid-column: 1 / -1;
+@media (max-width: 1080px) {
+  .row,
+  .rowEven {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-@media (max-width: 640px) {
-  .grid {
-    grid-template-columns: 1fr;
+@media (max-width: 760px) {
+  .hero {
+    padding: 24px 20px 18px;
   }
 
-  .pastDate {
+  .heroImage {
+    object-position: 78% 20%;
+  }
+
+  .lead {
+    font-size: 16px;
+  }
+
+  .stats {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .stat {
+    padding: 12px 16px;
+  }
+
+  .statIcon {
+    width: 46px;
+    height: 46px;
+  }
+
+  .cardHeader {
+    padding-inline: 18px;
+  }
+
+  .cardTitle {
+    font-size: 21px;
+  }
+
+  .esims .list,
+  .orders .list {
+    margin-inline: 18px;
+  }
+
+  .esimRow {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px 14px;
+  }
+
+  .esimRow .usage {
+    grid-column: 2 / -1;
+    grid-row: 2;
+    max-width: none;
+  }
+
+  .esimText strong {
+    font-size: 17px;
+  }
+
+  .chevron {
     display: none;
   }
+
+  .orderRow {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 2px 14px;
+  }
+
+  .orderIcon {
+    grid-row: span 2;
+  }
+
+  .orderNumber {
+    grid-column: 2;
+  }
+
+  .orderItem {
+    grid-column: 2;
+    grid-row: 2;
+    color: var(--ink-soft);
+    font-size: 14px;
+  }
+
+  .orderDate {
+    display: none;
+  }
+
+  .orderTotal {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+
+  .phone {
+    display: none;
+  }
+
+  .promoText {
+    max-width: none;
+  }
+}
+
+/* Smaller chips in the trip-search card, to match the denser page. */
+.rowEven > section:first-child :global(li) a {
+  padding: 4px 12px 4px 4px;
+  font-size: 13px;
 }

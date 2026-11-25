@@ -45,7 +45,7 @@ function failure(code: string, message: string, fieldErrors = {}): ApiResult<nev
 }
 
 /** Only same-site paths are allowed as post-login destinations (no open redirects). */
-export function safeNextPath(next: unknown, fallback = "/account") {
+export function safeNextPath(next: unknown, fallback = "/account/esims/") {
   // "//x" and "/\x" are protocol-relative URLs to another host.
   const isLocal = typeof next === "string" && /^\/(?![/\\])/.test(next);
   return isLocal ? next : fallback;

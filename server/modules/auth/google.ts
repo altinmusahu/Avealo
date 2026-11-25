@@ -43,7 +43,7 @@ export function googleConfig() {
 
 export function googleDestination(next: unknown, origin: string) {
   const url = new URL(safeNextPath(next), origin);
-  return url.origin === origin ? url : new URL("/account/", origin);
+  return url.origin === origin ? url : new URL("/account/esims/", origin);
 }
 
 export function randomGoogleSecret() {

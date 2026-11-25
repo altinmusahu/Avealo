@@ -133,7 +133,7 @@ export function SignUpForm({ afterVerify, plan, googleNotice }: {
         <p className={styles.divider}>or continue with</p>
         <SocialButtons
           layout="row"
-          next={afterVerify === ROUTES.destinations ? "/account/" : afterVerify}
+          next={afterVerify === ROUTES.destinations ? ROUTES.accountHome : afterVerify}
           signup
           plan={plan}
           onUnavailable={(text) => setNotice({ tone: "info", text })}

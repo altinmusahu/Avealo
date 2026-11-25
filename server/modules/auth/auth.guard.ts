@@ -78,7 +78,7 @@ export const requireAdminPage = cache(async () => {
  * page, not a layout — Next renders layouts and pages in parallel, so a
  * layout check alone doesn't stop the page from running.
  */
-export async function requireAccountUser(path = "/account") {
+export async function requireAccountUser(path = "/account/esims") {
   const session = await getCurrentSession();
   if (!session) redirect(`/login?next=${encodeURIComponent(path)}`);
   if (!session.user.emailVerified) redirect(`/verify-email?next=${encodeURIComponent(path)}`);

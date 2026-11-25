@@ -35,13 +35,6 @@ export function formatDateTime(date: Date) {
   return `${day}, ${time}`;
 }
 
-/** "Tuesday, 3 November" */
-export function formatToday(date = new Date()) {
-  const weekday = date.toLocaleDateString(LOCALE, { weekday: "long" });
-  const dayMonth = date.toLocaleDateString(LOCALE, { day: "numeric", month: "long" });
-  return `${weekday}, ${dayMonth}`;
-}
-
 /** Whole days until `date`, rounded up, never negative. */
 export function daysUntil(date: Date, now = Date.now()) {
   return Math.max(0, Math.ceil((date.getTime() - now) / DAY_MS));

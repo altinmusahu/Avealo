@@ -27,6 +27,8 @@ export const ROUTES = {
 
   // App (never indexed)
   account: "/account/",
+  /** Where "My account" lands: the eSIMs page (there is no separate overview). */
+  accountHome: "/account/esims/",
   login: "/login/",
   signUp: "/sign-up/",
 } as const;

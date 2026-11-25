@@ -6,10 +6,11 @@ import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/ui/Logo";
 import { ProfileAvatar } from "@/components/ui/ProfileAvatar";
 import { SignOutButton } from "@/components/auth/SignOutButton";
+import { ROUTES, stripSlash } from "@/lib/routes";
 import styles from "@/styles/layout/account-nav.module.css";
 
 const TABS = [
-  { href: "/account", label: "Overview" },
+  { href: ROUTES.destinations, label: "Destinations" },
   { href: "/account/esims", label: "My eSIMs" },
   { href: "/account/settings", label: "Settings" },
 ];
@@ -23,8 +24,7 @@ type Props = {
 
 export function AccountNav({ name, email, initials, image }: Props) {
   const pathname = usePathname();
-  const isActive = (href: string) =>
-    href === "/account" ? pathname === href : pathname.startsWith(href);
+  const isActive = (href: string) => stripSlash(pathname).startsWith(stripSlash(href));
 
   return (
     <header className={styles.wrap}>

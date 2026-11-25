@@ -1,6 +1,5 @@
 import "server-only";
 import type {
-  AccountOverview,
   AccountSettingsData,
   EsimDetail,
   EsimSummary,
@@ -184,69 +183,6 @@ export async function getEsims(_userId: string): Promise<EsimSummary[]> {
 
 export async function getEsim(_userId: string, esimId: string): Promise<EsimDetail | null> {
   return mockEsims(Date.now()).find((esim) => esim.id === esimId) ?? null;
-}
-
-export async function getAccountOverview(userId: string): Promise<AccountOverview> {
-  const now = Date.now();
-  const esims = await getEsims(userId);
-
-  return {
-    esims,
-    recentOrders: [
-      {
-        id: "ord_10482",
-        orderNumber: "AV-10482",
-        createdAt: new Date(now - 1 * DAY),
-        item: "Portugal · Weekend 1 GB",
-        status: "PAID",
-        totalMinor: 450,
-        currency: "EUR",
-      },
-      {
-        id: "ord_10377",
-        orderNumber: "AV-10377",
-        createdAt: new Date(now - 6 * DAY),
-        item: "Japan · Nomad 10 GB",
-        status: "FULFILLED",
-        totalMinor: 2200,
-        currency: "EUR",
-      },
-      {
-        id: "ord_10291",
-        orderNumber: "AV-10291",
-        createdAt: new Date(now - 10 * DAY),
-        item: "Top-up · Switzerland 3 GB",
-        status: "FULFILLED",
-        totalMinor: 900,
-        currency: "EUR",
-      },
-      {
-        id: "ord_10102",
-        orderNumber: "AV-10102",
-        createdAt: new Date(now - 26 * DAY),
-        item: "Switzerland · Explorer 5 GB",
-        status: "FULFILLED",
-        totalMinor: 1400,
-        currency: "EUR",
-      },
-      {
-        id: "ord_09870",
-        orderNumber: "AV-09870",
-        createdAt: new Date(now - 52 * DAY),
-        item: "United States · Explorer 5 GB",
-        status: "REFUNDED",
-        totalMinor: 1600,
-        currency: "EUR",
-      },
-    ],
-    popularDestinations: [
-      { slug: "kosovo", code: "XK", name: "Kosovo", kind: "country" },
-      { slug: "united-states", code: "US", name: "United States", kind: "country" },
-      { slug: "europe", code: "EU", name: "Europe", kind: "super" },
-      { slug: "turkiye", code: "TR", name: "Türkiye", kind: "country" },
-      { slug: "global", code: "GL", name: "Global", kind: "global" },
-    ],
-  };
 }
 
 /** Sign-in methods, sessions and push devices (profile fields come from the real user). */
