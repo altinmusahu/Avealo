@@ -9,6 +9,9 @@ export type PublicUser = Pick<
   | "email"
   | "emailVerified"
   | "name"
+  | "firstName"
+  | "lastName"
+  | "phoneNumber"
   | "image"
   | "role"
   | "locale"
@@ -22,5 +25,5 @@ export type UpdateUserInput = z.infer<typeof updateUserSchema>;
 
 /** Everything the repository may write on a user, across profile, admin and auth flows. */
 export type UserChanges = Partial<
-  Pick<User, "name" | "locale" | "preferredCurrency" | "role" | "emailVerified">
+  Pick<User, "name" | "firstName" | "lastName" | "phoneNumber" | "locale" | "preferredCurrency" | "role" | "emailVerified">
 >;

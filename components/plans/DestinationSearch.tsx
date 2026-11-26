@@ -9,13 +9,13 @@ import {
   destinationSuggestions,
 } from "@/lib/destination-presentation";
 import type { CatalogueEntry, PlanKind } from "@/lib/catalogue";
-import { ROUTES, esimPath } from "@/lib/routes";
+import { categoryPath, esimPath } from "@/lib/routes";
 import styles from "@/styles/plans/destination-search.module.css";
 
 /** Placeholder per tab of the hero search card. */
 const PLACEHOLDER: Record<PlanKind, string> = {
   country: "Where are you travelling?",
-  super: "Which region? Europe, Balkans, Asia…",
+  super: "Which region are you visiting?",
   global: "Search the global eSIM",
 };
 
@@ -26,8 +26,7 @@ function suggestionsFor(query: string, entries: CatalogueEntry[], kind?: PlanKin
     .filter((entry) => entry.kind === kind)
     .sort((a, b) => a.rank - b.rank);
   if (!query.trim()) return ofKind.slice(0, 5);
-  const matches = destinationSuggestions(query, ofKind);
-  return matches.length ? matches : ofKind.slice(0, 5);
+  return destinationSuggestions(query, ofKind);
 }
 
 export function DestinationSearch({ entries, kind }: { entries: CatalogueEntry[]; kind?: PlanKind }) {
@@ -39,7 +38,7 @@ export function DestinationSearch({ entries, kind }: { entries: CatalogueEntry[]
   const id = useId();
   const router = useRouter();
   const suggestions = suggestionsFor(query, entries, kind);
-  const global = kind === "global" ? entries.find((entry) => entry.kind === "global") : null;
+  const destination = categoryPath(kind);
   useEffect(() => {
     const close = (event: PointerEvent) => {
       if (!root.current?.contains(event.target as Node)) {
@@ -59,15 +58,16 @@ export function DestinationSearch({ entries, kind }: { entries: CatalogueEntry[]
       }}
     >
       <form
-        action={global ? esimPath(global.slug) : ROUTES.destinations}
+        action={destination}
         className={styles.search}
         role="search"
         onSubmit={(event) => {
-          if (open && active >= 0 && suggestions[active]) {
-            event.preventDefault();
-            setOpen(false);
-            router.push(esimPath(suggestions[active].slug));
-          }
+          event.preventDefault();
+          const selected = open && active >= 0 ? suggestions[active] : suggestions.find((entry) =>
+            query.trim() && [entry.name, entry.slug, entry.code].some((value) => value.toLowerCase() === query.trim().toLowerCase()));
+          setOpen(false);
+          const search = query.trim() ? `?${new URLSearchParams({ q: query.trim() })}` : "";
+          router.push(selected ? esimPath(selected.slug) : destination + search);
         }}
       >
         <Search className={styles.searchIcon} />
@@ -77,7 +77,7 @@ export function DestinationSearch({ entries, kind }: { entries: CatalogueEntry[]
         <input
           ref={input}
           id={id}
-          name="q"
+          name={query.trim() ? "q" : undefined}
           type="text"
           role="combobox"
           aria-autocomplete="list"
@@ -139,7 +139,6 @@ export function DestinationSearch({ entries, kind }: { entries: CatalogueEntry[]
             </svg>
           </button>
         )}
-        {kind && kind !== "global" && <input type="hidden" name="type" value={kind} />}
         <button className={styles.submit} type="submit">
           Find plans <ArrowRight width={16} height={16} />
         </button>
@@ -187,13 +186,10 @@ export function DestinationSearch({ entries, kind }: { entries: CatalogueEntry[]
             </p>
           )}
           <Link
-            href={`${ROUTES.destinations}${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""}`}
+            href={`${destination}${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""}`}
             className={styles.all}
           >
-            View{" "}
-            {suggestions.length
-              ? "all destinations"
-              : "the destination catalogue"}
+            {kind === "country" ? "Browse country plans" : kind === "super" ? "Browse regional plans" : "View all destinations"}
             <ArrowRight width={17} height={17} />
           </Link>
         </div>

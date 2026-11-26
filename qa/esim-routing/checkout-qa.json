@@ -1,0 +1,9 @@
+{
+  "mode": "MegaEsim sandbox, payment-free",
+  "plan": "R804",
+  "orderStatus": "FULFILLED",
+  "orderCurrency": "USD",
+  "orderAmountMinor": 1064,
+  "successPage": 200,
+  "invoice": 200
+}

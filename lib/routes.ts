@@ -18,6 +18,10 @@ export const ROUTES = {
 
   // Destination directory; each destination lives at /esim/{slug}/ (see esimPath)
   destinations: "/esim/",
+  countries: "/esim/countries/",
+  regions: "/esim/regions/",
+  global: "/esim/global/",
+  guide: "/guide/",
 
   // Legal
   terms: "/terms-and-conditions/",
@@ -34,6 +38,9 @@ export const ROUTES = {
 } as const;
 
 export type RouteKey = keyof typeof ROUTES;
+
+export const categoryPath = (kind?: "country" | "super" | "global") =>
+  kind === "country" ? ROUTES.countries : kind === "super" ? ROUTES.regions : kind === "global" ? ROUTES.global : ROUTES.destinations;
 
 /**
  * A destination page: /esim/albania/, /esim/usa/, /esim/europe-plus/.

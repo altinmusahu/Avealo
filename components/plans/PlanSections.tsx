@@ -94,7 +94,7 @@ export function RelatedPlans({ entries }: { entries: CatalogueEntry[] }) {
               <span className={styles.relatedText}>
                 <strong>
                   {entry.name}
-                  {entry.kind === "super" && " super plan"}
+                  {entry.kind === "super" && " regional plan"}
                 </strong>
                 <span>
                   {entry.countryCount ? `${entry.countryCount} countries · ` : ""}from {entry.priceFrom}

@@ -55,7 +55,7 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/checkou
   const total = formatMoney(plan.priceMinor, "USD");
   const facts = [
     { icon: Signal, label: data },
-    { icon: Calendar, label: `${plan.validity_days} days, from first connection` },
+    { icon: Calendar, label: `${plan.validity_days} days, from ${plan.plan_kind === "number" ? "installation" : "first connection"}` },
     plan.plan_kind === "number"
       ? { icon: Smartphone, label: "Includes a phone number, calls & texts" }
       : { icon: Smartphone, label: "Data only, keep your home number" },

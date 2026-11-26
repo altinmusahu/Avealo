@@ -11,6 +11,7 @@ export const navLinks = [
   { href: ROUTES.destinations, label: "eSIM Plans", menu: true },
   { href: `${ROUTES.destinations}#all-destinations`, label: "Destinations" },
   { href: ROUTES.devices, label: "Devices" },
+  { href: ROUTES.guide, label: "Guide" },
   { href: ROUTES.faq, label: "FAQ" },
   { href: ROUTES.contact, label: "Contact us" },
 ];
@@ -192,8 +193,8 @@ export const footerColumns = [
   {
     title: "Explore",
     links: [
-      { href: `${ROUTES.destinations}?type=country`, label: "Country eSIMs" },
-      { href: `${ROUTES.destinations}?type=super`, label: "Regional eSIMs" },
+      { href: ROUTES.countries, label: "Country eSIMs" },
+      { href: ROUTES.regions, label: "Regional eSIMs" },
       { href: esimPath("global"), label: "Global eSIMs" },
       { href: ROUTES.destinations, label: "All destinations" },
     ],
@@ -201,6 +202,7 @@ export const footerColumns = [
   {
     title: "Support",
     links: [
+      { href: ROUTES.guide, label: "Travel eSIM guide" },
       { href: ROUTES.faq, label: "Help centre" },
       { href: `${ROUTES.home}#how-it-works`, label: "How it works" },
       { href: ROUTES.devices, label: "Compatible devices" },

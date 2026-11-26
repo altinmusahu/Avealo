@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isAdminHost, isAdminInternalPath } from "@/lib/admin-host";
 import { SESSION_COOKIE } from "@/lib/session-cookie";
+import { categoryPath, ROUTES } from "@/lib/routes";
 
 /**
  * Host-based routing for the admin panel.
@@ -18,6 +19,16 @@ export function proxy(request: NextRequest) {
   const adminHost = isAdminHost(request.headers.get("host"));
 
   if (!adminHost) {
+    if (pathname === ROUTES.destinations) {
+      const types = request.nextUrl.searchParams.getAll("type");
+      const type = types[0];
+      if (types.length === 1 && (type === "country" || type === "super")) {
+        const target = request.nextUrl.clone();
+        target.pathname = categoryPath(type);
+        target.searchParams.delete("type");
+        return NextResponse.redirect(target, 308);
+      }
+    }
     // The public site must not expose the admin tree at all.
     return isAdminInternalPath(pathname) ? notFound() : NextResponse.next();
   }

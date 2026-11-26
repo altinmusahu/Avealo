@@ -109,7 +109,7 @@
 }
 
 .regions button,
-.segmented button {
+.segmented a {
   height: 38px;
   padding: 0 16px;
   border: 1px solid var(--line);
@@ -149,7 +149,7 @@
   background: var(--surface-muted);
 }
 
-.segmented button {
+.segmented a {
   height: 32px;
   padding: 0 14px;
   border: 0;
@@ -158,7 +158,7 @@
   font-weight: 500;
 }
 
-.segmented button[aria-pressed="true"] {
+.segmented a[aria-current] {
   background: var(--surface);
   color: var(--ink);
   font-weight: 600;
@@ -436,4 +436,21 @@
     flex-direction: column;
     align-items: flex-start;
   }
+}
+
+.segmented a { display: inline-flex; align-items: center; }
+.controls { flex-wrap: wrap; }
+.heroCopy { max-width: 690px; }
+.heroCopy h1 { text-wrap: balance; }
+.coveragePreview { margin-block: 6px 10px; }
+.guidance { padding-block: clamp(36px, 6vw, 76px); }
+.guidance h2 { margin-bottom: 12px; font-size: clamp(24px, 3vw, 36px); }
+.guidance > p { max-width: 72ch; color: var(--ink-soft); }
+.guideLinks { display: flex; flex-wrap: wrap; gap: 12px 22px; margin-block: 18px 34px; }
+.guideLinks a { color: var(--brand-deep); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 520px) {
+  .filters, .regions { min-width: 0; }
+  .regions { max-width: calc(100% + var(--gutter) * 2); }
+  .heroCopy h1 { font-size: clamp(36px, 10vw, 48px); }
+  .regional { grid-template-columns: minmax(0, 1fr); }
 }

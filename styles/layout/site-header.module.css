@@ -59,7 +59,8 @@
   position: relative;
 }
 
-.links > li > a {
+.links > li > a,
+.menuTrigger {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -75,7 +76,8 @@
   opacity: 1;
 }
 
-.links > li > a[aria-current="page"] {
+.links > li > a[aria-current="page"],
+.menuTrigger[data-active] {
   opacity: 1;
   box-shadow: inset 0 -2px 0 var(--teal);
 }
@@ -99,21 +101,14 @@
   background: var(--surface);
   color: var(--ink);
   box-shadow: var(--shadow-lift);
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(6px);
-  transition:
-    opacity 0.2s,
-    transform 0.2s var(--ease-out),
-    visibility 0.2s;
 }
 
-.hasMenu:hover .menu,
-.hasMenu:focus-within .menu {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-}
+.menu[hidden] { display: none; }
+.menuTrigger { background: none; border: 0; cursor: pointer; font: inherit; font-size: 14px; font-weight: 500; }
+.menuTrigger svg { width: 14px; height: 14px; }
+.sheet .sheetPlans { margin: 0 0 0 18px; }
+.sheet .sheetPlans a { padding: 8px 0; }
+.sheet .locale { display: inline-flex; color: var(--ink); }
 
 .menu a {
   display: flex;
@@ -300,12 +295,11 @@
 }
 
 @media (max-width: 1080px) {
-  .locale {
-    display: none;
-  }
+  .bar { gap: 16px; }
+  .links { gap: 14px; }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1000px) {
   .bar {
     min-height: 66px;
   }
@@ -320,7 +314,7 @@
   }
 }
 
-@media (min-width: 861px) {
+@media (min-width: 1001px) {
   .sheet {
     display: none;
   }

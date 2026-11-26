@@ -372,8 +372,8 @@ export function planFacts(entry: CatalogueEntry, option: PlanOption): PlanFact[]
   const yesNo = (value: boolean | null | undefined, sample: string) =>
     details ? (value == null ? null : value ? "Allowed" : "Not allowed") : sample;
   const facts: PlanFact[] = [
-    { label: "When it starts", value: `When it first connects to a network in ${place}, not when you buy or install it` },
-    { label: "Validity", value: `${option.validityDays} ${option.validityDays === 1 ? "day" : "days"} from that first connection` },
+    { label: "When it starts", value: details?.kind === "number" ? "When you install the eSIM" : `When it first connects to a network in ${place}, not when you buy or install it` },
+    { label: "Validity", value: `${option.validityDays} ${option.validityDays === 1 ? "day" : "days"} from activation` },
     { label: "Calls & texts", value: details?.kind === "number" ? "Includes a phone number" : "Data only. Your home SIM keeps your number" },
     { label: "Hotspot sharing", value: yesNo(details?.hotspot, "Allowed") },
     { label: "Top-ups", value: details ? null : "Add data to the same eSIM" },
@@ -402,7 +402,7 @@ export function kindLabel(entry: CatalogueEntry) {
   return entry.kind === "country"
     ? "Country"
     : entry.kind === "super"
-      ? "Super plan"
+      ? "Regional plan"
       : "Global";
 }
 

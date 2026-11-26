@@ -29,6 +29,7 @@ const regionSchema = z.object({
   name: z.string(),
   slug,
   country_count: amount,
+  country_codes: z.array(z.string().regex(/^[A-Za-z]{2}$/)).optional(),
 });
 
 const planSchema = z.object({
@@ -43,6 +44,7 @@ const planSchema = z.object({
   fup_note: z.string().nullish(),
   terms: z.array(z.string()).nullish(),
   retail_price: amount,
+  currency: z.literal("USD"),
 });
 
 const countriesSchema = z.union([z.array(countrySchema), z.object({ countries: z.array(countrySchema) }).transform(({ countries }) => countries)]);
@@ -99,12 +101,15 @@ async function loadEntries(key: string): Promise<CatalogueEntry[]> {
     request("catalogue/countries", key, countriesSchema),
     request("catalogue/regions", key, regionsSchema),
   ]);
+  const countryNames = new Map(countries.map((country) => [country.iso.toUpperCase(), country.name]));
+  const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
+  const reserved = new Set(["countries", "regions", "global"]);
   const entries: CatalogueEntry[] = countries.map((country, index) => {
     const code = country.iso.toUpperCase();
     const sample = CATALOGUE.find((entry) => entry.kind === "country" && entry.code === code);
     const continent = country.continent?.toLowerCase().replace(/[^a-z]/g, "") ?? "";
     return {
-      slug: sample?.slug ?? country.slug,
+      slug: sample?.slug ?? (reserved.has(country.slug) ? `country-${country.slug}` : country.slug),
       name: sample?.name ?? country.name,
       code,
       kind: "country",
@@ -119,7 +124,8 @@ async function loadEntries(key: string): Promise<CatalogueEntry[]> {
     const sample = findEntry(canonicalSlug);
     const global = /^(global|worldwide)(-|$)/.test(region.slug);
     entries.push({
-      slug: entries.some((entry) => entry.slug === canonicalSlug) ? `region-${region.slug}` : canonicalSlug,
+      slug: (!global && reserved.has(canonicalSlug)) || entries.some((entry) => entry.slug === canonicalSlug)
+        ? `region-${region.slug}` : canonicalSlug,
       name: region.name,
       code: sample?.code ?? "",
       kind: global ? "global" : "super",
@@ -127,6 +133,9 @@ async function loadEntries(key: string): Promise<CatalogueEntry[]> {
       rank: sample?.rank ?? 100 + index,
       priceFrom: null,
       countryCount: String(region.country_count),
+      coverage: region.country_codes && [...new Set(region.country_codes.map((code) => code.toUpperCase()))].map((code) => ({
+        code, name: countryNames.get(code) ?? regionNames.of(code) ?? code, status: "covered",
+      })),
       providerSlug: region.slug,
     });
   }

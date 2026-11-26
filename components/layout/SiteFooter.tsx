@@ -36,7 +36,7 @@ export function SiteFooter() {
             © {new Date().getFullYear()} Avealo. All rights reserved. ·{" "}
             <Link href="/image-credits/">Image credits</Link>
           </p>
-          <p>Prices in CHF, incl. VAT</p>
+          <p>Checkout currency: USD</p>
         </div>
       </div>
     </footer>

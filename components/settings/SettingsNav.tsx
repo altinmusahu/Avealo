@@ -1,54 +1,38 @@
-"use client";
-
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { Bell, CreditCard, Layers, ShieldCheck, User } from "@/components/ui/icons";
 import styles from "@/styles/settings/settings.module.css";
 
-export const SETTINGS_SECTIONS = [
-  { id: "profile", label: "Profile" },
-  { id: "sign-in", label: "Sign-in methods" },
-  { id: "sessions", label: "Active sessions" },
-  { id: "preferences", label: "Preferences" },
-  { id: "notifications", label: "Notifications" },
-  { id: "delete", label: "Delete account", danger: true },
-] as const;
+const sections = [
+  { id: "account", label: "Account", icon: User, href: "/account/settings/" },
+  { id: "security", label: "Security", icon: ShieldCheck, href: "/account/settings/?section=security" },
+  { id: "plans", label: "Plans & Usage", icon: Layers, href: "/account/esims/?all=1#esim-list-title" },
+  { id: "payments", label: "Payment Methods", icon: CreditCard, href: "/account/settings/?section=payments" },
+  { id: "notifications", label: "Notifications", icon: Bell, href: "/account/settings/?section=notifications" },
+  { id: "preferences", label: "Preferences", icon: Sliders, href: "/account/settings/?section=preferences" },
+];
 
-/** Sticky section list; highlights whichever section is in view. */
-export function SettingsNav() {
-  const [active, setActive] = useState<string>(SETTINGS_SECTIONS[0].id);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting);
-        if (visible.length) setActive(visible[0].target.id);
-      },
-      // A band near the top of the viewport decides which section is "current".
-      { rootMargin: "-30% 0px -60% 0px" },
-    );
-    for (const { id } of SETTINGS_SECTIONS) {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    }
-    return () => observer.disconnect();
-  }, []);
-
+export function SettingsNav({ active }: { active: string }) {
   return (
     <nav className={styles.nav} aria-label="Settings sections">
       <ul>
-        {SETTINGS_SECTIONS.map((section) => (
-          <li key={section.id}>
-            <a
-              href={`#${section.id}`}
-              className={styles.navLink}
-              data-danger={"danger" in section || undefined}
-              aria-current={active === section.id ? "true" : undefined}
-              onClick={() => setActive(section.id)}
-            >
-              {section.label}
-            </a>
+        {sections.map(({ id, label, icon: Icon, href }) => (
+          <li key={id}>
+            <Link href={href} scroll={id === "plans"} className={styles.navLink} aria-current={active === id ? "page" : undefined}>
+              <Icon width={26} height={26} aria-hidden="true" />
+              {label}
+            </Link>
           </li>
         ))}
       </ul>
     </nav>
+  );
+}
+
+function Sliders(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" {...props}>
+      <path d="M2 7h3m6 0h11M2 17h11m6 0h3" />
+      <circle cx="8" cy="7" r="3" /><circle cx="16" cy="17" r="3" />
+    </svg>
   );
 }

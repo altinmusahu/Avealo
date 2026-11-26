@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
+import { ROUTES } from "@/lib/routes";
 import Image from "next/image";
 import { useState } from "react";
 import { StoreBadges } from "@/components/marketing/StoreBadges";
 import { DestinationSearch } from "@/components/plans/DestinationSearch";
-import { Globe, Layers } from "@/components/ui/icons";
+import { ArrowRight, Globe, Layers } from "@/components/ui/icons";
 import type { AppStoreLinks } from "@/lib/app-stores";
 import type { CatalogueEntry, PlanKind } from "@/lib/catalogue";
 import styles from "@/styles/marketing/hero.module.css";
@@ -59,7 +61,9 @@ export function Hero({ entries, stores }: { entries: CatalogueEntry[]; stores: A
             ))}
           </div>
           <div id="hero-search" role="tabpanel" className={styles.panel}>
-            <DestinationSearch key={kind} kind={kind} entries={entries} />
+            {kind === "global" ? (
+              <Link href={ROUTES.global} className="btn btn--primary">Find global plans <ArrowRight /></Link>
+            ) : <DestinationSearch key={kind} kind={kind} entries={entries} />}
           </div>
         </div>
       </div>

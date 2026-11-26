@@ -47,7 +47,7 @@ export function PlanTabs({ faqs }: { faqs: FaqItem[] }) {
   };
 
   return (
-    <section ref={sectionRef} className={styles.section} aria-label="Plan information">
+    <section id="plan-details" ref={sectionRef} className={styles.section} aria-label="Plan information">
       <div className={styles.tabs} role="tablist" aria-label="Plan information" onKeyDown={onKeyDown}>
         {TABS.map((tab) => (
           <button
@@ -60,7 +60,7 @@ export function PlanTabs({ faqs }: { faqs: FaqItem[] }) {
             tabIndex={active === tab.id ? 0 : -1}
             onClick={() => setActive(tab.id)}
           >
-            {tab.label}
+            <span id={tab.id === "plan-details" ? undefined : tab.id}>{tab.label}</span>
           </button>
         ))}
       </div>

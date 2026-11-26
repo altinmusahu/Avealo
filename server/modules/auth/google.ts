@@ -4,7 +4,7 @@ import { z } from "zod";
 import { safeNextPath } from "@/lib/api";
 
 export const GOOGLE_FLOW_TTL = 600;
-export const GOOGLE_LINK_PATH = "/account/settings/#sign-in";
+export const GOOGLE_LINK_PATH = "/account/settings/?section=security#sign-in";
 
 export const googleFlowSchema = z.object({
   state: z.string(),

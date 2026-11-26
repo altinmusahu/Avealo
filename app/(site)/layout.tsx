@@ -8,7 +8,11 @@ import { getOptionalSession } from "@/server/modules/auth/auth.guard";
 export default async function SiteLayout({ children }: LayoutProps<"/">) {
   // Reading the session cookie makes these pages render per request.
   const session = await getOptionalSession();
-  const account = session && { initials: initials(session.user.name, session.user.email) };
+  const account = session && {
+    initials: initials(session.user.name, session.user.email),
+    preferredCurrency: session.user.preferredCurrency,
+    image: session.user.image,
+  };
 
   return (
     <>

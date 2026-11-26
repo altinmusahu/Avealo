@@ -34,6 +34,7 @@ export const providerPlanSchema = z.object({
   supports_hotspot: z.boolean().nullish(),
   fup_note: z.string().nullish(),
   terms: z.array(z.string()).nullish(),
+  currency: z.literal("USD"),
   retail_price: amount.pipe(z.number().positive()),
   your_price: amount.nullish(),
 });

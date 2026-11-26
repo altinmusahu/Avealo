@@ -17,8 +17,13 @@ export class UserService {
     return user;
   }
 
-  updateProfile(userId: string, input: UpdateProfileInput): Promise<PublicUser> {
-    return this.users.update(userId, input);
+  updateProfile(userId: string, { nameParts, ...input }: UpdateProfileInput): Promise<PublicUser> {
+    if (nameParts) {
+      const name = [nameParts.firstName, nameParts.lastName].filter(Boolean).join(" ") || null;
+      return this.users.update(userId, { ...input, ...nameParts, name });
+    }
+    // Full-name clients can still replace or clear the name in one write.
+    return this.users.update(userId, input.name === undefined ? input : { ...input, firstName: null, lastName: null });
   }
 
   async replaceProfilePhoto(userId: string, previous: string | null, image: string | null) {

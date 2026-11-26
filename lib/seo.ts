@@ -62,9 +62,20 @@ export const PAGE_SEO = {
       "Step-by-step guide to installing and activating your travel eSIM on iPhone and Android, by QR code or manual code, plus fixes for common issues.",
   },
   destinations: {
-    title: "eSIM for every destination — all countries & regions",
-    description:
-      "Browse travel eSIM data plans for every country and region we cover. Compare data sizes and prices, then install before you fly.",
+    title: "Travel eSIM Plans for Countries & Regions | Avealo",
+    description: "Explore travel eSIM data plans for individual countries, regions and worldwide trips. Compare available options and choose the coverage that fits your journey.",
+  },
+  countries: {
+    title: "Country eSIM Plans for International Travel | Avealo",
+    description: "Browse eSIM data plans by country. Find your destination, compare available data allowances and trip durations, and get ready to connect abroad.",
+  },
+  regions: {
+    title: "Regional eSIM Plans for Multi-Country Travel | Avealo",
+    description: "Planning to visit multiple countries? Explore regional travel eSIM plans and check coverage, data allowances and validity before choosing a plan.",
+  },
+  guide: {
+    title: "Travel eSIM guide",
+    description: "Plan your travel data, check phone compatibility and follow Avealo’s installation and arrival checklist for your next trip.",
   },
   terms: {
     title: "Terms & conditions",
@@ -125,5 +136,5 @@ export function buildMetadata({
 
 /** Metadata for one of the fixed pages in PAGE_SEO. */
 export function pageMetadata(key: SeoPageKey): Metadata {
-  return buildMetadata({ ...PAGE_SEO[key], path: ROUTES[key], absoluteTitle: key === "home" });
+  return buildMetadata({ ...PAGE_SEO[key], path: ROUTES[key], absoluteTitle: key === "home" || PAGE_SEO[key].title.endsWith("| Avealo") });
 }

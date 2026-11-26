@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: PageProps<"/esim/[slug]">): P
 const STEPS = [
   { icon: Cart, title: "Choose a plan", body: "Pick the data amount and duration that fits your trip." },
   { icon: Grid, title: "Install your eSIM", body: "Follow the simple steps in our installation guide." },
-  { icon: Plane, title: "Land connected", body: (place: string) => `Activate on arrival in ${place} and get online right away.` },
+  { icon: Plane, title: "Land connected", body: (place: string) => `In ${place}, select your travel eSIM for mobile data.` },
 ];
 
 /**
@@ -91,7 +91,7 @@ export default async function DestinationPage({ params, searchParams }: PageProp
   const providerPlans = preview ? await getMegaEsimPlans(entry) : undefined;
   const map = mapFor(entry);
   const place = entry.kind === "country" ? entry.name : "a covered country";
-  const days = (providerPlans ?? planOptions(entry)).map((option) => option.validityDays);
+  const days = (preview ? providerPlans ?? [] : planOptions(entry)).map((option) => option.validityDays);
   const minDays = days.length ? Math.min(...days) : null;
   const maxDays = days.length ? Math.max(...days) : null;
   // "Travelling beyond…?": the region for a country, Global for a region.
@@ -99,7 +99,11 @@ export default async function DestinationPage({ params, searchParams }: PageProp
     entry.kind === "country" ? regionalEntryFor(entry, entries) : entry.kind === "super" ? global : null;
 
   const faqs = [
-    ...faqsFor(entry),
+    ...(preview ? [
+      { question: "Where can I use this plan?", answer: entry.kind === "country" ? `This plan is for ${entry.name}. Check the selected plan’s network details before you buy.` : "Check the country list under Coverage & networks for every stop on your route. Local signal depends on the partner network." },
+      { question: "Which data allowance and validity do I get?", answer: "Choose an option in the plan picker. Your plan summary shows the allowance, duration and price for that option." },
+      { question: "Does my plan include calls or hotspot?", answer: "Open Plan details for the selected option to check calls, texts and hotspot support." },
+    ] : faqsFor(entry)),
     ...(preview
       ? []
       : [
@@ -117,11 +121,11 @@ export default async function DestinationPage({ params, searchParams }: PageProp
 
   // Provider plans say per plan whether hotspot and calls are included; only claim what every plan has.
   const plans = providerPlans ?? [];
-  const allData = !preview || plans.every((option) => option.details?.kind !== "number");
+  const allData = !preview || (plans.length > 0 && plans.every((option) => option.details?.kind === "data"));
   const allHotspot = !preview || (plans.length > 0 && plans.every((option) => option.details?.hotspot === true));
 
   const facts = [
-    { icon: Calendar, title: "Starts", body: `When it first connects in ${entry.kind === "country" ? entry.name : "a covered country"}` },
+    { icon: Calendar, title: "Starts", body: !allData ? "Check the selected plan’s activation terms" : `When it first connects in ${place}` },
     {
       icon: Calendar,
       title: "Validity",
@@ -130,7 +134,7 @@ export default async function DestinationPage({ params, searchParams }: PageProp
     {
       icon: Handset,
       title: "Calls & texts",
-      body: allData ? "Data only — keep your home number" : "Some plans include a phone number",
+      body: allData ? "Data only — keep your home number" : plans.length ? "See selected plan" : "Check plan availability",
     },
     { icon: Wifi, title: "Hotspot", body: allHotspot ? "Allowed" : "Depends on the plan" },
   ];
@@ -151,8 +155,9 @@ export default async function DestinationPage({ params, searchParams }: PageProp
               tone="light"
               items={[
                 { label: "Home", href: ROUTES.home },
-                { label: "eSIM", href: ROUTES.destinations },
-                { label: entry.name, href: esimPath(entry.slug) },
+                { label: "eSIMs", href: ROUTES.destinations },
+                ...(entry.kind === "country" ? [{ label: "Country eSIMs", href: ROUTES.countries }] : entry.kind === "super" ? [{ label: "Regional eSIMs", href: ROUTES.regions }] : []),
+                { label: entry.kind === "global" ? `${entry.name} eSIM` : entry.name, href: esimPath(entry.slug) },
               ]}
             />
 
@@ -204,14 +209,7 @@ export default async function DestinationPage({ params, searchParams }: PageProp
                 <strong>Coverage &amp; networks</strong>
                 <span>{coverageLine(entry)}</span>
               </div>
-              <ul>
-                <li>
-                  <Check width={14} height={14} /> High-speed data
-                </li>
-                <li>
-                  <Check width={14} height={14} /> Works across {entry.kind === "country" ? entry.name : "the region"}
-                </li>
-              </ul>
+              <a href="#plan-details">View coverage and plan details <ArrowRight width={14} height={14} /></a>
             </div>
 
             <ul className={styles.facts}>

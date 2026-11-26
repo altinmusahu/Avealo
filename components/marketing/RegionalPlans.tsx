@@ -17,7 +17,7 @@ export function RegionalPlans({ entries }: { entries: CatalogueEntry[] }) {
     <section className={`container ${popular.section}`} aria-labelledby="regional-title">
       <header className={popular.header}>
         <h2 id="regional-title">Regional &amp; global eSIMs</h2>
-        <Link href={`${ROUTES.destinations}?type=super`} className={popular.all}>
+        <Link href={ROUTES.regions} className={popular.all}>
           All regional plans <ArrowRight />
         </Link>
       </header>

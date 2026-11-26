@@ -2,29 +2,34 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { Globe, Handset } from "@/components/ui/icons";
 import { Badge } from "@/components/ui/Badge";
 import { ProfileAvatar } from "@/components/ui/ProfileAvatar";
 import { useComingSoon, useToast } from "@/components/ui/Toast";
 import { api } from "@/lib/api";
-import type { ActiveSession, PushDevice, SignInMethod } from "@/lib/account/types";
+import type { ActiveSession, SignInMethod } from "@/lib/account/types";
 import { formatDate, formatRelative } from "@/lib/format";
 import { PROFILE_PHOTO_MAX_BYTES, PROFILE_PHOTO_PATH, PROFILE_PHOTO_TYPES, profilePhotoVersion } from "@/lib/profile-photo";
 import styles from "@/styles/settings/settings.module.css";
 
-type ProfileProps = { name: string | null; email: string; emailVerified: boolean; initials: string; image: string | null };
+type ProfileFields = { firstName: string; lastName: string; phoneNumber: string };
+type ProfileProps = ProfileFields & { name: string | null; email: string; initials: string; image: string | null };
 
-export function ProfileSection({ name, email, emailVerified, initials, image }: ProfileProps) {
+export function ProfileSection({ name, email, initials, image, firstName, lastName, phoneNumber }: ProfileProps) {
   const router = useRouter();
   const toast = useToast();
   const photoInput = useRef<HTMLInputElement>(null);
+  const firstNameInput = useRef<HTMLInputElement>(null);
   const [photoPending, setPhotoPending] = useState(false);
   const [photoError, setPhotoError] = useState<string>();
   const [lastPhoto, setLastPhoto] = useState<{ previous: string | null; current: string | null }>();
   const photo = lastPhoto && lastPhoto.previous === image ? lastPhoto.current : image;
-  const [value, setValue] = useState(name ?? "");
+  const [draft, setDraft] = useState<ProfileFields | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string>();
-  const dirty = value.trim() !== (name ?? "");
+  const fields = draft ?? { firstName, lastName, phoneNumber };
+  const changedName = fields.firstName.trim() !== firstName || fields.lastName.trim() !== lastName;
+  const changedPhone = fields.phoneNumber.trim() !== phoneNumber;
 
   async function changePhoto(file?: File) {
     setPhotoError(undefined);
@@ -51,80 +56,104 @@ export function ProfileSection({ name, email, emailVerified, initials, image }: 
 
   async function save(event: React.FormEvent) {
     event.preventDefault();
+    if (!draft || pending) return;
     setPending(true);
     setError(undefined);
-    const result = await api("/users/me", { method: "PATCH", body: { name: value.trim() || null } });
+    const result = await api("/users/me", { method: "PATCH", body: {
+      ...(changedName && { nameParts: { firstName: draft.firstName, lastName: draft.lastName } }),
+      ...(changedPhone && { phoneNumber: draft.phoneNumber.trim() || null }),
+    } });
     setPending(false);
     if (!result.ok) {
-      setError(result.error.fieldErrors.name?.[0] ?? result.error.message);
+      setError(result.error.fieldErrors.phoneNumber?.[0] ?? result.error.fieldErrors.nameParts?.[0] ?? result.error.message);
       return;
     }
+    setDraft(null);
     toast("Profile saved");
-    router.refresh(); // updates the initials in the navbar
+    router.refresh();
   }
 
   return (
-    <section id="profile" className={styles.card} aria-labelledby="profile-title">
-      <h2 id="profile-title" className={styles.cardTitle}>
-        Profile
-      </h2>
-
-      <div className={styles.avatarRow}>
-        <span className={styles.avatar} aria-hidden="true">
-          <ProfileAvatar image={photo} initials={initials} size={64} />
-        </span>
-        <input
-          ref={photoInput}
-          type="file"
-          accept={PROFILE_PHOTO_TYPES.join(",")}
-          hidden
-          onChange={(event) => {
-            const file = event.currentTarget.files?.[0];
-            event.currentTarget.value = "";
-            if (file) void changePhoto(file);
-          }}
-        />
-        <button type="button" className={styles.outline} disabled={photoPending} onClick={() => photoInput.current?.click()}>
-          {photoPending ? "Updating photo…" : profilePhotoVersion(photo) ? "Change photo" : "Upload photo"}
-        </button>
-        {profilePhotoVersion(photo) && (
-          <button type="button" className={styles.textButton} disabled={photoPending} onClick={() => void changePhoto()}>
-            Remove
-          </button>
-        )}
-      </div>
-      {photoError && <p className={styles.error} role="alert">{photoError}</p>}
-
-      <form className={styles.profileForm} onSubmit={save}>
-        <div className={styles.fields}>
-          <label className={styles.field}>
-            <span>Full name</span>
-            <input
-              className={styles.input}
-              name="name"
-              value={value}
-              onChange={(e) => setValue(e.target.value)}
-              autoComplete="name"
-              maxLength={100}
-              aria-invalid={error ? true : undefined}
+    <section id="profile" className={styles.profile} aria-labelledby="profile-title">
+      <h2 id="profile-title" className={styles.cardTitle}>Account Information</h2>
+      <p className={styles.cardLede}>Update your personal details and account settings.</p>
+      <form className={styles.profileForm} data-editing={draft ? "true" : undefined} onSubmit={save}>
+        <div className={styles.identity}>
+          <div className={styles.photo}>
+            {/* <span className={styles.avatar} aria-hidden="true">
+              <ProfileAvatar image={photo} initials={initials} size={88} />
+            </span> */}
+            <span className={styles.avatar}>
+                <ProfileAvatar image={photo} initials={initials} size={36} />
+              </span>
+            <input ref={photoInput} type="file" accept={PROFILE_PHOTO_TYPES.join(",")} hidden
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                event.currentTarget.value = "";
+                if (file) void changePhoto(file);
+              }}
             />
-            {error && <em className={styles.error}>{error}</em>}
+            <button type="button" className={styles.camera} disabled={photoPending}
+              aria-label={photoPending ? "Updating profile photo" : "Upload profile photo"} onClick={() => photoInput.current?.click()}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M3 7h4l2-3h6l2 3h4v13H3z" strokeLinejoin="round" /><circle cx="12" cy="13" r="3.5" />
+              </svg>
+            </button>
+          </div>
+          <div className={styles.identityBar}>
+            <div className={styles.who}>
+              <strong>{name || "Your profile"}</strong>
+              <span>{email}</span>
+              {draft && profilePhotoVersion(photo) && (
+                <button type="button" className={styles.textButton} disabled={photoPending} onClick={() => void changePhoto()}>Remove photo</button>
+              )}
+            </div>
+            {!draft && (
+              <button className={styles.edit} type="button" onClick={() => {
+                setError(undefined);
+                setDraft({ firstName, lastName, phoneNumber });
+                firstNameInput.current?.focus();
+              }}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m4 16-1 5 5-1L21 7a2 2 0 0 0-4-4L4 16Zm10-10 4 4" />
+                </svg>
+                Edit Profile
+              </button>
+            )}
+          </div>
+        </div>
+        {photoError && <p className={styles.error} role="alert">{photoError}</p>}
+        <div className={styles.fields}>
+          {(["firstName", "lastName"] as const).map((field) => (
+            <label key={field} className={styles.field}>
+              {field === "firstName" ? "First name" : "Last name"}
+              <input ref={field === "firstName" ? firstNameInput : undefined}
+                className={styles.input} name={field} autoComplete={field === "firstName" ? "given-name" : "family-name"}
+                value={fields[field]} maxLength={100} readOnly={!draft || pending} placeholder="Not set"
+                onChange={(e) => setDraft({ ...fields, [field]: e.target.value })} />
+            </label>
+          ))}
+          <label className={styles.field}>
+            Email
+            <input type="email" className={styles.input} value={email} readOnly />
           </label>
           <label className={styles.field}>
-            <span>Email</span>
-            <span className={styles.inputWrap}>
-              <input className={styles.input} value={email} readOnly aria-readonly />
-              {emailVerified && (
-                <span className={styles.inputBadge}>
-                  <Badge tone="green">Verified</Badge>
-                </span>
-              )}
+            Phone number
+            <span className={styles.phoneField}>
+              {fields.phoneNumber.startsWith("+41")
+                ? <span className={styles.swissFlag} aria-hidden="true" />
+                : <Handset width={21} height={21} />}
+              <input className={styles.input} type="tel" name="phoneNumber" autoComplete="tel"
+                value={fields.phoneNumber} placeholder={draft ? "Enter phone number" : "Not set"} maxLength={32} readOnly={!draft || pending}
+                onChange={(e) => setDraft({ ...fields, phoneNumber: e.target.value })} />
             </span>
           </label>
         </div>
-        <button type="submit" className={`btn btn--primary btn--sm ${styles.save}`} disabled={!dirty || pending}>
-          {pending ? "Saving…" : "Save changes"}
-        </button>
+        {error && <p className={styles.error} role="alert">{error}</p>}
+        {draft && <div className={styles.formActions}>
+          <button type="button" className={styles.outline} disabled={pending} onClick={() => { setDraft(null); setError(undefined); }}>Cancel</button>
+          <button type="submit" className={styles.save} disabled={pending || (!changedName && !changedPhone)}>{pending ? "Saving…" : "Save changes"}</button>
+        </div>}
       </form>
     </section>
   );
@@ -259,69 +288,67 @@ const LANGUAGES = [
 ];
 
 const CURRENCIES = [
-  { value: "EUR", label: "EUR · €" },
-  { value: "USD", label: "USD · $" },
-  { value: "GBP", label: "GBP · £" },
-  { value: "CHF", label: "CHF" },
+  { value: "EUR", label: "EUR (Euro)" },
+  { value: "USD", label: "USD (US Dollar)" },
+  { value: "GBP", label: "GBP (British Pound)" },
+  { value: "CHF", label: "CHF (Swiss Franc)" },
 ];
 
 export function PreferencesSection({ locale, currency }: { locale: string; currency: string }) {
   const router = useRouter();
   const toast = useToast();
   const [values, setValues] = useState({ locale, preferredCurrency: currency });
+  const [pending, setPending] = useState(false);
 
-  async function update(field: "locale" | "preferredCurrency", value: string, label: string) {
-    const previous = values[field];
-    setValues((v) => ({ ...v, [field]: value }));
+  async function update(field: keyof typeof values, value: string, label: string) {
+    const previous = values;
+    setPending(true);
+    setValues({ ...values, [field]: value });
     const result = await api("/users/me", { method: "PATCH", body: { [field]: value } });
+    setPending(false);
     if (result.ok) {
       toast(`${label} saved`);
       router.refresh();
     } else {
-      setValues((v) => ({ ...v, [field]: previous }));
+      setValues(previous);
       toast(result.error.message, "error");
     }
   }
 
   return (
-    <section id="preferences" className={styles.card} aria-labelledby="preferences-title">
-      <h2 id="preferences-title" className={styles.cardTitle}>
-        Preferences
-      </h2>
-      <div className={styles.fields}>
-        <label className={styles.field}>
-          <span>Language</span>
-          <select
-            className={`${styles.input} ${styles.select}`}
-            value={values.locale}
-            onChange={(e) => update("locale", e.target.value, "Language")}
-          >
-            {LANGUAGES.some((l) => l.value === values.locale) ? null : (
-              <option value={values.locale}>{values.locale}</option>
-            )}
-            {LANGUAGES.map((language) => (
-              <option key={language.value} value={language.value}>
-                {language.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={styles.field}>
-          <span>Currency</span>
-          <select
-            className={`${styles.input} ${styles.select}`}
-            value={values.preferredCurrency}
-            onChange={(e) => update("preferredCurrency", e.target.value, "Currency")}
-          >
-            {CURRENCIES.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label>
+    <section id="preferences" className={styles.preferences} aria-labelledby="preferences-title">
+      <h2 id="preferences-title" className={styles.cardTitle}>Travel Preferences</h2>
+      <p className={styles.cardLede}>Customize your Avealo experience.</p>
+      <div className={styles.prefGrid}>
+        {([
+          { field: "locale", label: "Preferred language", options: LANGUAGES, icon: Globe },
+          { field: "preferredCurrency", label: "Default currency", options: CURRENCIES, icon: Coins },
+        ] as const).map(({ field, label, options, icon: Icon }) => (
+          <div className={styles.preference} key={field}>
+            <span className={styles.prefIcon}><Icon width={27} height={27} aria-hidden="true" /></span>
+            <label className={styles.field}>
+              {label}
+              <select className={`${styles.input} ${styles.select}`} value={values[field]} disabled={pending}
+                onChange={(e) => void update(field, e.target.value, label)}>
+                {!options.some((item) => item.value === values[field]) && <option value={values[field]}>{values[field]}</option>}
+                {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+              </select>
+            </label>
+          </div>
+        ))}
       </div>
     </section>
+  );
+}
+
+function Coins(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" {...props}>
+      <ellipse cx="15.5" cy="5" rx="5.5" ry="2.5" />
+      <path d="M10 5v4m11-4v10c0 1.4-2.5 2.5-5.5 2.5M21 8.5c0 1.4-2.5 2.5-5.5 2.5M21 12c0 1.4-2.5 2.5-5.5 2.5" />
+      <ellipse cx="8" cy="12" rx="5.5" ry="2.5" />
+      <path d="M2.5 12v7c0 3.3 11 3.3 11 0v-7M2.5 15.5c0 3.3 11 3.3 11 0" />
+    </svg>
   );
 }
 
