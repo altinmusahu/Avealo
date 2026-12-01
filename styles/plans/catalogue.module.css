@@ -232,54 +232,117 @@
   list-style: none;
 }
 
-/* Navy regional cards with a soft glow in the corner. */
+/* Regional cards: the same toned, glowing cards as "Where to next?" on the home page. */
 .regionCard {
+  --glow: rgba(255, 200, 190, 0.6);
+  --top: #7b6c96;
   position: relative;
   display: flex;
-  flex-direction: column;
-  min-height: 160px;
-  padding: 16px;
-  border-radius: 16px;
+  align-items: flex-end;
+  height: 100%;
+  min-height: 274px;
+  padding: 22px;
+  border-radius: var(--radius-lg);
   background:
-    radial-gradient(circle at 85% 10%, rgba(111, 140, 230, 0.35), transparent 45%),
-    var(--navy-gradient);
+    radial-gradient(220px 180px at 70% 30%, var(--glow), transparent 70%),
+    linear-gradient(180deg, var(--top) 0%, #3b4a8f 55%, #111a48 100%);
   color: #fff;
-  box-shadow: 0 20px 40px -24px rgba(17, 26, 72, 0.65);
-  transition: transform 0.25s var(--ease-out);
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: 0 24px 40px -28px rgba(17, 26, 72, 0.6);
+  transition: transform 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out);
 }
 
 .regionCard:hover {
-  transform: translateY(-3px);
+  transform: translateY(-4px);
+  box-shadow: 0 30px 50px -26px rgba(17, 26, 72, 0.7);
 }
 
-.tag {
-  align-self: flex-start;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: rgba(111, 227, 211, 0.18);
+.regionCard[data-tone="rose"] {
+  --glow: rgba(255, 205, 190, 0.75);
+  --top: #8d6f99;
+}
+
+.regionCard[data-tone="dusk"] {
+  --glow: rgba(214, 150, 120, 0.55);
+  --top: #9a7c78;
+}
+
+.regionCard[data-tone="teal"] {
+  --glow: rgba(214, 160, 120, 0.5);
+  --top: #4f8a86;
+}
+
+.regionCard[data-tone="violet"] {
+  --glow: rgba(160, 170, 230, 0.4);
+  --top: #8a82b5;
+}
+
+/* Large faded region code (or a globe) behind the name. */
+.regionMark {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.13);
+  font-family: var(--font-display), sans-serif;
+  font-size: 130px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translate(-50%, -62%);
+  transition: transform 0.5s var(--ease-out);
+}
+
+.regionMark svg {
+  width: 84px;
+  height: 84px;
+  color: rgba(255, 255, 255, 0.28);
+}
+
+.regionCard:hover .regionMark {
+  transform: translate(-50%, -62%) scale(1.06);
+}
+
+.regionText {
+  width: 100%;
+}
+
+.regionText small {
+  display: block;
   color: var(--teal);
-  font-size: 11px;
-  font-weight: 600;
+  font-family: var(--font-mono), monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 .regionCard h3 {
-  margin-top: 14px;
-  font-size: 20px;
+  margin-top: 6px;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(20px, 1.9vw, 26px);
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
 }
 
-.regionCard > p {
-  color: rgba(255, 255, 255, 0.7);
+.regionText > p {
+  margin-top: 4px;
+  color: rgba(255, 255, 255, 0.75);
   font-size: 12.5px;
 }
 
 .regionFoot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  margin-top: auto;
-  padding-top: 18px;
+  gap: 6px 12px;
+  margin-top: 16px;
   font-size: 13px;
 }
 
@@ -290,21 +353,20 @@
   letter-spacing: -0.02em;
 }
 
-.regionArrow {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  border-radius: 50%;
-  transition:
-    background-color 0.2s,
-    color 0.2s;
+.regionExplore {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
 }
 
-.regionCard:hover .regionArrow {
-  background: #fff;
-  color: var(--navy);
+.regionExplore svg {
+  transition: transform 0.2s var(--ease-out);
+}
+
+.regionCard:hover .regionExplore svg {
+  transform: translateX(3px);
 }
 
 /* Compact list rows for every country. */
@@ -442,7 +504,7 @@
 .controls { flex-wrap: wrap; }
 .heroCopy { max-width: 690px; }
 .heroCopy h1 { text-wrap: balance; }
-.coveragePreview { margin-block: 6px 10px; }
+.coveragePreview { margin-block: 6px 0; }
 .guidance { padding-block: clamp(36px, 6vw, 76px); }
 .guidance h2 { margin-bottom: 12px; font-size: clamp(24px, 3vw, 36px); }
 .guidance > p { max-width: 72ch; color: var(--ink-soft); }
@@ -453,4 +515,6 @@
   .regions { max-width: calc(100% + var(--gutter) * 2); }
   .heroCopy h1 { font-size: clamp(36px, 10vw, 48px); }
   .regional { grid-template-columns: minmax(0, 1fr); }
+  .regionCard { min-height: 200px; }
+  .regionMark { font-size: 110px; }
 }

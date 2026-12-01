@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, type ReactNode } from "react";
-import { ArrowRight, ChevronDown, Search } from "@/components/ui/icons";
+import { ArrowRight, ChevronDown, Globe, Search } from "@/components/ui/icons";
 import { REGIONS, findEntry, type CatalogueEntry, type RegionId } from "@/lib/catalogue";
 import { cataloguePrice, matchesDestination, normalizeDestination } from "@/lib/destination-presentation";
 import { ROUTES, esimPath } from "@/lib/routes";
@@ -16,6 +16,8 @@ type CatalogueKind = "all" | "country" | "regional";
 type Region = RegionId | "all";
 
 const POPULAR = ["switzerland", "italy", "turkey", "france"];
+/** Regional cards cycle through the same tones as the home page's featured cards. */
+const TONES = ["rose", "dusk", "teal", "violet"] as const;
 const KINDS: { id: CatalogueKind; label: string }[] = [
   { id: "all", label: "All" },
   { id: "country", label: "Country" },
@@ -176,26 +178,35 @@ export function PlanCatalogue({
               </div>
             </header>
             <ul className={styles.regional}>
-              {regional.map((entry) => (
-                <li key={entry.slug}>
-                  <Link href={esimPath(entry.slug)} className={styles.regionCard}>
-                    {entry.tagline && <span className={styles.tag}>{entry.tagline}</span>}
-                    <h3>{entry.name}</h3>
-                    {entry.providerSlug && <p>{entry.countryCount} countries</p>}
-                    {isRegional && entry.coverage?.length ? (
-                      <p className={styles.coveragePreview}>Includes {entry.coverage.filter((c) => c.status === "covered").slice(0, 4).map((c) => c.name).join(", ")}</p>
-                    ) : null}
-                    <div className={styles.regionFoot}>
-                      {entry.priceFrom !== null && (
-                        <span>From <strong>{cataloguePrice(entry.priceFrom)}</strong></span>
-                      )}
-                      <span className={styles.regionArrow} aria-hidden="true">
-                        <ArrowRight />
+              {regional.map((entry, index) => {
+                const global = entry.kind === "global";
+                const covered = isRegional ? (entry.coverage ?? []).filter((c) => c.status === "covered") : [];
+                return (
+                  <li key={entry.slug}>
+                    <Link href={esimPath(entry.slug)} className={styles.regionCard} data-tone={TONES[index % TONES.length]}>
+                      <span className={styles.regionMark} aria-hidden="true">
+                        {!global && entry.code ? entry.code : <Globe />}
                       </span>
-                    </div>
-                  </Link>
-                </li>
-              ))}
+                      <div className={styles.regionText}>
+                        <small>{entry.tagline ?? (global ? "Worldwide" : "Multi-country")} · {global ? "Global eSIM" : "Regional eSIM"}</small>
+                        <h3>{entry.name}</h3>
+                        {entry.providerSlug && <p>{entry.countryCount} countries</p>}
+                        {covered.length > 0 && (
+                          <p className={styles.coveragePreview}>Includes {covered.slice(0, 4).map((c) => c.name).join(", ")}</p>
+                        )}
+                        <div className={styles.regionFoot}>
+                          <span className={styles.regionExplore}>
+                            Explore plans <ArrowRight width={14} height={14} />
+                          </span>
+                          {entry.priceFrom !== null && (
+                            <span>From <strong>{cataloguePrice(entry.priceFrom)}</strong></span>
+                          )}
+                        </div>
+                      </div>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </section>
         )}
