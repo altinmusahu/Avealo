@@ -75,6 +75,29 @@ export class AuthRepository {
     return this.db.account.create({ data: { userId, providerId: GOOGLE_PROVIDER, accountId: subject } });
   }
 
+  async createGoogleAppCode(data: { codeHash: string; userId: string; codeChallenge: string; expiresAt: Date }) {
+    // Housekeeping: codes are worthless minutes after issue, so drop day-old ones as new ones are made.
+    await this.db.googleAppCode.deleteMany({ where: { expiresAt: { lt: new Date(Date.now() - 24 * 60 * 60 * 1000) } } });
+    await this.db.googleAppCode.create({ data });
+  }
+
+  findGoogleAppCode(codeHash: string) {
+    return this.db.googleAppCode.findUnique({
+      where: { codeHash },
+      select: { id: true, userId: true, codeChallenge: true, expiresAt: true, usedAt: true },
+    });
+  }
+
+  /** Marks the code used if it still is unused and unexpired; false when another request got there first. */
+  async claimGoogleAppCode(id: string) {
+    const now = new Date();
+    const { count } = await this.db.googleAppCode.updateMany({
+      where: { id, usedAt: null, expiresAt: { gt: now } },
+      data: { usedAt: now },
+    });
+    return count === 1;
+  }
+
   async findCredentialByEmail(email: string) {
     const account = await this.db.account.findFirst({
       where: { providerId: CREDENTIAL_PROVIDER, user: { email } },

@@ -6,7 +6,35 @@ import { safeNextPath } from "@/lib/api";
 export const GOOGLE_FLOW_TTL = 600;
 export const GOOGLE_LINK_PATH = "/account/settings/?section=security#sign-in";
 
-export const googleFlowSchema = z.object({
+/** How long the mobile app has to trade a one-time code for a session. */
+export const GOOGLE_APP_CODE_TTL_MS = 2 * 60 * 1000;
+
+/**
+ * Where the mobile app may receive its one-time code: the app's own scheme,
+ * or Expo Go during development. Never an http(s) page.
+ */
+const EXPO_GO_RETURN_URL = /^exp:\/\/[A-Za-z0-9.-]+(?::\d{1,5})?\/--\/auth\/google$/;
+export const googleAppReturnUrl = z
+  .string()
+  .max(300)
+  .refine((url) => url === "avealo://auth/google" || EXPO_GO_RETURN_URL.test(url), "Unsupported return URL");
+
+/** PKCE S256 challenge: base64url SHA-256, 43 characters. */
+export const pkceChallenge = z.string().regex(/^[A-Za-z0-9_-]{43}$/, "Invalid code challenge");
+
+export const googleAppStartSchema = z
+  .object({ returnUrl: googleAppReturnUrl, codeChallenge: pkceChallenge })
+  .strict();
+
+export const googleAppExchangeSchema = z
+  .object({
+    code: z.string().min(1).max(100),
+    // RFC 7636: 43–128 unreserved characters.
+    codeVerifier: z.string().regex(/^[A-Za-z0-9._~-]{43,128}$/, "Invalid code verifier"),
+  })
+  .strict();
+
+const googleFlowBase = z.object({
   state: z.string(),
   nonce: z.string(),
   verifier: z.string(),
@@ -16,6 +44,11 @@ export const googleFlowSchema = z.object({
   plan: z.string().optional(),
   linkSession: z.string().optional(),
 });
+
+export const googleFlowSchema = z.union([
+  googleFlowBase.extend({ client: z.literal("web").optional() }),
+  googleFlowBase.extend({ client: z.literal("app"), returnUrl: googleAppReturnUrl, codeChallenge: pkceChallenge }),
+]);
 
 export function googleSignInNotice(status: unknown) {
   switch (status) {
@@ -52,6 +85,13 @@ export function randomGoogleSecret() {
 
 export function googleChallenge(verifier: string) {
   return createHash("sha256").update(verifier).digest("base64url");
+}
+
+/** The mobile app's return URL with the result appended (?code=… or ?error=…). */
+export function googleAppRedirect(returnUrl: string, name: "code" | "error", value: string) {
+  const url = new URL(returnUrl);
+  url.searchParams.set(name, value);
+  return url;
 }
 
 const claimsSchema = z.object({

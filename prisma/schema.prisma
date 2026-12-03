@@ -129,9 +129,10 @@ model User {
 
   sessions     Session[]
   accounts     Account[]
-  deviceTokens DeviceToken[]
-  orders       Order[]
-  esims        Esim[]
+  deviceTokens   DeviceToken[]
+  googleAppCodes GoogleAppCode[]
+  orders         Order[]
+  esims          Esim[]
 
   @@map("users")
 }
@@ -184,6 +185,24 @@ model Verification {
 
   @@index([identifier])
   @@map("verifications")
+}
+
+/// One-time codes that hand a finished Google sign-in to the mobile app, which
+/// trades one for a session with its PKCE verifier. Only the code's SHA-256 is stored.
+model GoogleAppCode {
+  id            String    @id @default(cuid())
+  codeHash      String    @unique
+  userId        String
+  codeChallenge String
+  expiresAt     DateTime
+  usedAt        DateTime?
+  createdAt     DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("google_app_codes")
 }
 
 model DeviceToken {

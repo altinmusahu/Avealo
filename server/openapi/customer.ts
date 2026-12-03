@@ -6,6 +6,7 @@ import {
   signUpSchema,
   verifyEmailSchema,
 } from "@/server/modules/auth/auth.schema";
+import { googleAppExchangeSchema, googleAppStartSchema } from "@/server/modules/auth/google";
 import { orderIdParams } from "@/server/modules/orders/orders.schema";
 import { contactSchema } from "@/server/modules/support/support.schema";
 import {
@@ -46,6 +47,12 @@ const user = schemaRef("User");
 const sent = object({ sent: { const: true, type: "boolean" } });
 const password = { format: "password" };
 const enabledFlag = { ...string, enum: ["1"] };
+const appReturnUrl = {
+  ...string,
+  description: "avealo://auth/google, or exp://<host>/--/auth/google in Expo Go.",
+  examples: ["avealo://auth/google"],
+};
+const codeChallenge = { ...string, pattern: "^[A-Za-z0-9_-]{43}$", description: "base64url(SHA-256(codeVerifier))." };
 const googleUnavailable = content("text/plain", string, "Google sign-in is unavailable.");
 
 function redirect(description: string) {
@@ -150,9 +157,13 @@ export const customerPaths: Paths = {
         { name: "signup", in: "query", schema: enabledFlag, description: "Use the sign-up page if the flow fails." },
         { name: "plan", in: "query", schema: string, description: "Plan slug to preserve if sign-up fails." },
         { name: "link", in: "query", schema: enabledFlag, description: "Link Google to the current customer." },
+        { name: "client", in: "query", schema: { ...string, enum: ["app"] }, description: "Mobile app flow; use the URL from POST /api/auth/google/app/." },
+        { name: "returnUrl", in: "query", schema: appReturnUrl, description: "Mobile app flow: where the result is sent. Required with client=app." },
+        { name: "codeChallenge", in: "query", schema: codeChallenge, description: "Mobile app flow: PKCE S256 challenge. Required with client=app." },
       ],
       responses: {
         307: redirect("Redirects to Google or account settings. Starting the Google flow sets an OAuth flow cookie."),
+        400: content("text/plain", string, "Invalid mobile app parameters."),
         503: googleUnavailable,
       },
     },
@@ -169,9 +180,41 @@ export const customerPaths: Paths = {
         { name: "error", in: "query", schema: string, description: "Error returned by Google instead of a code." },
       ],
       responses: {
-        307: redirect("Redirects to the return path or a page showing the result. Successful sign-in sets the session cookie."),
+        307: redirect(
+          "Redirects to the return path or a page showing the result. Successful sign-in sets the session cookie. " +
+            "Mobile app flows instead redirect to the app's returnUrl with ?code=<one-time code> on success, or " +
+            "?error=cancelled|failed|existing, and set no session cookie.",
+        ),
         503: googleUnavailable,
       },
+    },
+  },
+  "/api/auth/google/app/": {
+    post: {
+      operationId: "startGoogleAppSignIn",
+      summary: "Start Google sign-in from the mobile app",
+      description:
+        "Returns the URL for the app to open in an auth browser session. When the flow ends, the browser is sent to " +
+        "returnUrl with ?code=<one-time code> or ?error=cancelled|failed|existing. Trade the code at " +
+        "/api/auth/google/app/exchange/ within 2 minutes.",
+      tags: auth,
+      requestBody: jsonBody(googleAppStartSchema, { returnUrl: appReturnUrl, codeChallenge }),
+      responses: {
+        200: data(object({ url: { ...string, format: "uri" } }), "URL that starts the Google browser flow."),
+        ...errors(400, 403, 500, 503),
+      },
+    },
+  },
+  "/api/auth/google/app/exchange/": {
+    post: {
+      operationId: "exchangeGoogleAppCode",
+      summary: "Trade a mobile app Google code for a session",
+      description:
+        "Redeems the one-time code from the app's returnUrl with the PKCE verifier whose S256 hash was sent as " +
+        "codeChallenge. Codes expire after 2 minutes and work once. Issues a 30-day session.",
+      tags: auth,
+      requestBody: jsonBody(googleAppExchangeSchema),
+      responses: { 200: sessionResponse("Signed in."), ...errors(400, 401, 403, 429, 500) },
     },
   },
   "/api/users/me/": {

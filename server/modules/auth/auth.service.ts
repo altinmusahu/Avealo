@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import { ConflictError, UnauthorizedError } from "@/server/core/errors";
 import type { UserRepository } from "@/server/modules/users/user.repository";
 import { generateSessionToken, hashPassword, sha256, verifyPassword } from "./auth.crypto";
@@ -13,6 +14,9 @@ import type {
   SignUpInput,
 } from "./auth.types";
 import type { EmailVerificationService } from "./email-verification.service";
+import { GOOGLE_APP_CODE_TTL_MS, googleChallenge } from "./google";
+
+type GoogleIdentity = { subject: string; email: string; name?: string };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** "Keep me signed in" ticked. */
@@ -60,7 +64,44 @@ export class AuthService {
     return this.issueSession(credential.userId, meta, input.rememberMe);
   }
 
-  async loginWithGoogle(identity: { subject: string; email: string; name?: string }, meta: ClientMeta) {
+  async loginWithGoogle(identity: GoogleIdentity, meta: ClientMeta) {
+    const user = await this.resolveGoogleUser(identity);
+    // Staff accounts may use Google too. The session cookie is host-only, so this
+    // signs in to the public site; the admin panel host keeps its password sign-in.
+    return this.issueSession(user.id, meta, false);
+  }
+
+  /**
+   * Google sign-in for the mobile app, step one: the browser flow ends here
+   * without a cookie. The app receives a one-time code, valid for two minutes,
+   * that only the holder of the PKCE verifier behind `codeChallenge` can redeem.
+   */
+  async issueGoogleAppCode(identity: GoogleIdentity, codeChallenge: string) {
+    const user = await this.resolveGoogleUser(identity);
+    const code = generateSessionToken();
+    await this.auth.createGoogleAppCode({
+      codeHash: sha256(code),
+      userId: user.id,
+      codeChallenge,
+      expiresAt: new Date(Date.now() + GOOGLE_APP_CODE_TTL_MS),
+    });
+    return code;
+  }
+
+  /** Step two: the app trades the code and its verifier for a 30-day session. */
+  async exchangeGoogleAppCode(input: { code: string; codeVerifier: string }, meta: ClientMeta) {
+    const stored = await this.auth.findGoogleAppCode(sha256(input.code));
+    const invalid = new UnauthorizedError("Invalid or expired code");
+    if (!stored || stored.usedAt || stored.expiresAt <= new Date()) throw invalid;
+    const expected = Buffer.from(stored.codeChallenge);
+    const actual = Buffer.from(googleChallenge(input.codeVerifier));
+    if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) throw invalid;
+    if (!(await this.auth.claimGoogleAppCode(stored.id))) throw invalid;
+    return this.issueSession(stored.userId, meta, true);
+  }
+
+  /** The account for a Google login: found, created, or linked by verified email. */
+  private async resolveGoogleUser(identity: GoogleIdentity) {
     let user = await this.auth.findGoogleUser(identity.subject);
     if (!user) {
       try {
@@ -75,9 +116,7 @@ export class AuthService {
         if (!user) throw new ConflictError();
       }
     }
-    // Staff accounts may use Google too. The session cookie is host-only, so this
-    // signs in to the public site; the admin panel host keeps its password sign-in.
-    return this.issueSession(user.id, meta, false);
+    return user;
   }
 
   async linkGoogle(user: AuthSession["user"], identity: { subject: string; email: string }) {

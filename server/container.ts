@@ -57,6 +57,8 @@ export const passwordResetService = new PasswordResetService(
   authRepository,
   mailer,
 );
+/** Mobile app Google code exchanges: 10 per IP per 15 minutes, the same budget as admin sign-in. */
+export const googleAppExchangeLimiter = new RateLimiter(10, 15 * 60 * 1000);
 /** "Forgot password" requests: 5 per IP per 15 minutes (plus a 1-minute cooldown per account). */
 export const passwordResetLimiter = new RateLimiter(5, 15 * 60 * 1000);
 export const supportService = new SupportService(

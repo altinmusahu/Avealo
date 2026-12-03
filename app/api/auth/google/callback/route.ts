@@ -4,7 +4,9 @@ import { ConflictError } from "@/server/core/errors";
 import { getClientMeta, readSessionToken, setSessionCookie } from "@/server/modules/auth/auth.cookie";
 import { sha256 } from "@/server/modules/auth/auth.crypto";
 import { getCurrentSession } from "@/server/modules/auth/auth.guard";
-import { GOOGLE_LINK_PATH, googleConfig, googleDestination, googleFlowSchema, googleIdentity } from "@/server/modules/auth/google";
+import {
+  GOOGLE_LINK_PATH, googleAppRedirect, googleConfig, googleDestination, googleFlowSchema, googleIdentity,
+} from "@/server/modules/auth/google";
 
 export async function GET(request: NextRequest) {
   const config = googleConfig();
@@ -24,6 +26,7 @@ export async function GET(request: NextRequest) {
   }
 
   function fail(status: string) {
+    if (flow?.client === "app") return finish(googleAppRedirect(flow.returnUrl, "error", status));
     const path = flow?.linkSession ? GOOGLE_LINK_PATH : flow?.signup ? "/sign-up/" : "/login/";
     const url = new URL(path, origin);
     url.searchParams.set("google", status);
@@ -41,6 +44,11 @@ export async function GET(request: NextRequest) {
 
   try {
     const identity = await googleIdentity(config, flow, code);
+    if (flow.client === "app") {
+      // No cookie for the app: it trades this one-time code (plus its PKCE verifier) for a session.
+      const appCode = await authService.issueGoogleAppCode(identity, flow.codeChallenge);
+      return finish(googleAppRedirect(flow.returnUrl, "code", appCode));
+    }
     if (flow.linkSession) {
       const token = await readSessionToken();
       const session = await getCurrentSession();
