@@ -13,7 +13,7 @@ export const GOOGLE_APP_CODE_TTL_MS = 2 * 60 * 1000;
  * Where the mobile app may receive its one-time code: the app's own scheme,
  * or Expo Go during development. Never an http(s) page.
  */
-const EXPO_GO_RETURN_URL = /^exp:\/\/[A-Za-z0-9.-]+(?::\d{1,5})?\/--\/auth\/google$/;
+const EXPO_GO_RETURN_URL = /^exps?:\/\/[A-Za-z0-9.-]+(?::\d{1,5})?\/--\/auth\/google$/;
 export const googleAppReturnUrl = z
   .string()
   .max(300)

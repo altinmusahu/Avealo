@@ -49,7 +49,7 @@ const password = { format: "password" };
 const enabledFlag = { ...string, enum: ["1"] };
 const appReturnUrl = {
   ...string,
-  description: "avealo://auth/google, or exp://<host>/--/auth/google in Expo Go.",
+  description: "avealo://auth/google, or exp://<host>/--/auth/google (exps:// over HTTPS) in Expo Go.",
   examples: ["avealo://auth/google"],
 };
 const codeChallenge = { ...string, pattern: "^[A-Za-z0-9_-]{43}$", description: "base64url(SHA-256(codeVerifier))." };
