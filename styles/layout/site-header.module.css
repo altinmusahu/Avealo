@@ -35,6 +35,20 @@
   background: var(--bg);
 }
 
+/* Over the light homepage sky the bar floats in ink and frosts once you scroll. */
+.wrap[data-float] {
+  position: fixed;
+  inset: 0 0 auto;
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.wrap[data-float][data-scrolled],
+.wrap[data-float][data-open] {
+  background: rgba(245, 247, 252, 0.86);
+  backdrop-filter: blur(16px);
+}
+
 .bar {
   display: flex;
   align-items: center;

@@ -70,3 +70,33 @@ a.store:hover {
 .stores[data-tone="glass"] .store svg {
   color: #fff;
 }
+
+/* ---------- Chip: small one-line badges on the light hero ---------- */
+
+.stores[data-tone="chip"] .store {
+  gap: 8px;
+  height: 44px;
+  padding: 0 12px 0 14px;
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 8px 18px -14px rgba(17, 26, 72, 0.4);
+  backdrop-filter: blur(8px);
+}
+
+.stores[data-tone="chip"] .store strong {
+  font-family: var(--font-sans), sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.stores[data-tone="chip"] .store em {
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: var(--teal-soft);
+  color: var(--teal-ink);
+  font-size: 9.5px;
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}

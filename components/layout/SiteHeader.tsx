@@ -14,7 +14,10 @@ import { ROUTES, stripSlash } from "@/lib/routes";
 export type HeaderAccount = { initials: string; preferredCurrency: string; image: string | null };
 
 /** Pages that open on the dark mountain hero, where the bar floats on top in white. */
-const OVERLAY_PATHS = ["/", "/esim", "/guide"];
+const OVERLAY_PATHS = ["/esim", "/guide"];
+
+/** Pages that open on a light sky, where the bar floats on top in ink. */
+const FLOAT_PATHS = ["/"];
 
 const PLAN_MENU = [
   { href: ROUTES.destinations, label: "All eSIMs", hint: "Browse every destination", icon: Search },
@@ -33,6 +36,7 @@ export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
   };
   // Destination pages (/esim/germany/) open on a navy band too.
   const overlay = OVERLAY_PATHS.includes(path) || path.startsWith(`${stripSlash(ROUTES.destinations)}/`);
+  const float = FLOAT_PATHS.includes(path);
   const menuRoot = useRef<HTMLLIElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const mobileButton = useRef<HTMLButtonElement>(null);
@@ -88,6 +92,7 @@ export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
     <header
       className={styles.wrap}
       data-overlay={overlay || undefined}
+      data-float={float || undefined}
       data-scrolled={scrolled || undefined}
       data-open={open || undefined}
     >

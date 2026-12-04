@@ -17,15 +17,21 @@ export function StoreBadges({
   className = "",
 }: {
   links: AppStoreLinks;
-  /** "light": white badges on a dark banner. "glass": see-through badges on a photo. */
-  tone?: "light" | "glass";
+  /** "light": white badges on a dark banner. "glass": see-through badges on a photo. "chip": small one-line badges on a light hero. */
+  tone?: "light" | "glass" | "chip";
   className?: string;
 }) {
   return (
     <ul className={`${styles.stores} ${className}`} data-tone={tone} aria-label="Avealo mobile app">
       {STORES.map(({ key, name, caption, icon: Icon }) => {
         const href = links[key];
-        const content = (
+        const content = tone === "chip" ? (
+          <>
+            <Icon width={16} height={16} />
+            <strong>{name}</strong>
+            {!href && <em>Soon</em>}
+          </>
+        ) : (
           <>
             <Icon width={22} height={22} />
             <span>

@@ -1,31 +1,11 @@
+/* Homepage hero: centred copy and search over the animated alpine scene. */
 .hero {
   position: relative;
-  padding-top: clamp(112px, 12vw, 140px);
-}
-
-/* The Matterhorn at dawn, cut off by a wide elliptical curve. */
-.photo {
-  position: absolute;
-  inset: 0 0 auto;
-  /* Runs down behind the copy and ends halfway through the search card. */
-  height: calc(100% - 70px);
-  overflow: hidden;
-  background: var(--navy);
-  border-radius: 0 0 50% 50% / 0 0 18% 18%;
-}
-
-.photo::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, rgba(30, 42, 120, 0.85) 0%, rgba(30, 42, 120, 0.45) 45%, rgba(30, 42, 120, 0) 75%),
-    linear-gradient(180deg, rgba(17, 26, 72, 0.55) 0%, rgba(17, 26, 72, 0) 30%);
-}
-
-.image {
-  object-fit: cover;
-  object-position: 50% 60%;
+  isolation: isolate;
+  padding-top: clamp(150px, 13vw, 190px);
+  padding-bottom: clamp(120px, 10vw, 160px);
+  /* The sky behind the scene. */
+  background: linear-gradient(180deg, #e6e9f8 0%, #f5f6fd 42%, #eceefb 72%, #f5f7fc 100%);
 }
 
 /* ---------- Headline copy ---------- */
@@ -33,167 +13,235 @@
 .copy {
   position: relative;
   z-index: 1;
-  padding-bottom: clamp(48px, 6vw, 72px);
-  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: var(--ink);
 }
 
 .pill {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  height: 42px;
-  padding: 0 22px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  gap: 9px;
+  height: 34px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.78);
   backdrop-filter: blur(8px);
-  font-size: 15px;
-  font-weight: 600;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 6px 18px -14px rgba(17, 26, 72, 0.4);
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--teal);
+  box-shadow: 0 0 0 3px rgba(111, 227, 211, 0.28);
 }
 
 .title {
-  margin-top: 22px;
-  font-size: clamp(42px, 6.4vw, 76px);
+  margin-top: 26px;
+  font-size: clamp(40px, 5.9vw, 84px);
   font-weight: 800;
   letter-spacing: -0.045em;
-  line-height: 1.02;
+  line-height: 1.04;
+  color: var(--ink);
 }
 
-.title span {
-  color: var(--teal);
+.accentWrap {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 0.12em;
+}
+
+.accent {
+  background: linear-gradient(90deg, #3134cc 0%, #4144d9 55%, #5052e0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.period {
+  color: #2fbfae;
+  -webkit-text-fill-color: #2fbfae;
+}
+
+/* Hand-drawn teal underline that draws itself in. */
+.swoosh {
+  position: absolute;
+  left: 0;
+  bottom: -0.06em;
+  width: 100%;
+  height: 0.22em;
+  overflow: visible;
+}
+
+.lastWord {
+  position: relative;
+  display: inline-block;
+}
+
+.swooshWord {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .swooshPhrase {
+    display: none;
+  }
+
+  .swooshWord {
+    display: block;
+    bottom: -0.16em;
+  }
+}
+
+.swoosh path {
+  fill: none;
+  stroke: #5ad8c8;
+  stroke-width: 3.5px;
+  stroke-linecap: round;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .swoosh path {
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+    animation: draw 1.4s cubic-bezier(0.65, 0, 0.35, 1) 0.5s forwards;
+  }
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
 .lede {
-  max-width: 510px;
-  margin-top: 22px;
-  color: rgba(255, 255, 255, 0.9);
-  font-size: clamp(16px, 1.6vw, 19px);
-  line-height: 1.5;
-}
-
-.perks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 36px;
-  margin: 26px 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.perks li {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
+  max-width: 470px;
+  margin-top: 26px;
+  color: var(--ink-soft);
+  font-size: clamp(15px, 1.3vw, 17px);
+  line-height: 1.55;
+  /* Keeps the copy legible where a peak rises behind it. */
+  text-shadow: 0 0 14px rgba(245, 246, 253, 0.95), 0 0 4px rgba(245, 246, 253, 0.9);
 }
 
 /* ---------- Search card ---------- */
-
-.stores {
-  margin-top: 26px;
-}
 
 .cardWrap {
   position: relative;
   z-index: 2;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 34px;
 }
 
 .card {
   width: 100%;
-  max-width: 780px;
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  background: var(--surface);
-  box-shadow: 0 30px 60px -30px rgba(17, 26, 72, 0.35);
+  max-width: 740px;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(14px);
+  box-shadow:
+    0 2px 6px rgba(17, 26, 72, 0.04),
+    0 30px 60px -28px rgba(30, 42, 110, 0.35);
+  text-align: left;
 }
 
 .tabs {
   display: flex;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--line);
+  gap: 4px;
+  padding-bottom: 10px;
 }
 
 .tabs button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  min-width: 150px;
-  height: 46px;
-  padding: 0 22px;
+  height: 38px;
+  padding: 0 16px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 10px;
   background: transparent;
-  color: var(--ink);
-  font-size: 14px;
+  color: var(--ink-soft);
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s;
-}
-
-.tabs button svg {
-  color: var(--brand);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
 }
 
 .tabs button:hover {
-  background: var(--bg);
+  background: var(--surface-muted);
+  color: var(--ink);
 }
 
 .tabs button[aria-selected="true"] {
-  background: var(--brand-soft);
+  background: var(--navy-gradient);
+  color: #fff;
+  box-shadow: 0 8px 16px -10px rgba(17, 26, 72, 0.7);
 }
 
 .panel {
-  padding: 18px 22px 22px;
+  padding: 0;
+}
+
+.stores {
+  justify-content: center;
+  margin-top: 22px;
+}
+
+@media (pointer: coarse) {
+  .tabs button {
+    height: 44px;
+  }
+}
+
+/* The scene's sun is hidden on narrow screens; a soft glow stands in for it. */
+@media (max-width: 1000px) {
+  .hero {
+    background:
+      radial-gradient(circle at 12% 0%, rgba(255, 224, 196, 0.7), rgba(255, 224, 196, 0) 45%),
+      linear-gradient(180deg, #e6e9f8 0%, #f5f6fd 55%, #eceefb 100%);
+  }
 }
 
 @media (max-width: 640px) {
   .hero {
-    padding-top: 96px;
+    padding-top: 104px;
+    padding-bottom: 190px;
   }
 
-  .photo {
-    border-radius: 0 0 50% 50% / 0 0 6% 6%;
+  .title {
+    margin-top: 20px;
   }
 
-  .photo::after {
-    background: linear-gradient(180deg, rgba(30, 42, 120, 0.8) 0%, rgba(30, 42, 120, 0.55) 100%);
+  .lede {
+    margin-top: 18px;
   }
 
-  .pill {
-    height: 36px;
-    padding: 0 16px;
-    font-size: 13px;
+  .cardWrap {
+    margin-top: 26px;
   }
 
-  .perks {
-    gap: 10px 22px;
-    font-size: 13px;
-  }
-
-  .tabs {
-    gap: 4px;
-    padding: 8px;
+  .card {
+    padding: 10px;
   }
 
   .tabs button {
     flex: 1;
     min-width: 0;
-    gap: 6px;
-    padding: 0 8px;
+    padding: 0 6px;
     font-size: 12.5px;
-  }
-
-  .tabs button svg {
-    display: none;
-  }
-
-  .panel {
-    padding: 14px;
   }
 }
