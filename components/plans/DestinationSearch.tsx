@@ -1,6 +1,5 @@
 "use client";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { Link, useRouter } from "@/lib/i18n/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowRight, Search } from "@/components/ui/icons";
 import { DestinationFlag } from "./DestinationFlag";

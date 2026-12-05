@@ -1,0 +1,21 @@
+import { AccountNav } from "@/components/layout/AccountNav";
+import { ToastProvider } from "@/components/ui/Toast";
+import { initials } from "@/lib/format";
+import { getCurrentSession } from "@/server/modules/auth/auth.guard";
+
+/**
+ * Shell for every /account page. Access control is NOT done here — layouts
+ * render in parallel with pages, so each page calls `requireAccountUser()`.
+ */
+export default async function AccountLayout({ children }: LayoutProps<"/[lang]/account">) {
+  const session = await getCurrentSession();
+  if (!session) return children;
+
+  const { name, email, image } = session.user;
+  return (
+    <ToastProvider>
+      <AccountNav name={name} email={email} initials={initials(name, email)} image={image} />
+      {children}
+    </ToastProvider>
+  );
+}

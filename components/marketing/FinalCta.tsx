@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import styles from "@/styles/marketing/final-cta.module.css";
 import { ROUTES } from "@/lib/routes";
 

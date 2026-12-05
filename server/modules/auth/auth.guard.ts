@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { isAdminHost } from "@/lib/admin-host";
+import { localizeHref } from "@/lib/i18n/server";
 import { Prisma } from "@/lib/generated/prisma/client";
 import { UserRole } from "@/lib/generated/prisma/enums";
 import { authService } from "@/server/container";
@@ -76,11 +77,12 @@ export const requireAdminPage = cache(async () => {
 /**
  * For pages under /account: redirects instead of throwing. Call it in each
  * page, not a layout — Next renders layouts and pages in parallel, so a
- * layout check alone doesn't stop the page from running.
+ * layout check alone doesn't stop the page from running. Redirects stay in
+ * the page's language; `path` is the unprefixed path to come back to.
  */
-export async function requireAccountUser(path = "/account/esims") {
+export async function requireAccountUser(path = "/account/esims/") {
   const session = await getCurrentSession();
-  if (!session) redirect(`/login?next=${encodeURIComponent(path)}`);
-  if (!session.user.emailVerified) redirect(`/verify-email?next=${encodeURIComponent(path)}`);
+  if (!session) redirect(await localizeHref(`/login/?next=${encodeURIComponent(path)}`));
+  if (!session.user.emailVerified) redirect(await localizeHref(`/verify-email/?next=${encodeURIComponent(path)}`));
   return session.user;
 }

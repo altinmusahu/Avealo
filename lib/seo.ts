@@ -1,9 +1,16 @@
 /**
- * SEO building blocks: the editable title / description for each page, and
- * the helper every page uses to turn them into Next.js metadata (canonical,
- * robots, Open Graph, Twitter) in a consistent way.
+ * SEO building blocks: which fixed pages exist and whether they may be
+ * indexed, plus the helper every page uses to turn a title and description
+ * into Next.js metadata (canonical, hreflang alternates, robots, Open Graph,
+ * Twitter) in a consistent way.
+ *
+ * Titles and descriptions are translated text, so they live in the language
+ * files under `seo.pages` (messages/<locale>.json), keyed like SEO_PAGES.
  */
 import type { Metadata } from "next";
+import { DEFAULT_LOCALE, LOCALE_META, LOCALES, type Locale } from "./i18n/config";
+import { localizePath } from "./i18n/paths";
+import { getLocale, getMessages } from "./i18n/server";
 import { ROUTES, type RouteKey } from "./routes";
 import { SITE_INDEXABLE } from "./site";
 
@@ -22,101 +29,69 @@ export type PageSeo = {
 };
 
 /**
- * Edit titles and descriptions here. Keys match ROUTES. The home page title is
- * used as-is (no " · Avealo" suffix) because it already leads with the brand.
+ * The fixed pages with their own title and description. Keys match ROUTES;
+ * each needs `seo.pages.<key>` in every language file (enforced by
+ * lib/i18n/messages.ts).
  */
-export const PAGE_SEO = {
-  home: {
-    title: "Avealo — Travel eSIM data plans",
-    description:
-      "Find a travel eSIM data plan for your destination. Choose from country, regional and global plans and install your eSIM before travelling.",
-  },
-  howItWorks: {
-    title: "How a travel eSIM works",
-    description:
-      "Pick a destination, scan a QR code at home and switch on when you land. Here’s exactly how an Avealo travel eSIM works, step by step.",
-  },
-  about: {
-    title: "About us",
-    description:
-      "Avealo makes travel data simple: digital eSIMs you install before you fly, with fair prices and real people behind support.",
-  },
-  contact: {
-    title: "Contact us",
-    description:
-      "Questions before you buy, trouble installing, or a refund request? Talk to the Avealo team. We reply within 2–3 hours.",
-  },
-  faq: {
-    title: "eSIM FAQ — answers to common questions",
-    description:
-      "Answers about buying, installing, using and topping up your Avealo travel eSIM, from keeping your number to hotspot and refunds.",
-  },
-  devices: {
-    title: "eSIM compatible phones & devices",
-    description:
-      "Check whether your iPhone, Samsung, Google Pixel or other phone supports eSIM in five seconds, and see the full list of compatible devices.",
-  },
-  installation: {
-    title: "How to install an eSIM on iPhone & Android",
-    description:
-      "Step-by-step guide to installing and activating your travel eSIM on iPhone and Android, by QR code or manual code, plus fixes for common issues.",
-  },
-  destinations: {
-    title: "Travel eSIM Plans for Countries & Regions | Avealo",
-    description: "Explore travel eSIM data plans for individual countries, regions and worldwide trips. Compare available options and choose the coverage that fits your journey.",
-  },
-  countries: {
-    title: "Country eSIM Plans for International Travel | Avealo",
-    description: "Browse eSIM data plans by country. Find your destination, compare available data allowances and trip durations, and get ready to connect abroad.",
-  },
-  regions: {
-    title: "Regional eSIM Plans for Multi-Country Travel | Avealo",
-    description: "Planning to visit multiple countries? Explore regional travel eSIM plans and check coverage, data allowances and validity before choosing a plan.",
-  },
-  guide: {
-    title: "Travel eSIM guide",
-    description: "Plan your travel data, check phone compatibility and follow Avealo’s installation and arrival checklist for your next trip.",
-  },
-  terms: {
-    title: "Terms & conditions",
-    description: "The terms that apply when you buy and use an Avealo travel eSIM.",
-    index: false, // The page still contains draft legal details.
-  },
-  privacy: {
-    title: "Privacy policy",
-    description: "How Avealo collects, uses and protects your personal data.",
-    index: false, // The page still contains draft legal details.
-  },
-  refund: {
-    title: "Refund policy",
-    description: "When and how you can get a refund for an Avealo travel eSIM.",
-  },
-  cookies: {
-    title: "Cookie policy",
-    description: "Which cookies Avealo uses, why, and how to control them.",
-  },
-} satisfies Partial<Record<RouteKey, PageSeo>>;
+export const SEO_PAGES = {
+  home: {},
+  howItWorks: {},
+  about: {},
+  contact: {},
+  faq: {},
+  devices: {},
+  installation: {},
+  destinations: {},
+  countries: {},
+  regions: {},
+  guide: {},
+  terms: { index: false }, // The page still contains draft legal details.
+  privacy: { index: false }, // The page still contains draft legal details.
+  refund: {},
+  cookies: {},
+} satisfies Partial<Record<RouteKey, Pick<PageSeo, "index">>>;
 
-export type SeoPageKey = keyof typeof PAGE_SEO;
+export type SeoPageKey = keyof typeof SEO_PAGES;
+
+/** Title, description and indexing rule of a fixed page, in the current language. */
+export async function pageSeo(key: SeoPageKey): Promise<PageSeo> {
+  const { seo } = await getMessages();
+  const index: boolean | undefined = (SEO_PAGES[key] as Pick<PageSeo, "index">).index;
+  return { ...seo.pages[key], index };
+}
 
 /**
- * Metadata for any public page. `path` is the canonical path (from ROUTES or
- * esimPath); Next resolves it against metadataBase into an absolute URL.
+ * hreflang alternates for a page: one URL per language plus x-default (the
+ * unprefixed English URL), as Google recommends.
  */
-export function buildMetadata({
+export function languageAlternates(path: string) {
+  return {
+    ...Object.fromEntries(LOCALES.map((locale) => [locale, localizePath(path, locale)])),
+    "x-default": localizePath(path, DEFAULT_LOCALE),
+  };
+}
+
+/**
+ * Metadata for any public page, in the current page's language. `path` is
+ * the unprefixed canonical path (from ROUTES or esimPath); the language
+ * prefix is added here and Next resolves it against metadataBase.
+ */
+export async function buildMetadata({
   title,
   description,
   path,
   index = true,
   absoluteTitle = false,
-}: PageSeo & { path: string; absoluteTitle?: boolean }): Metadata {
+}: PageSeo & { path: string; absoluteTitle?: boolean }): Promise<Metadata> {
+  const locale: Locale = await getLocale();
   const indexable = index && SITE_INDEXABLE;
   const fullTitle = absoluteTitle ? title : TITLE_TEMPLATE.replace("%s", title);
+  const url = localizePath(path, locale);
 
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: url, languages: languageAlternates(path) },
     robots: {
       index: indexable,
       follow: true,
@@ -125,8 +100,9 @@ export function buildMetadata({
     openGraph: {
       type: "website",
       siteName: SITE_NAME,
-      locale: "en_GB",
-      url: path,
+      locale: LOCALE_META[locale].og,
+      alternateLocale: LOCALES.filter((other) => other !== locale).map((other) => LOCALE_META[other].og),
+      url,
       title: fullTitle,
       description,
     },
@@ -134,7 +110,8 @@ export function buildMetadata({
   };
 }
 
-/** Metadata for one of the fixed pages in PAGE_SEO. */
-export function pageMetadata(key: SeoPageKey): Metadata {
-  return buildMetadata({ ...PAGE_SEO[key], path: ROUTES[key], absoluteTitle: key === "home" || PAGE_SEO[key].title.endsWith("| Avealo") });
+/** Metadata for one of the fixed pages in SEO_PAGES. */
+export async function pageMetadata(key: SeoPageKey): Promise<Metadata> {
+  const seo = await pageSeo(key);
+  return buildMetadata({ ...seo, path: ROUTES[key], absoluteTitle: key === "home" || seo.title.endsWith("| Avealo") });
 }

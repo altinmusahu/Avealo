@@ -1,6 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useMessages } from "@/lib/i18n/client";
+import { isLocale, LOCALE_META, LOCALES } from "@/lib/i18n/config";
+import { format } from "@/lib/i18n/format";
+import { switchLocale, useRouter } from "@/lib/i18n/navigation";
 import { useRef, useState } from "react";
 import { Globe, Handset } from "@/components/ui/icons";
 import { Badge } from "@/components/ui/Badge";
@@ -279,35 +282,31 @@ export function SessionsSection({ sessions }: { sessions: ActiveSession[] }) {
   );
 }
 
-const LANGUAGES = [
-  { value: "en", label: "English" },
-  { value: "de", label: "Deutsch" },
-  { value: "fr", label: "Français" },
-  { value: "it", label: "Italiano" },
-  { value: "sq", label: "Shqip" },
-];
+/** Each language in its own name, so people can find theirs whatever the page's language. */
+const LANGUAGES = LOCALES.map((code) => ({ value: code, label: LOCALE_META[code].nativeName }));
 
-const CURRENCIES = [
-  { value: "EUR", label: "EUR (Euro)" },
-  { value: "USD", label: "USD (US Dollar)" },
-  { value: "GBP", label: "GBP (British Pound)" },
-  { value: "CHF", label: "CHF (Swiss Franc)" },
-];
+const CURRENCY_CODES = ["EUR", "USD", "GBP", "CHF"] as const;
 
 export function PreferencesSection({ locale, currency }: { locale: string; currency: string }) {
   const router = useRouter();
   const toast = useToast();
+  const t = useMessages().settings.preferences;
   const [values, setValues] = useState({ locale, preferredCurrency: currency });
   const [pending, setPending] = useState(false);
+  const currencies = CURRENCY_CODES.map((code) => ({ value: code, label: t.currencies[code] }));
 
   async function update(field: keyof typeof values, value: string, label: string) {
     const previous = values;
     setPending(true);
     setValues({ ...values, [field]: value });
     const result = await api("/users/me", { method: "PATCH", body: { [field]: value } });
+    if (result.ok && field === "locale" && isLocale(value)) {
+      // Reload this page in the new language (the toast would be in the old one).
+      return switchLocale(value);
+    }
     setPending(false);
     if (result.ok) {
-      toast(`${label} saved`);
+      toast(format(t.saved, { label }));
       router.refresh();
     } else {
       setValues(previous);
@@ -317,12 +316,12 @@ export function PreferencesSection({ locale, currency }: { locale: string; curre
 
   return (
     <section id="preferences" className={styles.preferences} aria-labelledby="preferences-title">
-      <h2 id="preferences-title" className={styles.cardTitle}>Travel Preferences</h2>
-      <p className={styles.cardLede}>Customize your Avealo experience.</p>
+      <h2 id="preferences-title" className={styles.cardTitle}>{t.title}</h2>
+      <p className={styles.cardLede}>{t.lede}</p>
       <div className={styles.prefGrid}>
         {([
-          { field: "locale", label: "Preferred language", options: LANGUAGES, icon: Globe },
-          { field: "preferredCurrency", label: "Default currency", options: CURRENCIES, icon: Coins },
+          { field: "locale", label: t.language, options: LANGUAGES, icon: Globe },
+          { field: "preferredCurrency", label: t.currency, options: currencies, icon: Coins },
         ] as const).map(({ field, label, options, icon: Icon }) => (
           <div className={styles.preference} key={field}>
             <span className={styles.prefIcon}><Icon width={27} height={27} aria-hidden="true" /></span>

@@ -1,0 +1,326 @@
+{
+  "common": {
+    "language": {
+      "label": "Langue",
+      "menuLabel": "Choisissez votre langue",
+      "current": "Langue : {language}. Devise : {currency}",
+      "currency": "Devise : {currency}",
+      "changeCurrency": "Changer de devise"
+    },
+    "comingSoon": "Bientôt disponible",
+    "soon": "Bientôt"
+  },
+  "nav": {
+    "ariaLabel": "Navigation principale",
+    "links": {
+      "plans": "Forfaits eSIM",
+      "destinations": "Destinations",
+      "devices": "Appareils",
+      "guide": "Guide",
+      "faq": "FAQ",
+      "contact": "Contact"
+    },
+    "planMenu": {
+      "all": { "label": "Toutes les eSIM", "hint": "Parcourir toutes les destinations" },
+      "countries": { "label": "eSIM par pays", "hint": "Des données pour une seule destination" },
+      "regions": { "label": "eSIM régionale", "hint": "Plusieurs pays, une seule eSIM" },
+      "global": { "label": "eSIM mondiale", "hint": "Une eSIM pour plusieurs pays" }
+    },
+    "logIn": "Se connecter",
+    "signUp": "S’inscrire",
+    "myAccount": "Mon compte",
+    "findEsim": "Trouver une eSIM",
+    "getEsim": "Obtenir votre eSIM",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu"
+  },
+  "footer": {
+    "tagline": "Le monde est grand. Votre SIM peut rester à sa place.",
+    "blurb": "Des eSIM de voyage pour des pays et des régions du monde entier. Choisissez votre destination, trouvez vos données et retournez à la préparation des bons moments.",
+    "cta": "Explorer les destinations",
+    "columns": {
+      "explore": {
+        "title": "Explorer",
+        "links": {
+          "countries": "eSIM par pays",
+          "regions": "eSIM régionales",
+          "global": "eSIM mondiales",
+          "all": "Toutes les destinations"
+        }
+      },
+      "support": {
+        "title": "Assistance",
+        "links": {
+          "guide": "Guide de l’eSIM de voyage",
+          "faq": "Centre d’aide",
+          "howItWorks": "Comment ça marche",
+          "devices": "Appareils compatibles",
+          "contact": "Contact"
+        }
+      },
+      "legal": {
+        "title": "Mentions légales",
+        "links": {
+          "terms": "Conditions générales",
+          "privacy": "Politique de confidentialité",
+          "cookies": "Cookies"
+        }
+      }
+    },
+    "copyright": "© {year} Avealo. Tous droits réservés.",
+    "imageCredits": "Crédits photo",
+    "checkoutCurrency": "Devise de paiement : {currency}"
+  },
+  "seo": {
+    "pages": {
+      "home": {
+        "title": "Avealo — Forfaits de données eSIM pour voyager",
+        "description": "Trouvez un forfait de données eSIM pour votre destination. Choisissez parmi des forfaits par pays, régionaux et mondiaux, et installez votre eSIM avant le départ."
+      },
+      "howItWorks": {
+        "title": "Comment fonctionne une eSIM de voyage",
+        "description": "Choisissez une destination, scannez un QR code chez vous et activez-la à l’arrivée. Voici, étape par étape, comment fonctionne une eSIM de voyage Avealo."
+      },
+      "about": {
+        "title": "À propos",
+        "description": "Avealo simplifie les données en voyage : des eSIM numériques à installer avant de partir, à des prix justes, avec de vraies personnes au service client."
+      },
+      "contact": {
+        "title": "Contact",
+        "description": "Une question avant l’achat, un souci d’installation ou une demande de remboursement ? Contactez l’équipe Avealo. Nous répondons sous 2 à 3 heures."
+      },
+      "faq": {
+        "title": "FAQ eSIM — réponses aux questions fréquentes",
+        "description": "Réponses sur l’achat, l’installation, l’utilisation et la recharge de votre eSIM de voyage Avealo, de la conservation de votre numéro au partage de connexion et aux remboursements."
+      },
+      "devices": {
+        "title": "Téléphones et appareils compatibles eSIM",
+        "description": "Vérifiez en cinq secondes si votre iPhone, Samsung, Google Pixel ou autre téléphone prend en charge l’eSIM, et consultez la liste complète des appareils compatibles."
+      },
+      "installation": {
+        "title": "Installer une eSIM sur iPhone et Android",
+        "description": "Guide pas à pas pour installer et activer votre eSIM de voyage sur iPhone et Android, par QR code ou code manuel, avec des solutions aux problèmes courants."
+      },
+      "destinations": {
+        "title": "Forfaits eSIM de voyage par pays et région | Avealo",
+        "description": "Découvrez des forfaits de données eSIM pour des pays, des régions et des voyages autour du monde. Comparez les options disponibles et choisissez la couverture adaptée à votre voyage."
+      },
+      "countries": {
+        "title": "Forfaits eSIM par pays pour voyager à l’étranger | Avealo",
+        "description": "Parcourez les forfaits de données eSIM par pays. Trouvez votre destination, comparez les volumes de données et les durées, et préparez-vous à vous connecter à l’étranger."
+      },
+      "regions": {
+        "title": "Forfaits eSIM régionaux pour voyager dans plusieurs pays | Avealo",
+        "description": "Vous visitez plusieurs pays ? Découvrez nos forfaits eSIM régionaux et vérifiez la couverture, le volume de données et la validité avant de choisir."
+      },
+      "guide": {
+        "title": "Guide de l’eSIM de voyage",
+        "description": "Planifiez vos données en voyage, vérifiez la compatibilité de votre téléphone et suivez la check-list d’installation et d’arrivée d’Avealo pour votre prochain voyage."
+      },
+      "terms": {
+        "title": "Conditions générales",
+        "description": "Les conditions applicables à l’achat et à l’utilisation d’une eSIM de voyage Avealo."
+      },
+      "privacy": {
+        "title": "Politique de confidentialité",
+        "description": "Comment Avealo collecte, utilise et protège vos données personnelles."
+      },
+      "refund": {
+        "title": "Politique de remboursement",
+        "description": "Quand et comment obtenir le remboursement d’une eSIM de voyage Avealo."
+      },
+      "cookies": {
+        "title": "Politique en matière de cookies",
+        "description": "Les cookies utilisés par Avealo, pourquoi, et comment les contrôler."
+      }
+    }
+  },
+  "home": {
+    "hero": {
+      "titleLine1": "Des eSIM de voyage",
+      "titleAccent": "où que vous",
+      "titleLastWord": "alliez",
+      "lede": "Restez connecté à l’étranger. Choisissez un forfait de données pour votre voyage, sans changer de carte SIM physique.",
+      "tabsLabel": "Type d’eSIM",
+      "tabs": { "country": "eSIM par pays", "super": "eSIM régionale", "global": "eSIM mondiale" },
+      "findGlobal": "Trouver un forfait mondial"
+    },
+    "popular": {
+      "title": "Forfaits eSIM populaires",
+      "titlePreview": "Destinations populaires",
+      "carouselLabel": "Destinations populaires",
+      "seeAll": "Voir toutes les destinations",
+      "mostPopular": "Le plus populaire",
+      "countries": "{count} pays",
+      "instant": "eSIM instantanée",
+      "days": { "one": "{count} jour", "other": "{count} jours" },
+      "viewPlan": "Voir le forfait",
+      "viewPlans": "Voir les forfaits",
+      "names": { "europe-plus": "Europe" },
+      "photoAlt": {
+        "switzerland": "Sommets enneigés des Alpes suisses",
+        "germany": "Un monument en Allemagne",
+        "turkey": "Montgolfières au-dessus de la Cappadoce",
+        "europe-plus": "Le Colisée à Rome",
+        "italy": "Un monument en Italie",
+        "france": "Un monument en France",
+        "spain": "Un monument en Espagne",
+        "greece": "Un monument en Grèce"
+      }
+    },
+    "howItWorks": {
+      "eyebrow": "Comment ça marche",
+      "title": "Connecté en trois étapes",
+      "steps": [
+        {
+          "title": "Choisissez votre destination",
+          "body": "Trouvez votre destination et choisissez un forfait de données adapté à votre voyage."
+        },
+        {
+          "title": "Installez votre eSIM",
+          "body": "Suivez les instructions d’installation pour configurer votre eSIM avant de partir."
+        },
+        {
+          "title": "Connectez-vous à l’arrivée",
+          "body": "Activez votre eSIM quand vous en avez besoin et connectez-vous à un réseau local pris en charge."
+        }
+      ],
+      "cta": "Découvrir les forfaits eSIM"
+    },
+    "checkPhone": {
+      "eyebrow": "Avant de partir",
+      "title": "Prêt à partir ?",
+      "titleAccent": "Vérifiez votre téléphone.",
+      "lead": "La plupart des téléphones compatibles eSIM se configurent en quelques minutes. Assurez-vous que votre modèle exact prend en charge l’eSIM avant de choisir un forfait.",
+      "tickCapable": "Appareil compatible eSIM",
+      "tickUnlocked": "Débloqué pour les autres réseaux",
+      "footnote": "Vous n’êtes pas sûr ? Composez <strong>*#06#</strong> et cherchez un <strong>EID</strong>. Un EID est un bon indice, mais votre modèle, votre région et les restrictions de votre opérateur comptent aussi.",
+      "toolTitle": "Compatibilité de l’appareil",
+      "toolSubtitle": "Un repère rapide avant l’achat",
+      "inputLabel": "Trouvez votre appareil",
+      "placeholder": "ex. iPhone 16 Pro",
+      "suggestionsLabel": "Modèles populaires",
+      "submit": "Vérifier cet appareil",
+      "disclaimer": "La compatibilité dépend du modèle exact et du pays de vente. Cet outil est un guide, pas une certification de l’appareil.",
+      "found": "{device} prend en charge l’eSIM",
+      "foundDetail": "Répertorié comme « {model} ». {note} Vérifiez qu’il est débloqué.",
+      "choosePlan": "Choisir votre forfait",
+      "vague": "Indiquez votre modèle exact, par exemple « iPhone 15 » ou « Galaxy S24 ».",
+      "unknown": "Nous n’avons pas encore trouvé « {device} » dans notre liste.",
+      "unknownDetail": "Il peut tout de même prendre en charge l’eSIM. Cherchez un EID en composant *#06#, ou <link>consultez tous les modèles compatibles</link>."
+    },
+    "dataEstimator": {
+      "eyebrow": "Des données à votre mesure",
+      "title": "Les bonnes données pour votre type de voyage.",
+      "lead": "Un week-end en ville ou un mois sur la route ? Obtenez une estimation pratique de vos besoins en données avant de choisir un forfait, selon votre usage réel du téléphone.",
+      "cta": "Voir les forfaits adaptés",
+      "tripLength": "Durée de votre voyage",
+      "days": { "one": "{count} jour", "other": "{count} jours" },
+      "habitsLabel": "Vos habitudes",
+      "habits": {
+        "light": { "label": "Léger — cartes et messagerie", "short": "léger" },
+        "everyday": { "label": "Courant — réseaux sociaux et web", "short": "courant" },
+        "heavy": { "label": "Intensif — vidéo et streaming", "short": "intensif" }
+      },
+      "hotspot": "J’utiliserai aussi le partage de connexion",
+      "resultLabel": "Volume de données conseillé",
+      "unlimited": "Illimité",
+      "resultBody": "Pour {days} jours d’usage {habit}",
+      "resultBodyHotspot": "Pour {days} jours d’usage {habit}, avec partage de connexion",
+      "disclaimer": "Simple aide à la planification, sans garantie de consommation. Les vidéos, la navigation, les applis en arrière-plan et le partage de connexion peuvent augmenter vos besoins."
+    },
+    "explore": {
+      "eyebrow": "Prochaine destination ?",
+      "title": "Des eSIM de voyage pour des lieux qui valent le détour.",
+      "lead": "De quelques jours en Europe à un long périple en Asie ou en Amérique du Nord, commencez par votre destination. La disponibilité dépend du catalogue en vigueur.",
+      "cta": "Trouver une eSIM de voyage",
+      "explorePlans": "Voir les forfaits",
+      "eyebrows": {
+        "japan": "Asie · eSIM par pays",
+        "usa": "Amérique du Nord",
+        "italy": "Europe · eSIM par pays",
+        "united-kingdom": "Europe · eSIM par pays"
+      },
+      "moreTitle": "D’autres destinations à découvrir",
+      "moreHint": "Cherchez un pays ou choisissez une région",
+      "labels": { "europe-plus": "Région Europe", "global": "Options mondiales" }
+    },
+    "faq": {
+      "title": "Questions fréquentes",
+      "seeAll": "Voir toutes les FAQ →",
+      "items": [
+        {
+          "question": "Mon téléphone est-il compatible eSIM ?",
+          "answer": "Votre téléphone doit prendre en charge l’eSIM et être débloqué. La compatibilité varie selon le modèle et la région. Consultez notre <link>liste des appareils compatibles</link> avant d’acheter."
+        },
+        {
+          "question": "Quand installer et activer mon eSIM ?",
+          "answer": "Installez votre eSIM avant de partir, en étant connecté au Wi-Fi. Les règles d’activation et de validité dépendent de votre forfait : vérifiez ses détails avant le départ."
+        },
+        {
+          "question": "Puis-je garder mon numéro avec une eSIM ?",
+          "answer": "Oui. Sur les téléphones double SIM compatibles, vous gardez votre numéro habituel pour les appels et SMS tout en utilisant une eSIM Avealo pour les données mobiles. Votre opérateur peut facturer l’itinérance pour les appels ou SMS à l’étranger."
+        },
+        {
+          "question": "Que se passe-t-il quand mes données eSIM sont épuisées ?",
+          "answer": "Vous pouvez recharger les forfaits eSIM éligibles ou acheter un nouveau forfait lorsque vos données sont épuisées."
+        }
+      ]
+    },
+    "why": {
+      "title": "Pourquoi choisir",
+      "lead": "Gardez votre SIM habituelle et utilisez une eSIM pour les données mobiles en voyage.",
+      "stats": [
+        { "value": "Monde", "label": "couverture selon le forfait" },
+        { "value": "4G/5G", "label": "sur les réseaux pris en charge" },
+        { "value": "Sans changer de SIM", "label": "gardez votre SIM habituelle" },
+        { "value": "24/7", "label": "assistance en anglais" }
+      ]
+    },
+    "appPromo": {
+      "title": "Vos eSIM, dans votre poche.",
+      "body": "Achetez, installez et rechargez en quelques gestes. Suivez vos données en direct et recevez une alerte avant d’en manquer."
+    },
+    "stores": {
+      "ariaLabel": "Application mobile Avealo",
+      "appStoreCaption": "Télécharger dans l’",
+      "googlePlayCaption": "Disponible sur",
+      "comingSoonLabel": "{store} : bientôt disponible"
+    }
+  },
+  "search": {
+    "label": "Rechercher une destination",
+    "placeholder": {
+      "default": "Où partez-vous ?",
+      "country": "Où partez-vous ?",
+      "super": "Quelle région visitez-vous ?",
+      "global": "Rechercher l’eSIM mondiale"
+    },
+    "clear": "Effacer la recherche",
+    "submit": "Trouver des forfaits",
+    "suggestionsLabel": "Suggestions de destinations",
+    "countryPlans": "Forfaits eSIM par pays",
+    "countryPlansFrom": "Forfaits eSIM dès {price}",
+    "global": "Une eSIM pour le monde entier",
+    "regional": "eSIM régionale · plusieurs pays",
+    "empty": "Aucune destination trouvée pour « {query} ».",
+    "browseCountries": "Parcourir les forfaits par pays",
+    "browseRegions": "Parcourir les forfaits régionaux",
+    "viewAll": "Voir toutes les destinations"
+  },
+  "settings": {
+    "preferences": {
+      "title": "Préférences de voyage",
+      "lede": "Personnalisez votre expérience Avealo.",
+      "language": "Langue préférée",
+      "currency": "Devise par défaut",
+      "saved": "{label} enregistrée",
+      "currencies": {
+        "EUR": "EUR (euro)",
+        "USD": "USD (dollar américain)",
+        "GBP": "GBP (livre sterling)",
+        "CHF": "CHF (franc suisse)"
+      }
+    }
+  }
+}

@@ -2,18 +2,20 @@
  * Landing page copy and data. Values in [BRACKETS] are placeholders carried
  * over from the design — replace them with real plan data before launch.
  */
+import type { Messages } from "./i18n/types";
 import { ROUTES, esimPath } from "./routes";
 
 /** Colour of a destination code tile. */
 export type TileTone = "blue" | "sky" | "navy" | "slate";
 
-export const navLinks = [
-  { href: ROUTES.destinations, label: "eSIM Plans", menu: true },
-  { href: `${ROUTES.destinations}#all-destinations`, label: "Destinations" },
-  { href: ROUTES.devices, label: "Devices" },
-  { href: ROUTES.guide, label: "Guide" },
-  { href: ROUTES.faq, label: "FAQ" },
-  { href: ROUTES.contact, label: "Contact us" },
+/** Main navigation. Labels are translated: messages/<locale>.json → nav.links.<key>. */
+export const navLinks: { href: string; key: keyof Messages["nav"]["links"]; menu?: boolean }[] = [
+  { href: ROUTES.destinations, key: "plans", menu: true },
+  { href: `${ROUTES.destinations}#all-destinations`, key: "destinations" },
+  { href: ROUTES.devices, key: "devices" },
+  { href: ROUTES.guide, key: "guide" },
+  { href: ROUTES.faq, key: "faq" },
+  { href: ROUTES.contact, key: "contact" },
 ];
 
 export const heroChips: {
@@ -189,32 +191,33 @@ export const plans: Plan[] = [
   },
 ];
 
+/** Footer link columns. Titles and labels are translated: messages/<locale>.json → footer.columns.<column>. */
 export const footerColumns = [
   {
-    title: "Explore",
+    key: "explore",
     links: [
-      { href: ROUTES.countries, label: "Country eSIMs" },
-      { href: ROUTES.regions, label: "Regional eSIMs" },
-      { href: esimPath("global"), label: "Global eSIMs" },
-      { href: ROUTES.destinations, label: "All destinations" },
+      { href: ROUTES.countries, key: "countries" },
+      { href: ROUTES.regions, key: "regions" },
+      { href: esimPath("global"), key: "global" },
+      { href: ROUTES.destinations, key: "all" },
     ],
   },
   {
-    title: "Support",
+    key: "support",
     links: [
-      { href: ROUTES.guide, label: "Travel eSIM guide" },
-      { href: ROUTES.faq, label: "Help centre" },
-      { href: `${ROUTES.home}#how-it-works`, label: "How it works" },
-      { href: ROUTES.devices, label: "Compatible devices" },
-      { href: ROUTES.contact, label: "Contact us" },
+      { href: ROUTES.guide, key: "guide" },
+      { href: ROUTES.faq, key: "faq" },
+      { href: `${ROUTES.home}#how-it-works`, key: "howItWorks" },
+      { href: ROUTES.devices, key: "devices" },
+      { href: ROUTES.contact, key: "contact" },
     ],
   },
   {
-    title: "Legal",
+    key: "legal",
     links: [
-      { href: ROUTES.terms, label: "Terms & conditions" },
-      { href: ROUTES.privacy, label: "Privacy policy" },
-      { href: `${ROUTES.privacy}#cookies`, label: "Cookies" },
+      { href: ROUTES.terms, key: "terms" },
+      { href: ROUTES.privacy, key: "privacy" },
+      { href: `${ROUTES.privacy}#cookies`, key: "cookies" },
     ],
   },
-];
+] as const;

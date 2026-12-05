@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { TRAVEL_FAQ } from "@/lib/help";
 import { ROUTES } from "@/lib/routes";
 import styles from "@/styles/marketing/home-faq.module.css";

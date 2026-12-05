@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { DestinationFlag } from "@/components/plans/DestinationFlag";
 import { ArrowRight, Globe } from "@/components/ui/icons";
 import { findEntry, type CatalogueEntry } from "@/lib/catalogue";

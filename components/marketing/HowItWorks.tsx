@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { ArrowRight } from "@/components/ui/icons";
 import { ROUTES } from "@/lib/routes";
 import styles from "@/styles/marketing/how-it-works.module.css";

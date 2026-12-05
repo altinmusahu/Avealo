@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { Currency, UserRole } from "@/lib/generated/prisma/enums";
+import { LOCALES } from "@/lib/i18n/config";
 import { paginationQuery } from "@/server/core/pagination";
 
 export const userIdParams = z.object({
@@ -17,7 +18,7 @@ export const updateProfileSchema = z
       "Use at most 100 characters for your full name."),
     phoneNumber: z.string().trim().max(32).regex(/^\+?[\d\s().-]+$/, "Enter a valid phone number.")
       .refine((value) => /^\d{4,15}$/.test(value.replace(/\D/g, "")), "Enter a number with 4 to 15 digits.").nullable(),
-    locale: z.string().regex(/^[a-z]{2}(-[A-Z]{2})?$/, "Use a locale like 'en' or 'de-CH'"),
+    locale: z.enum(LOCALES, { error: `Use one of the supported languages: ${LOCALES.join(", ")}` }),
     preferredCurrency: z.enum(Currency),
   })
   .partial()

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { DestinationFlag } from "@/components/plans/DestinationFlag";
 import { Search } from "@/components/ui/icons";
 import type { DestinationShortcut } from "@/lib/account/types";

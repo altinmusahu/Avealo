@@ -1,17 +1,17 @@
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { Accordion } from "@/components/ui/Accordion";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { HowItWorksStrip } from "./HowItWorksStrip";
 import { PlanCatalogue } from "./PlanCatalogue";
 import { ROUTES, esimPath } from "@/lib/routes";
-import { PAGE_SEO, buildMetadata } from "@/lib/seo";
+import { buildMetadata, pageSeo } from "@/lib/seo";
 import { faqSchema, itemListSchema, webPageSchema } from "@/lib/schema";
 import { getCatalogue } from "@/server/modules/catalogue/megaesim";
 import styles from "@/styles/plans/catalogue.module.css";
 
 type Category = "destinations" | "countries" | "regions";
-type Params = PageProps<"/esim">["searchParams"];
+type Params = PageProps<"/[lang]/esim">["searchParams"];
 
 const pages = {
   destinations: { name: "eSIMs", title: "Travel eSIM Plans for Every Destination", intro: "Find data plans for your next trip." },
@@ -40,7 +40,7 @@ export async function directoryMetadata(category: Category, searchParams: Params
   const [params, { entries, unavailable }] = await Promise.all([searchParams, getCatalogue()]);
   const hasFilters = Object.keys(params).some((key) => !key.startsWith("utm_") && !["gclid", "fbclid", "msclkid"].includes(key));
   return buildMetadata({
-    ...PAGE_SEO[category], path: ROUTES[category], absoluteTitle: true,
+    ...(await pageSeo(category)), path: ROUTES[category], absoluteTitle: true,
     index: !hasFilters && !unavailable && entries.some((entry) => entry.providerSlug && matchesCategory(entry.kind, category)),
   });
 }
@@ -56,7 +56,7 @@ export async function DestinationDirectory({ category }: { category: Category })
   return (
     <>
       <JsonLd data={[
-        webPageSchema({ type: "CollectionPage", name: title, description: PAGE_SEO[category].description, path: ROUTES[category] }),
+        webPageSchema({ type: "CollectionPage", name: title, description: (await pageSeo(category)).description, path: ROUTES[category] }),
         itemListSchema(listed.map((entry) => ({ name: `${entry.name} eSIM`, path: esimPath(entry.slug) }))),
         ...(faqs.length ? [faqSchema(faqs)] : []),
       ]} />
