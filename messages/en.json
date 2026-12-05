@@ -1,0 +1,329 @@
+{
+  "common": {
+    "language": {
+      "label": "Language",
+      "menuLabel": "Choose your language",
+      "current": "Language: {language}. Currency: {currency}",
+      "currency": "Currency: {currency}",
+      "changeCurrency": "Change currency"
+    },
+    "comingSoon": "Coming soon",
+    "soon": "Soon"
+  },
+  "nav": {
+    "ariaLabel": "Main",
+    "links": {
+      "plans": "eSIM Plans",
+      "destinations": "Destinations",
+      "devices": "Devices",
+      "guide": "Guide",
+      "faq": "FAQ",
+      "contact": "Contact us"
+    },
+    "planMenu": {
+      "all": { "label": "All eSIMs", "hint": "Browse every destination" },
+      "countries": { "label": "Country eSIM", "hint": "Data for a single destination" },
+      "regions": { "label": "Regional eSIM", "hint": "Many countries, one eSIM" },
+      "global": { "label": "Global eSIM", "hint": "One eSIM for multiple countries" }
+    },
+    "logIn": "Log in",
+    "signUp": "Sign up",
+    "myAccount": "My account",
+    "findEsim": "Find an eSIM",
+    "getEsim": "Get your eSIM",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "footer": {
+    "tagline": "The world is big. Your SIM can stay put.",
+    "blurb": "Travel eSIMs for countries and regions around the world. Pick your destination, find your data, and get back to planning the fun stuff.",
+    "cta": "Explore destinations",
+    "columns": {
+      "explore": {
+        "title": "Explore",
+        "links": {
+          "countries": "Country eSIMs",
+          "regions": "Regional eSIMs",
+          "global": "Global eSIMs",
+          "all": "All destinations"
+        }
+      },
+      "support": {
+        "title": "Support",
+        "links": {
+          "guide": "Travel eSIM guide",
+          "faq": "Help centre",
+          "howItWorks": "How it works",
+          "devices": "Compatible devices",
+          "contact": "Contact us"
+        }
+      },
+      "legal": {
+        "title": "Legal",
+        "links": {
+          "terms": "Terms & conditions",
+          "privacy": "Privacy policy",
+          "cookies": "Cookies"
+        }
+      }
+    },
+    "copyright": "© {year} Avealo. All rights reserved.",
+    "imageCredits": "Image credits",
+    "checkoutCurrency": "Checkout currency: {currency}"
+  },
+  "seo": {
+    "pages": {
+      "home": {
+        "title": "Avealo — Travel eSIM data plans",
+        "description": "Find a travel eSIM data plan for your destination. Choose from country, regional and global plans and install your eSIM before travelling."
+      },
+      "howItWorks": {
+        "title": "How a travel eSIM works",
+        "description": "Pick a destination, scan a QR code at home and switch on when you land. Here’s exactly how an Avealo travel eSIM works, step by step."
+      },
+      "about": {
+        "title": "About us",
+        "description": "Avealo makes travel data simple: digital eSIMs you install before you fly, with fair prices and real people behind support."
+      },
+      "contact": {
+        "title": "Contact us",
+        "description": "Questions before you buy, trouble installing, or a refund request? Talk to the Avealo team. We reply within 2–3 hours."
+      },
+      "faq": {
+        "title": "eSIM FAQ — answers to common questions",
+        "description": "Answers about buying, installing, using and topping up your Avealo travel eSIM, from keeping your number to hotspot and refunds."
+      },
+      "devices": {
+        "title": "eSIM compatible phones & devices",
+        "description": "Check whether your iPhone, Samsung, Google Pixel or other phone supports eSIM in five seconds, and see the full list of compatible devices."
+      },
+      "installation": {
+        "title": "How to install an eSIM on iPhone & Android",
+        "description": "Step-by-step guide to installing and activating your travel eSIM on iPhone and Android, by QR code or manual code, plus fixes for common issues."
+      },
+      "destinations": {
+        "title": "Travel eSIM Plans for Countries & Regions | Avealo",
+        "description": "Explore travel eSIM data plans for individual countries, regions and worldwide trips. Compare available options and choose the coverage that fits your journey."
+      },
+      "countries": {
+        "title": "Country eSIM Plans for International Travel | Avealo",
+        "description": "Browse eSIM data plans by country. Find your destination, compare available data allowances and trip durations, and get ready to connect abroad."
+      },
+      "regions": {
+        "title": "Regional eSIM Plans for Multi-Country Travel | Avealo",
+        "description": "Planning to visit multiple countries? Explore regional travel eSIM plans and check coverage, data allowances and validity before choosing a plan."
+      },
+      "guide": {
+        "title": "Travel eSIM guide",
+        "description": "Plan your travel data, check phone compatibility and follow Avealo’s installation and arrival checklist for your next trip."
+      },
+      "terms": {
+        "title": "Terms & conditions",
+        "description": "The terms that apply when you buy and use an Avealo travel eSIM."
+      },
+      "privacy": {
+        "title": "Privacy policy",
+        "description": "How Avealo collects, uses and protects your personal data."
+      },
+      "refund": {
+        "title": "Refund policy",
+        "description": "When and how you can get a refund for an Avealo travel eSIM."
+      },
+      "cookies": {
+        "title": "Cookie policy",
+        "description": "Which cookies Avealo uses, why, and how to control them."
+      }
+    }
+  },
+  "home": {
+    "hero": {
+      "pill": "Travel eSIMs · {destinations}",
+      "destinationCount": "{count}+ destinations",
+      "worldwide": "worldwide",
+      "titleLine1": "Travel eSIMs for",
+      "titleAccent": "wherever you’re",
+      "titleLastWord": "going",
+      "lede": "Get connected abroad. Choose a data plan for your trip, without swapping physical SIM cards.",
+      "tabsLabel": "eSIM type",
+      "tabs": { "country": "Country eSIM", "super": "Regional eSIM", "global": "Global eSIM" },
+      "findGlobal": "Find global plans"
+    },
+    "popular": {
+      "title": "Popular eSIM plans",
+      "titlePreview": "Popular destinations",
+      "carouselLabel": "Popular destinations",
+      "seeAll": "See all destinations",
+      "mostPopular": "Most popular",
+      "countries": "{count} countries",
+      "instant": "Instant eSIM",
+      "days": { "one": "{count} day", "other": "{count} days" },
+      "viewPlan": "View plan",
+      "viewPlans": "View plans",
+      "names": { "europe-plus": "Europe" },
+      "photoAlt": {
+        "switzerland": "Snowy peaks of the Swiss Alps",
+        "germany": "A landmark in Germany",
+        "turkey": "Hot air balloons over Cappadocia",
+        "europe-plus": "The Colosseum in Rome",
+        "italy": "A landmark in Italy",
+        "france": "A landmark in France",
+        "spain": "A landmark in Spain",
+        "greece": "A landmark in Greece"
+      }
+    },
+    "howItWorks": {
+      "eyebrow": "How it works",
+      "title": "Get connected in three steps",
+      "steps": [
+        {
+          "title": "Choose your destination",
+          "body": "Find your destination and choose a data plan that fits your trip."
+        },
+        {
+          "title": "Install your eSIM",
+          "body": "Follow the installation instructions to set up your eSIM before you travel."
+        },
+        {
+          "title": "Connect when you arrive",
+          "body": "Activate your eSIM when needed and connect to a supported local network."
+        }
+      ],
+      "cta": "Explore eSIM plans"
+    },
+    "checkPhone": {
+      "eyebrow": "Before you travel",
+      "title": "Good to go?",
+      "titleAccent": "Check your phone.",
+      "lead": "Most eSIM-ready phones can be set up in minutes. Make sure your exact device supports eSIM before choosing a plan.",
+      "tickCapable": "eSIM-capable device",
+      "tickUnlocked": "Unlocked for other networks",
+      "footnote": "Not sure? Dial <strong>*#06#</strong> and look for an <strong>EID</strong>. An EID is a useful indicator, but your model, region and carrier restrictions still matter.",
+      "toolTitle": "Device compatibility",
+      "toolSubtitle": "A quick guide before checkout",
+      "inputLabel": "Find your device",
+      "placeholder": "e.g. iPhone 16 Pro",
+      "suggestionsLabel": "Popular models",
+      "submit": "Check this device",
+      "disclaimer": "Support differs by exact model and country of sale. The checker is a guide, not a device certification.",
+      "found": "{device} supports eSIM",
+      "foundDetail": "Listed as “{model}”. {note} Make sure it’s carrier-unlocked.",
+      "choosePlan": "Choose your plan",
+      "vague": "Add your exact model, like “iPhone 15” or “Galaxy S24”.",
+      "unknown": "We couldn’t find “{device}” in our list yet.",
+      "unknownDetail": "It may still support eSIM. Check for an EID by dialling *#06#, or <link>see every compatible model</link>."
+    },
+    "dataEstimator": {
+      "eyebrow": "Make the data fit",
+      "title": "The right data for your kind of trip.",
+      "lead": "Weekend city break or a month on the road? Get a practical data estimate before picking a plan — based on how you actually use your phone.",
+      "cta": "Show matching plans",
+      "tripLength": "Length of your trip",
+      "days": { "one": "{count} day", "other": "{count} days" },
+      "habitsLabel": "Your data habits",
+      "habits": {
+        "light": { "label": "Light — maps & chat", "short": "light" },
+        "everyday": { "label": "Everyday — social & web", "short": "everyday" },
+        "heavy": { "label": "Heavy — video & streaming", "short": "heavy" }
+      },
+      "hotspot": "I’ll also use mobile hotspot",
+      "resultLabel": "Suggested data to consider",
+      "unlimited": "Unlimited",
+      "resultBody": "For {days} days of {habit} use",
+      "resultBodyHotspot": "For {days} days of {habit} use, with hotspot",
+      "disclaimer": "Planning guide only, not a usage guarantee. Video, navigation, background apps and hotspot use can increase your data needs."
+    },
+    "explore": {
+      "eyebrow": "Where to next?",
+      "title": "Travel eSIMs for places worth exploring.",
+      "lead": "From a few days in Europe to a longer journey across Asia or North America, start with your destination. Availability depends on the live catalogue.",
+      "cta": "Find a travel eSIM",
+      "explorePlans": "Explore plans",
+      "eyebrows": {
+        "japan": "Asia · Country eSIM",
+        "usa": "North America",
+        "italy": "Europe · Country eSIM",
+        "united-kingdom": "Europe · Country eSIM"
+      },
+      "moreTitle": "More destinations to discover",
+      "moreHint": "Search by country or choose a region",
+      "labels": { "europe-plus": "Europe region", "global": "Global options" }
+    },
+    "faq": {
+      "title": "Frequently Asked Questions",
+      "seeAll": "See all FAQs →",
+      "items": [
+        {
+          "question": "Is my phone eSIM compatible?",
+          "answer": "Your phone must support eSIM and be carrier-unlocked. Compatibility varies by model and region. Check our <link>compatible devices list</link> before purchasing."
+        },
+        {
+          "question": "When should I install and activate my eSIM?",
+          "answer": "Install your eSIM before travelling while connected to Wi-Fi. Activation and validity rules depend on your plan, so check your plan details before departure."
+        },
+        {
+          "question": "Can I keep my number with an eSIM?",
+          "answer": "Yes. On compatible dual-SIM phones, you can keep your regular number for calls and texts while using an Avealo eSIM for mobile data. Your home carrier may charge roaming fees for calls or texts abroad."
+        },
+        {
+          "question": "What happens when my eSIM data runs out?",
+          "answer": "You can top up eligible eSIM plans or purchase a new plan when your data runs out."
+        }
+      ]
+    },
+    "why": {
+      "title": "Why choose",
+      "lead": "Keep your regular SIM and use an eSIM for mobile data when you travel.",
+      "stats": [
+        { "value": "Global", "label": "coverage varies by plan" },
+        { "value": "4G/5G", "label": "on supported networks" },
+        { "value": "No SIM swap", "label": "keep your regular SIM" },
+        { "value": "24/7", "label": "support in English" }
+      ]
+    },
+    "appPromo": {
+      "title": "Your eSIMs, in your pocket.",
+      "body": "Buy, install and top up in a few taps. Track your data live and get alerts before you run out."
+    },
+    "stores": {
+      "ariaLabel": "Avealo mobile app",
+      "appStoreCaption": "Download on the",
+      "googlePlayCaption": "Get it on",
+      "comingSoonLabel": "{store}: coming soon"
+    }
+  },
+  "search": {
+    "label": "Search a destination",
+    "placeholder": {
+      "default": "Where are you travelling?",
+      "country": "Where are you travelling?",
+      "super": "Which region are you visiting?",
+      "global": "Search the global eSIM"
+    },
+    "clear": "Clear destination search",
+    "submit": "Find plans",
+    "suggestionsLabel": "Destination suggestions",
+    "countryPlans": "Country eSIM plans",
+    "countryPlansFrom": "eSIM plans from {price}",
+    "global": "One eSIM, across the world",
+    "regional": "Regional eSIM · multiple countries",
+    "empty": "No destinations found for “{query}”.",
+    "browseCountries": "Browse country plans",
+    "browseRegions": "Browse regional plans",
+    "viewAll": "View all destinations"
+  },
+  "settings": {
+    "preferences": {
+      "title": "Travel Preferences",
+      "lede": "Customize your Avealo experience.",
+      "language": "Preferred language",
+      "currency": "Default currency",
+      "saved": "{label} saved",
+      "currencies": {
+        "EUR": "EUR (Euro)",
+        "USD": "USD (US Dollar)",
+        "GBP": "GBP (British Pound)",
+        "CHF": "CHF (Swiss Franc)"
+      }
+    }
+  }
+}

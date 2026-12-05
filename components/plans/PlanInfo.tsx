@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { useId, useMemo, useState, useSyncExternalStore } from "react";
 import { Search } from "@/components/ui/icons";
 import {

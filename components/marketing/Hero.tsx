@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { ROUTES } from "@/lib/routes";
 import { useState } from "react";
 import { HeroScene } from "@/components/marketing/HeroScene";
@@ -9,18 +9,17 @@ import { DestinationSearch } from "@/components/plans/DestinationSearch";
 import { ArrowRight } from "@/components/ui/icons";
 import type { AppStoreLinks } from "@/lib/app-stores";
 import type { CatalogueEntry, PlanKind } from "@/lib/catalogue";
+import { useMessages } from "@/lib/i18n/client";
+import { format } from "@/lib/i18n/format";
+import type { Messages } from "@/lib/i18n/types";
 import styles from "@/styles/marketing/hero.module.css";
 
-const TABS: { kind: PlanKind; label: string }[] = [
-  { kind: "country", label: "Country eSIM" },
-  { kind: "super", label: "Regional eSIM" },
-  { kind: "global", label: "Global eSIM" },
-];
+const TABS: PlanKind[] = ["country", "super", "global"];
 
 /** "190+ destinations" from the live catalogue, rounded down to a ten. */
-function destinationCount(entries: CatalogueEntry[]) {
+function destinationCount(entries: CatalogueEntry[], t: Messages["home"]["hero"]) {
   const countries = entries.filter((entry) => entry.kind === "country").length;
-  return countries >= 20 ? `${Math.floor(countries / 10) * 10}+ destinations` : "worldwide";
+  return countries >= 20 ? format(t.destinationCount, { count: Math.floor(countries / 10) * 10 }) : t.worldwide;
 }
 
 /** The hand-drawn teal underline below the headline. */
@@ -33,6 +32,7 @@ function Swoosh({ className }: { className: string }) {
 }
 
 export function Hero({ entries, stores }: { entries: CatalogueEntry[]; stores: AppStoreLinks }) {
+  const t = useMessages().home.hero;
   const [kind, setKind] = useState<PlanKind>("country");
   return (
     <section className={styles.hero} id="top" aria-labelledby="hero-title">
@@ -41,16 +41,16 @@ export function Hero({ entries, stores }: { entries: CatalogueEntry[]; stores: A
       <div className={`container ${styles.copy}`}>
         <p className={styles.pill}>
           <span className={styles.dot} aria-hidden="true" />
-          Travel eSIMs · {destinationCount(entries)}
+          {format(t.pill, { destinations: destinationCount(entries, t) })}
         </p>
         <h1 id="hero-title" className={styles.title}>
-          Travel eSIMs for
+          {t.titleLine1}
           <br />
           <span className={styles.accentWrap}>
             <span className={styles.accent}>
-              wherever you’re{" "}
+              {t.titleAccent}{" "}
               <span className={styles.lastWord}>
-                going<span className={styles.period}>.</span>
+                {t.titleLastWord}<span className={styles.period}>.</span>
                 {/* On phones the phrase wraps, so the line sits under the last word only. */}
                 <Swoosh className={`${styles.swoosh} ${styles.swooshWord}`} />
               </span>
@@ -59,14 +59,14 @@ export function Hero({ entries, stores }: { entries: CatalogueEntry[]; stores: A
           </span>
         </h1>
         <p className={styles.lede}>
-          Get connected abroad. Choose a data plan for your trip, without swapping physical SIM cards.
+          {t.lede}
         </p>
       </div>
 
       <div className={`container ${styles.cardWrap}`}>
         <div className={styles.card}>
-          <div className={styles.tabs} role="tablist" aria-label="eSIM type">
-            {TABS.map(({ kind: id, label }) => (
+          <div className={styles.tabs} role="tablist" aria-label={t.tabsLabel}>
+            {TABS.map((id) => (
               <button
                 key={id}
                 type="button"
@@ -75,13 +75,13 @@ export function Hero({ entries, stores }: { entries: CatalogueEntry[]; stores: A
                 aria-controls="hero-search"
                 onClick={() => setKind(id)}
               >
-                {label}
+                {t.tabs[id]}
               </button>
             ))}
           </div>
           <div id="hero-search" role="tabpanel" className={styles.panel}>
             {kind === "global" ? (
-              <Link href={ROUTES.global} className="btn btn--primary">Find global plans <ArrowRight /></Link>
+              <Link href={ROUTES.global} className="btn btn--primary">{t.findGlobal} <ArrowRight /></Link>
             ) : <DestinationSearch key={kind} kind={kind} entries={entries} />}
           </div>
         </div>

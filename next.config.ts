@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 import { RENAMED_SLUGS } from "./lib/catalogue";
+import { DEFAULT_LOCALE, LOCALES } from "./lib/i18n/config";
 import { SITE_INDEXABLE } from "./lib/site";
+
+/** "de|fr|it|es": the prefixed languages, for redirect patterns. */
+const PREFIXED_LOCALES = LOCALES.filter((locale) => locale !== DEFAULT_LOCALE).join("|");
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -38,6 +42,7 @@ const nextConfig: NextConfig = {
 
       // The account overview was folded into My eSIMs (Nov 2026).
       { source: "/account", destination: "/account/esims/", permanent: false },
+      { source: `/:lang(${PREFIXED_LOCALES})/account`, destination: "/:lang/account/esims/", permanent: false },
     ];
   },
 };

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { ArrowRight, Cart, Check, Smartphone } from "@/components/ui/icons";
 import { PaymentMethods } from "@/components/ui/PaymentMethods";
 import { cataloguePrice } from "@/lib/destination-presentation";

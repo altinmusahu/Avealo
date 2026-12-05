@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/i18n/navigation";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import formStyles from "@/styles/auth/auth-form.module.css";

@@ -1,12 +1,14 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { LanguageMenu } from "@/components/layout/LanguageMenu";
 import { ChevronDown, Globe, Layers, Search } from "@/components/ui/icons";
 import { Logo } from "@/components/ui/Logo";
 import { ProfileAvatar } from "@/components/ui/ProfileAvatar";
 import { navLinks } from "@/lib/content";
+import { useLocale, useMessages } from "@/lib/i18n/client";
+import { Link, usePathname } from "@/lib/i18n/navigation";
+import { localizePath } from "@/lib/i18n/paths";
 import styles from "@/styles/layout/site-header.module.css";
 import { ROUTES, stripSlash } from "@/lib/routes";
 
@@ -19,14 +21,17 @@ const OVERLAY_PATHS = ["/esim", "/guide"];
 /** Pages that open on a light sky, where the bar floats on top in ink. */
 const FLOAT_PATHS = ["/"];
 
+/** Labels come from nav.planMenu.<key> in the language files. */
 const PLAN_MENU = [
-  { href: ROUTES.destinations, label: "All eSIMs", hint: "Browse every destination", icon: Search },
-  { href: ROUTES.countries, label: "Country eSIM", hint: "Data for a single destination", icon: Globe },
-  { href: ROUTES.regions, label: "Regional eSIM", hint: "Many countries, one eSIM", icon: Layers },
-  { href: ROUTES.global, label: "Global eSIM", hint: "One eSIM for multiple countries", icon: Globe },
-];
+  { href: ROUTES.destinations, key: "all", icon: Search },
+  { href: ROUTES.countries, key: "countries", icon: Globe },
+  { href: ROUTES.regions, key: "regions", icon: Layers },
+  { href: ROUTES.global, key: "global", icon: Globe },
+] as const;
 
 export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
+  const t = useMessages().nav;
+  const locale = useLocale();
   const pathname = usePathname();
   const path = stripSlash(pathname);
   const isActive = (href: string) => {
@@ -79,13 +84,9 @@ export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
   }, [pathname]);
 
   const close = () => { setOpen(false); setDisclosure(null); };
-  const currencyPreference = account?.preferredCurrency ?? "CHF";
-  const preferencesUrl = "/account/settings/?section=preferences";
   const preference = (
-    <Link className={styles.locale} href={account ? preferencesUrl : `${ROUTES.login}?next=${encodeURIComponent(preferencesUrl)}`}
-      aria-label={`Preferences: English, preferred currency ${currencyPreference}`} onClick={close}>
-      <Globe /> EN · {currencyPreference} <ChevronDown />
-    </Link>
+    <LanguageMenu currency={account?.preferredCurrency ?? "CHF"} signedIn={Boolean(account)}
+      triggerClassName={styles.locale} onNavigate={close} />
   );
 
   return (
@@ -96,8 +97,8 @@ export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
       data-scrolled={scrolled || undefined}
       data-open={open || undefined}
     >
-      <nav className={styles.bar} aria-label="Main">
-        <Logo href="/" tone={overlay && !open ? "light" : "dark"} animated />
+      <nav className={styles.bar} aria-label={t.ariaLabel}>
+        <Logo href={localizePath(ROUTES.home, locale)} tone={overlay && !open ? "light" : "dark"} animated />
 
         <ul className={styles.links}>
           {navLinks.map((link) => (
@@ -109,19 +110,19 @@ export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
                 <button ref={menuButton} type="button" aria-expanded={plansOpen} aria-controls="esim-plans-menu"
                   className={styles.menuTrigger} data-active={isActive(link.href) || undefined}
                   onClick={() => setDisclosure((current) => current === "open" ? null : "open")}>
-                  {link.label} <ChevronDown />
+                  {t.links[link.key]} <ChevronDown />
                 </button>
-              ) : <Link href={link.href} aria-current={isActive(link.href) ? "page" : undefined}>{link.label}</Link>}
+              ) : <Link href={link.href} aria-current={isActive(link.href) ? "page" : undefined}>{t.links[link.key]}</Link>}
               {link.menu && (
                 <div id="esim-plans-menu" className={styles.menu} hidden={!plansOpen}>
-                  {PLAN_MENU.map(({ href, label, hint, icon: Icon }) => (
+                  {PLAN_MENU.map(({ href, key, icon: Icon }) => (
                     <Link key={href} href={href} onClick={close}>
                       <span className={styles.menuIcon}>
                         <Icon width={16} height={16} />
                       </span>
                       <span>
-                        <strong>{label}</strong>
-                        <small>{hint}</small>
+                        <strong>{t.planMenu[key].label}</strong>
+                        <small>{t.planMenu[key].hint}</small>
                       </span>
                     </Link>
                   ))}
@@ -134,19 +135,19 @@ export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
         <div className={styles.actions}>
           {preference}
           {account ? (
-            <Link href={ROUTES.accountHome} className={styles.login} aria-label="My account">
+            <Link href={ROUTES.accountHome} className={styles.login} aria-label={t.myAccount}>
               <span className={styles.avatar}>
                 <ProfileAvatar image={account.image} initials={account.initials} size={36} />
               </span>
             </Link>
           ) : (
             <Link href={ROUTES.login} className={styles.login}>
-              Log in
+              {t.logIn}
             </Link>
           )}
           {/* Until the apps are live, the main button opens the catalogue instead of disabled store links. */}
           <Link href={ROUTES.destinations} className={styles.app}>
-            <Search width={16} height={16} /> Find an eSIM
+            <Search width={16} height={16} /> {t.findEsim}
           </Link>
         </div>
 
@@ -156,7 +157,7 @@ export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
           className={styles.toggle}
           aria-expanded={open}
           aria-controls="mobile-menu"
-          aria-label={open ? "Close menu" : "Open menu"}
+          aria-label={open ? t.closeMenu : t.openMenu}
           onClick={() => setOpen((v) => !v)}
         >
           <span />
@@ -169,32 +170,32 @@ export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
           {navLinks.map((link) => (
             <li key={link.href}>
               <Link href={link.href} onClick={close}>
-                {link.label}
+                {t.links[link.key]}
               </Link>
-              {link.menu && <ul className={styles.sheetPlans}>{PLAN_MENU.slice(1).map(({ href, label }) => (
-                <li key={href}><Link href={href} onClick={close}>{label}</Link></li>
+              {link.menu && <ul className={styles.sheetPlans}>{PLAN_MENU.slice(1).map(({ href, key }) => (
+                <li key={href}><Link href={href} onClick={close}>{t.planMenu[key].label}</Link></li>
               ))}</ul>}
             </li>
           ))}
         </ul>
         {preference}
         <Link href={ROUTES.destinations} className="btn btn--primary" onClick={close}>
-          Get your eSIM
+          {t.getEsim}
         </Link>
         {account ? (
           <Link href={ROUTES.accountHome} className="btn" onClick={close}>
             <span className={styles.avatar} aria-hidden="true">
               <ProfileAvatar image={account.image} initials={account.initials} size={36} />
             </span>
-            My account
+            {t.myAccount}
           </Link>
         ) : (
           <div className={styles.sheetAuth}>
             <Link href={ROUTES.login} className="btn">
-              Log in
+              {t.logIn}
             </Link>
             <Link href={ROUTES.signUp} className="btn">
-              Sign up
+              {t.signUp}
             </Link>
           </div>
         )}

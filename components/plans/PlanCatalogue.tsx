@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { useSearchParams } from "next/navigation";
 import { useMemo, type ReactNode } from "react";
 import { ArrowRight, ChevronDown, Globe, Search } from "@/components/ui/icons";

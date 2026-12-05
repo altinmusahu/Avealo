@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { ArrowRight } from "@/components/ui/icons";
 import type { CatalogueEntry } from "@/lib/catalogue";
 import { cataloguePrice, destinationPhoto } from "@/lib/destination-presentation";
