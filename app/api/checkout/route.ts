@@ -1,26 +1,41 @@
 import { z } from "zod";
 import { findEntry } from "@/lib/catalogue";
+import { isLocale, LOCALE_COOKIE } from "@/lib/i18n/config";
 import { SITE_URL } from "@/lib/site";
 import { checkoutLimiter, checkoutService } from "@/server/container";
-import { NotFoundError, TooManyRequestsError } from "@/server/core/errors";
+import { NotFoundError, TooManyRequestsError, UnauthorizedError } from "@/server/core/errors";
 import { created, parseBody, route } from "@/server/core/http";
 import { getClientMeta } from "@/server/modules/auth/auth.cookie";
-import { requireUser } from "@/server/modules/auth/auth.guard";
+import { getCurrentSession } from "@/server/modules/auth/auth.guard";
 import { getCatalogue, getMegaEsimPlans } from "@/server/modules/catalogue/megaesim";
 
 const checkoutSchema = z.object({
   planId: z.string().regex(/^[PR]\d+$/),
   destination: z.string().min(1).max(100),
   acceptTerms: z.boolean().default(false),
+  /** Guest checkout only: where the eSIM QR code and invoice are sent. Ignored when signed in. */
+  email: z.string().trim().toLowerCase().max(254).pipe(z.email("Enter a valid email address")).optional(),
 });
 
-/** Starts checkout for one eSIM: creates the order and returns the Stripe Checkout URL. */
+/**
+ * Starts checkout for one eSIM: creates the order and returns the Paysera
+ * payment page URL. Signed-in customers buy on their account; anyone else gives
+ * an email and buys as a guest.
+ */
 export const POST = route(async (req) => {
-  const user = await requireUser();
-  const limit = checkoutLimiter.hit(getClientMeta(req).ipAddress ?? user.id);
+  const session = await getCurrentSession();
+  const limit = checkoutLimiter.hit(getClientMeta(req).ipAddress ?? session?.user.id ?? "guest");
   if (!limit.allowed) throw new TooManyRequestsError(undefined, limit.retryAfterSeconds);
 
   const input = await parseBody(req, checkoutSchema);
+  const buyer = session
+    ? { id: session.user.id, email: session.user.email }
+    : input.email
+      ? { id: null, email: input.email }
+      : null;
+  // Neither signed in nor a guest email: 401, which tells the mobile app its session ended.
+  if (!buyer) throw new UnauthorizedError("Sign in or enter your email to check out");
+
   const { entries } = await getCatalogue();
   const entry = findEntry(input.destination, entries);
   // The plan must be one this destination actually sells.
@@ -29,5 +44,10 @@ export const POST = route(async (req) => {
 
   // Locally, send the customer back to this dev server rather than the live site.
   const origin = process.env.NODE_ENV === "production" ? SITE_URL : req.nextUrl.origin;
-  return created(await checkoutService.startCheckout(user, { entry, planId: input.planId, acceptTerms: input.acceptTerms }, origin));
+  // Paysera's payment page in the language the customer is browsing in.
+  const locale = req.cookies.get(LOCALE_COOKIE)?.value;
+  const language = isLocale(locale) ? locale : "en";
+  return created(
+    await checkoutService.startCheckout(buyer, { entry, planId: input.planId, acceptTerms: input.acceptTerms }, origin, language),
+  );
 });

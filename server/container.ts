@@ -2,7 +2,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import { ConsoleMailer, ResendMailer, type Mailer } from "./core/mailer";
 import { RateLimiter } from "./core/rate-limit";
-import { StripeGateway } from "./core/stripe";
+import { PayseraGateway } from "./core/paysera";
 import { AdminCouponsService } from "./modules/admin/coupons.service";
 import { AdminCustomersService } from "./modules/admin/customers.service";
 import { AdminDashboardService } from "./modules/admin/dashboard.service";
@@ -15,6 +15,7 @@ import { megaEsimKey } from "./modules/catalogue/megaesim";
 import { CheckoutService } from "./modules/orders/checkout.service";
 import { MegaEsimClient } from "./modules/orders/megaesim.client";
 import { AuthService } from "./modules/auth/auth.service";
+import { EmailChangeService } from "./modules/auth/email-change.service";
 import { EmailVerificationService } from "./modules/auth/email-verification.service";
 import { PasswordResetService } from "./modules/auth/password-reset.service";
 import { VerificationRepository } from "./modules/auth/verification.repository";
@@ -38,7 +39,7 @@ function createMailer(): Mailer {
 }
 
 const mailer = createMailer();
-const stripe = new StripeGateway(process.env.STRIPE_SECRET_KEY);
+const paysera = new PayseraGateway(process.env.PAYSERA_CLIENT_ID, process.env.PAYSERA_CLIENT_SECRET);
 
 const userRepository = new UserRepository(db);
 const authRepository = new AuthRepository(db);
@@ -50,6 +51,9 @@ export const emailVerificationService = new EmailVerificationService(
   userRepository,
   mailer,
 );
+export const emailChangeService = new EmailChangeService(verificationRepository, userRepository, mailer);
+/** Email change codes: 5 per account per 15 minutes (plus a 1-minute cooldown between codes). */
+export const emailChangeLimiter = new RateLimiter(5, 15 * 60 * 1000);
 export const authService = new AuthService(authRepository, userRepository, emailVerificationService);
 export const passwordResetService = new PasswordResetService(
   verificationRepository,
@@ -59,6 +63,8 @@ export const passwordResetService = new PasswordResetService(
 );
 /** Mobile app Google code exchanges: 10 per IP per 15 minutes, the same budget as admin sign-in. */
 export const googleAppExchangeLimiter = new RateLimiter(10, 15 * 60 * 1000);
+/** Signed-in password changes: 5 attempts per account per 15 minutes, so the current password can't be guessed. */
+export const passwordChangeLimiter = new RateLimiter(5, 15 * 60 * 1000);
 /** "Forgot password" requests: 5 per IP per 15 minutes (plus a 1-minute cooldown per account). */
 export const passwordResetLimiter = new RateLimiter(5, 15 * 60 * 1000);
 export const supportService = new SupportService(
@@ -75,7 +81,7 @@ export const supportService = new SupportService(
 export const adminLoginLimiter = new RateLimiter(10, 15 * 60 * 1000);
 
 export const adminDashboardService = new AdminDashboardService(db);
-export const adminOrdersService = new AdminOrdersService(db, stripe, mailer);
+export const adminOrdersService = new AdminOrdersService(db, paysera, mailer);
 export const adminEsimsService = new AdminEsimsService(db);
 export const adminCustomersService = new AdminCustomersService(db, authService);
 export const adminPlansService = new AdminPlansService(db);
@@ -88,7 +94,7 @@ export const megaEsim = new MegaEsimClient(
   megaEsimKey(),
   process.env.MEGAESIM_WEBHOOK_SECRET?.trim().replace(/^(["'])(.*)\1$/, "$2") || undefined,
 );
-export const checkoutService = new CheckoutService(db, stripe, megaEsim, mailer);
-export { stripe };
+export const checkoutService = new CheckoutService(db, paysera, megaEsim, mailer);
+export { paysera };
 /** Starting a checkout: 10 per IP per 10 minutes. */
 export const checkoutLimiter = new RateLimiter(10, 10 * 60 * 1000);

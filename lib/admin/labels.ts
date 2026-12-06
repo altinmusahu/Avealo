@@ -52,7 +52,7 @@ export const SOURCE_LABELS: Record<string, string> = {
 };
 
 export const WEBHOOK_SOURCE_LABELS: Record<string, string> = {
-  STRIPE: "Stripe",
+  PAYSERA: "Paysera",
   ESIM_PROVIDER: "eSIM provider",
 };
 

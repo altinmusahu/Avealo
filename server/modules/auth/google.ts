@@ -4,7 +4,7 @@ import { z } from "zod";
 import { safeNextPath } from "@/lib/api";
 
 export const GOOGLE_FLOW_TTL = 600;
-export const GOOGLE_LINK_PATH = "/account/settings/?section=security#sign-in";
+export const GOOGLE_LINK_PATH = "/account/settings/";
 
 /** How long the mobile app has to trade a one-time code for a session. */
 export const GOOGLE_APP_CODE_TTL_MS = 2 * 60 * 1000;

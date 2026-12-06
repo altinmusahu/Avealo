@@ -12,7 +12,7 @@ import {
 import { dataLabel, planDestination, planLabel } from "@/lib/admin/labels";
 import { ConflictError, NotFoundError, ValidationError } from "@/server/core/errors";
 import type { Mailer } from "@/server/core/mailer";
-import type { StripeGateway } from "@/server/core/stripe";
+import { PAYSERA_RECEIVED, type PayseraGateway, type PayseraRefundStatus } from "@/server/core/paysera";
 import {
   ADMIN_PAGE_SIZE,
   attentionOrderWhere,
@@ -34,6 +34,8 @@ const orderDetailSelect = {
   currency: true,
   totalMinor: true,
   source: true,
+  paymentRef: true,
+  paymentLinkId: true,
   createdAt: true,
   updatedAt: true,
   user: { select: { id: true, name: true } },
@@ -56,7 +58,7 @@ const orderDetailSelect = {
     orderBy: { createdAt: "asc" },
     select: {
       id: true,
-      stripePaymentIntentId: true,
+      providerPaymentId: true,
       status: true,
       amountMinor: true,
       createdAt: true,
@@ -74,8 +76,10 @@ type OrderRecord = Prisma.OrderGetPayload<{ select: typeof orderDetailSelect }>;
 /** Refunds that have left (or are leaving) the account count against what's refundable. */
 const COUNTED_REFUNDS: RefundStatus[] = [RefundStatus.PENDING, RefundStatus.SUCCEEDED];
 
+/** Paysera takes one refund per payment (a partial one too), so a payment with a refund has nothing left. */
 function refundable(payment: OrderRecord["payments"][number]) {
   if (payment.status !== PaymentStatus.SUCCEEDED) return 0;
+  if (payment.refunds.some((refund) => COUNTED_REFUNDS.includes(refund.status))) return 0;
   const refunded = payment.refunds
     .filter((refund) => COUNTED_REFUNDS.includes(refund.status))
     .reduce((sum, refund) => sum + refund.amountMinor, 0);
@@ -84,10 +88,14 @@ function refundable(payment: OrderRecord["payments"][number]) {
 
 export type OrderDetail = ReturnType<AdminOrdersService["toDetail"]>;
 
+function refundStatus(status: PayseraRefundStatus) {
+  return status === "completed" ? RefundStatus.SUCCEEDED : status === "failed" ? RefundStatus.FAILED : RefundStatus.PENDING;
+}
+
 export class AdminOrdersService {
   constructor(
     private readonly db: PrismaClient,
-    private readonly stripe: StripeGateway,
+    private readonly paysera: PayseraGateway,
     private readonly mailer: Mailer,
   ) {}
 
@@ -106,7 +114,8 @@ export class AdminOrdersService {
               OR: [
                 { orderNumber: contains(search) },
                 { email: contains(search) },
-                { payments: { some: { stripePaymentIntentId: contains(search) } } },
+                { payments: { some: { providerPaymentId: contains(search) } } },
+                { paymentRef: contains(search) },
               ],
             }
           : {},
@@ -182,7 +191,8 @@ export class AdminOrdersService {
         refund: refundableMinor > 0,
         cancel: !closed && !hasDelivered && refundableMinor === 0,
       },
-      openIntents: openIntents.length,
+      // Unpaid Paysera checkouts whose payment page is still open, plus any pending payment rows.
+      openIntents: openIntents.length + (order.status === OrderStatus.PENDING && order.paymentLinkId ? 1 : 0),
     };
   }
 
@@ -211,11 +221,11 @@ export class AdminOrdersService {
         createdAt: true,
         coupon: { select: { code: true } },
         items: { select: { type: true, plan: { select: planSummarySelect } } },
-        payments: { select: { stripePaymentIntentId: true } },
+        payments: { select: { providerPaymentId: true } },
       },
     });
     return [
-      csvRow(["Order", "Email", "Items", "Source", "Status", "Currency", "Total", "Coupon", "Payment intents", "Created (UTC)"]),
+      csvRow(["Order", "Email", "Items", "Source", "Status", "Currency", "Total", "Coupon", "Paysera payments", "Created (UTC)"]),
       ...rows.map((row) =>
         csvRow([
           row.orderNumber,
@@ -226,7 +236,7 @@ export class AdminOrdersService {
           row.currency,
           (row.totalMinor / 100).toFixed(2),
           row.coupon?.code,
-          row.payments.map((p) => p.stripePaymentIntentId).join(" "),
+          row.payments.map((p) => p.providerPaymentId).join(" "),
           row.createdAt.toISOString(),
         ]),
       ),
@@ -274,7 +284,7 @@ export class AdminOrdersService {
     return { sentTo: order.email, esims: esims.length };
   }
 
-  /** Refunds through Stripe, newest payment first, then records it. */
+  /** Refunds through Paysera, newest payment first, then records it. */
   async refund(id: string, { amountMinor, reason }: RefundInput) {
     const order = await this.require(id);
     if (amountMinor > order.refundableMinor) {
@@ -287,28 +297,21 @@ export class AdminOrdersService {
       throw new ConflictError("No single payment covers that amount — refund each payment separately");
     }
 
-    const alreadyRefunded = payment.amountMinor - refundable(payment);
-    const stripeRefund = await this.stripe.refund({
-      paymentIntentId: payment.stripePaymentIntentId,
+    const paymentId = await this.payseraPaymentId(order, payment);
+    const remote = await this.paysera.refund({
+      paymentId,
       amountMinor,
-      reason,
-      idempotencyKey: `admin-refund:${payment.id}:${alreadyRefunded}:${amountMinor}`,
+      currency: order.currency,
+      reference: `${order.orderNumber} ${reason.replaceAll("_", " ")}`,
+      idempotencyKey: `admin-refund:${payment.id}:${amountMinor}`,
     });
-
-    const status =
-      stripeRefund.status === "succeeded"
-        ? RefundStatus.SUCCEEDED
-        : stripeRefund.status === "failed"
-          ? RefundStatus.FAILED
-          : stripeRefund.status === "canceled"
-            ? RefundStatus.CANCELLED
-            : RefundStatus.PENDING;
+    const status = refundStatus(remote.status);
 
     return this.db.$transaction(async (tx) => {
-      // upsert: a retried request returns the same Stripe refund (idempotency key).
+      // upsert: a retried request returns the same Paysera refund (idempotency key).
       await tx.refund.upsert({
-        where: { stripeRefundId: stripeRefund.id },
-        create: { paymentId: payment.id, stripeRefundId: stripeRefund.id, amountMinor, status },
+        where: { providerRefundId: remote.refund_id },
+        create: { paymentId: payment.id, providerRefundId: remote.refund_id, amountMinor, status },
         update: { status },
       });
       const remaining = order.refundableMinor - (COUNTED_REFUNDS.includes(status) ? amountMinor : 0);
@@ -318,8 +321,45 @@ export class AdminOrdersService {
           data: { status: remaining === 0 ? OrderStatus.REFUNDED : OrderStatus.PARTIALLY_REFUNDED },
         });
       }
-      return { refundId: stripeRefund.id, status };
+      return { refundId: remote.refund_id, status };
     });
+  }
+
+  /** From a Paysera refund webhook: a refund completed or failed. */
+  async applyRefundStatus(providerRefundId: string, remoteStatus: PayseraRefundStatus) {
+    const refund = await this.db.refund.findUnique({
+      where: { providerRefundId },
+      select: { id: true, payment: { select: { orderId: true } } },
+    });
+    if (!refund) return false;
+    await this.db.refund.update({ where: { id: refund.id }, data: { status: refundStatus(remoteStatus) } });
+    // A failed refund gives the amount back to what's refundable.
+    const order = await this.require(refund.payment.orderId);
+    if (order.status === OrderStatus.REFUNDED || order.status === OrderStatus.PARTIALLY_REFUNDED) {
+      const refunded = order.payments.some((p) => p.refunds.some((r) => COUNTED_REFUNDS.includes(r.status)));
+      const next = !refunded
+        ? order.items.some((item) => item.esim)
+          ? OrderStatus.FULFILLED
+          : OrderStatus.PAID
+        : order.refundableMinor === 0
+          ? OrderStatus.REFUNDED
+          : OrderStatus.PARTIALLY_REFUNDED;
+      if (next !== order.status) await this.db.order.update({ where: { id: order.id }, data: { status: next } });
+    }
+    return true;
+  }
+
+  /**
+   * The Paysera payment id to refund. A payment saved before Paysera listed it
+   * carries the order's id instead ("order:…"); look the real one up then.
+   */
+  private async payseraPaymentId(order: OrderDetail, payment: OrderRecord["payments"][number]) {
+    if (!payment.providerPaymentId.startsWith("order:")) return payment.providerPaymentId;
+    if (!order.paymentRef) throw new ConflictError("This payment has no Paysera order to refund through");
+    const settled = (await this.paysera.listPayments(order.paymentRef)).find((p) => PAYSERA_RECEIVED.includes(p.status));
+    if (!settled) throw new ConflictError("Paysera has no settled payment for this order yet");
+    await this.db.payment.update({ where: { id: payment.id }, data: { providerPaymentId: settled.id } });
+    return settled.id;
   }
 
   async cancel(id: string) {
@@ -334,8 +374,19 @@ export class AdminOrdersService {
     const open = order.payments.filter(
       (p) => p.status === PaymentStatus.PENDING || p.status === PaymentStatus.REQUIRES_ACTION,
     );
-    // Stop the customer from completing a payment for a cancelled order.
-    for (const payment of open) await this.stripe.cancelPaymentIntent(payment.stripePaymentIntentId);
+    // Stop the customer from completing a payment for a cancelled order. Paysera refuses while a payment
+    // is mid-way on the page; then the order can't be cancelled yet, since that payment may still succeed.
+    if (order.status === OrderStatus.PENDING && order.paymentLinkId) {
+      await this.paysera.cancelPaymentLink(order.paymentLinkId).catch(async (error: Error) => {
+        if (/cannot_be_canceled/i.test(error.message)) {
+          throw new ConflictError("The customer is paying right now. Try again in a few minutes.");
+        }
+        // The link already expired or was used: cancel only if Paysera hasn't been paid.
+        if (order.paymentRef && (await this.paysera.getOrder(order.paymentRef)).status === "paid") {
+          throw new ConflictError("Paysera shows this order as paid. Refresh the order instead of cancelling it.");
+        }
+      });
+    }
 
     await this.db.$transaction([
       this.db.payment.updateMany({

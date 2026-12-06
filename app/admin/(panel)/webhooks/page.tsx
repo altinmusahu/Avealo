@@ -21,7 +21,7 @@ function stamp(date: Date) {
 
 const SOURCES = [
   [undefined, "All"],
-  ["STRIPE", "Stripe"],
+  ["PAYSERA", "Paysera"],
   ["ESIM_PROVIDER", "eSIM provider"],
 ] as const;
 

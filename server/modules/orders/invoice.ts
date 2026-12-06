@@ -13,10 +13,10 @@ import { planSummarySelect } from "@/server/modules/admin/admin.shared";
  * and for the attachment on the eSIM email.
  *
  * Seller details come from the environment, so they can be filled in once the
- * company is registered (see the [REGISTERED ADDRESS] placeholders in the terms):
+ * company is registered:
  *   INVOICE_COMPANY_NAME     e.g. "Avealo L.L.C."
  *   INVOICE_COMPANY_ADDRESS  lines separated by "|", e.g. "Rr. Example 1|10000 Prishtina|Kosovo"
- *   INVOICE_COMPANY_NUMBER   business registration number
+ *   INVOICE_COMPANY_NUMBER   NUI, the Kosovo business number (shown as "NUI …")
  *   INVOICE_VAT_NUMBER       VAT / tax number
  *   INVOICE_CONTACT_EMAIL    defaults to info@avealo.com
  */
@@ -213,7 +213,7 @@ export async function renderInvoicePdf(order: InvoiceOrder): Promise<Uint8Array>
     ...(from.name !== "Avealo" ? [from.name] : []),
     ...from.address,
     from.email,
-    ...(from.companyNumber ? [`Company no. ${from.companyNumber}`] : []),
+    ...(from.companyNumber ? [`NUI ${from.companyNumber}`] : []),
     ...(from.vatNumber ? [`VAT no. ${from.vatNumber}`] : []),
   ];
   let sellerY = y;

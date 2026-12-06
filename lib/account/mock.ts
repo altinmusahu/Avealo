@@ -1,6 +1,5 @@
 import "server-only";
 import type {
-  AccountSettingsData,
   EsimDetail,
   EsimSummary,
   TopUpOption,
@@ -183,47 +182,4 @@ export async function getEsims(_userId: string): Promise<EsimSummary[]> {
 
 export async function getEsim(_userId: string, esimId: string): Promise<EsimDetail | null> {
   return mockEsims(Date.now()).find((esim) => esim.id === esimId) ?? null;
-}
-
-/** Sign-in methods, sessions and push devices (profile fields come from the real user). */
-export async function getAccountSettings(_userId: string): Promise<AccountSettingsData> {
-  const now = Date.now();
-
-  return {
-    signInMethods: [
-      { provider: "google", connected: true, detail: "lea@example.com", updatedAt: new Date(now - 26 * DAY) },
-      { provider: "apple", connected: false, detail: null, updatedAt: null },
-      { provider: "credential", connected: true, detail: null, updatedAt: new Date(now - 62 * DAY) },
-    ],
-    sessions: [
-      {
-        id: "sess_current",
-        label: "Chrome on macOS",
-        kind: "desktop",
-        ipAddress: "185.67.xx.xx",
-        lastActiveAt: new Date(now),
-        current: true,
-      },
-      {
-        id: "sess_iphone",
-        label: "Avealo app · iPhone",
-        kind: "phone",
-        ipAddress: "46.99.xx.xx",
-        lastActiveAt: new Date(now - 2 * HOUR),
-        current: false,
-      },
-      {
-        id: "sess_ipad",
-        label: "Safari on iPad",
-        kind: "tablet",
-        ipAddress: "178.83.xx.xx",
-        lastActiveAt: new Date(now - 6 * DAY),
-        current: false,
-      },
-    ],
-    pushDevices: [
-      { id: "dev_ios", platform: "IOS", name: "iPhone 15", addedAt: new Date(now - 26 * DAY), enabled: true },
-      { id: "dev_and", platform: "ANDROID", name: "Pixel 8", addedAt: new Date(now - 62 * DAY), enabled: false },
-    ],
-  };
 }

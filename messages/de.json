@@ -322,5 +322,17 @@
         "CHF": "CHF (Schweizer Franken)"
       }
     }
+  },
+  "cookies": {
+    "title": "Cookies bei Avealo",
+    "body": "Wir verwenden notwendige Cookies, damit du angemeldet bleibst und der Checkout funktioniert. Mit deiner Erlaubnis nutzen wir außerdem Cookies von Google Analytics, um zu sehen, wie die Website genutzt wird, und sie zu verbessern.",
+    "policy": "Mehr erfahren",
+    "accept": "Analyse erlauben",
+    "reject": "Nur notwendige",
+    "current": {
+      "granted": "Analyse-Cookies sind derzeit aktiviert.",
+      "denied": "Analyse-Cookies sind derzeit deaktiviert."
+    },
+    "settings": "Cookie-Einstellungen"
   }
 }

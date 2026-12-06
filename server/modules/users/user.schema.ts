@@ -24,6 +24,13 @@ export const updateProfileSchema = z
   .partial()
   .strict();
 
+/** Start an email change: a code goes to the new address. */
+export const changeEmailSchema = z
+  .object({
+    email: z.string().trim().toLowerCase().max(254).pipe(z.email("Enter a valid email address")),
+  })
+  .strict();
+
 export const listUsersQuery = paginationQuery.extend({
   search: z.string().trim().min(1).optional(),
   role: z.enum(UserRole).optional(),

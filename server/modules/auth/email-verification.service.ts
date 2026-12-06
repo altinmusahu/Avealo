@@ -80,6 +80,8 @@ export class EmailVerificationService {
     }
 
     await this.verifications.deleteAll(identifier);
-    return this.users.update(user.id, { emailVerified: true });
+    const verified = await this.users.update(user.id, { emailVerified: true });
+    await this.users.claimGuestOrders(user.id, verified.email);
+    return verified;
   }
 }

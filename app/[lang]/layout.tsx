@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
+import { CookieConsent } from "@/components/consent/CookieConsent";
 import { lang } from "next/root-params";
 import { fontVariables } from "@/lib/fonts";
 import { I18nProvider } from "@/lib/i18n/client";
@@ -57,6 +58,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
       <body>
         <I18nProvider locale={locale} messages={pickClientMessages(messages)}>
           {children}
+          <CookieConsent />
         </I18nProvider>
       </body>
     </html>

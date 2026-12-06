@@ -1,3 +1,4 @@
+import { CookieSettingsButton } from "@/components/consent/CookieConsent";
 import { Logo } from "@/components/ui/Logo";
 import { ArrowRight } from "@/components/ui/icons";
 import { footerColumns } from "@/lib/content";
@@ -40,9 +41,8 @@ export async function SiteFooter() {
         <div className={styles.bottom}>
           <p>
             {format(t.copyright, { year: new Date().getFullYear() })} ·{" "}
-            <Link href="/image-credits/">{t.imageCredits}</Link>
+            <Link href="/image-credits/">{t.imageCredits}</Link> · <CookieSettingsButton />
           </p>
-          <p>{format(t.checkoutCurrency, { currency: "USD" })}</p>
         </div>
       </div>
     </footer>

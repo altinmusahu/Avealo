@@ -75,6 +75,9 @@
   place-items: center;
   width: 40px;
   height: 40px;
+  flex-shrink: 0;
+  padding: 0;
+  overflow: hidden;
   border: 0;
   border-radius: 50%;
   background: var(--brand-soft);
@@ -166,64 +169,11 @@
   }
 }
 
-
-.avatarImage { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; }
-
-.settingsHeader {
-  top: 0;
-  max-width: none;
-  margin: 0;
-  padding: 0;
-  background: rgba(246,250,255,.97);
-  color: #101d4f;
-}
-.settingsHeader .bar {
-  position: relative;
-  width: min(90.6%, 1490px);
-  min-height: 80px;
-  margin: auto;
-  padding: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  backdrop-filter: none;
-}
-.settingsHeader .logo svg { width: clamp(104px, 8.6vw, 138px); }
-.settingsHeader .tabs { position: absolute; left: 49%; transform: translateX(-50%); gap: 6px; }
-.settingsHeader .tab {
-  padding: 10px clamp(13px,1.55vw,25px);
-  border-radius: 999px;
-  color: #101d4f;
-  font-size: clamp(15px,1.12vw,18px);
-  letter-spacing: -.035em;
-}
-.settingsHeader .tab[aria-current] { background: #d9eaff; color: #0345cb; box-shadow: none; }
-.settingsHeader .actions { margin-left: auto; gap: clamp(14px,1.7vw,28px); }
-.settingsHeader .buy { background: #0054f5; height: 46px; padding-inline: 21px; font-size: 16px; box-shadow: none; }
-.bell { display: grid; place-items: center; width: 46px; height: 46px; background: white; border-radius: 50%; box-shadow: 0 3px 10px #d8e6f8; }
-.settingsHeader .avatar { display: flex; width: auto; height: auto; gap: 14px; background: none; padding: 0; }
-.settingsHeader .avatarImage { width: 52px; height: 52px; background: #d6e8ff; font-size: 19px; }
-
-@media (max-width: 1100px) {
-  .settingsHeader .tabs { position: static; transform: none; }
-  .settingsHeader .actions { margin-left: 0; gap: 12px; }
-}
-@media (max-width: 860px) {
-  .settingsHeader .bar { width: calc(100% - 28px); padding-block: 10px 5px; }
-  .settingsHeader .logo { margin-left: 0; }
-  .settingsHeader .actions { margin-left: auto; }
-  .settingsHeader .tabs { justify-content: center; }
-  .settingsHeader .tab { padding: 6px 15px; }
-  .settingsHeader .buy { height: 38px; padding-inline: 12px; font-size: 14px; }
-  .settingsHeader .avatarImage, .bell { width: 38px; height: 38px; }
-  .settingsHeader .avatar { gap: 6px; }
-}
-@media (max-width: 440px) {
-  .settingsHeader .actions { gap: 7px; }
-  .settingsHeader .logo svg { width: 84px; }
-  .settingsHeader .buy { gap: 4px; font-size: 12px; }
-  .settingsHeader .avatar > svg { display: none; }
-  .settingsHeader .tab { padding: 6px 10px; font-size: 14px; }
-  .settingsHeader .bell { width: 33px; height: 33px; }
-  .settingsHeader .bell svg { width: 20px; }
+.avatarImage {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 50%;
 }

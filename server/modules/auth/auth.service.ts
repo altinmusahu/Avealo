@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
-import { ConflictError, UnauthorizedError } from "@/server/core/errors";
+import { ConflictError, UnauthorizedError, ValidationError } from "@/server/core/errors";
 import type { UserRepository } from "@/server/modules/users/user.repository";
+import type { PublicUser } from "@/server/modules/users/user.types";
 import { generateSessionToken, hashPassword, sha256, verifyPassword } from "./auth.crypto";
 import type { AuthRepository } from "./auth.repository";
 import { UserRole } from "@/lib/generated/prisma/enums";
@@ -8,6 +9,7 @@ import { Prisma } from "@/lib/generated/prisma/client";
 import type {
   AdminLoginInput,
   AuthSession,
+  ChangePasswordInput,
   ClientMeta,
   IssuedSession,
   LoginInput,
@@ -61,6 +63,9 @@ export class AuthService {
     const hash = credential?.passwordHash ?? (await this.getDummyHash());
     const valid = await verifyPassword(input.password, hash);
     if (!credential || !valid) throw new UnauthorizedError("Invalid email or password");
+    // Guest purchases made while signed out join a verified account at its next sign-in.
+    const user = await this.users.findById(credential.userId);
+    if (user?.emailVerified) await this.users.claimGuestOrders(user.id, user.email);
     return this.issueSession(credential.userId, meta, input.rememberMe);
   }
 
@@ -116,6 +121,7 @@ export class AuthService {
         if (!user) throw new ConflictError();
       }
     }
+    if (user.emailVerified) await this.users.claimGuestOrders(user.id, user.email);
     return user;
   }
 
@@ -133,6 +139,27 @@ export class AuthService {
 
   findGoogleAccount(userId: string) {
     return this.auth.findGoogleAccount(userId);
+  }
+
+  async hasPassword(userId: string) {
+    return (await this.auth.findPasswordHash(userId)) !== null;
+  }
+
+  /**
+   * Changes the password of a signed-in user who knows the current one, then
+   * signs out every other device; the session making the change stays.
+   */
+  async changePassword(user: PublicUser, { currentPassword, newPassword }: ChangePasswordInput, currentToken: string) {
+    const hash = await this.auth.findPasswordHash(user.id);
+    if (!hash) throw new ValidationError("Your account doesn’t have a password yet");
+    if (!(await verifyPassword(currentPassword, hash))) {
+      throw new ValidationError("Invalid request", { fieldErrors: { currentPassword: ["That password isn’t right"] } });
+    }
+    if (newPassword === currentPassword) {
+      throw new ValidationError("Invalid request", { fieldErrors: { newPassword: ["Choose a password you don’t use already"] } });
+    }
+    await this.auth.setPassword(user.id, user.email, await hashPassword(newPassword));
+    return { signedOutSessions: await this.auth.deleteOtherSessions(user.id, sha256(currentToken)) };
   }
 
   /**

@@ -150,7 +150,7 @@ export function RefundButton({
     const form = new FormData(event.currentTarget);
     const result = await run(`/admin/orders/${orderId}/refund`, {
       body: { amountMinor: toMinor(form.get("amount")), reason: form.get("reason") },
-      success: "Refund sent to Stripe",
+      success: "Refund sent to Paysera",
     });
     if (!result.ok) return setError(result.error);
     setOpen(false);
@@ -170,7 +170,7 @@ export function RefundButton({
       </button>
       <Dialog open={open} onClose={() => setOpen(false)} title={`Refund ${orderNumber}`}>
         <p className={styles.dialogText}>
-          Refunds go back to the customer’s card through Stripe. Up to {SYMBOL[currency] ?? currency}
+          Refunds go back to the customer through Paysera, once per payment. Up to {SYMBOL[currency] ?? currency}
           {max} can be refunded. This can’t be undone.
         </p>
         <form className={styles.form} onSubmit={onSubmit} noValidate>

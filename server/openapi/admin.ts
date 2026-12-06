@@ -171,7 +171,7 @@ export const adminPaths: Paths = {
       tags: orders,
       security: signedIn,
       parameters: queryParameters(ordersQuery, {
-        q: "Search by order number, email, or Stripe payment intent ID.",
+        q: "Search by order number, email, Paysera order ID or Paysera payment ID.",
         status: "Order status. ATTENTION includes failed, partially fulfilled, and 3-D Secure orders.",
         source: "Filter by order source.",
         currency: "Filter by order currency.",
@@ -208,7 +208,7 @@ export const adminPaths: Paths = {
   "/api/admin/orders/{id}/refund/": {
     post: {
       operationId: "refundOrder",
-      summary: "Refund an order payment through Stripe",
+      summary: "Refund an order payment through Paysera",
       tags: orders,
       security: signedIn,
       parameters: id,
@@ -217,7 +217,7 @@ export const adminPaths: Paths = {
         200: data(object({
           refundId: string,
           status: { ...string, enum: Object.values(RefundStatus) },
-        }), "Stripe refund ID and recorded status."),
+        }), "Paysera refund ID and recorded status."),
         ...errors(400, 401, 403, 404, 409, 500, 502, 503),
       },
     },

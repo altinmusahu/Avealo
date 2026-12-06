@@ -1,5 +1,6 @@
 import { PROFILE_PHOTO_MAX_BYTES, PROFILE_PHOTO_TYPES } from "@/lib/profile-photo";
 import {
+  changePasswordSchema,
   forgotPasswordSchema,
   loginSchema,
   resetPasswordSchema,
@@ -10,6 +11,7 @@ import { googleAppExchangeSchema, googleAppStartSchema } from "@/server/modules/
 import { orderIdParams } from "@/server/modules/orders/orders.schema";
 import { contactSchema } from "@/server/modules/support/support.schema";
 import {
+  changeEmailSchema,
   listUsersQuery,
   updateProfileSchema,
   updateUserSchema,
@@ -232,6 +234,82 @@ export const customerPaths: Paths = {
       security: signedIn,
       requestBody: jsonBody(updateProfileSchema, { name: { description: "Send null to clear the display name." } }),
       responses: { 200: data(user, "Updated user."), ...errors(400, 401, 403, 404, 500) },
+    },
+  },
+  "/api/users/me/email/": {
+    get: {
+      operationId: "getPendingEmailChange",
+      summary: "Get my pending email change",
+      tags: profile,
+      security: signedIn,
+      responses: {
+        200: data(nullable(object({ email, resendAvailableAt: nullable(dateTime) })), "The new address waiting for its code, or null."),
+        ...errors(401, 500),
+      },
+    },
+    post: {
+      operationId: "requestEmailChange",
+      summary: "Change my email address",
+      description:
+        "Emails a 6-digit code to the new address. The current address stays in use until the code is confirmed at " +
+        "/api/users/me/email/verify/. Codes expire after 10 minutes; a new one can be requested after 1 minute.",
+      tags: profile,
+      security: signedIn,
+      requestBody: jsonBody(changeEmailSchema),
+      responses: {
+        200: data(object({ email, resendAvailableAt: nullable(dateTime) }), "Code sent to the new address."),
+        ...errors(400, 401, 403, 409, 429, 500, 503),
+      },
+    },
+    delete: {
+      operationId: "cancelEmailChange",
+      summary: "Cancel my pending email change",
+      tags: profile,
+      security: signedIn,
+      responses: { 204: noContent, ...errors(401, 500) },
+    },
+  },
+  "/api/users/me/email/verify/": {
+    post: {
+      operationId: "confirmEmailChange",
+      summary: "Confirm my new email address",
+      description: "Moves the account to the new address and tells the old address about the change.",
+      tags: profile,
+      security: signedIn,
+      requestBody: jsonBody(verifyEmailSchema, { code: { examples: ["123456"] } }),
+      responses: { 200: data(user, "User with the new email."), ...errors(400, 401, 403, 409, 500) },
+    },
+  },
+  "/api/users/me/password/": {
+    post: {
+      operationId: "changePassword",
+      summary: "Change my password",
+      description:
+        "Requires the current password; 5 attempts per account per 15 minutes. Signs out every other session " +
+        "of the account; the one making the change stays signed in. Accounts without a password, or users " +
+        "who forgot theirs, use /api/users/me/password/set-link/.",
+      tags: profile,
+      security: signedIn,
+      requestBody: jsonBody(changePasswordSchema),
+      responses: {
+        200: data(object({ signedOutSessions: integer }), "Password changed."),
+        ...errors(400, 401, 403, 429, 500),
+      },
+    },
+  },
+  "/api/users/me/password/set-link/": {
+    post: {
+      operationId: "sendSetPasswordLink",
+      summary: "Email me a link to set or reset my password",
+      description:
+        "Emails a 30-minute link to choose a password: for accounts that only sign in with Google, or when the " +
+        "current password is forgotten. Setting it through the link signs out every session.",
+      tags: profile,
+      security: signedIn,
+      responses: {
+        200: data(object({ sent: { type: "boolean" }, email }), "Link sent."),
+        ...errors(401, 403, 429, 500, 503),
+      },
     },
   },
   "/api/users/me/photo/": {

@@ -4,7 +4,6 @@ import { ActionButton, AutoSubmitSelect } from "@/components/admin/actions";
 import { CreateOrderButton, DeleteUserButton } from "@/components/admin/forms";
 import { DownloadIcon } from "@/components/admin/icons";
 import { Empty, PageHeader, Pager, SearchForm, StatusPill } from "@/components/admin/ui";
-import { shortId } from "@/lib/admin/labels";
 import { ADMIN_PATHS, hrefWith, type QueryState } from "@/lib/admin/url";
 import { formatDate, formatMoney, initials } from "@/lib/format";
 import { adminCustomersService, adminOrdersService } from "@/server/container";
@@ -72,7 +71,7 @@ export default async function AdminCustomersPage({ searchParams }: PageProps<"/a
         </a>
       </PageHeader>
 
-      <SearchForm current={current} placeholder="Name, email or Stripe customer ID">
+      <SearchForm current={current} placeholder="Name or email">
         <AutoSubmitSelect name="role" defaultValue={query.role ?? ""} aria-label="Role">
           <option value="">All roles</option>
           <option value="CUSTOMER">Customers</option>
@@ -181,10 +180,6 @@ export default async function AdminCustomersPage({ searchParams }: PageProps<"/a
             </div>
 
             <dl className={ui.kv}>
-              <dt>Stripe customer</dt>
-              <dd className={ui.mono} title={detail.stripeCustomerId ?? undefined}>
-                {detail.stripeCustomerId ? shortId(detail.stripeCustomerId, 6, 4) : "—"}
-              </dd>
               <dt>Locale · currency</dt>
               <dd>
                 {detail.locale} · {detail.preferredCurrency}

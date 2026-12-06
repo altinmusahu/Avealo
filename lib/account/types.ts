@@ -72,36 +72,3 @@ export type EsimDetail = EsimSummary & {
   history: EsimHistoryEntry[];
   topUpOptions: TopUpOption[];
 };
-
-export type SignInMethod = {
-  provider: "google" | "apple" | "credential";
-  connected: boolean;
-  /** Account email for social providers. */
-  detail: string | null;
-  /** Connected at (social) or password last changed (credential). */
-  updatedAt: Date | null;
-};
-
-export type ActiveSession = {
-  id: string;
-  label: string;
-  kind: "desktop" | "phone" | "tablet";
-  /** Already masked for display, e.g. "185.67.xx.xx". */
-  ipAddress: string;
-  lastActiveAt: Date;
-  current: boolean;
-};
-
-export type PushDevice = {
-  id: string;
-  platform: "IOS" | "ANDROID";
-  name: string;
-  addedAt: Date;
-  enabled: boolean;
-};
-
-export type AccountSettingsData = {
-  signInMethods: SignInMethod[];
-  sessions: ActiveSession[];
-  pushDevices: PushDevice[];
-};

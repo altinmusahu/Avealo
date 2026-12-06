@@ -15,10 +15,9 @@ import { planLabel } from "@/lib/admin/labels";
 import type { CatalogueEntry } from "@/lib/catalogue";
 import { AppError, ConflictError, NotFoundError, ValidationError } from "@/server/core/errors";
 import type { Mailer } from "@/server/core/mailer";
-import type { StripeCheckoutSession, StripeGateway } from "@/server/core/stripe";
+import { PAYSERA_RECEIVED, type PayseraGateway, type PayseraPayment } from "@/server/core/paysera";
 import { planSummarySelect } from "@/server/modules/admin/admin.shared";
 import { esimDetailsEmail } from "@/server/modules/admin/orders.emails";
-import type { AuthSession } from "@/server/modules/auth/auth.types";
 import { ProviderError, type MegaEsimClient, type ProviderOrder, type ProviderPlan } from "./megaesim.client";
 import { invoiceAttachmentFor } from "./invoice";
 import { createWithOrderNumber } from "./order-number";
@@ -31,9 +30,11 @@ const STALE_PROCESSING_MS = 2 * 60 * 1000;
 
 export type CheckoutPlan = ProviderPlan & { priceMinor: number };
 
-export type CheckoutResult =
-  | { state: "unpaid"; orderId: string }
-  | { state: "paid"; orderId: string };
+/** paid: delivering or delivered. pending: Paysera hasn't confirmed the payment yet. unpaid: abandoned or cancelled. */
+export type CheckoutResult = { state: "paid" | "pending" | "unpaid"; orderId: string };
+
+/** How long a Paysera payment page stays open, so a price can't go stale. */
+const PAYMENT_LINK_LIFETIME_SECONDS = 30 * 60;
 
 /** "AV-10001-ckx3…": unique per item, so each eSIM is ordered (and charged) exactly once. */
 const partnerRef = (orderNumber: string, itemId: string) => `${orderNumber}-${itemId}`;
@@ -47,24 +48,24 @@ function tierFor(validityDays: number) {
 /**
  * Customer checkout, from "Buy eSIM now" to an installed-ready eSIM:
  *
- *   startCheckout     order PENDING → Stripe Checkout page
- *   confirmPayment    Stripe says paid → order PAID, payment recorded
+ *   startCheckout     order PENDING → Paysera order + hosted payment page
+ *   confirmPayment    Paysera says paid → order PAID, payment recorded
  *   fulfil            one MegaEsim order per eSIM → Esim row, order FULFILLED, email
  *   syncOrder         finishes eSIMs MegaEsim allocated slowly
  *
- * Every step is idempotent: the Stripe webhook, the success page and the
+ * Every step is idempotent: the Paysera webhook, the success page and the
  * MegaEsim webhook can all run them, in any order, any number of times.
  */
 export class CheckoutService {
   constructor(
     private readonly db: PrismaClient,
-    private readonly stripe: StripeGateway,
+    private readonly paysera: PayseraGateway,
     private readonly provider: MegaEsimClient,
     private readonly mailer: Mailer,
   ) {}
 
   get available() {
-    return this.provider.configured && (this.stripe.configured || this.paymentFreeTest);
+    return this.provider.configured && (this.paysera.configured || this.paymentFreeTest);
   }
 
   get testMode() {
@@ -81,7 +82,7 @@ export class CheckoutService {
     return (
       this.provider.configured &&
       this.provider.mode === "test" &&
-      !this.stripe.configured &&
+      !this.paysera.configured &&
       (process.env.NODE_ENV !== "production" || process.env.ALLOW_TEST_CHECKOUT === "true")
     );
   }
@@ -92,11 +93,17 @@ export class CheckoutService {
     return { ...plan, priceMinor: toMinor(plan.retail_price) };
   }
 
-  /** Creates the pending order and returns the Stripe Checkout URL to send the customer to. */
+  /**
+   * Creates the pending order and returns the Paysera payment page to send the
+   * customer to. `buyer.id` is null for guest checkout: the order then only
+   * has the email, where the eSIM and invoice are sent.
+   */
   async startCheckout(
-    user: AuthSession["user"],
+    buyer: { id: string | null; email: string },
     input: { entry: CatalogueEntry; planId: string; acceptTerms: boolean },
     origin: string,
+    /** The payment page's language: an ISO 639-1 code such as "en" or "de". */
+    language = "en",
   ) {
     if (!this.available) throw new AppError(503, "CHECKOUT_UNAVAILABLE", "Checkout isn’t available right now");
 
@@ -106,12 +113,24 @@ export class CheckoutService {
     }
     const planRowId = await this.savePlan(input.entry, plan);
 
+    // A signed-out buyer who types the email of a verified Avealo account is that customer: the order goes
+    // straight into the account's history. (An unverified account picks it up once it verifies the address.)
+    const userId =
+      buyer.id ??
+      (
+        await this.db.user.findFirst({
+          where: { email: { equals: buyer.email, mode: "insensitive" }, emailVerified: true },
+          select: { id: true },
+        })
+      )?.id ??
+      null;
+
     const order = await createWithOrderNumber(this.db, (orderNumber) =>
       this.db.order.create({
         data: {
           orderNumber,
-          userId: user.id,
-          email: user.email,
+          userId,
+          email: buyer.email,
           currency: CURRENCY,
           totalMinor: plan.priceMinor,
           source: OrderSource.WEB,
@@ -128,53 +147,93 @@ export class CheckoutService {
       return { url: `${origin}/checkout/success/?order=${encodeURIComponent(order.id)}`, orderNumber: order.orderNumber };
     }
 
-    const session = await this.stripe.createCheckoutSession({
-      orderId: order.id,
-      orderNumber: order.orderNumber,
-      email: user.email,
-      currency: CURRENCY,
-      lineItem: {
-        name: `${input.entry.name} eSIM · ${plan.name}`,
-        description: `Avealo order ${order.orderNumber}. Data only, activates when it first connects.`,
+    try {
+      const remote = await this.paysera.createOrder({
+        reference: order.orderNumber,
         amountMinor: plan.priceMinor,
-      },
-      successUrl: `${origin}/checkout/success/?session_id={CHECKOUT_SESSION_ID}`,
-      cancelUrl: `${origin}/checkout/?${new URLSearchParams({ plan: input.planId, from: input.entry.slug, cancelled: "1" })}`,
-    });
-    if (!session.url) throw new AppError(502, "CHECKOUT_UNAVAILABLE", "Stripe didn’t return a checkout page");
-    return { url: session.url, orderNumber: order.orderNumber };
+        currency: CURRENCY,
+        successUrl: `${origin}/checkout/success/?${new URLSearchParams({ order: order.id, key: this.paysera.returnKey(order.id) })}`,
+        failureUrl: `${origin}/checkout/?${new URLSearchParams({ plan: input.planId, from: input.entry.slug, cancelled: "1" })}`,
+        callbackUrl: `${origin}/api/webhooks/paysera/`,
+      });
+      await this.db.order.update({ where: { id: order.id }, data: { paymentRef: remote.order_id } });
+      const link = await this.paysera.createPaymentLink({
+        orderId: remote.order_id,
+        name: `${input.entry.name} eSIM · ${plan.name} (${order.orderNumber})`,
+        amountMinor: plan.priceMinor,
+        language,
+        email: buyer.email,
+        lifetimeSeconds: PAYMENT_LINK_LIFETIME_SECONDS,
+      });
+      await this.db.order.update({ where: { id: order.id }, data: { paymentLinkId: link.link_id } });
+      if (!link.payment_URL) throw new AppError(502, "CHECKOUT_UNAVAILABLE", "Paysera didn’t return a payment page");
+      return { url: link.payment_URL, orderNumber: order.orderNumber };
+    } catch (error) {
+      // Nobody can pay this order now: close it, so it doesn't sit in the admin panel as pending.
+      await this.expire(order.id);
+      throw error;
+    }
+  }
+
+  /** Whether `key` is the one we put in this order's return link (it proves the visitor came from paying). */
+  isReturnKey(orderId: string, key: string) {
+    return this.paysera.configured && this.paysera.checkReturnKey(orderId, key);
   }
 
   /**
-   * Reads the Checkout Session from Stripe (never trusting the browser) and,
-   * once it's paid, records the payment and delivers the eSIM.
+   * Asks Paysera about the order (never trusting the browser) and, once it's
+   * paid in full, records the payment and delivers the eSIM.
    */
-  async confirmPayment(sessionId: string): Promise<CheckoutResult> {
-    const session = await this.stripe.retrieveCheckoutSession(sessionId);
-    const orderId = session.client_reference_id ?? session.metadata?.orderId;
-    if (!orderId) throw new NotFoundError("Order");
+  async confirmPayment(orderId: string): Promise<CheckoutResult> {
     const order = await this.db.order.findUnique({
       where: { id: orderId },
-      select: { id: true, status: true, totalMinor: true, currency: true },
+      select: { id: true, orderNumber: true, status: true, totalMinor: true, currency: true, paymentRef: true },
     });
     if (!order) throw new NotFoundError("Order");
 
-    if (session.payment_status !== "paid") {
-      if (session.status === "expired") await this.expire(order.id);
+    if (order.status !== OrderStatus.PENDING && order.status !== OrderStatus.CANCELLED) {
+      await this.fulfil(order.id);
+      return { state: "paid", orderId: order.id };
+    }
+    if (!order.paymentRef) return { state: order.status === OrderStatus.PENDING ? "pending" : "unpaid", orderId: order.id };
+
+    const remote = await this.paysera.getOrder(order.paymentRef);
+    if (remote.status === "paid") {
+      const paid = (remote.amount_paid ?? 0) - (remote.tip_amount ?? 0);
+      if (remote.currency.toUpperCase() !== order.currency || paid < order.totalMinor) {
+        // Never deliver against a payment that doesn't cover what the order costs.
+        console.error(`Paysera order ${order.paymentRef} paid ${paid} ${remote.currency} for ${order.orderNumber}`);
+        throw new ConflictError("The payment doesn’t match this order. Our team has been notified.");
+      }
+      const payments = (await this.paysera.listPayments(order.paymentRef)).filter((p) => PAYSERA_RECEIVED.includes(p.status));
+      await this.recordPayment(order.id, payments, { ref: order.paymentRef, amountMinor: paid });
+      await this.fulfil(order.id);
+      return { state: "paid", orderId: order.id };
+    }
+    if (remote.status === "canceled" || remote.status === "cancelled" || remote.status === "closed") {
+      await this.expire(order.id);
       return { state: "unpaid", orderId: order.id };
     }
-    if (session.amount_total !== order.totalMinor || session.currency?.toUpperCase() !== order.currency) {
-      // Never deliver against a payment that doesn't match what the order costs.
-      console.error(`Checkout ${session.id} paid ${session.amount_total} ${session.currency} for order ${order.id}`);
-      throw new ConflictError("The payment doesn’t match this order. Our team has been notified.");
-    }
-
-    await this.recordPayment(order.id, session);
-    await this.fulfil(order.id);
-    return { state: "paid", orderId: order.id };
+    return { state: order.status === OrderStatus.CANCELLED ? "unpaid" : "pending", orderId: order.id };
   }
 
-  /** An abandoned Checkout Session: the pending order is cancelled. */
+  /** From a Paysera webhook: re-checks our order behind a Paysera order id (or our order number). */
+  async confirmByPaymentRef(ref: { payseraOrderId?: string; orderNumber?: string }) {
+    const order = await this.db.order.findFirst({
+      where: {
+        OR: [
+          ...(ref.payseraOrderId ? [{ paymentRef: ref.payseraOrderId }] : []),
+          ...(ref.orderNumber ? [{ orderNumber: ref.orderNumber }] : []),
+        ],
+      },
+      select: { id: true },
+    });
+    if (!order) return false;
+    await this.confirmPayment(order.id);
+    return true;
+  }
+
+  /** An abandoned or failed checkout: the pending order is cancelled. */
   async expire(orderId: string) {
     await this.db.order.updateMany({ where: { id: orderId, status: OrderStatus.PENDING }, data: { status: OrderStatus.CANCELLED } });
   }
@@ -274,14 +333,22 @@ export class CheckoutService {
 
   // ─── Internals ───────────────────────────────────────────────────────────
 
-  private async recordPayment(orderId: string, session: StripeCheckoutSession) {
-    const paymentIntentId = session.payment_intent ?? `checkout:${session.id}`;
+  /**
+   * Saves Paysera's settled payments for the order. If the payment list isn't
+   * available yet, the paid order itself stands in, so it can't be lost.
+   */
+  private async recordPayment(orderId: string, payments: PayseraPayment[], fallback: { ref: string; amountMinor: number }) {
+    const rows = payments.length
+      ? payments.map((p) => ({ id: p.id, amountMinor: p.amount }))
+      : [{ id: `order:${fallback.ref}`, amountMinor: fallback.amountMinor }];
     await this.db.$transaction([
-      this.db.payment.upsert({
-        where: { stripePaymentIntentId: paymentIntentId },
-        create: { orderId, stripePaymentIntentId: paymentIntentId, status: PaymentStatus.SUCCEEDED, amountMinor: session.amount_total ?? 0 },
-        update: { status: PaymentStatus.SUCCEEDED },
-      }),
+      ...rows.map((row) =>
+        this.db.payment.upsert({
+          where: { providerPaymentId: row.id },
+          create: { orderId, providerPaymentId: row.id, status: PaymentStatus.SUCCEEDED, amountMinor: row.amountMinor },
+          update: { status: PaymentStatus.SUCCEEDED },
+        }),
+      ),
       // A cancelled (expired) order that still got paid is revived: the customer paid, so they get the eSIM.
       this.db.order.updateMany({
         where: { id: orderId, status: { in: [OrderStatus.PENDING, OrderStatus.CANCELLED] } },

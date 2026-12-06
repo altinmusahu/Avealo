@@ -304,6 +304,176 @@
   margin-top: 10px;
 }
 
+/* "Log in or buy as a guest" window, shown to signed-out visitors. */
+.dialog {
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 28px;
+  border: 0;
+  border-radius: var(--radius-md, 20px);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-lift);
+  overflow-y: auto;
+}
+
+.dialog::backdrop {
+  background: rgb(15 23 42 / 0.45);
+  backdrop-filter: blur(3px);
+}
+
+.dialog[open] {
+  animation: dialogIn 0.22s var(--ease-out, ease-out);
+}
+
+@keyframes dialogIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+
+.dialogClose {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dialogClose:hover {
+  background: var(--brand-soft);
+  color: var(--ink);
+}
+
+.dialogTitle {
+  margin: 0 40px 18px 0;
+  font-family: var(--font-display), sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.option {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm, 14px);
+}
+
+.option h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.option p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.option .error {
+  margin: 0;
+  color: var(--danger-deep);
+}
+
+.optionButton {
+  justify-content: center;
+  width: 100%;
+}
+
+.option .optionNote {
+  color: var(--ink-mute);
+  font-size: 13px;
+  text-align: center;
+}
+
+.optionNote a {
+  color: var(--brand);
+  font-weight: 700;
+}
+
+.or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0;
+  color: var(--ink-mute);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.or::before,
+.or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.emailField {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.emailInput {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 50px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink-mute);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.emailInput:focus-within {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+
+.emailInput input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px; /* 16px stops iOS zooming in on focus */
+  font-weight: 500;
+}
+
+.emailInput:has(input[aria-invalid="true"]) {
+  border-color: var(--danger-deep);
+}
+
+.option .pay {
+  height: 52px;
+  font-size: 16px;
+}
+
 @media (max-width: 900px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
@@ -321,5 +491,13 @@
 
   .planHead {
     flex-wrap: wrap;
+  }
+
+  .dialog {
+    padding: 22px 18px;
+  }
+
+  .option {
+    padding: 16px 14px;
   }
 }

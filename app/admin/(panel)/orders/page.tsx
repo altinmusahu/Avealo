@@ -195,15 +195,15 @@ function OrderPanel({ order }: { order: NonNullable<OrderDetail> }) {
         <dl className={ui.kv}>
           {order.payments.length === 0 && (
             <>
-              <dt>Stripe intent</dt>
-              <dd>{order.source === "ADMIN" ? "None (complimentary)" : "—"}</dd>
+              <dt>Paysera payment</dt>
+              <dd>{order.source === "ADMIN" ? "None (complimentary)" : order.paymentRef ? "Not paid yet" : "—"}</dd>
             </>
           )}
           {order.payments.map((payment) => (
             <div key={payment.id} style={{ display: "contents" }}>
-              <dt>Stripe intent</dt>
-              <dd className={ui.mono} title={`${payment.stripePaymentIntentId} · ${humanize(payment.status)}`}>
-                {shortId(payment.stripePaymentIntentId)}
+              <dt>Paysera payment</dt>
+              <dd className={ui.mono} title={`${payment.providerPaymentId} · ${humanize(payment.status)}`}>
+                {shortId(payment.providerPaymentId)}
               </dd>
             </div>
           ))}
@@ -268,7 +268,7 @@ function OrderPanel({ order }: { order: NonNullable<OrderDetail> }) {
                 title: `Cancel ${order.orderNumber}?`,
                 text:
                   order.openIntents > 0
-                    ? "The open Stripe payment is cancelled too, so the customer can’t complete it. This can’t be undone."
+                    ? "The Paysera payment page is closed too, so the customer can’t pay it. This can’t be undone."
                     : "The order is marked cancelled and won’t be fulfilled. This can’t be undone.",
                 action: "Cancel order",
               }}

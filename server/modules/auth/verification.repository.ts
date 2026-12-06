@@ -4,6 +4,8 @@ import type { DbClient } from "@/lib/db";
 export type StoredCode = {
   digest: string;
   attempts: number;
+  /** Email changes only: the new address the code was sent to. */
+  email?: string;
 };
 
 export class VerificationRepository {

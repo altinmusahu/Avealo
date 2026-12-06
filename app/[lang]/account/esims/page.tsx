@@ -9,6 +9,7 @@ import type { EsimSummary, OrderSummary } from "@/lib/account/types";
 import type { EsimStatus } from "@/lib/generated/prisma/enums";
 import { describePlan, formatDate, formatGb, formatMoney } from "@/lib/format";
 import { ROUTES } from "@/lib/routes";
+import { userService } from "@/server/container";
 import { requireAccountUser } from "@/server/modules/auth/auth.guard";
 import {
   getEsims,
@@ -35,6 +36,8 @@ const STATUS: Record<EsimStatus, { label: string; tone: BadgeTone }> = {
 
 export default async function EsimsPage({ searchParams }: PageProps<"/[lang]/account/esims">) {
   const user = await requireAccountUser("/account/esims");
+  // Safety net: anything bought signed out with this email shows up here, whichever way the customer signed in.
+  await userService.claimGuestOrders(user).catch(console.error);
   const [{ all }, esims, orders] = await Promise.all([
     searchParams,
     getEsims(user.id),

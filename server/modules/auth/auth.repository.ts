@@ -18,6 +18,15 @@ export class AuthRepository {
     return account?.user;
   }
 
+  /** The email + password login's hash, or null for accounts that only use Google or Apple. */
+  async findPasswordHash(userId: string) {
+    const account = await this.db.account.findFirst({
+      where: { userId, providerId: CREDENTIAL_PROVIDER },
+      select: { password: true },
+    });
+    return account?.password ?? null;
+  }
+
   findGoogleAccount(userId: string) {
     return this.db.account.findFirst({
       where: { userId, providerId: GOOGLE_PROVIDER },
@@ -174,6 +183,12 @@ export class AuthRepository {
 
   async deleteSessionsForUser(userId: string) {
     const { count } = await this.db.session.deleteMany({ where: { userId } });
+    return count;
+  }
+
+  /** Signs a user out everywhere except the session behind `keepTokenHash`. */
+  async deleteOtherSessions(userId: string, keepTokenHash: string) {
+    const { count } = await this.db.session.deleteMany({ where: { userId, token: { not: keepTokenHash } } });
     return count;
   }
 

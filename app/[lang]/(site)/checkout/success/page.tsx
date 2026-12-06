@@ -12,7 +12,7 @@ import { formatMoney } from "@/lib/format";
 import { ROUTES } from "@/lib/routes";
 import { checkoutService } from "@/server/container";
 import { planSummarySelect } from "@/server/modules/admin/admin.shared";
-import { requireAccountUser } from "@/server/modules/auth/auth.guard";
+import { getOptionalSession, requireAccountUser } from "@/server/modules/auth/auth.guard";
 import styles from "@/styles/checkout/success.module.css";
 
 export const metadata: Metadata = { title: "Order confirmation", robots: { index: false } };
@@ -21,37 +21,46 @@ export const metadata: Metadata = { title: "Order confirmation", robots: { index
 const MAX_WAIT_MS = 10 * 60 * 1000;
 
 export default async function CheckoutSuccessPage({ searchParams }: PageProps<"/[lang]/checkout/success">) {
-  const { session_id: sessionParam, order: orderParam } = await searchParams;
-  const sessionId = typeof sessionParam === "string" && /^cs_[A-Za-z0-9_]+$/.test(sessionParam) ? sessionParam : null;
-  // Test checkouts (no payment provider) link straight to the order.
+  const { order: orderParam, key: keyParam } = await searchParams;
   const orderId = typeof orderParam === "string" && /^[a-z0-9]{10,40}$/.test(orderParam) ? orderParam : null;
-  const user = await requireAccountUser(
-    `/checkout/success/?${new URLSearchParams(sessionId ? { session_id: sessionId } : { order: orderId ?? "" })}`,
-  );
+  const key = typeof keyParam === "string" && /^[A-Za-z0-9_-]{20,100}$/.test(keyParam) ? keyParam : null;
+  if (!orderId) return <Problem title="We couldn’t find that order" />;
+  const returnPath = `/checkout/success/?${new URLSearchParams(key ? { order: orderId, key } : { order: orderId })}`;
 
-  let result: { state: "paid" | "unpaid"; orderId: string };
-  if (sessionId) {
-    // Confirms with Stripe directly, so this works even before (or without) the webhook.
-    const confirmed = await checkoutService.confirmPayment(sessionId).catch((error: Error) => error);
-    if (confirmed instanceof Error) {
-      console.error(confirmed);
-      return <Problem title="We couldn’t confirm your payment yet" retry />;
+  const owner = await db.order.findUnique({ where: { id: orderId }, select: { userId: true } });
+  if (!owner) return <Problem title="We couldn’t find that order" />;
+
+  // Who may see the order: its account's owner once signed in, and the buyer coming back from Paysera,
+  // whose return link carries a key only our server can make. Payment-free test mode, whose sandbox
+  // eSIMs can't be installed, shows it to anyone with the link.
+  const fromPayment = key !== null && checkoutService.isReturnKey(orderId, key);
+  const openLink = fromPayment || checkoutService.paymentFreeTest;
+  // A signed-out buyer who used the email of an existing account: the order was saved to that account,
+  // so its eSIM is shown only after signing in (it's also emailed to that address).
+  let savedToAccount = false;
+  if (owner.userId) {
+    if (!(await getOptionalSession()) && openLink) savedToAccount = true;
+    else {
+      const user = await requireAccountUser(returnPath);
+      if (user.id !== owner.userId) return <Problem title="We couldn’t find that order" />;
     }
-    result = confirmed;
-  } else if (orderId) {
-    const own = await db.order.findFirst({ where: { id: orderId, userId: user.id }, select: { status: true } });
-    if (!own) return <Problem title="We couldn’t find that order" />;
-    result = { state: own.status === OrderStatus.PENDING || own.status === OrderStatus.CANCELLED ? "unpaid" : "paid", orderId };
-  } else {
+  } else if (!openLink) {
     return <Problem title="We couldn’t find that order" />;
   }
 
-  const owned = await db.order.count({ where: { id: result.orderId, userId: user.id } });
-  if (owned > 0) await checkoutService.syncOrder(result.orderId).catch(console.error);
+  // Asks Paysera directly, so this works even before (or without) its webhook.
+  const result = await checkoutService.confirmPayment(orderId).catch((error: Error) => error);
+  if (result instanceof Error) {
+    console.error(result);
+    return <Problem title="We couldn’t confirm your payment yet" retry />;
+  }
+  await checkoutService.syncOrder(orderId).catch(console.error);
+  const guest = !owner.userId;
 
-  const order = await db.order.findFirst({
-    where: { id: result.orderId, userId: user.id },
+  const order = await db.order.findUnique({
+    where: { id: orderId },
     select: {
+      email: true,
       orderNumber: true,
       status: true,
       totalMinor: true,
@@ -70,14 +79,82 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps<"/
 
   if (result.state === "unpaid") {
     return (
-      <Problem title="Your payment hasn’t gone through" body="You haven’t been charged. You can go back and try again.">
-        <AutoRefresh everyMs={5000} />
-      </Problem>
+      <Problem
+        title="Your payment hasn’t gone through"
+        body="This order was cancelled and you haven’t been charged. You can go back and try again."
+      />
+    );
+  }
+
+  if (result.state === "pending") {
+    const waitedTooLong = Date.now() - order.createdAt.getTime() > MAX_WAIT_MS;
+    return (
+      <main className={`container ${styles.page}`}>
+        <div className={styles.card}>
+          <span className={styles.spinner} aria-hidden="true" />
+          <h1>Confirming your payment…</h1>
+          <p className={styles.lead} role="status">
+            We’re waiting for Paysera to confirm your payment. Card payments usually take a few seconds; bank
+            payments can take longer. This page updates by itself.
+          </p>
+          {waitedTooLong ? (
+            <p className={styles.lead}>
+              Still waiting. You can close this page: as soon as the payment is confirmed, we’ll email your eSIM and
+              invoice to <strong>{order.email}</strong>.
+            </p>
+          ) : (
+            <AutoRefresh everyMs={4000} />
+          )}
+          <dl className={styles.meta}>
+            <div>
+              <dt>Order</dt>
+              <dd>{order.orderNumber}</dd>
+            </div>
+            <div>
+              <dt>Total</dt>
+              <dd>{formatMoney(order.totalMinor, order.currency)}</dd>
+            </div>
+          </dl>
+        </div>
+      </main>
     );
   }
 
   const item = order.items[0];
   const label = item ? planLabel(item.plan) : "eSIM";
+
+  if (savedToAccount) {
+    return (
+      <main className={`container ${styles.page}`}>
+        <div className={styles.card}>
+          <span className={styles.badge} data-tone="ok">
+            <Check width={28} height={28} />
+          </span>
+          <h1>Payment received!</h1>
+          <p className={styles.lead}>
+            Your <strong>{label}</strong> eSIM and your invoice are on their way to the email you entered. That email
+            already has an Avealo account, so we’ve saved this order there too.
+          </p>
+          <p className={styles.lead}>Log in to see your QR code, install steps and usage in My eSIMs.</p>
+          <div className={styles.actions}>
+            <Link href={`/login/?next=${encodeURIComponent(returnPath)}`} className="btn btn--primary">
+              Log in to see your eSIM <ArrowRight />
+            </Link>
+          </div>
+          <dl className={styles.meta}>
+            <div>
+              <dt>Order</dt>
+              <dd>{order.orderNumber}</dd>
+            </div>
+            <div>
+              <dt>Paid</dt>
+              <dd>{formatMoney(order.totalMinor, order.currency)}</dd>
+            </div>
+          </dl>
+        </div>
+      </main>
+    );
+  }
   const esim = item?.esim;
   const failed = order.status === OrderStatus.FAILED || item?.status === FulfilmentStatus.FAILED;
   const waitedTooLong = Date.now() - order.createdAt.getTime() > MAX_WAIT_MS;
@@ -92,13 +169,22 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps<"/
             </span>
             <h1>You’re all set!</h1>
             <p className={styles.lead}>
-              Payment received and your <strong>{label}</strong> eSIM is ready. We’ve also emailed it to you.
+              Payment received and your <strong>{label}</strong> eSIM is ready. We’ve also emailed it to you
+              {guest && <>, with your invoice, at <strong>{order.email}</strong></>}.
             </p>
             <InstallBlock lpa={esim.lpaString} />
+            {guest && (
+              <p className={styles.lead}>
+                Keep that email: it’s how you’ll find your QR code again. Want your eSIMs in one place?{" "}
+                <Link href="/sign-up/">Create a free account</Link> with the same email and they’ll appear in My eSIMs.
+              </p>
+            )}
             <div className={styles.actions}>
-              <Link href={`/account/esims/${esim.id}`} className="btn btn--primary">
-                Open in My eSIMs <ArrowRight />
-              </Link>
+              {!guest && (
+                <Link href={`/account/esims/${esim.id}`} className="btn btn--primary">
+                  Open in My eSIMs <ArrowRight />
+                </Link>
+              )}
               <Link href={`${ROUTES.faq}?article=qr-wont-scan`} className="btn btn--soft">
                 Installation help
               </Link>
@@ -128,8 +214,8 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps<"/
             </p>
             {waitedTooLong ? (
               <p className={styles.lead}>
-                It’s taking longer than usual. We’ll email you the moment it’s ready, and it will appear in{" "}
-                <Link href="/account/esims">My eSIMs</Link>.
+                It’s taking longer than usual. We’ll email you the moment it’s ready
+                {guest ? <> at <strong>{order.email}</strong>.</> : <>, and it will appear in <Link href="/account/esims">My eSIMs</Link>.</>}
               </p>
             ) : (
               <AutoRefresh everyMs={4000} />
@@ -148,7 +234,7 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps<"/
           </div>
           <div>
             <dt>Email</dt>
-            <dd>{user.email}</dd>
+            <dd>{order.email}</dd>
           </div>
         </dl>
       </div>
@@ -195,7 +281,7 @@ async function InstallBlock({ lpa }: { lpa: string }) {
 
 function Problem({
   title,
-  body = "If you were charged, your order is safe. It will appear in My eSIMs shortly.",
+  body = "If you were charged, your order is safe: we’ll email your eSIM as soon as it’s ready.",
   retry = false,
   children,
 }: {
@@ -213,10 +299,7 @@ function Problem({
         {retry && <AutoRefresh everyMs={5000} />}
         {children}
         <div className={styles.actions}>
-          <Link href="/account/esims" className="btn btn--primary">
-            Go to My eSIMs
-          </Link>
-          <Link href={`${ROUTES.contact}?topic=billing`} className="btn btn--soft">
+          <Link href={`${ROUTES.contact}?topic=billing`} className="btn btn--primary">
             Contact support
           </Link>
         </div>

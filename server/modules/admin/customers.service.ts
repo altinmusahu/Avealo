@@ -14,7 +14,6 @@ const customerSelect = {
   role: true,
   locale: true,
   preferredCurrency: true,
-  stripeCustomerId: true,
   createdAt: true,
   accounts: { select: { providerId: true } },
   _count: { select: { orders: true, esims: true } },
@@ -37,7 +36,6 @@ export class AdminCustomersService {
         OR: [
           { email: contains(search) },
           { name: contains(search) },
-          { stripeCustomerId: contains(search) },
         ],
       }),
     };
@@ -125,7 +123,7 @@ export class AdminCustomersService {
       take: 10_000,
     });
     return [
-      csvRow(["Name", "Email", "Verified", "Role", "Sign-in", "Currency", "Orders", "eSIMs", "Stripe customer", "Joined (UTC)"]),
+      csvRow(["Name", "Email", "Verified", "Role", "Sign-in", "Currency", "Orders", "eSIMs", "Joined (UTC)"]),
       ...rows.map((row) =>
         csvRow([
           row.name,
@@ -136,7 +134,6 @@ export class AdminCustomersService {
           row.preferredCurrency,
           row._count.orders,
           row._count.esims,
-          row.stripeCustomerId,
           row.createdAt.toISOString(),
         ]),
       ),

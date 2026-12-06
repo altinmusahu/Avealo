@@ -75,7 +75,7 @@ export default async function ContactPage({ searchParams }: PageProps<"/[lang]/c
         <p className={styles.address}>
           Avealo · Avealo eSIM
           <br />
-          [REGISTERED ADDRESS]
+          Eduard Lir 100, Kati 2, Nr. 3, 10000 Prishtine, Kosovo
         </p>
       </div>
 

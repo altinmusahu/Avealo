@@ -58,11 +58,11 @@ Add `MEGAESIM_API_KEY=mx_test_your_key` to `.env.development.local` and restart 
 
 ### Buying an eSIM
 
-"Buy eSIM now" opens `/checkout/` (sign-in and a verified email required). The flow:
+"Buy eSIM now" opens `/checkout/`. Signed-in customers pay on their account; anyone else can log in or buy as a guest with just an email (where the QR code and invoice go). A guest email that belongs to a verified account puts the order straight into that account. The flow:
 
 1. `/checkout/` re-reads the plan's live price from MegaEsim and shows the order summary.
-2. "Pay" creates a `PENDING` order and opens Stripe Checkout (cards, Apple Pay, Google Pay and any other methods enabled in your Stripe Dashboard).
-3. After payment, Stripe returns to `/checkout/success/`, which confirms the payment with Stripe directly. The Stripe webhook does the same in the background, so the order completes even if the customer closes the tab.
+2. "Pay" creates a `PENDING` order, then a Paysera Checkout order and payment link for it, and sends the customer to Paysera's payment page (cards, Apple Pay, Google Pay, banks: whatever the Paysera project has switched on). The link stays open for 30 minutes.
+3. After payment, Paysera returns to `/checkout/success/?order=…&key=…`, which asks Paysera for the order directly. The key is an HMAC only our server can make, so a guest can see their order without an account. Paysera's webhook (`/api/webhooks/paysera/`, set as each order's `callback_url`) does the same in the background, so the order completes even if the customer closes the tab.
 4. The order turns `PAID`, then each eSIM is ordered from MegaEsim with `partner_ref` = `<order number>-<item id>`. That reference is MegaEsim's idempotency key, so retries never buy twice.
 5. The eSIM is saved, the order turns `FULFILLED` and the QR details are emailed. It shows in My eSIMs and in the admin panel.
 6. If MegaEsim allocates slowly, the success page keeps checking and the `esim.ready` webhook finishes the order. If MegaEsim refuses, the order turns `FAILED` and appears under "Needs attention" in the admin panel, to retry or refund.
@@ -73,12 +73,12 @@ Environment variables:
 | --- | --- |
 | `MEGAESIM_API_KEY` | `mx_test_…` places free sandbox orders (test eSIMs that don't install); `mx_live_…` places real ones and debits your MegaEsim wallet. |
 | `MEGAESIM_WEBHOOK_SECRET` | Signing secret shown once when you add your first webhook in MegaEsim. Point it at `https://<your domain>/api/webhooks/megaesim/` with events `*`. |
-| `STRIPE_SECRET_KEY` | `sk_test_…` for testing, `sk_live_…` in production. |
-| `STRIPE_WEBHOOK_SECRET` | `whsec_…` from a Stripe webhook endpoint at `https://<your domain>/api/webhooks/stripe/` with the events `checkout.session.completed`, `checkout.session.async_payment_succeeded` and `checkout.session.expired`. Locally, `stripe listen --forward-to localhost:3000/api/webhooks/stripe/` prints one. |
+| `PAYSERA_CLIENT_ID` | Paysera Checkout API client id: Merchant Portal → your Checkout project → Integrations → API credentials. |
+| `PAYSERA_CLIENT_SECRET` | The matching client secret. It also verifies Paysera's webhook signatures (`X-Paysera-Signature`) and signs the customer's return link. |
 
-Test card: `4242 4242 4242 4242`, any future date, any CVC.
+Test payments: switch the Paysera project to Test Mode in the Merchant Portal (no code change). Test card `4111 1111 1111 1111`, expiry `03/30`, CVC `737`; a cardholder name of `DECLINED` simulates a decline. Paysera allows 60 test payments per hour per project. Locally, Paysera can't reach `localhost` for webhooks, but the success page confirms the payment itself.
 
-**Test checkout without a payment provider:** with a `mx_test_` key and no `STRIPE_SECRET_KEY`, the checkout button reads "Place test order". The order skips payment and goes straight to the MegaEsim sandbox (free, test eSIMs that don't install), so the whole flow can be tried locally. It's never active with a live MegaEsim key, and it's off in production unless `ALLOW_TEST_CHECKOUT=true`. MegaEsim itself never takes payments from your customers: each order is paid from your prepaid MegaEsim wallet, so real sales need a payment provider.
+**Test checkout without a payment provider:** with a `mx_test_` key and no Paysera credentials, the checkout button reads "Place test order". The order skips payment and goes straight to the MegaEsim sandbox (free, test eSIMs that don't install), so the whole flow can be tried locally. It's never active with a live MegaEsim key, and it's off in production unless `ALLOW_TEST_CHECKOUT=true`. MegaEsim itself never takes payments from your customers: each order is paid from your prepaid MegaEsim wallet, so real sales need a payment provider.
 
 The server caches the country and region lists and each destination's plans for an hour. It loads plans when you open a destination. The lists don't include price quotes, so preview prices appear on the destination page. Keep the key in local environment variables or your deployment's secret store.
 
@@ -143,7 +143,7 @@ Setup:
 
 1. Apply the `archivedAt` column for plans: `npm run db:migrate` (or `npx prisma db push` if the database was created with `db push`).
 2. Make yourself an admin (an existing, email-verified account): `UPDATE users SET role = 'ADMIN' WHERE email = 'you@example.com';` — or use `npm run db:studio`.
-3. Refunds and cancelling open payments call Stripe and need `STRIPE_SECRET_KEY`; without it those actions explain that Stripe isn't configured.
+3. Refunds and cancelling unpaid orders call Paysera and need the `PAYSERA_*` credentials; without them those actions explain that Paysera isn't configured. Paysera allows one refund per payment (full or partial).
 
 Not connected yet (shown disabled in the UI): syncing usage and importing plans from the eSIM provider. "Retry fulfilment" and "Replay event" put records back in the queue (`PENDING` / `RECEIVED`) for the fulfilment and webhook workers to pick up.
 

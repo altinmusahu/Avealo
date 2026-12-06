@@ -15,7 +15,7 @@ const SECTIONS: LegalSection[] = [
     title: "About these terms",
     body: (
       <p>
-        These terms are a contract between you and <strong>Avealo</strong>, [REGISTERED ADDRESS] (“Avealo”,
+        These terms are a contract between you and <strong>Avealo</strong>, Eduard Lir 100, Kati 2, Nr. 3, 10000 Prishtine, Kosovo (“Avealo”,
         “we”). They apply when you use our website or apps and when you buy an eSIM or top-up. By placing an order you
         accept them. How we handle personal data is explained in our <Link href={ROUTES.privacy}>Privacy policy</Link>.
       </p>
@@ -57,7 +57,7 @@ const SECTIONS: LegalSection[] = [
           Coupons can be used once per order, can’t be exchanged for cash, and may have an expiry date or a limited
           number of uses.
         </li>
-        <li>Payment is processed by Stripe. Your order is confirmed when payment succeeds.</li>
+        <li>Payment is processed by Paysera. Your order is confirmed when payment succeeds.</li>
       </ul>
     ),
   },
@@ -175,8 +175,8 @@ const SECTIONS: LegalSection[] = [
         </p>
         <p>
           Questions or complaints? <Link href={ROUTES.contact}>Contact us</Link> or write to{" "}
-          <strong>[SUPPORT EMAIL]</strong> · Avealo, [REGISTERED ADDRESS] · Company no. [REGISTRATION
-          NUMBER] · VAT [VAT NUMBER].
+          <strong>[SUPPORT EMAIL]</strong> · Avealo, Eduard Lir 100, Kati 2, Nr. 3, 10000 Prishtine, Kosovo · NUI (business no.) 812514603
+          · VAT [VAT NUMBER].
         </p>
       </>
     ),

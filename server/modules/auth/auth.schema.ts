@@ -40,6 +40,14 @@ export const verifyEmailSchema = z
 
 export const forgotPasswordSchema = z.object({ email }).strict();
 
+/** Signed-in password change; the current password proves it's really the account owner. */
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Enter your current password").max(128),
+    newPassword,
+  })
+  .strict();
+
 export const resetPasswordSchema = z
   .object({
     token: z.string().min(20, "This reset link is incomplete").max(300),

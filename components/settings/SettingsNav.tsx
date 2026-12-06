@@ -1,10 +1,9 @@
 import { Link } from "@/lib/i18n/navigation";
-import { Bell, CreditCard, Layers, ShieldCheck, User } from "@/components/ui/icons";
+import { Bell, CreditCard, Layers, User } from "@/components/ui/icons";
 import styles from "@/styles/settings/settings.module.css";
 
 const sections = [
   { id: "account", label: "Account", icon: User, href: "/account/settings/" },
-  { id: "security", label: "Security", icon: ShieldCheck, href: "/account/settings/?section=security" },
   { id: "plans", label: "Plans & Usage", icon: Layers, href: "/account/esims/?all=1#esim-list-title" },
   { id: "payments", label: "Payment Methods", icon: CreditCard, href: "/account/settings/?section=payments" },
   { id: "notifications", label: "Notifications", icon: Bell, href: "/account/settings/?section=notifications" },

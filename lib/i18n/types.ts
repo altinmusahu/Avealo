@@ -14,7 +14,7 @@ export type Namespace = keyof Messages;
  * Add a namespace here when a client component needs it; TypeScript rejects
  * useMessages().foo until you do.
  */
-export const CLIENT_NAMESPACES = ["common", "nav", "home", "search", "settings"] as const satisfies readonly Namespace[];
+export const CLIENT_NAMESPACES = ["common", "nav", "home", "search", "settings", "cookies"] as const satisfies readonly Namespace[];
 
 export type ClientNamespace = (typeof CLIENT_NAMESPACES)[number];
 export type ClientMessages = Pick<Messages, ClientNamespace>;

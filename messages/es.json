@@ -322,5 +322,17 @@
         "CHF": "CHF (franco suizo)"
       }
     }
+  },
+  "cookies": {
+    "title": "Cookies en Avealo",
+    "body": "Usamos cookies necesarias para mantener tu sesión iniciada y que el pago funcione. Con tu permiso, también nos gustaría usar las cookies de Google Analytics para ver cómo se usa el sitio y mejorarlo.",
+    "policy": "Más información",
+    "accept": "Aceptar análisis",
+    "reject": "Solo necesarias",
+    "current": {
+      "granted": "Las cookies de análisis están activadas.",
+      "denied": "Las cookies de análisis están desactivadas."
+    },
+    "settings": "Configuración de cookies"
   }
 }

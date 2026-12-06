@@ -97,7 +97,7 @@ enum EsimStatus {
 }
 
 enum WebhookSource {
-  STRIPE
+  PAYSERA
   ESIM_PROVIDER
 }
 
@@ -123,12 +123,11 @@ model User {
   role              UserRole @default(CUSTOMER)
   locale            String   @default("en")
   preferredCurrency Currency @default(EUR)
-  stripeCustomerId  String?  @unique
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
-  sessions     Session[]
-  accounts     Account[]
+  sessions       Session[]
+  accounts       Account[]
   deviceTokens   DeviceToken[]
   googleAppCodes GoogleAppCode[]
   orders         Order[]
@@ -330,18 +329,22 @@ model Coupon {
 }
 
 model Order {
-  id          String      @id @default(cuid())
-  orderNumber String      @unique
+  id            String      @id @default(cuid())
+  orderNumber   String      @unique
   /// null for guest checkout — `email` is always set
-  userId      String?
-  email       String
-  status      OrderStatus @default(PENDING)
-  currency    Currency
-  totalMinor  Int
-  couponId    String?
-  source      OrderSource @default(WEB)
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
+  userId        String?
+  email         String
+  status        OrderStatus @default(PENDING)
+  currency      Currency
+  totalMinor    Int
+  couponId      String?
+  source        OrderSource @default(WEB)
+  /// Paysera Checkout order id, set once the customer is sent to pay
+  paymentRef    String?     @unique
+  /// The Paysera payment link the customer pays through
+  paymentLinkId String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
 
   user     User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
   coupon   Coupon?     @relation(fields: [couponId], references: [id], onDelete: Restrict)
@@ -382,13 +385,14 @@ model OrderItem {
 }
 
 model Payment {
-  id                    String        @id @default(cuid())
-  orderId               String
-  stripePaymentIntentId String        @unique
-  status                PaymentStatus @default(PENDING)
-  amountMinor           Int
-  createdAt             DateTime      @default(now())
-  updatedAt             DateTime      @updatedAt
+  id                String        @id @default(cuid())
+  orderId           String
+  /// Paysera Checkout payment id
+  providerPaymentId String        @unique
+  status            PaymentStatus @default(PENDING)
+  amountMinor       Int
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
 
   order   Order    @relation(fields: [orderId], references: [id], onDelete: Restrict)
   refunds Refund[]
@@ -398,13 +402,14 @@ model Payment {
 }
 
 model Refund {
-  id             String       @id @default(cuid())
-  paymentId      String
-  stripeRefundId String       @unique
-  amountMinor    Int
-  status         RefundStatus @default(PENDING)
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
+  id               String       @id @default(cuid())
+  paymentId        String
+  /// Paysera Checkout refund id
+  providerRefundId String       @unique
+  amountMinor      Int
+  status           RefundStatus @default(PENDING)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
 
   payment Payment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
 

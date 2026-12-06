@@ -4,7 +4,6 @@ import { Link, usePathname } from "@/lib/i18n/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/ui/Logo";
 import { ProfileAvatar } from "@/components/ui/ProfileAvatar";
-import { Bell, ChevronDown, Plus } from "@/components/ui/icons";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { ROUTES, stripSlash } from "@/lib/routes";
 import styles from "@/styles/layout/account-nav.module.css";
@@ -25,21 +24,14 @@ type Props = {
 export function AccountNav({ name, email, initials, image }: Props) {
   const pathname = usePathname();
   const isActive = (href: string) => stripSlash(pathname).startsWith(stripSlash(href));
-  const settings = stripSlash(pathname) === "/account/settings";
-  const tabs = settings ? [
-    { href: ROUTES.accountHome, label: "Overview" },
-    { href: "/account/esims/#esim-list-title", label: "My eSIMs" },
-    { href: "/account/esims/#recent-orders-title", label: "Orders" },
-    { href: "/account/settings/", label: "Settings" },
-  ] : TABS;
 
   return (
-    <header className={`${styles.wrap} ${settings ? styles.settingsHeader : ""}`}>
+    <header className={styles.wrap}>
       <nav className={styles.bar} aria-label="Account">
         <Logo href="/" className={styles.logo} />
 
         <ul className={styles.tabs}>
-          {tabs.map((tab) => (
+          {TABS.map((tab) => (
             <li key={tab.href}>
               <Link
                 href={tab.href}
@@ -53,23 +45,17 @@ export function AccountNav({ name, email, initials, image }: Props) {
         </ul>
 
         <div className={styles.actions}>
-          <Link href={settings ? ROUTES.destinations : "/#plans"} className={`btn btn--primary btn--sm ${styles.buy}`}>
-            {settings && <Plus width={19} height={19} />}
+          <Link href="/#plans" className={`btn btn--primary btn--sm ${styles.buy}`}>
             Buy an eSIM
           </Link>
-          {settings && (
-            <Link href="/account/settings/?section=notifications" scroll={false} className={styles.bell} aria-label="Notifications">
-              <Bell width={24} height={24} />
-            </Link>
-          )}
-          <AvatarMenu name={name} email={email} initials={initials} image={image} chevron={settings} />
+          <AvatarMenu name={name} email={email} initials={initials} image={image} />
         </div>
       </nav>
     </header>
   );
 }
 
-function AvatarMenu({ name, email, initials, image, chevron }: Props & { chevron: boolean }) {
+function AvatarMenu({ name, email, initials, image }: Props) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
 
@@ -97,8 +83,7 @@ function AvatarMenu({ name, email, initials, image, chevron }: Props & { chevron
         aria-label="Account menu"
         onClick={() => setOpen((v) => !v)}
       >
-        <span className={styles.avatarImage}><ProfileAvatar image={image} initials={initials} size={chevron ? 52 : 40} /></span>
-        {chevron && <ChevronDown width={18} height={18} />}
+        <span className={styles.avatarImage}><ProfileAvatar image={image} initials={initials} size={40} /></span>
       </button>
 
       {open && (

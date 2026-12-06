@@ -17,6 +17,14 @@ export class UserService {
     return user;
   }
 
+  /**
+   * Links signed-out purchases made with the account's email. Only for a verified
+   * address: an unverified account could belong to someone else typing that email.
+   */
+  claimGuestOrders(user: { id: string; email: string; emailVerified: boolean }) {
+    return user.emailVerified ? this.users.claimGuestOrders(user.id, user.email) : Promise.resolve(0);
+  }
+
   updateProfile(userId: string, { nameParts, ...input }: UpdateProfileInput): Promise<PublicUser> {
     if (nameParts) {
       const name = [nameParts.firstName, nameParts.lastName].filter(Boolean).join(" ") || null;

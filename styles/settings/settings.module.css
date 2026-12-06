@@ -134,12 +134,13 @@
 .avatar {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: clamp(72px, 6.2vw, 88px);
+  aspect-ratio: 1;
+  overflow: hidden;
   border-radius: 50%;
   background: var(--brand-gradient);
   color: #fff;
-  font-size: 12px;
+  font-size: 26px;
   font-weight: 700;
 }
 .camera, .prefIcon {
@@ -215,11 +216,30 @@
 }
 .input::placeholder { color: #697b99; opacity: 1; }
 .input:focus-visible { outline: 2px solid #3972d9; outline-offset: 1px; }
-.phoneField { display: flex; position: relative; align-items: center; }
-.phoneField > svg, .swissFlag { position: absolute; left: 18px; color: #465d8b; pointer-events: none; }
-.swissFlag { width: 27px; height: 23px; border-radius: 5px; background: #e52527 url("/images/flags/ch.svg") center / cover; }
-.phoneField .input { padding-left: 60px; }
 .error { color: var(--danger-deep); margin-top: 10px; }
+.fieldHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 22px; }
+.fieldAction { align-self: start; margin-top: 4px; font-size: 13px; font-weight: 600; }
+.fieldError { color: var(--danger-deep); font-size: 12px; font-weight: 500; }
+.forgotPassword { margin-top: -4px; font-size: 13px; font-weight: 600; }
+.passwordPair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 640px; }
+.textButton:disabled { color: #697b99; text-decoration: none; cursor: default; }
+.changePanel {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 16px clamp(14px, 1.4vw, 20px);
+  border: 1px solid #dfe9f9;
+  border-radius: 16px;
+  background: #f6f9ff;
+}
+.changePanel > strong { font-size: 15px; }
+.changePanel p { margin: 0; color: var(--ink-soft); font-size: 13px; line-height: 1.5; }
+.changePanel > .field { max-width: 420px; }
+.changePanel .error { margin-top: 0; }
+.breakAll { color: var(--ink); overflow-wrap: anywhere; }
+.codeInput { font-family: var(--font-mono), monospace; font-size: 18px; letter-spacing: .3em; }
+.changePanelActions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
+.changePanelActions .textButton { align-self: center; margin-right: auto; }
 .prefGrid { margin-top: 19px; gap: 24px; }
 .preference { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 14px; }
 .prefIcon { width: clamp(38px, 3.45vw, 54px); aspect-ratio: 1; border-radius: 14px; }
@@ -231,116 +251,6 @@
   background-position: right 18px center;
   cursor: pointer;
 }
-.outlineDanger { color: var(--danger-deep); }
-
-/* ---------- Rows (sign-in, sessions, devices) ---------- */
-
-.rows {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 0;
-  border-top: 1px solid var(--line);
-}
-
-.rowIcon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background: var(--surface-muted);
-  color: var(--ink);
-  font-size: 12px;
-  font-weight: 900;
-}
-
-.rowIcon[data-brand="google"] {
-  background: var(--brand-soft);
-  color: var(--brand-deep);
-}
-
-.rowIcon[data-brand="apple"] {
-  background: var(--ink);
-  color: #fff;
-}
-
-.rowIcon[data-brand="credential"] {
-  background: var(--surface-sunken);
-}
-
-.rowText {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-  font-size: 14px;
-}
-
-.rowText strong {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.rowText > span {
-  overflow: hidden;
-  color: var(--ink-soft);
-  font-size: 12px;
-  text-overflow: ellipsis;
-}
-
-.rowActions {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 10px;
-}
-
-.thisDevice {
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(174, 127, 67, 0.1);
-  color: var(--brand);
-  font-size: 11px;
-  font-weight: 700;
-}
-
-
-/* ---------- Danger zone ---------- */
-
-.danger {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.dangerTitle {
-  color: var(--danger);
-}
-
-.deleteButton {
-  --btn-bg: var(--danger-deep);
-  --btn-fg: #fff;
-  flex: none;
-  border-radius: 12px;
-}
-
-.deleteButton:hover {
-  --btn-bg: #86150f; /* danger-deep, one step darker */
-}
-
-
-
 @media (max-width: 900px) {
   .nav { padding-inline: 9px; }
   .layout { grid-template-columns: 192px minmax(0, 1fr); }
@@ -365,7 +275,7 @@
   .profileForm { margin-top: 18px; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
   .identity { gap: 16px; align-items: center; }
   .identityBar { min-height: 0; flex-wrap: wrap; padding: 0; border: 0; }
-  .avatar { width: 56px; font-size: 22px; }
+  .avatar { width: 64px; font-size: 22px; }
   .camera { width: 32px; height: 32px; right: -4px; bottom: -4px; }
   .camera svg { width: 17px; }
   .edit { min-height: 40px; padding: 6px 14px; font-size: 13px; }
@@ -378,6 +288,11 @@
   .prefIcon { display: grid; width: 40px; border-radius: 12px; }
   .prefIcon svg { width: 22px; height: 22px; }
   .formActions > button { flex: 1; min-height: 44px; }
+  .changePanel { padding: 14px; }
+  .changePanel > .field { max-width: none; }
+  .passwordPair { grid-template-columns: minmax(0, 1fr); max-width: none; }
+  .changePanelActions .outline, .changePanelActions .save { flex: 1; min-height: 44px; }
+  .changePanelActions .textButton { flex-basis: 100%; }
 }
 
 @media (max-width: 560px) {
@@ -392,7 +307,5 @@
   .who strong { font-size: 17px; }
   .who span { font-size: 13px; }
   .input { font-size: 16px; }
-  .cardHeader, .danger { flex-direction: column; }
-  .row { flex-wrap: wrap; }
-  .rowActions { margin-left: 46px; }
+  .cardHeader { flex-direction: column; }
 }

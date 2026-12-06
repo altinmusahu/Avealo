@@ -1,4 +1,5 @@
 import { Link } from "@/lib/i18n/navigation";
+import { CookieSettingsButton } from "@/components/consent/CookieConsent";
 import { LegalPage, type LegalSection } from "@/components/legal/LegalPage";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ListIcon, Lock, Shield } from "@/components/ui/icons";
@@ -20,7 +21,7 @@ const COLLECTED: [string, string][] = [
   ],
   [
     "Orders & payments",
-    "Order number, plans bought, prices, currency, coupon used, payment status and refunds. Card details are entered directly with our payment provider, Stripe; we never see or store your full card number.",
+    "Order number, plans bought, prices, currency, coupon used, payment status and refunds. Card and bank details are entered directly with our payment provider, Paysera; we never see or store your card number.",
   ],
   [
     "eSIM & usage",
@@ -40,7 +41,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          Avealo is operated by <strong>Avealo</strong>, [REGISTERED ADDRESS] (“Avealo”, “we”, “us”). We
+          Avealo is operated by <strong>Avealo</strong>, Eduard Lir 100, Kati 2, Nr. 3, 10000 Prishtine, Kosovo (“Avealo”, “we”, “us”). We
           are the controller of the personal data described in this policy. You can reach us at{" "}
           <strong>info@avealo.com</strong>.
         </p>
@@ -113,18 +114,15 @@ const SECTIONS: LegalSection[] = [
         <p>We share only what each partner needs to do their job:</p>
         <ul>
           <li>
-            <strong>Stripe</strong> — payment processing and fraud checks.
-          </li>
-          <li>
-            <strong>[ESIM PROVIDER]</strong> — issuing your eSIM and providing network service and usage data.
+            <strong>Paysera</strong> — payment processing and fraud checks.
           </li>
           <li>
             <strong>Google / Apple</strong> — only if you choose to sign in with them.
           </li>
           <li>
-            <strong>[HOSTING PROVIDER]</strong>, <strong>[EMAIL PROVIDER]</strong>, <strong>[PUSH SERVICE]</strong> —
-            hosting, transactional email and app notifications.
+            <strong>Google Analytics</strong> — anonymous usage statistics, only if you accept analytics cookies.
           </li>
+
           <li>Authorities, where we are legally required to.</li>
         </ul>
         <p>We do not sell your personal data, and we do not share it for third-party advertising.</p>
@@ -148,20 +146,19 @@ const SECTIONS: LegalSection[] = [
     body: (
       <ul>
         <li>
-          <strong>Account data</strong> — while your account is open, then deleted within [X DAYS] of closing it.
-        </li>
-        <li>
-          <strong>Orders, payments and invoices</strong> — as long as accounting and tax law requires (for example, 10
-          years under Swiss law).
-        </li>
-        <li>
-          <strong>eSIM usage data</strong> — [X MONTHS] after the eSIM expires.
+          <strong>Account data</strong> — while your account is open. When you press <strong>Delete account</strong>{" "}
+          in your profile settings, we delete it immediately: your profile, name, email address, phone number, profile
+          photo, password and sign-ins, sessions and preferences. We never store your card details. Card payments are
+          handled entirely by our payment provider, and we don’t keep saved cards, so no card data stays with us. Only the
+          order and invoice records the law requires us to keep (see below) are kept, and they are no longer linked to an
+          account.
         </li>
         <li>
           <strong>Sessions and verification codes</strong> — until they expire or you sign out.
         </li>
         <li>
-          <strong>Support messages</strong> — [X MONTHS] after your request is closed.
+          <strong>Support messages</strong> — only until your issue is resolved. We then close your request and
+          delete the conversation.
         </li>
       </ul>
     ),
@@ -176,11 +173,7 @@ const SECTIONS: LegalSection[] = [
           <strong>export</strong> your data, to <strong>restrict</strong> or <strong>object</strong> to certain
           processing, and to <strong>withdraw consent</strong>. Many of these you can do yourself in{" "}
           <Link href={`${ROUTES.account}settings/`}>Account settings</Link>. For the rest, write to info@avealo.com; we
-          reply within 30 days.
-        </p>
-        <p>
-          You can also complain to a data protection authority, such as the Swiss FDPIC or the authority in your EU
-          country.
+          reply within 2 hours.
         </p>
       </>
     ),
@@ -189,10 +182,25 @@ const SECTIONS: LegalSection[] = [
     id: "cookies",
     title: "Cookies",
     body: (
-      <p>
-        We use strictly necessary cookies to keep you signed in and secure checkout. With your consent, we may use
-        [ANALYTICS TOOL] to understand how the site is used. You can change your choice anytime in [COOKIE SETTINGS].
-      </p>
+      <>
+        <p>
+          <strong>Strictly necessary cookies</strong> keep you signed in, remember your language and keep checkout
+          secure. They don’t need your consent: <code>__Host-avealo.session</code> (your sign-in, up to 30 days),{" "}
+          <code>avealo_locale</code> (your language, 1 year), <code>avealo_consent</code> (your cookie choice, 6
+          months) and <code>__Host-avealo_google_flow</code> (only while you sign in with Google, 10 minutes).
+        </p>
+        <p>
+          <strong>Analytics cookies</strong> are only set if you click “Accept analytics”. We then use{" "}
+          <strong>Google Analytics</strong> (Google Ireland Ltd.) to see which pages are visited, roughly which country
+          visitors come from and what kind of device they use, so we can improve the site. It sets the cookies{" "}
+          <code>_ga</code> and <code>_ga_*</code>, kept for up to 13 months. We don’t use Google Analytics for
+          advertising, and Google signals and ad personalisation are turned off.
+        </p>
+        <p>
+          You can change your choice anytime in <CookieSettingsButton />; if you turn analytics off, its cookies are
+          removed.
+        </p>
+      </>
     ),
   },
   {
@@ -225,8 +233,7 @@ const SECTIONS: LegalSection[] = [
           apply.
         </p>
         <p>
-          Questions? <strong>info@avealo.com</strong> · Avealo, [REGISTERED ADDRESS]. EU representative (if
-          required): [EU REPRESENTATIVE].
+          Questions? <strong>info@avealo.com</strong> · Avealo, Eduard Lir 100, Kati 2, Nr. 3, 10000 Prishtine, Kosovo.
         </p>
       </>
     ),

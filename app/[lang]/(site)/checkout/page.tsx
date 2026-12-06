@@ -10,7 +10,7 @@ import { formatMoney } from "@/lib/format";
 import { ROUTES, esimPath } from "@/lib/routes";
 import { checkoutService } from "@/server/container";
 import { ProviderError } from "@/server/modules/orders/megaesim.client";
-import { requireAccountUser } from "@/server/modules/auth/auth.guard";
+import { getOptionalSession, requireAccountUser } from "@/server/modules/auth/auth.guard";
 import { getCatalogue, getMegaEsimPlans } from "@/server/modules/catalogue/megaesim";
 import styles from "@/styles/checkout/checkout.module.css";
 
@@ -20,7 +20,9 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/[lang]/
   const { plan: planParam, from, cancelled } = await searchParams;
   const planId = typeof planParam === "string" ? planParam : "";
   const slug = typeof from === "string" ? from : "";
-  const user = await requireAccountUser(`/checkout/?${new URLSearchParams({ plan: planId, from: slug })}`);
+  const checkoutPath = `/checkout/?${new URLSearchParams({ plan: planId, from: slug })}`;
+  // Signing in is optional: guests give an email when they pay. A signed-in account must still be verified.
+  const user = (await getOptionalSession()) ? await requireAccountUser(checkoutPath) : null;
 
   const { entries } = await getCatalogue();
   const entry = findEntry(slug, entries);
@@ -87,7 +89,7 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/[lang]/
         checkoutService.testMode && (
           <p className={styles.notice} data-tone="test" role="note">
             <strong>Test mode.</strong> Orders go to the MegaEsim sandbox: you get a test eSIM that won’t install on a
-            phone. Pay with Stripe’s test card 4242 4242 4242 4242.
+            phone. With the Paysera project in Test Mode, pay with the test card 4111 1111 1111 1111 (expiry 03/30, CVC 737).
           </p>
         )
       )}
@@ -122,14 +124,26 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/[lang]/
             <h2 id="delivery-title" className={styles.cardTitle}>
               Your QR code arrives instantly
             </h2>
-            <ul className={styles.checks}>
-              <li>
-                <Mail width={18} height={18} /> Emailed to <strong>{user.email}</strong>
-              </li>
-              <li>
-                <Check width={18} height={18} /> Saved in <Link href="/account/esims">My eSIMs</Link>, with install steps
-              </li>
-            </ul>
+            {user ? (
+              <ul className={styles.checks}>
+                <li>
+                  <Mail width={18} height={18} /> Emailed to <strong>{user.email}</strong>
+                </li>
+                <li>
+                  <Check width={18} height={18} /> Saved in <Link href="/account/esims">My eSIMs</Link>, with install steps
+                </li>
+              </ul>
+            ) : (
+              <ul className={styles.checks}>
+                <li>
+                  <Mail width={18} height={18} /> Emailed to you with your invoice: no account needed
+                </li>
+                <li>
+                  <Check width={18} height={18} /> Have an account?{" "}
+                  <Link href={`/login/?next=${encodeURIComponent(checkoutPath)}`}>Log in</Link> to keep it in My eSIMs
+                </li>
+              </ul>
+            )}
           </section>
 
           <section className={styles.card} aria-labelledby="before-title">
@@ -169,6 +183,9 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/[lang]/
             </div>
           </dl>
           <CheckoutForm
+            guest={!user}
+            loginHref={`/login/?next=${encodeURIComponent(checkoutPath)}`}
+            signUpHref={`/sign-up/?plan=${encodeURIComponent(entry.slug)}`}
             planId={planId}
             destination={entry.slug}
             total={total}
