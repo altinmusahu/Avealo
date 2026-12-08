@@ -170,13 +170,12 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          These terms are governed by <strong>[GOVERNING LAW]</strong>. The courts of <strong>[JURISDICTION]</strong>{" "}
+          These terms are governed by <strong>the laws of the Republic of Kosovo</strong>. The courts of <strong>the competent courts of the Republic of Kosovo</strong>{" "}
           have jurisdiction, without affecting any mandatory consumer protections in your country of residence.
         </p>
         <p>
           Questions or complaints? <Link href={ROUTES.contact}>Contact us</Link> or write to{" "}
-          <strong>[SUPPORT EMAIL]</strong> · Avealo, Eduard Lir 100, Kati 2, Nr. 3, 10000 Prishtine, Kosovo · NUI (business no.) 812514603
-          · VAT [VAT NUMBER].
+          <strong>info@avealo.com</strong> · Avealo, Eduard Lir 100, Kati 2, Nr. 3, 10000 Prishtine, Kosovo · NUI (business no.) 812514603.
         </p>
       </>
     ),
@@ -197,7 +196,7 @@ export default async function TermsPage() {
       <LegalPage
         title="Terms &"
         accent="conditions"
-        meta="Last updated: [DATE] · Please read these terms before buying an eSIM."
+        meta="Last updated: 08/12/2026 · Please read these terms before buying an eSIM."
         highlights={[
           { step: 1, title: "Check your phone first", body: "It must support eSIM and be carrier-unlocked." },
           {
