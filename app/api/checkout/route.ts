@@ -13,6 +13,8 @@ const checkoutSchema = z.object({
   planId: z.string().regex(/^[PR]\d+$/),
   destination: z.string().min(1).max(100),
   acceptTerms: z.boolean().default(false),
+  /** "card" opens Paysera's card form directly; "other" shows every way to pay. */
+  method: z.enum(["card", "other"]).default("other"),
   /** Guest checkout only: where the eSIM QR code and invoice are sent. Ignored when signed in. */
   email: z.string().trim().toLowerCase().max(254).pipe(z.email("Enter a valid email address")).optional(),
 });
@@ -47,7 +49,15 @@ export const POST = route(async (req) => {
   // Paysera's payment page in the language the customer is browsing in.
   const locale = req.cookies.get(LOCALE_COOKIE)?.value;
   const language = isLocale(locale) ? locale : "en";
+  // The buyer's country, when the host adds it (Vercel, Cloudflare): Paysera's direct card link needs one.
+  const country = (req.headers.get("x-vercel-ip-country") ?? req.headers.get("cf-ipcountry"))?.toUpperCase() ?? null;
   return created(
-    await checkoutService.startCheckout(buyer, { entry, planId: input.planId, acceptTerms: input.acceptTerms }, origin, language),
+    await checkoutService.startCheckout(
+      buyer,
+      { entry, planId: input.planId, acceptTerms: input.acceptTerms },
+      origin,
+      language,
+      { method: input.method, country: country && /^[A-Z]{2}$/.test(country) ? country : null },
+    ),
   );
 });

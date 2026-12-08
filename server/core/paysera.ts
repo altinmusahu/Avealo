@@ -81,9 +81,29 @@ export type PayseraWebhook = {
   timestamp: number;
 };
 
+/** A way to pay, as Paysera lists it for the project (`card-payment`, `apple-pay`, a bank…). */
+export type PayseraMethod = {
+  key: string;
+  title: string;
+  type: "card" | "pis" | string;
+  flow: string;
+  /** Countries the method can be used from (ISO 3166 alpha-2). */
+  available_countries: string[];
+  min_amount: number | null;
+  max_amount: number | null;
+};
+
+/** Card payments (Visa, Mastercard…). Paysera lists it only once cards are enabled for the project. */
+export const CARD_METHOD_KEY = "card-payment";
+
 /** Paysera isn't configured, or refused / couldn't be reached. */
 export class PaymentGatewayError extends AppError {
-  constructor(message: string, status = 502) {
+  constructor(
+    message: string,
+    status = 502,
+    /** The HTTP status Paysera answered with, when it answered. */
+    readonly providerStatus: number | null = null,
+  ) {
     super(status, "PAYMENT_GATEWAY_ERROR", message);
   }
 }
@@ -123,7 +143,11 @@ export class PayseraGateway {
     });
   }
 
-  /** Step 2: the hosted page the customer pays on (cards, Apple Pay, Google Pay, banks…). */
+  /**
+   * Step 2: the hosted page the customer pays on. With `direct`, Paysera skips
+   * its "choose a payment method" screen and opens that method straight away,
+   * e.g. the card form for `card-payment`.
+   */
   createPaymentLink(input: {
     orderId: string;
     name: string;
@@ -131,15 +155,26 @@ export class PayseraGateway {
     language: string;
     email: string;
     lifetimeSeconds: number;
+    direct?: { methodKey: string; countryCode: string };
   }) {
     return this.send<{ link_id: string; payment_URL: string }>("POST", "/checkout-payment-link/integration/v1/payment-links", {
       order_id: input.orderId,
       name: input.name,
       lifetime: input.lifetimeSeconds,
-      experience: { language: input.language },
+      experience: { language: input.language, ...(input.direct && { payment_flow: "direct_payment" }) },
       purchase: { amount: input.amountMinor },
       payer_information: { email: input.email },
+      ...(input.direct && { payment_details: { key: input.direct.methodKey, country_code: input.direct.countryCode } }),
     });
+  }
+
+  /** The payment methods the project offers for this amount and currency. */
+  async listMethods(amountMinor: number, currency: string): Promise<PayseraMethod[]> {
+    const body = await this.send<{ items?: PayseraMethod[] }>(
+      "GET",
+      `/checkout-project/integration/v1/methods?${new URLSearchParams({ amount: String(amountMinor), currency })}`,
+    );
+    return body.items ?? [];
   }
 
   /** Stops an unpaid payment link from being paid later. */
@@ -265,7 +300,7 @@ export class PayseraGateway {
       // Paysera's error code (such as payment_link_cannot_be_canceled) and its explanation, when given.
       const code = typeof body?.error === "string" ? body.error : (body as { code?: string } | null)?.code;
       const reason = [code, body?.message ?? body?.error_description].filter(Boolean).join(": ") || res.statusText;
-      throw new PaymentGatewayError(`Paysera refused the request (${res.status}): ${reason}`, res.status === 409 ? 409 : 502);
+      throw new PaymentGatewayError(`Paysera refused the request (${res.status}): ${reason}`, res.status === 409 ? 409 : 502, res.status);
     }
     return body as T;
   }

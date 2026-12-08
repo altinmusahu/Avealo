@@ -191,6 +191,8 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/[lang]/
             total={total}
             available={checkoutService.available}
             testOrder={checkoutService.paymentFreeTest}
+            cardPayments={await checkoutService.cardPaymentsAvailable(plan.priceMinor)}
+            cardWindow={checkoutService.cardWindow}
             terms={plan.plan_kind === "number" ? plan.terms ?? [] : null}
           />
           <p className={styles.small}>

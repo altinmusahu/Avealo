@@ -15,6 +15,8 @@ export async function recordWebhook(
   type: string,
   payload: unknown,
   handle: () => Promise<boolean>,
+  /** The success answer the sender expects; JSON `{ received: true }` by default. */
+  acknowledge: () => Response = () => Response.json({ received: true }),
 ) {
   let eventId: string;
   try {
@@ -30,7 +32,7 @@ export async function recordWebhook(
     });
     // A retry of an event we already handled: acknowledge it again, do nothing.
     if (!existing || existing.status === WebhookStatus.PROCESSED || existing.status === WebhookStatus.IGNORED) {
-      return Response.json({ received: true, duplicate: true });
+      return acknowledge();
     }
     eventId = existing.id;
   }
@@ -41,7 +43,7 @@ export async function recordWebhook(
       where: { id: eventId },
       data: { status: handled ? WebhookStatus.PROCESSED : WebhookStatus.IGNORED, processedAt: new Date(), error: null },
     });
-    return Response.json({ received: true });
+    return acknowledge();
   } catch (error) {
     console.error(`${source} webhook ${externalId} failed:`, error);
     await db.webhookEvent.update({

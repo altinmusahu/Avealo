@@ -15,7 +15,15 @@ import { planLabel } from "@/lib/admin/labels";
 import type { CatalogueEntry } from "@/lib/catalogue";
 import { AppError, ConflictError, NotFoundError, ValidationError } from "@/server/core/errors";
 import type { Mailer } from "@/server/core/mailer";
-import { PAYSERA_RECEIVED, type PayseraGateway, type PayseraPayment } from "@/server/core/paysera";
+import {
+  CARD_METHOD_KEY,
+  PaymentGatewayError,
+  PAYSERA_RECEIVED,
+  type PayseraGateway,
+  type PayseraMethod,
+  type PayseraPayment,
+} from "@/server/core/paysera";
+import { CLASSIC_LANG, CLASSIC_PAID, type ClassicCallback, type PayseraClassicGateway } from "@/server/core/paysera-classic";
 import { planSummarySelect } from "@/server/modules/admin/admin.shared";
 import { esimDetailsEmail } from "@/server/modules/admin/orders.emails";
 import { ProviderError, type MegaEsimClient, type ProviderOrder, type ProviderPlan } from "./megaesim.client";
@@ -35,6 +43,20 @@ export type CheckoutResult = { state: "paid" | "pending" | "unpaid"; orderId: st
 
 /** How long a Paysera payment page stays open, so a price can't go stale. */
 const PAYMENT_LINK_LIFETIME_SECONDS = 30 * 60;
+/** How long we trust Paysera's list of payment methods before asking again. */
+const METHODS_TTL_MS = 10 * 60 * 1000;
+
+/**
+ * "card": Paysera's card form. In the Payment Window on our own page when the
+ * Classic project is set up, otherwise straight to the card form on Paysera's
+ * page. "other": Paysera's page with every method (Apple Pay, Google Pay, banks…).
+ */
+export type PayMethod = "card" | "other";
+
+/** Where to send the customer: Paysera's page (`url`), or the card window opened on our page (`window`). */
+export type CheckoutStart =
+  | { url: string; orderNumber: string }
+  | { window: { data: string; sign: string }; successUrl: string; orderNumber: string };
 
 /** "AV-10001-ckx3…": unique per item, so each eSIM is ordered (and charged) exactly once. */
 const partnerRef = (orderNumber: string, itemId: string) => `${orderNumber}-${itemId}`;
@@ -57,15 +79,18 @@ function tierFor(validityDays: number) {
  * MegaEsim webhook can all run them, in any order, any number of times.
  */
 export class CheckoutService {
+  private cardMethodCache: { at: number; method: PayseraMethod | null } | null = null;
+
   constructor(
     private readonly db: PrismaClient,
     private readonly paysera: PayseraGateway,
+    private readonly classic: PayseraClassicGateway,
     private readonly provider: MegaEsimClient,
     private readonly mailer: Mailer,
   ) {}
 
   get available() {
-    return this.provider.configured && (this.paysera.configured || this.paymentFreeTest);
+    return this.provider.configured && (this.paysera.configured || this.classic.configured || this.paymentFreeTest);
   }
 
   get testMode() {
@@ -83,8 +108,40 @@ export class CheckoutService {
       this.provider.configured &&
       this.provider.mode === "test" &&
       !this.paysera.configured &&
+      !this.classic.configured &&
       (process.env.NODE_ENV !== "production" || process.env.ALLOW_TEST_CHECKOUT === "true")
     );
+  }
+
+  /**
+   * Paysera's card method, once card payments are enabled for the project
+   * (until then Paysera doesn't list it). Cached for a few minutes.
+   */
+  private async cardMethod(): Promise<PayseraMethod | null> {
+    if (!this.paysera.configured) return null;
+    if (this.cardMethodCache && Date.now() - this.cardMethodCache.at < METHODS_TTL_MS) return this.cardMethodCache.method;
+    // A small sample amount: we only want to know whether cards exist for the currency.
+    const methods = await this.paysera.listMethods(1000, CURRENCY);
+    const method = methods.find((m) => m.key === CARD_METHOD_KEY) ?? null;
+    this.cardMethodCache = { at: Date.now(), method };
+    return method;
+  }
+
+  /** The card form opens in a window on our page (Paysera Classic's Payment Window). */
+  get cardWindow() {
+    return this.classic.configured && this.provider.configured;
+  }
+
+  /** Whether the checkout page can offer "Pay by card". Never throws. */
+  async cardPaymentsAvailable(amountMinor: number) {
+    if (this.paymentFreeTest) return false;
+    if (this.cardWindow) return true;
+    const method = await this.cardMethod().catch((error) => {
+      console.error("Paysera payment methods unavailable:", error);
+      return null;
+    });
+    if (!method) return false;
+    return (method.min_amount ?? 0) <= amountMinor && (method.max_amount ?? Infinity) >= amountMinor;
   }
 
   /** The plan with its live price, for the checkout page. */
@@ -104,7 +161,8 @@ export class CheckoutService {
     origin: string,
     /** The payment page's language: an ISO 639-1 code such as "en" or "de". */
     language = "en",
-  ) {
+    payment: { method: PayMethod; country: string | null } = { method: "other", country: null },
+  ): Promise<CheckoutStart> {
     if (!this.available) throw new AppError(503, "CHECKOUT_UNAVAILABLE", "Checkout isn’t available right now");
 
     const plan = await this.quote(input.planId);
@@ -147,24 +205,53 @@ export class CheckoutService {
       return { url: `${origin}/checkout/success/?order=${encodeURIComponent(order.id)}`, orderNumber: order.orderNumber };
     }
 
+    const successUrl = `${origin}/checkout/success/?${new URLSearchParams({ order: order.id, key: this.returnKey(order.id) })}`;
+    const retryUrl = `${origin}/checkout/?${new URLSearchParams({ plan: input.planId, from: input.entry.slug, cancelled: "1" })}`;
+
+    // Card in the window on our page: hand the browser the signed request; Paysera's callback confirms the payment.
+    if ((payment.method === "card" && this.cardWindow) || (!this.paysera.configured && this.classic.configured)) {
+      const window = this.classic.windowRequest({
+        orderId: order.id,
+        amountMinor: plan.priceMinor,
+        currency: CURRENCY,
+        email: buyer.email,
+        acceptUrl: successUrl,
+        cancelUrl: retryUrl,
+        callbackUrl: `${origin}/api/webhooks/paysera-classic/`,
+        lang: CLASSIC_LANG[language] ?? "ENG",
+        paytext: `Avealo order ${order.orderNumber}: ${input.entry.name} eSIM, ${plan.name}`,
+      });
+      return { window, successUrl, orderNumber: order.orderNumber };
+    }
+
     try {
       const remote = await this.paysera.createOrder({
         reference: order.orderNumber,
         amountMinor: plan.priceMinor,
         currency: CURRENCY,
-        successUrl: `${origin}/checkout/success/?${new URLSearchParams({ order: order.id, key: this.paysera.returnKey(order.id) })}`,
-        failureUrl: `${origin}/checkout/?${new URLSearchParams({ plan: input.planId, from: input.entry.slug, cancelled: "1" })}`,
+        successUrl,
+        failureUrl: retryUrl,
         callbackUrl: `${origin}/api/webhooks/paysera/`,
       });
       await this.db.order.update({ where: { id: order.id }, data: { paymentRef: remote.order_id } });
-      const link = await this.paysera.createPaymentLink({
+      const linkInput = {
         orderId: remote.order_id,
         name: `${input.entry.name} eSIM · ${plan.name} (${order.orderNumber})`,
         amountMinor: plan.priceMinor,
         language,
         email: buyer.email,
         lifetimeSeconds: PAYMENT_LINK_LIFETIME_SECONDS,
-      });
+      };
+      const direct = payment.method === "card" ? await this.cardDirect(plan.priceMinor, payment.country) : null;
+      const link = direct
+        ? await this.paysera.createPaymentLink({ ...linkInput, direct }).catch((error) => {
+            // Paysera refused the direct card link (cards switched off meanwhile, country not served…):
+            // its regular page, with every method, still takes the payment.
+            if (!(error instanceof PaymentGatewayError) || error.providerStatus === null || error.providerStatus >= 500) throw error;
+            console.warn(`Direct card link refused for ${order.orderNumber}, using Paysera's page:`, error.message);
+            return this.paysera.createPaymentLink(linkInput);
+          })
+        : await this.paysera.createPaymentLink(linkInput);
       await this.db.order.update({ where: { id: order.id }, data: { paymentLinkId: link.link_id } });
       if (!link.payment_URL) throw new AppError(502, "CHECKOUT_UNAVAILABLE", "Paysera didn’t return a payment page");
       return { url: link.payment_URL, orderNumber: order.orderNumber };
@@ -175,9 +262,53 @@ export class CheckoutService {
     }
   }
 
+  /**
+   * What a direct card link needs: Paysera's card method and a country it
+   * serves. The buyer's country when we know it and cards work there,
+   * otherwise any country cards are offered in (cards work from anywhere).
+   */
+  private async cardDirect(amountMinor: number, country: string | null) {
+    if (!(await this.cardPaymentsAvailable(amountMinor))) return null;
+    const method = await this.cardMethod();
+    if (!method) return null;
+    const countries = method.available_countries ?? [];
+    const countryCode = country && (countries.length === 0 || countries.includes(country)) ? country : countries[0];
+    return countryCode ? { methodKey: method.key, countryCode } : null;
+  }
+
+  /** The key in an order's return link, signed with whichever Paysera secret is configured. */
+  private returnKey(orderId: string) {
+    return this.paysera.configured ? this.paysera.returnKey(orderId) : this.classic.returnKey(orderId);
+  }
+
   /** Whether `key` is the one we put in this order's return link (it proves the visitor came from paying). */
   isReturnKey(orderId: string, key: string) {
-    return this.paysera.configured && this.paysera.checkReturnKey(orderId, key);
+    return (
+      (this.paysera.configured && this.paysera.checkReturnKey(orderId, key)) ||
+      (this.classic.configured && this.classic.checkReturnKey(orderId, key))
+    );
+  }
+
+  /**
+   * From the card window's callback (Paysera Classic, already signature-checked):
+   * a paid order is recorded and delivered. Returns false for results we don't act on.
+   */
+  async confirmClassicPayment(callback: ClassicCallback) {
+    if (callback.status !== CLASSIC_PAID) return false;
+    // We never send test payments to the window, so a test result can't pay for a real order.
+    if (callback.test !== "0") return false;
+    const order = await this.db.order.findUnique({
+      where: { id: callback.orderid },
+      select: { id: true, orderNumber: true, totalMinor: true, currency: true },
+    });
+    if (!order) return false;
+    if (Number(callback.amount) !== order.totalMinor || callback.currency !== order.currency) {
+      console.error(`Card window paid ${callback.amount} ${callback.currency} for ${order.orderNumber}`);
+      throw new ConflictError("The payment doesn’t match this order");
+    }
+    await this.markPaid(order.id, [{ id: `classic:${callback.requestid ?? order.id}`, amountMinor: order.totalMinor }]);
+    await this.fulfil(order.id);
+    return true;
   }
 
   /**
@@ -341,6 +472,11 @@ export class CheckoutService {
     const rows = payments.length
       ? payments.map((p) => ({ id: p.id, amountMinor: p.amount }))
       : [{ id: `order:${fallback.ref}`, amountMinor: fallback.amountMinor }];
+    await this.markPaid(orderId, rows);
+  }
+
+  /** Saves the payments and moves the order to PAID. */
+  private async markPaid(orderId: string, rows: { id: string; amountMinor: number }[]) {
     await this.db.$transaction([
       ...rows.map((row) =>
         this.db.payment.upsert({

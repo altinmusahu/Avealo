@@ -354,6 +354,10 @@ export class AdminOrdersService {
    * carries the order's id instead ("order:…"); look the real one up then.
    */
   private async payseraPaymentId(order: OrderDetail, payment: OrderRecord["payments"][number]) {
+    if (payment.providerPaymentId.startsWith("classic:")) {
+      // Paysera Classic (the card window) has no refund API.
+      throw new ConflictError("Card-window payments are refunded in your Paysera account (Received payments), not here");
+    }
     if (!payment.providerPaymentId.startsWith("order:")) return payment.providerPaymentId;
     if (!order.paymentRef) throw new ConflictError("This payment has no Paysera order to refund through");
     const settled = (await this.paysera.listPayments(order.paymentRef)).find((p) => PAYSERA_RECEIVED.includes(p.status));

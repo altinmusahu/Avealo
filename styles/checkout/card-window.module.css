@@ -1,0 +1,248 @@
+/* The short card animation shown while Paysera's card window opens (CardWindow.tsx). */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  /* Below Paysera's own window, which opens on top of it. */
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(15 23 42 / 0.55);
+  backdrop-filter: blur(4px);
+  animation: fadeIn 0.25s ease-out;
+}
+
+.stage {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  max-width: 360px;
+  color: #fff;
+  perspective: 1000px;
+  text-align: center;
+}
+
+.card {
+  position: relative;
+  width: min(320px, 82vw);
+  aspect-ratio: 1.586;
+  transform-style: preserve-3d;
+  animation:
+    rise 0.55s var(--ease-out, cubic-bezier(0.2, 0.8, 0.2, 1)) both,
+    flip 0.7s 1.35s cubic-bezier(0.6, 0, 0.3, 1) forwards;
+}
+
+.front,
+.back {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.35);
+  overflow: hidden;
+}
+
+/* The faces also swap halfway through the flip, so it works even where backface-visibility doesn't. */
+.front {
+  animation: frontOut 0.7s 1.35s forwards;
+  justify-content: space-between;
+  padding: 20px 22px;
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgb(255 255 255 / 0.18), transparent 55%),
+    linear-gradient(135deg, #1e2a6e, #5b5bd6 60%, #8b7cf6);
+}
+
+.back {
+  justify-content: center;
+  gap: 16px;
+  padding: 20px 0;
+  background: linear-gradient(135deg, #20296b, #4b4fc4);
+  transform: rotateY(180deg);
+  animation: backIn 0.7s 1.35s both;
+}
+
+.topRow,
+.bottomRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bottomRow {
+  align-items: flex-end;
+}
+
+.chip {
+  width: 40px;
+  height: 30px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #f6d98b, #c9a24c);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15);
+}
+
+.brand {
+  display: flex;
+}
+
+.brand i {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #eb001b;
+  opacity: 0.9;
+}
+
+.brand i + i {
+  margin-left: -10px;
+  background: #f79e1b;
+}
+
+.number {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(16px, 5vw, 20px);
+  letter-spacing: 0.08em;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+}
+
+.number span {
+  opacity: 0;
+  animation: appear 0.2s ease-out forwards;
+}
+
+.number span:nth-child(1) { animation-delay: 0.35s; }
+.number span:nth-child(2) { animation-delay: 0.5s; }
+.number span:nth-child(3) { animation-delay: 0.65s; }
+.number span:nth-child(4) { animation-delay: 0.8s; }
+
+.field {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+}
+
+.field small,
+.cvc small {
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.field b {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+/* Text that "types" itself in. */
+.typing,
+.typingLate {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  width: 0;
+  animation: type 0.45s steps(9, end) 0.9s forwards;
+}
+
+.typingLate {
+  animation: type 0.3s steps(5, end) 1.15s forwards;
+}
+
+.stripe {
+  height: 42px;
+  background: #111827;
+}
+
+.cvc {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  width: 70%;
+  margin-left: 6%;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.cvc b {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 15px;
+  letter-spacing: 0.2em;
+}
+
+.caption {
+  margin: 10px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.small {
+  margin: 0;
+  font-size: 12.5px;
+  opacity: 0.8;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px) rotateX(18deg) scale(0.94);
+  }
+}
+
+@keyframes frontOut {
+  0%, 49% { visibility: visible; }
+  50%, 100% { visibility: hidden; }
+}
+
+@keyframes backIn {
+  0%, 49% { visibility: hidden; }
+  50%, 100% { visibility: visible; }
+}
+
+@keyframes flip {
+  to { transform: rotateY(180deg); }
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes type {
+  to { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .card,
+  .front,
+  .back,
+  .number span,
+  .typing,
+  .typingLate {
+    animation: none;
+  }
+
+  .number span {
+    opacity: 1;
+  }
+
+  .back {
+    visibility: hidden;
+  }
+
+  .typing,
+  .typingLate {
+    width: auto;
+  }
+}

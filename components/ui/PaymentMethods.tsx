@@ -78,6 +78,20 @@ const MARKS = [
   },
 ];
 
+/** Just the marks named, e.g. ["Visa", "Mastercard"], for a payment option's label. */
+export function PaymentMarks({ labels, className = "" }: { labels: string[]; className?: string }) {
+  return (
+    <ul className={`${styles.marks} ${className}`}>
+      {MARKS.filter((mark) => labels.includes(mark.label)).map(({ label, svg }) => (
+        <li key={label} title={label}>
+          <span className="visually-hidden">{label}</span>
+          <span aria-hidden="true">{svg}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** "Secure payment" line with the accepted cards and wallets. */
 export function PaymentMethods({ className = "" }: { className?: string }) {
   return (

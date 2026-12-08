@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { ConsoleMailer, ResendMailer, type Mailer } from "./core/mailer";
 import { RateLimiter } from "./core/rate-limit";
 import { PayseraGateway } from "./core/paysera";
+import { PayseraClassicGateway } from "./core/paysera-classic";
 import { AdminCouponsService } from "./modules/admin/coupons.service";
 import { AdminCustomersService } from "./modules/admin/customers.service";
 import { AdminDashboardService } from "./modules/admin/dashboard.service";
@@ -40,6 +41,8 @@ function createMailer(): Mailer {
 
 const mailer = createMailer();
 const paysera = new PayseraGateway(process.env.PAYSERA_CLIENT_ID, process.env.PAYSERA_CLIENT_SECRET);
+/** The card window on our checkout page (Paysera Checkout Classic). */
+export const payseraClassic = new PayseraClassicGateway(process.env.PAYSERA_CLASSIC_PROJECT_ID, process.env.PAYSERA_CLASSIC_PASSWORD);
 
 const userRepository = new UserRepository(db);
 const authRepository = new AuthRepository(db);
@@ -94,7 +97,7 @@ export const megaEsim = new MegaEsimClient(
   megaEsimKey(),
   process.env.MEGAESIM_WEBHOOK_SECRET?.trim().replace(/^(["'])(.*)\1$/, "$2") || undefined,
 );
-export const checkoutService = new CheckoutService(db, paysera, megaEsim, mailer);
+export const checkoutService = new CheckoutService(db, paysera, payseraClassic, megaEsim, mailer);
 export { paysera };
 /** Starting a checkout: 10 per IP per 10 minutes. */
 export const checkoutLimiter = new RateLimiter(10, 10 * 60 * 1000);
