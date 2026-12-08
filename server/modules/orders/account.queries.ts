@@ -4,8 +4,10 @@ import type {
   DestinationTone,
   EsimDetail,
   EsimSummary,
+  OrderDetail,
   OrderSummary,
 } from "@/lib/account/types";
+import { toSkipTake, type Paginated, type PaginationQuery } from "@/server/core/pagination";
 import { db } from "@/lib/db";
 import type { Prisma } from "@/lib/generated/prisma/client";
 import { EsimStatus, FulfilmentStatus, OrderItemType, OrderStatus } from "@/lib/generated/prisma/enums";
@@ -172,24 +174,24 @@ function detail(
   };
 }
 
-/** The customer's latest orders, newest first. */
-export async function getRecentOrders(userId: string, take = 5): Promise<OrderSummary[]> {
-  const orders = await db.order.findMany({
-    // Unpaid checkouts the customer walked away from aren't orders to them.
-    where: { userId, status: { notIn: [OrderStatus.PENDING, OrderStatus.CANCELLED] } },
-    orderBy: { createdAt: "desc" },
-    take,
-    select: {
-      id: true,
-      orderNumber: true,
-      createdAt: true,
-      status: true,
-      totalMinor: true,
-      currency: true,
-      items: { select: { type: true, plan: { select: planSummarySelect } } },
-    },
-  });
-  return orders.map((order) => ({
+/** Orders the customer sees: unpaid checkouts they walked away from aren't orders to them. */
+const customerOrdersWhere = (userId: string): Prisma.OrderWhereInput => ({
+  userId,
+  status: { notIn: [OrderStatus.PENDING, OrderStatus.CANCELLED] },
+});
+
+const orderSummarySelect = {
+  id: true,
+  orderNumber: true,
+  createdAt: true,
+  status: true,
+  totalMinor: true,
+  currency: true,
+  items: { orderBy: { createdAt: "asc" }, select: { type: true, plan: { select: planSummarySelect } } },
+} satisfies Prisma.OrderSelect;
+
+function orderSummary(order: Prisma.OrderGetPayload<{ select: typeof orderSummarySelect }>): OrderSummary {
+  return {
     id: order.id,
     orderNumber: order.orderNumber,
     createdAt: order.createdAt,
@@ -198,7 +200,69 @@ export async function getRecentOrders(userId: string, take = 5): Promise<OrderSu
     totalMinor: order.totalMinor,
     currency: order.currency,
     invoiceUrl: invoiceUrl(order),
-  }));
+  };
+}
+
+/** The customer's latest orders, newest first. */
+export async function getRecentOrders(userId: string, take = 5): Promise<OrderSummary[]> {
+  const orders = await db.order.findMany({
+    where: customerOrdersWhere(userId),
+    orderBy: { createdAt: "desc" },
+    take,
+    select: orderSummarySelect,
+  });
+  return orders.map(orderSummary);
+}
+
+/** All the customer's orders, newest first, a page at a time. */
+export async function listOrders(userId: string, page: PaginationQuery): Promise<Paginated<OrderSummary>> {
+  const where = customerOrdersWhere(userId);
+  const [orders, total] = await Promise.all([
+    db.order.findMany({ where, orderBy: { createdAt: "desc" }, select: orderSummarySelect, ...toSkipTake(page) }),
+    db.order.count({ where }),
+  ]);
+  return { items: orders.map(orderSummary), total, ...page };
+}
+
+/** One of the customer's orders with its eSIMs; someone else's order reads as null. */
+export async function getOrder(userId: string, id: string): Promise<OrderDetail | null> {
+  const order = await db.order.findFirst({
+    where: { id, ...customerOrdersWhere(userId) },
+    select: {
+      ...orderSummarySelect,
+      email: true,
+      items: {
+        orderBy: { createdAt: "asc" },
+        select: {
+          id: true,
+          type: true,
+          status: true,
+          unitPriceMinor: true,
+          plan: { select: planSelect },
+          esim: { select: { id: true, iccid: true, lpaString: true, status: true } },
+        },
+      },
+    },
+  });
+  if (!order) return null;
+  return {
+    ...orderSummary(order),
+    email: order.email,
+    items: order.items.map((item) => {
+      const { countryName, flagCode } = destination(item.plan);
+      return {
+        id: item.id,
+        label: planLabel(item.plan),
+        countryName,
+        flagCode,
+        dataTotalMb: item.plan.dataMb,
+        validityDays: item.plan.validityDays,
+        priceMinor: item.unitPriceMinor,
+        status: item.status,
+        esim: item.esim,
+      };
+    }),
+  };
 }
 
 export function getPopularDestinations(): DestinationShortcut[] {

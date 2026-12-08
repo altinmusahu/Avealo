@@ -1,5 +1,5 @@
 import type { CatalogueEntry } from "@/lib/catalogue";
-import type { Currency, EsimStatus, OrderStatus } from "@/lib/generated/prisma/enums";
+import type { Currency, EsimStatus, FulfilmentStatus, OrderStatus } from "@/lib/generated/prisma/enums";
 
 /** Colour of a destination's code tile (matches the boarding-pass themes). */
 export type DestinationTone = "red" | "ink" | "sea" | "sun" | "peach" | "sand";
@@ -33,6 +33,35 @@ export type OrderSummary = {
   currency: Currency;
   /** Download link for the order's PDF invoice; null when the order has none (unpaid). */
   invoiceUrl: string | null;
+};
+
+/** One eSIM bought in an order, with the eSIM itself once it's delivered. */
+export type OrderLine = {
+  id: string;
+  /** e.g. "Japan · Nomad 10 GB". */
+  label: string;
+  countryName: string;
+  /** ISO 3166 alpha-2 code for the flag ("jp"); null for regional and global plans. */
+  flagCode: string | null;
+  /** null = unlimited. */
+  dataTotalMb: number | null;
+  validityDays: number;
+  priceMinor: number;
+  /** PENDING / PROCESSING while the eSIM is being issued, then FULFILLED or FAILED. */
+  status: FulfilmentStatus;
+  esim: {
+    id: string;
+    iccid: string;
+    /** LPA activation string: what the QR code encodes. */
+    lpaString: string;
+    status: EsimStatus;
+  } | null;
+};
+
+export type OrderDetail = OrderSummary & {
+  /** Where the eSIM and invoice were emailed. */
+  email: string;
+  items: OrderLine[];
 };
 
 export type DestinationShortcut = Pick<CatalogueEntry, "slug" | "code" | "name" | "kind">;

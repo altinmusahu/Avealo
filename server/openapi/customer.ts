@@ -8,6 +8,7 @@ import {
   verifyEmailSchema,
 } from "@/server/modules/auth/auth.schema";
 import { googleAppExchangeSchema, googleAppStartSchema } from "@/server/modules/auth/google";
+import { paginationQuery } from "@/server/core/pagination";
 import { orderIdParams } from "@/server/modules/orders/orders.schema";
 import { contactSchema } from "@/server/modules/support/support.schema";
 import {
@@ -46,6 +47,47 @@ const users = ["Staff user management"];
 const support = ["Support"];
 const orders = ["Orders"];
 const user = schemaRef("User");
+const orderStatus = {
+  ...string,
+  enum: ["PAID", "PARTIALLY_FULFILLED", "FULFILLED", "FAILED", "REFUNDED", "PARTIALLY_REFUNDED"],
+};
+const orderSummary = object({
+  id: string,
+  orderNumber: { ...string, description: "e.g. AV-10013." },
+  createdAt: dateTime,
+  item: { ...string, description: "First eSIM's label, e.g. \"Japan · Nomad 10 GB\"." },
+  status: orderStatus,
+  totalMinor: { ...integer, description: "Total in minor units (cents)." },
+  currency: { ...string, description: "ISO 4217, e.g. USD." },
+  invoiceUrl: { ...nullable({ ...string, format: "uri-reference" }), description: "PDF invoice path (session required); null when there's none." },
+});
+const orderDetail = {
+  allOf: [
+    orderSummary,
+    object({
+      email: { ...email, description: "Where the eSIM and invoice were emailed." },
+      items: {
+        type: "array",
+        items: object({
+          id: string,
+          label: string,
+          countryName: string,
+          flagCode: { ...nullable(string), description: "ISO 3166 alpha-2, lowercase; null for regional and global plans." },
+          dataTotalMb: { ...nullable(integer), description: "null = unlimited." },
+          validityDays: integer,
+          priceMinor: integer,
+          status: { ...string, enum: ["PENDING", "PROCESSING", "FULFILLED", "FAILED"] },
+          esim: nullable(object({
+            id: string,
+            iccid: string,
+            lpaString: { ...string, description: "LPA activation code, e.g. LPA:1$smdp.example$CODE. Render it as a QR code." },
+            status: { ...string, enum: ["PROVISIONING", "READY", "ACTIVE", "DEPLETED", "EXPIRED", "CANCELLED"] },
+          })),
+        }),
+      },
+    }),
+  ],
+};
 const sent = object({ sent: { const: true, type: "boolean" } });
 const password = { format: "password" };
 const enabledFlag = { ...string, enum: ["1"] };
@@ -350,6 +392,36 @@ export const customerPaths: Paths = {
       tags: photos,
       security: signedIn,
       responses: { 204: noContent, ...errors(401, 403, 409, 500, 503) },
+    },
+  },
+  "/api/users/me/orders/": {
+    get: {
+      operationId: "listMyOrders",
+      summary: "List my orders",
+      description:
+        "The signed-in customer's orders, newest first. Unpaid and abandoned checkouts are not listed. Orders bought signed out with the account's verified email are linked to the account first. Requires a verified email.",
+      tags: orders,
+      security: signedIn,
+      parameters: queryParameters(paginationQuery, { page: "Page number.", pageSize: "Number of orders per page (max 100)." }),
+      responses: {
+        200: content("application/json", object({
+          data: { type: "array", items: orderSummary },
+          meta: object({ page: integer, pageSize: integer, total: integer }),
+        }), "Paginated orders."),
+        ...errors(400, 401, 403, 500),
+      },
+    },
+  },
+  "/api/users/me/orders/{id}/": {
+    get: {
+      operationId: "getMyOrder",
+      summary: "Get one of my orders",
+      description:
+        "An order with its eSIMs. `esim` is null until the eSIM is delivered; then `lpaString` is the activation code its QR code encodes. Other customers' orders return 404. Requires a verified email.",
+      tags: orders,
+      security: signedIn,
+      parameters: idParameter(orderIdParams),
+      responses: { 200: data(orderDetail, "The order."), ...errors(400, 401, 403, 404, 500) },
     },
   },
   "/api/orders/{id}/invoice/": {
