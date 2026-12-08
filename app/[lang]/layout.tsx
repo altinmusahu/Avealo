@@ -24,6 +24,8 @@ export function generateStaticParams() {
  * buildMetadata() in lib/seo.ts, which also sets their canonical, hreflang
  * alternates and robots.
  */
+const PAYSERA_VERIFICATION = process.env.PAYSERA_VERIFICATION?.trim();
+
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await currentLocale();
   const { seo } = await loadMessages(locale);
@@ -36,6 +38,8 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: { type: "website", siteName: SITE_NAME, locale: LOCALE_META[locale].og },
     // Pages that don't set robots themselves (auth, account) stay out of search.
     robots: { index: false, follow: true },
+    // Proves to Paysera that we own the domain: <meta name="paysera-verify">, from PAYSERA_VERIFICATION.
+    ...(PAYSERA_VERIFICATION && { other: { "paysera-verify": PAYSERA_VERIFICATION } }),
   };
 }
 

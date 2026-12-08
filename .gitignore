@@ -7,3 +7,6 @@ next-env.d.ts
 .DS_Store
 .env
 lib/generated/
+
+# Paysera domain ownership check (served from public/, never committed)
+paysera-verify-*.txt
