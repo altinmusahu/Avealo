@@ -118,7 +118,6 @@ export class PayseraGateway {
       redirect_urls: {
         success_url: input.successUrl,
         failure_url: input.failureUrl,
-        cancel_url: input.failureUrl,
         callback_url: input.callbackUrl,
       },
     });
