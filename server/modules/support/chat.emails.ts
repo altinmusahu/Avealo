@@ -2,8 +2,8 @@ import { SITE_URL } from "@/lib/site";
 import { detailsTable, escapeHtml, escapeMultiline, quoteBox, renderEmail } from "@/server/core/email-layout";
 import type { MailMessage } from "@/server/core/mailer";
 
-/** Where the team reads chats. Set ADMIN_URL when the panel lives elsewhere. */
-const ADMIN_URL = (process.env.ADMIN_URL || "https://adminpanel.avealo.com").replace(/\/+$/, "");
+/** Where the team reads chats. Set ADMIN_URL when the panel moves elsewhere. */
+const ADMIN_URL = (process.env.ADMIN_URL || "https://avealo-admin.up.railway.app").replace(/\/+$/, "");
 
 type Customer = { id: string; name: string; email: string; userId: string | null };
 
