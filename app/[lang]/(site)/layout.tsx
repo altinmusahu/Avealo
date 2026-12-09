@@ -1,7 +1,9 @@
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { SupportWidget } from "@/components/support/SupportWidget";
 import { RevealObserver } from "@/components/ui/RevealObserver";
 import { initials } from "@/lib/format";
+import { whatsappNumber } from "@/lib/support";
 import { getOptionalSession } from "@/server/modules/auth/auth.guard";
 
 /** Public pages: landing, plans, help, contact, devices, legal. */
@@ -20,6 +22,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/[lang]">) {
       <main>{children}</main>
       <SiteFooter />
       <RevealObserver />
+      <SupportWidget whatsapp={whatsappNumber()} signedIn={session !== null} />
     </>
   );
 }

@@ -1,0 +1,428 @@
+/* Floating support button and panel, bottom-right on every public page.
+   The cookie banner sits bottom-left (z-index 70) and stays above this. */
+
+.root {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.launcher {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--brand-gradient);
+  color: #fff;
+  box-shadow: var(--shadow-brand);
+  cursor: pointer;
+  transition: transform 0.2s var(--ease-out);
+}
+
+.launcher:hover {
+  transform: translateY(-2px);
+}
+
+.launcher:focus-visible {
+  outline: 3px solid var(--brand-glow);
+  outline-offset: 3px;
+}
+
+.launcherBadge {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.launcherBadge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  border: 2px solid var(--surface);
+}
+
+/* WhatsApp, stacked above the chat button. */
+.whatsappLauncher {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #25d366;
+  color: #fff;
+  box-shadow: 0 12px 24px -10px rgba(37, 211, 102, 0.6);
+  transition: transform 0.2s var(--ease-out);
+}
+
+.whatsappLauncher:hover {
+  transform: translateY(-2px);
+}
+
+.whatsappLauncher:focus-visible {
+  outline: 3px solid rgba(37, 211, 102, 0.35);
+  outline-offset: 3px;
+}
+
+/* ---------- Panel ---------- */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - 40px));
+  max-height: min(600px, calc(100dvh - 120px));
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-lift);
+  animation: rise 0.22s var(--ease-out);
+}
+
+.panel[data-view="chat"] {
+  height: min(600px, calc(100dvh - 120px));
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 16px 16px 20px;
+  background: var(--navy-gradient);
+  color: #fff;
+}
+
+.headText {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.subtitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 0;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 12px;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+
+.iconBtn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  cursor: pointer;
+}
+
+.iconBtn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.whatsappIconBtn {
+  background: #25d366;
+}
+
+.whatsappIconBtn:hover {
+  background: #1fb857;
+}
+
+/* ---------- Start form ---------- */
+
+.start {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  overflow-y: auto;
+}
+
+.intro {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  /* 16px stops iOS from zooming in on focus. */
+  font: inherit;
+  font-size: 16px;
+}
+
+.input:focus {
+  border-color: var(--brand);
+  outline: 3px solid var(--brand-soft);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.error {
+  color: var(--danger-deep);
+  font-size: 12px;
+}
+
+.notice {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--danger-soft);
+  color: var(--danger-deep);
+  font-size: 13px;
+}
+
+.submit {
+  justify-content: center;
+}
+
+.legal {
+  margin: 0;
+  color: var(--ink-mute);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.legal a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.loading {
+  flex: 1;
+  min-height: 200px;
+}
+
+/* ---------- Conversation ---------- */
+
+.messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 18px;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--bg);
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 85%;
+}
+
+.message[data-sender="CUSTOMER"] {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.author {
+  margin: 0 0 3px 4px;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.bubble {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 16px 16px 16px 4px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(17, 26, 72, 0.06);
+  font-size: 14px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.message[data-sender="CUSTOMER"] .bubble {
+  border-radius: 16px 16px 4px 16px;
+  background: var(--brand);
+  color: #fff;
+}
+
+.time {
+  margin: 3px 4px 0;
+  color: var(--ink-mute);
+  font-size: 10px;
+}
+
+.offline {
+  margin: 0;
+  padding: 6px 18px;
+  background: var(--sun-soft);
+  color: var(--sun-ink);
+  font-size: 12px;
+}
+
+.closedBox {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 16px 18px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 13px;
+  text-align: center;
+}
+
+.closedBox p {
+  margin: 0;
+}
+
+.composer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.composer .notice {
+  flex-basis: 100%;
+}
+
+.composerInput {
+  flex: 1;
+  max-height: 120px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.35;
+  resize: none;
+  field-sizing: content;
+}
+
+.composerInput:focus {
+  border-color: var(--brand);
+  outline: none;
+}
+
+.sendBtn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--brand);
+  color: #fff;
+  cursor: pointer;
+}
+
+.sendBtn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* ---------- Phones: the panel becomes a bottom sheet ---------- */
+
+@media (max-width: 520px) {
+  .root {
+    right: 14px;
+    bottom: 14px;
+  }
+
+  .launcher {
+    width: 46px;
+    height: 46px;
+  }
+
+  .whatsappLauncher {
+    width: 46px;
+    height: 46px;
+  }
+
+  .panel {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    max-height: calc(100dvh - 40px);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  .panel[data-view="chat"] {
+    height: calc(100dvh - 40px);
+  }
+
+  .root:has(.panel) .launcher {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}

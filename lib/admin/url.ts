@@ -7,6 +7,7 @@ export const ADMIN_PATHS = {
   orders: "/orders/",
   esims: "/esims/",
   customers: "/customers/",
+  support: "/support/",
   plans: "/pricing/",
   coupons: "/coupons/",
   webhooks: "/webhooks/",

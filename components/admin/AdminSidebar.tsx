@@ -8,6 +8,7 @@ import { api } from "@/lib/api";
 import { ADMIN_PATHS } from "@/lib/admin/url";
 import styles from "@/styles/admin/shell.module.css";
 import {
+  ChatIcon,
   GridIcon,
   LogoutIcon,
   PulseIcon,
@@ -21,7 +22,7 @@ import {
 type Props = {
   name: string;
   initials: string;
-  counts: { orders: number; webhooks: number };
+  counts: { orders: number; webhooks: number; support: number };
 };
 
 const SECTIONS = [
@@ -32,6 +33,7 @@ const SECTIONS = [
       { href: ADMIN_PATHS.orders, label: "Orders", Icon: ReceiptIcon, count: "orders" },
       { href: ADMIN_PATHS.esims, label: "eSIMs", Icon: SimIcon },
       { href: ADMIN_PATHS.customers, label: "Customers", Icon: UsersIcon },
+      { href: ADMIN_PATHS.support, label: "Support chat", Icon: ChatIcon, count: "support" },
     ],
   },
   {

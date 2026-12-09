@@ -32,6 +32,9 @@ const TONES: Record<string, Tone> = {
   IGNORED: "gray",
   // Coupons
   EXHAUSTED: "amber",
+  // Support chats
+  OPEN: "green",
+  CLOSED: "gray",
 };
 
 export function statusTone(status: string): Tone {

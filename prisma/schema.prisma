@@ -108,6 +108,16 @@ enum WebhookStatus {
   IGNORED
 }
 
+enum SupportStatus {
+  OPEN
+  CLOSED
+}
+
+enum SupportSender {
+  CUSTOMER
+  AGENT
+}
+
 // ─── Users & auth ───────────────────────────────────────────────────────────
 // Session / account / verification follow the Better Auth core model.
 
@@ -132,6 +142,8 @@ model User {
   googleAppCodes GoogleAppCode[]
   orders         Order[]
   esims          Esim[]
+  supportChats   SupportConversation[]
+  supportReplies SupportMessage[]
 
   @@map("users")
 }
@@ -461,4 +473,52 @@ model WebhookEvent {
   @@unique([source, externalId])
   @@index([status])
   @@map("webhook_events")
+}
+
+// ─── Support chat ───────────────────────────────────────────────────────────
+// Live chat between a site visitor and the support team. Guests are
+// identified by a random token in an httpOnly cookie (only its SHA-256 is
+// stored); signed-in customers are also linked by userId.
+
+model SupportConversation {
+  id                 String        @id @default(cuid())
+  userId             String?
+  name               String
+  email              String
+  accessTokenHash    String        @unique
+  status             SupportStatus @default(OPEN)
+  /// Newest message from either side — sorts the admin inbox.
+  lastMessageAt      DateTime      @default(now())
+  /// Newest customer message; unread for the team while it's after agentReadAt.
+  customerMessageAt  DateTime      @default(now())
+  agentReadAt        DateTime?
+  customerReadAt     DateTime?
+  /// Last "you have a reply" email, so a run of replies sends one email.
+  customerNotifiedAt DateTime?
+  closedAt           DateTime?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  user     User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  messages SupportMessage[]
+
+  @@index([userId])
+  @@index([status, lastMessageAt])
+  @@map("support_conversations")
+}
+
+model SupportMessage {
+  id             String        @id @default(cuid())
+  conversationId String
+  sender         SupportSender
+  /// The admin who wrote an AGENT message.
+  authorId       String?
+  body           String
+  createdAt      DateTime      @default(now())
+
+  conversation SupportConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  author       User?               @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([conversationId, createdAt])
+  @@map("support_messages")
 }

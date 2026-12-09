@@ -3,9 +3,11 @@ import { ContactForm } from "@/components/contact/ContactForm";
 import { CONTACT_TOPICS } from "@/lib/help";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
-import { Chat, HelpCircle, Mail } from "@/components/ui/icons";
+import { OpenChatButton } from "@/components/support/OpenChatButton";
+import { Chat, HelpCircle, Mail, WhatsApp } from "@/components/ui/icons";
 import { ROUTES } from "@/lib/routes";
 import { webPageSchema } from "@/lib/schema";
+import { whatsappNumber } from "@/lib/support";
 import { pageMetadata, pageSeo } from "@/lib/seo";
 import { getOptionalSession } from "@/server/modules/auth/auth.guard";
 import styles from "@/styles/contact/contact.module.css";
@@ -17,6 +19,7 @@ export default async function ContactPage({ searchParams }: PageProps<"/[lang]/c
   // Help links open the form with the right topic already selected: /contact/?topic=no-connection
   const [session, { topic }] = await Promise.all([getOptionalSession(), searchParams]);
   const initialTopic = CONTACT_TOPICS.find((t) => t.value === topic)?.value;
+  const whatsapp = whatsappNumber();
 
   return (
     <div className={`container ${page.page} ${styles.layout}`}>
@@ -50,6 +53,30 @@ export default async function ContactPage({ searchParams }: PageProps<"/[lang]/c
               <span>info@avealo.com</span>
             </span>
           </li>
+          <li>
+            <OpenChatButton className={styles.channel}>
+              <span className={styles.channelIcon} aria-hidden="true">
+                <Chat />
+              </span>
+              <span>
+                <strong>Live chat</strong>
+                <span>Chat with our team right here</span>
+              </span>
+            </OpenChatButton>
+          </li>
+          {whatsapp && (
+            <li>
+              <a className={styles.channel} href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer">
+                <span className={styles.channelIcon} data-tone="whatsapp" aria-hidden="true">
+                  <WhatsApp />
+                </span>
+                <span>
+                  <strong>WhatsApp</strong>
+                  <span>+{whatsapp}</span>
+                </span>
+              </a>
+            </li>
+          )}
           <li className={styles.channel}>
             <span className={styles.channelIcon} data-tone="navy" aria-hidden="true">
               <Chat />

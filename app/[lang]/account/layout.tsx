@@ -1,6 +1,8 @@
 import { AccountNav } from "@/components/layout/AccountNav";
+import { SupportWidget } from "@/components/support/SupportWidget";
 import { ToastProvider } from "@/components/ui/Toast";
 import { initials } from "@/lib/format";
+import { whatsappNumber } from "@/lib/support";
 import { getCurrentSession } from "@/server/modules/auth/auth.guard";
 
 /**
@@ -16,6 +18,7 @@ export default async function AccountLayout({ children }: LayoutProps<"/[lang]/a
     <ToastProvider>
       <AccountNav name={name} email={email} initials={initials(name, email)} image={image} />
       {children}
+      <SupportWidget whatsapp={whatsappNumber()} signedIn />
     </ToastProvider>
   );
 }

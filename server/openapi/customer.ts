@@ -10,6 +10,7 @@ import {
 import { googleAppExchangeSchema, googleAppStartSchema } from "@/server/modules/auth/google";
 import { paginationQuery } from "@/server/core/pagination";
 import { orderIdParams } from "@/server/modules/orders/orders.schema";
+import { chatMessageSchema, chatPollQuery, startChatSchema } from "@/server/modules/support/chat.schema";
 import { contactSchema } from "@/server/modules/support/support.schema";
 import {
   changeEmailSchema,
@@ -45,6 +46,14 @@ const profile = ["Profile"];
 const photos = ["Profile photo"];
 const users = ["Staff user management"];
 const support = ["Support"];
+
+const chatMessage = object({
+  id: string,
+  sender: { type: "string", enum: ["CUSTOMER", "AGENT"] },
+  body: string,
+  createdAt: dateTime,
+  author: { ...nullable(string), description: "Always null here. The team's replies are signed \"Avealo\"." },
+});
 const orders = ["Orders"];
 const user = schemaRef("User");
 const orderStatus = {
@@ -447,6 +456,57 @@ export const customerPaths: Paths = {
       responses: {
         201: data(object({ received: { const: true, type: "boolean" } }), "Message received."),
         ...errors(400, 403, 429, 500, 503),
+      },
+    },
+  },
+  "/api/support/chat/": {
+    get: {
+      operationId: "getSupportChat",
+      summary: "Get the support chat",
+      description:
+        "The visitor's current chat, found by the `avealo_support` cookie set when the chat started or, when signed in, by account. Poll it every few seconds while the chat is open.",
+      tags: support,
+      security: optionalSession,
+      parameters: queryParameters(chatPollQuery, {
+        after: "Only messages created at or after this time (ISO 8601). Merge the results by id.",
+        seen: "Send 1 while the chat is on screen. This marks the team's replies as read.",
+      }),
+      responses: {
+        200: data(
+          object({
+            conversation: nullable(object({ id: string, status: { type: "string", enum: ["OPEN", "CLOSED"] }, name: string })),
+            messages: { type: "array", items: chatMessage },
+            unread: integer,
+          }),
+          "The chat, or a null conversation when the visitor has none.",
+        ),
+        ...errors(400, 500),
+      },
+    },
+    post: {
+      operationId: "startSupportChat",
+      summary: "Start a support chat",
+      description:
+        "Starts a chat and sets the `avealo_support` cookie. If the visitor already has an open chat, the message is added to that chat instead. Guests must send `name` and `email`. Signed-in customers can leave them out.",
+      tags: support,
+      security: optionalSession,
+      requestBody: jsonBody(startChatSchema),
+      responses: {
+        201: data(object({ started: { const: true, type: "boolean" } }), "Chat started."),
+        ...errors(400, 403, 429, 500),
+      },
+    },
+  },
+  "/api/support/chat/messages/": {
+    post: {
+      operationId: "sendSupportChatMessage",
+      summary: "Send a message in the support chat",
+      tags: support,
+      security: optionalSession,
+      requestBody: jsonBody(chatMessageSchema),
+      responses: {
+        201: data(chatMessage, "The stored message."),
+        ...errors(400, 403, 404, 409, 429, 500),
       },
     },
   },

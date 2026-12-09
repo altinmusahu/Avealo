@@ -116,3 +116,10 @@ export const BellIcon = (p: IconProps) => (
     <path d="M10 20.5a2 2 0 0 0 4 0" />
   </Icon>
 );
+
+export const ChatIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M20.5 12a8 8 0 0 1-11.6 7.15L3.5 20.5l1.35-4.9A8 8 0 1 1 20.5 12Z" />
+    <path d="M8.5 10.5h7M8.5 14h4.5" />
+  </Icon>
+);

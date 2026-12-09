@@ -478,3 +478,28 @@ export function MapPin(props: IconProps) {
     </svg>
   );
 }
+
+export function WhatsApp(props: IconProps) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" {...props}>
+      <path
+        d="M8 1.75a6.25 6.25 0 0 0-5.4 9.4l-.85 3.1 3.2-.84A6.25 6.25 0 1 0 8 1.75Z"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M6 5.2c.2 0 .35.1.45.3l.45 1.05c.07.17.04.37-.08.5l-.4.45c.4.8 1.05 1.45 1.85 1.85l.45-.4c.13-.12.33-.15.5-.08l1.05.45c.2.1.3.25.3.45v.6c0 .4-.33.73-.73.7C7.4 10.9 5.1 8.6 4.9 6.18c-.03-.4.3-.73.7-.73H6Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+export function Close(props: IconProps) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" {...props}>
+      <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}

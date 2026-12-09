@@ -6,6 +6,7 @@ import {
   OrderStatus,
   PlanCoverage,
   PlanTier,
+  SupportStatus,
   UserRole,
   WebhookSource,
   WebhookStatus,
@@ -64,12 +65,19 @@ export const webhooksQuery = z.object({
   id,
 });
 
+export const supportQuery = z.object({
+  status: z.enum(SupportStatus).catch(SupportStatus.OPEN),
+  page,
+  id,
+});
+
 export type OverviewQuery = z.output<typeof overviewQuery>;
 export type OrdersQuery = z.output<typeof ordersQuery>;
 export type EsimsQuery = z.output<typeof esimsQuery>;
 export type CustomersQuery = z.output<typeof customersQuery>;
 export type PlansQuery = z.output<typeof plansQuery>;
 export type WebhooksQuery = z.output<typeof webhooksQuery>;
+export type SupportQuery = z.output<typeof supportQuery>;
 
 /** Next's searchParams → a flat object (first value wins, empty strings dropped). */
 export function readSearchParams<S extends z.ZodType>(

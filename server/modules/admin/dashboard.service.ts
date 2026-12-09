@@ -12,6 +12,7 @@ import {
 import { planLabel } from "@/lib/admin/labels";
 import { attentionOrderWhere, DAY_MS, paidOrderWhere, planSummarySelect } from "./admin.shared";
 import type { OverviewQuery } from "./admin.schema";
+import type { AdminSupportService } from "./support.service";
 
 export type Kpi = { value: number; previous: number };
 
@@ -30,14 +31,18 @@ export type Overview = Awaited<ReturnType<AdminDashboardService["getOverview"]>>
 
 /** Read-only numbers for the Overview page and the sidebar badges. */
 export class AdminDashboardService {
-  constructor(private readonly db: PrismaClient) {}
+  constructor(
+    private readonly db: PrismaClient,
+    private readonly support: AdminSupportService,
+  ) {}
 
   async getNavCounts() {
-    const [orders, webhooks] = await Promise.all([
+    const [orders, webhooks, support] = await Promise.all([
       this.db.order.count({ where: attentionOrderWhere }),
       this.db.webhookEvent.count({ where: { status: WebhookStatus.FAILED } }),
+      this.support.unreadCount(),
     ]);
-    return { orders, webhooks };
+    return { orders, webhooks, support };
   }
 
   async getOverview({ range, currency }: OverviewQuery) {

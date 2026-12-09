@@ -334,5 +334,32 @@
       "denied": "Analytics cookies are currently off."
     },
     "settings": "Cookie settings"
+  },
+  "support": {
+    "launcher": "Contact support",
+    "close": "Close",
+    "whatsappHint": "Message us on WhatsApp",
+    "whatsappText": "Hi Avealo, I need help with ",
+    "title": "Avealo support",
+    "subtitle": "We usually reply within minutes",
+    "intro": "Hi! Ask us anything about your eSIM. We’ll answer right here, and by email if you’ve left.",
+    "name": "Name",
+    "email": "Email",
+    "message": "Message",
+    "messagePlaceholder": "How can we help?",
+    "start": "Start chat",
+    "starting": "Starting…",
+    "placeholder": "Write a message…",
+    "send": "Send",
+    "team": "Avealo",
+    "closed": "This chat was closed. Thanks for getting in touch!",
+    "newChat": "Start a new chat",
+    "offline": "Can’t reach Avealo right now — retrying…",
+    "required": "Fill in this field",
+    "unread": {
+      "one": "{count} new message",
+      "other": "{count} new messages"
+    },
+    "privacy": "By chatting, you agree we use your details to answer you, as described in our <link>Privacy policy</link>."
   }
 }

@@ -10,6 +10,7 @@ import { AdminDashboardService } from "./modules/admin/dashboard.service";
 import { AdminEsimsService } from "./modules/admin/esims.service";
 import { AdminOrdersService } from "./modules/admin/orders.service";
 import { AdminPlansService } from "./modules/admin/plans.service";
+import { AdminSupportService } from "./modules/admin/support.service";
 import { AdminWebhooksService } from "./modules/admin/webhooks.service";
 import { AuthRepository } from "./modules/auth/auth.repository";
 import { megaEsimKey } from "./modules/catalogue/megaesim";
@@ -21,6 +22,7 @@ import { EmailVerificationService } from "./modules/auth/email-verification.serv
 import { PasswordResetService } from "./modules/auth/password-reset.service";
 import { VerificationRepository } from "./modules/auth/verification.repository";
 import { UserRepository } from "./modules/users/user.repository";
+import { SupportChatService } from "./modules/support/chat.service";
 import { SupportService } from "./modules/support/support.service";
 import { UserService } from "./modules/users/user.service";
 
@@ -70,11 +72,20 @@ export const googleAppExchangeLimiter = new RateLimiter(10, 15 * 60 * 1000);
 export const passwordChangeLimiter = new RateLimiter(5, 15 * 60 * 1000);
 /** "Forgot password" requests: 5 per IP per 15 minutes (plus a 1-minute cooldown per account). */
 export const passwordResetLimiter = new RateLimiter(5, 15 * 60 * 1000);
+const supportInbox = process.env.MAIL_FROM || "support@avealo.com";
 export const supportService = new SupportService(
   mailer,
-  process.env.MAIL_FROM || "support@avealo.com",
+  supportInbox,
   new RateLimiter(5, 10 * 60 * 1000),
   new RateLimiter(3, 60 * 60 * 1000),
+);
+/** Live chat: 5 new chats per IP per hour; 20 messages per chat per minute. */
+export const supportChatService = new SupportChatService(
+  db,
+  mailer,
+  supportInbox,
+  new RateLimiter(5, 60 * 60 * 1000),
+  new RateLimiter(20, 60 * 1000),
 );
 
 // ─── Admin panel ─────────────────────────────────────────────────────────────
@@ -83,7 +94,8 @@ export const supportService = new SupportService(
 /** Admin sign-in attempts: 10 per IP per 15 minutes. */
 export const adminLoginLimiter = new RateLimiter(10, 15 * 60 * 1000);
 
-export const adminDashboardService = new AdminDashboardService(db);
+export const adminSupportService = new AdminSupportService(db, mailer, supportInbox);
+export const adminDashboardService = new AdminDashboardService(db, adminSupportService);
 export const adminOrdersService = new AdminOrdersService(db, paysera, mailer);
 export const adminEsimsService = new AdminEsimsService(db);
 export const adminCustomersService = new AdminCustomersService(db, authService);
