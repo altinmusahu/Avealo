@@ -18,7 +18,7 @@ export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim
 export const gaEnabled = /^G-[A-Z0-9]{4,20}$/.test(GA_MEASUREMENT_ID);
 
 /** Google Tag Manager container. Public by nature: it's visible in the page of every visitor who accepts. */
-export const GTM_CONTAINER_ID = "GTM-K6CJQMRL";
+export const GTM_CONTAINER_ID = "GTM-WDHS8LG5";
 
 export function readConsent(): Consent | null {
   const match = document.cookie.match(new RegExp(`(?:^|; )${CONSENT_COOKIE}=(granted|denied)(?:;|$)`));
