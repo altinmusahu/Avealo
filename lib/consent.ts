@@ -1,6 +1,6 @@
 /**
  * Cookie consent, kept in a first-party cookie the browser reads (no server
- * round-trip). "granted" turns on Google Analytics; "denied" keeps only the
+ * round-trip). "granted" turns on Google Tag Manager and Analytics; "denied" keeps only the
  * strictly necessary cookies (session, language, this choice).
  */
 export type Consent = "granted" | "denied";
@@ -16,6 +16,9 @@ export const OPEN_COOKIE_SETTINGS = "avealo:cookie-settings";
 export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() ?? "";
 /** Only a real-looking ID is ever placed in the page's script. */
 export const gaEnabled = /^G-[A-Z0-9]{4,20}$/.test(GA_MEASUREMENT_ID);
+
+/** Google Tag Manager container. Public by nature: it's visible in the page of every visitor who accepts. */
+export const GTM_CONTAINER_ID = "GTM-K6CJQMRL";
 
 export function readConsent(): Consent | null {
   const match = document.cookie.match(new RegExp(`(?:^|; )${CONSENT_COOKIE}=(granted|denied)(?:;|$)`));

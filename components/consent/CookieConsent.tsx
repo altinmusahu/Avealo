@@ -9,6 +9,7 @@ import {
   type Consent,
   GA_MEASUREMENT_ID,
   gaEnabled,
+  GTM_CONTAINER_ID,
   OPEN_COOKIE_SETTINGS,
   openCookieSettings,
   readConsent,
@@ -29,7 +30,7 @@ const GA_COOKIE_SECONDS = 60 * 60 * 24 * 395;
 
 /**
  * The cookie banner, on every page until the visitor chooses, and again from
- * any "Cookie settings" link. Google Analytics only loads after "Accept".
+ * any "Cookie settings" link. Google Tag Manager and Analytics only load after "Accept".
  */
 export function CookieConsent() {
   const { cookies: t } = useMessages();
@@ -59,7 +60,7 @@ export function CookieConsent() {
 
   return (
     <>
-      {gaEnabled && consent === "granted" && <GoogleAnalytics />}
+      {consent === "granted" && <GoogleTags />}
       {open && (
         <section className={styles.banner} role="region" aria-labelledby="cookie-consent-title">
           <h2 id="cookie-consent-title" className={styles.title}>{t.title}</h2>
@@ -83,20 +84,37 @@ export function CookieConsent() {
 }
 
 /**
- * Google Analytics 4, mounted only with consent. Ads features stay off (no
- * Google signals, no ad personalisation); page views on client-side
- * navigation come from GA4's enhanced measurement of history changes.
+ * Google's tags, mounted only with consent. The consent defaults go into the
+ * shared dataLayer first, so tags inside the Tag Manager container see them
+ * too: analytics allowed, ads features off.
+ */
+function GoogleTags() {
+  return (
+    <>
+      <Script id="google-consent" strategy="afterInteractive">
+        {`window.dataLayer = window.dataLayer || [];
+window.gtag = function(){dataLayer.push(arguments);};
+gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });`}
+      </Script>
+      <Script id="google-tag-manager" src={`https://www.googletagmanager.com/gtm.js?id=${GTM_CONTAINER_ID}`} strategy="afterInteractive" />
+      {gaEnabled && <GoogleAnalytics />}
+    </>
+  );
+}
+
+/**
+ * Google Analytics 4, loaded directly rather than through Tag Manager when
+ * NEXT_PUBLIC_GA_MEASUREMENT_ID is set. No Google signals or ad
+ * personalisation; page views on client-side navigation come from GA4's
+ * enhanced measurement of history changes.
  */
 function GoogleAnalytics() {
   return (
     <>
       <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`} strategy="afterInteractive" />
       <Script id="google-analytics" strategy="afterInteractive">
-        {`window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-window.gtag = gtag;
-gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
-gtag('js', new Date());
+        {`gtag('js', new Date());
 gtag('config', '${GA_MEASUREMENT_ID}', { cookie_expires: ${GA_COOKIE_SECONDS}, allow_google_signals: false, allow_ad_personalization_signals: false });`}
       </Script>
     </>
