@@ -75,8 +75,8 @@ export function CreateOrderButton({
       </button>
       <Dialog open={open} onClose={() => setOpen(false)} title="Create order">
         <p className={styles.dialogText}>
-          A complimentary order — no charge — for support credits, replacements and partners. It goes into the
-          fulfilment queue like any paid order.
+          Free for the customer, for support credits, replacements and partners. The eSIM is bought from Keepgo
+          right away, so its cost comes off our balance.
         </p>
         <form className={styles.form} onSubmit={onSubmit} noValidate>
           <label className={styles.field}>
@@ -107,7 +107,7 @@ export function CreateOrderButton({
           </label>
           <label className={styles.field}>
             Currency
-            <select className={styles.input} name="currency" defaultValue="EUR">
+            <select className={styles.input} name="currency" defaultValue="USD">
               {CURRENCIES.map((c) => (
                 <option key={c}>{c}</option>
               ))}
@@ -257,87 +257,101 @@ export function DeleteUserButton({ userId, email }: { userId: string; email: str
   );
 }
 
-// ─── Plan prices ─────────────────────────────────────────────────────────────
+// ─── Plan price ──────────────────────────────────────────────────────────────
+
+const usd = (minor: number) => `$${(minor / 100).toFixed(2)}`;
+/** "20" (percent) → 2000 basis points; blank → null. The same hundredfold as cents. */
+const toBps = toMinor;
 
 export function PlanPriceEditor({
   planId,
-  prices,
+  priceMinor,
+  overrideMinor,
   costMinor,
+  allowBelowCost,
+  bundle,
+  shopMarkupBps,
   archived,
 }: {
   planId: string;
-  prices: Partial<Record<string, number>>;
+  priceMinor: number | null;
+  overrideMinor: number | null;
   costMinor: number;
+  allowBelowCost: boolean;
+  bundle: { name: string; markupBps: number | null };
+  shopMarkupBps: number;
   archived: boolean;
 }) {
-  const [eur, setEur] = useState(prices.EUR !== undefined ? (prices.EUR / 100).toFixed(2) : "");
   const [error, setError] = useState<ApiError | null>(null);
   const { run, pending } = useAdminAction();
-
-  const eurMinor = toMinor(eur);
-  const margin = eurMinor && eurMinor > 0 ? Math.round(((eurMinor - costMinor) / eurMinor) * 100) : null;
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const body = Object.fromEntries(CURRENCIES.map((c) => [c, toMinor(form.get(c))]));
-    if (body.EUR === null) {
-      return setError({ code: "VALIDATION_ERROR", message: "", fieldErrors: { EUR: ["The EUR price is required"] } });
-    }
+    const bundleMarkupBps = toBps(form.get("markup"));
     const result = await run(`/admin/plans/${planId}`, {
       method: "PATCH",
-      body: { prices: body },
-      success: "Prices saved",
+      body: {
+        priceOverrideMinor: toMinor(form.get("price")),
+        allowBelowCost: form.get("allowBelowCost") === "on",
+        // Sent only when changed: it moves the prices of the whole bundle.
+        ...(bundleMarkupBps !== bundle.markupBps && { bundleMarkupBps }),
+      },
+      success: "Price saved",
     });
     setError(result.ok ? null : result.error);
   }
 
   return (
     <form className={styles.form} onSubmit={onSubmit} noValidate>
-      <div>
-        <p className={styles.label}>Prices by currency</p>
-        <div className={styles.row}>
-          {CURRENCIES.map((currency) => (
-            <label key={currency} className={styles.field}>
-              {currency}
-              <span className={styles.affix}>
-                <span>{SYMBOL[currency]}</span>
-                <input
-                  className={styles.input}
-                  name={currency}
-                  inputMode="decimal"
-                  style={currency === "CHF" ? { paddingLeft: 48 } : undefined}
-                  defaultValue={prices[currency] !== undefined ? (prices[currency]! / 100).toFixed(2) : ""}
-                  onChange={currency === "EUR" ? (e) => setEur(e.target.value) : undefined}
-                  placeholder="—"
-                  aria-invalid={Boolean(firstError(error, currency))}
-                />
-              </span>
-              <FieldError error={error} field={currency} />
-            </label>
-          ))}
-        </div>
-        <p className={styles.hint} style={{ marginTop: 8 }}>
-          Leave a currency blank to stop selling in it. EUR is required.
-        </p>
-      </div>
-
       <div className={styles.row}>
         <div className={styles.stat}>
-          <small>Provider cost</small>
-          <strong>€{(costMinor / 100).toFixed(2)}</strong>
+          <small>Keepgo cost</small>
+          <strong>{usd(costMinor)}</strong>
         </div>
-        <div className={styles.stat} style={{ background: margin !== null && margin < 50 ? "var(--danger-soft)" : "var(--green-soft)" }}>
-          <small>Margin (EUR)</small>
-          <strong style={{ color: margin !== null && margin < 50 ? "var(--danger-deep)" : "var(--green-ink)" }}>
-            {margin === null ? "—" : `${margin}%`}
-          </strong>
+        <div className={styles.stat} style={{ background: "var(--green-soft)" }}>
+          <small>Selling at</small>
+          <strong style={{ color: "var(--green-ink)" }}>{priceMinor === null ? "—" : usd(priceMinor)}</strong>
         </div>
       </div>
+      <label className={styles.field}>
+        Fixed price (USD)
+        <span className={styles.affix}>
+          <span>$</span>
+          <input
+            className={styles.input}
+            name="price"
+            inputMode="decimal"
+            placeholder="Cost plus markup"
+            defaultValue={overrideMinor === null ? "" : (overrideMinor / 100).toFixed(2)}
+            aria-invalid={Boolean(firstError(error, "priceOverrideMinor"))}
+          />
+        </span>
+        <span className={styles.hint}>Leave blank to follow Keepgo’s cost automatically.</span>
+        <FieldError error={error} field="priceOverrideMinor" />
+      </label>
+      <label className={styles.field}>
+        Markup for all of “{bundle.name}”
+        <span className={styles.affix}>
+          <span>%</span>
+          <input
+            className={styles.input}
+            name="markup"
+            inputMode="decimal"
+            placeholder={`${shopMarkupBps / 100} (shop default)`}
+            defaultValue={bundle.markupBps === null ? "" : bundle.markupBps / 100}
+            aria-invalid={Boolean(firstError(error, "bundleMarkupBps"))}
+          />
+        </span>
+        <FieldError error={error} field="bundleMarkupBps" />
+      </label>
+      <label className={styles.check}>
+        <input type="checkbox" name="allowBelowCost" defaultChecked={allowBelowCost} /> Sell even at a loss
+      </label>
 
       <div className={styles.buttonGrid} style={{ gridTemplateColumns: "1.6fr 1fr" }}>
         <button type="submit" className={`${styles.btn} ${styles.primary}`} disabled={pending}>
-          {pending ? "Saving…" : "Save prices"}
+          {pending ? "Saving…" : "Save price"}
         </button>
         <ArchiveToggle planId={planId} archived={archived} />
       </div>
@@ -366,43 +380,50 @@ function ArchiveToggle({ planId, archived }: { planId: string; archived: boolean
   );
 }
 
-// ─── New plan ────────────────────────────────────────────────────────────────
+// ─── Shop settings ───────────────────────────────────────────────────────────
 
-export function NewPlanButton({ providers }: { providers: { id: string; name: string }[] }) {
+export type SettingsValues = {
+  markupBps: number;
+  paymentFeeBps: number;
+  paymentFeeMinor: number;
+  lowBalanceMinor: number;
+  alertEmail: string | null;
+};
+
+export function SettingsButton({ settings }: { settings: SettingsValues }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
-  const [coverage, setCoverage] = useState("COUNTRY");
   const { run, pending } = useAdminAction();
-  const router = useRouter();
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const unlimited = form.get("unlimited") === "on";
-    const gb = String(form.get("dataGb") ?? "").trim();
-    const result = await run<{ id: string; slug: string }>("/admin/plans", {
+    const result = await run<{ repriced: number }>("/admin/settings", {
+      method: "PATCH",
       body: {
-        slug: form.get("slug"),
-        tier: form.get("tier"),
-        coverage: form.get("coverage"),
-        // Omitted (not null) when blank, so the server asks for it instead of reading "unlimited".
-        dataMb: unlimited ? null : gb === "" ? undefined : Math.round(Number(gb) * 1024),
-        validityDays: toInt(form.get("validityDays")),
-        providerId: form.get("providerId"),
-        providerPackageCode: form.get("providerPackageCode"),
-        costMinor: toMinor(form.get("cost")),
-        eurPriceMinor: toMinor(form.get("price")),
-        countryCodes: String(form.get("countries") ?? "")
-          .split(/[\s,]+/)
-          .filter(Boolean),
-        isFeatured: form.get("isFeatured") === "on",
+        markupBps: toBps(form.get("markup")),
+        paymentFeeBps: toBps(form.get("feePercent")),
+        paymentFeeMinor: toMinor(form.get("feeFixed")),
+        lowBalanceMinor: toMinor(form.get("lowBalance")),
+        alertEmail: String(form.get("alertEmail") ?? "").trim() || null,
       },
-      success: (plan) => `${plan.slug} created`,
+      success: (data) => `Settings saved, ${data.repriced} ${data.repriced === 1 ? "price" : "prices"} changed`,
     });
     if (!result.ok) return setError(result.error);
     setOpen(false);
-    router.push(`${ADMIN_PATHS.plans}?id=${result.data.id}`);
   }
+
+  const field = (name: string, label: string, unit: string, value: string, errorField: string, hint?: string) => (
+    <label className={styles.field}>
+      {label}
+      <span className={styles.affix}>
+        <span>{unit}</span>
+        <input className={styles.input} name={name} inputMode="decimal" defaultValue={value} aria-invalid={Boolean(firstError(error, errorField))} />
+      </span>
+      {hint && <span className={styles.hint}>{hint}</span>}
+      <FieldError error={error} field={errorField} />
+    </label>
+  );
 
   return (
     <>
@@ -414,112 +435,112 @@ export function NewPlanButton({ providers }: { providers: { id: string; name: st
           setOpen(true);
         }}
       >
-        <PlusIcon />
-        New plan
+        Pricing &amp; alerts
       </button>
-      <Dialog open={open} onClose={() => setOpen(false)} title="New plan" wide>
+      <Dialog open={open} onClose={() => setOpen(false)} title="Pricing & alerts">
         <form className={styles.form} onSubmit={onSubmit} noValidate>
-          {error && error.code !== "VALIDATION_ERROR" && <p className={styles.alert}>{error.message}</p>}
+          {field("markup", "Markup on Keepgo’s cost", "%", String(settings.markupBps / 100), "markupBps", "Every price without its own rule is recalculated when you save.")}
+          <div className={styles.row}>
+            {field("feePercent", "Payment fee", "%", String(settings.paymentFeeBps / 100), "paymentFeeBps")}
+            {field("feeFixed", "plus per payment", "$", (settings.paymentFeeMinor / 100).toFixed(2), "paymentFeeMinor")}
+          </div>
+          <p className={styles.hint}>What Paysera keeps of each sale. Plans that would sell at a loss after it are taken off sale.</p>
+          {field("lowBalance", "Alert when the Keepgo balance is below", "$", (settings.lowBalanceMinor / 100).toFixed(2), "lowBalanceMinor")}
           <label className={styles.field}>
-            Slug
-            <input className={styles.input} name="slug" placeholder="ch-explorer-5gb" aria-invalid={Boolean(firstError(error, "slug"))} />
-            <FieldError error={error} field="slug" />
+            Send alerts to
+            <input className={styles.input} name="alertEmail" type="email" placeholder="The support inbox" defaultValue={settings.alertEmail ?? ""} aria-invalid={Boolean(firstError(error, "alertEmail"))} />
+            <FieldError error={error} field="alertEmail" />
           </label>
-          <div className={styles.row}>
-            <label className={styles.field}>
-              Tier
-              <select className={styles.input} name="tier" defaultValue="EXPLORER">
-                <option value="WEEKEND">Weekend</option>
-                <option value="EXPLORER">Explorer</option>
-                <option value="NOMAD">Nomad</option>
-              </select>
-            </label>
-            <label className={styles.field}>
-              Coverage
-              <select className={styles.input} name="coverage" value={coverage} onChange={(e) => setCoverage(e.target.value)}>
-                <option value="COUNTRY">Country</option>
-                <option value="REGIONAL">Regional</option>
-                <option value="GLOBAL">Global</option>
-              </select>
-            </label>
-          </div>
-          <label className={styles.field}>
-            {coverage === "COUNTRY" ? "Country (ISO code)" : "Countries (ISO codes)"}
-            <input
-              className={styles.input}
-              name="countries"
-              placeholder={coverage === "COUNTRY" ? "CH" : "CH, IT, FR, DE"}
-              aria-invalid={Boolean(firstError(error, "countryCodes"))}
-            />
-            <span className={styles.hint}>
-              {coverage === "GLOBAL" ? "Optional for global plans." : "Separate codes with commas or spaces."}
-            </span>
-            <FieldError error={error} field="countryCodes" />
-          </label>
-          <div className={styles.row}>
-            <label className={styles.field}>
-              Data (GB)
-              <input className={styles.input} name="dataGb" inputMode="decimal" placeholder="5" aria-invalid={Boolean(firstError(error, "dataMb"))} />
-              <FieldError error={error} field="dataMb" />
-            </label>
-            <label className={styles.field}>
-              Validity (days)
-              <input className={styles.input} name="validityDays" inputMode="numeric" placeholder="30" aria-invalid={Boolean(firstError(error, "validityDays"))} />
-              <FieldError error={error} field="validityDays" />
-            </label>
-          </div>
-          <label className={styles.check}>
-            <input type="checkbox" name="unlimited" /> Unlimited data
-          </label>
-          <div className={styles.row}>
-            <label className={styles.field}>
-              Provider
-              <select className={styles.input} name="providerId" defaultValue="" aria-invalid={Boolean(firstError(error, "providerId"))}>
-                <option value="" disabled>
-                  Choose…
-                </option>
-                {providers.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-              <FieldError error={error} field="providerId" />
-            </label>
-            <label className={styles.field}>
-              Package code
-              <input className={styles.input} name="providerPackageCode" placeholder="CH-5G-30D" aria-invalid={Boolean(firstError(error, "providerPackageCode"))} />
-              <FieldError error={error} field="providerPackageCode" />
-            </label>
-          </div>
-          <div className={styles.row}>
-            <label className={styles.field}>
-              Provider cost
-              <span className={styles.affix}>
-                <span>€</span>
-                <input className={styles.input} name="cost" inputMode="decimal" placeholder="6.20" aria-invalid={Boolean(firstError(error, "costMinor"))} />
-              </span>
-              <FieldError error={error} field="costMinor" />
-            </label>
-            <label className={styles.field}>
-              Price (EUR)
-              <span className={styles.affix}>
-                <span>€</span>
-                <input className={styles.input} name="price" inputMode="decimal" placeholder="14.00" aria-invalid={Boolean(firstError(error, "eurPriceMinor"))} />
-              </span>
-              <FieldError error={error} field="eurPriceMinor" />
-            </label>
-          </div>
-          <label className={styles.check}>
-            <input type="checkbox" name="isFeatured" /> Featured on the storefront
-          </label>
-          <p className={styles.hint}>Add USD, GBP and CHF prices from the plan’s panel after creating it.</p>
           <div className={styles.dialogActions}>
             <button type="button" className={styles.btn} onClick={() => setOpen(false)}>
               Cancel
             </button>
             <button type="submit" className={`${styles.btn} ${styles.primary}`} disabled={pending}>
-              {pending ? "Creating…" : "Create plan"}
+              {pending ? "Saving…" : "Save"}
+            </button>
+          </div>
+        </form>
+      </Dialog>
+    </>
+  );
+}
+
+// ─── Actions that need an answer first ───────────────────────────────────────
+
+/** A button whose dialog asks for one text (a reason, an ICCID) before posting. */
+export function PromptButton({
+  endpoint,
+  method,
+  body,
+  field,
+  label,
+  title,
+  text,
+  inputLabel,
+  success,
+  danger,
+  checkbox,
+}: {
+  endpoint: string;
+  method?: "POST" | "PATCH";
+  body: Record<string, unknown>;
+  /** Name the text is sent under. */
+  field: string;
+  label: string;
+  title: string;
+  text: string;
+  inputLabel: string;
+  success: string;
+  danger?: boolean;
+  checkbox?: { field: string; label: string };
+}) {
+  const [open, setOpen] = useState(false);
+  const [error, setError] = useState<ApiError | null>(null);
+  const { run, pending } = useAdminAction();
+
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const result = await run(endpoint, {
+      method,
+      body: { ...body, [field]: form.get(field), ...(checkbox && { [checkbox.field]: form.get(checkbox.field) === "on" }) },
+      success,
+    });
+    if (!result.ok) return setError(result.error);
+    setOpen(false);
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        className={`${styles.btn} ${styles.small}`}
+        onClick={() => {
+          setError(null);
+          setOpen(true);
+        }}
+      >
+        {label}
+      </button>
+      <Dialog open={open} onClose={() => setOpen(false)} title={title}>
+        <p className={styles.dialogText}>{text}</p>
+        <form className={styles.form} onSubmit={onSubmit} noValidate>
+          <label className={styles.field}>
+            {inputLabel}
+            <input className={styles.input} name={field} required autoComplete="off" aria-invalid={Boolean(firstError(error, field))} />
+            <FieldError error={error} field={field} />
+          </label>
+          {checkbox && (
+            <label className={styles.check}>
+              <input type="checkbox" name={checkbox.field} /> {checkbox.label}
+            </label>
+          )}
+          <div className={styles.dialogActions}>
+            <button type="button" className={styles.btn} onClick={() => setOpen(false)}>
+              Cancel
+            </button>
+            <button type="submit" className={`${styles.btn} ${danger ? styles.danger : styles.primary}`} disabled={pending}>
+              {pending ? "Working…" : label.replace("…", "")}
             </button>
           </div>
         </form>

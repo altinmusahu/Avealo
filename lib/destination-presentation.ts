@@ -1,8 +1,7 @@
 import { CATALOGUE, findEntry, type CatalogueEntry } from "./catalogue";
 
-export const CATALOGUE_CURRENCY = "CHF";
-export const cataloguePrice = (price: string, currency = CATALOGUE_CURRENCY) =>
-  `${currency} ${price}`;
+/** Everything is sold in US dollars. */
+export const cataloguePrice = (price: string) => `$${price}`;
 export const normalizeDestination = (text: string) =>
   text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 export function matchesDestination(entry: CatalogueEntry, query: string) {
@@ -16,18 +15,12 @@ export function matchesDestination(entry: CatalogueEntry, query: string) {
     `${entry.name} ${entry.code} ${entry.slug.replaceAll("-", " ")} ${alias}`,
   ).includes(normalizeDestination(query));
 }
+/** The best-known regional plan that covers this country, or the global one. */
 export function regionalEntryFor(entry: CatalogueEntry, entries = CATALOGUE) {
-  const slug = {
-    europe: "europe-plus",
-    balkans: "balkans",
-    "asia-pacific": "asia-pacific",
-    americas: "americas",
-    africa: "africa",
-    "middle-east": "middle-east",
-    oceania: "global",
-    worldwide: "global",
-  }[entry.region];
-  return findEntry(slug, entries);
+  const regional = entries
+    .filter((other) => other.kind === "super" && other.coverage?.some((country) => country.code === entry.code))
+    .sort((a, b) => a.rank - b.rank)[0];
+  return regional ?? findEntry("global", entries);
 }
 /**
  * 2400px photos in /public/images/destinations, one per destination slug.

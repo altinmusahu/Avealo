@@ -2,6 +2,7 @@ import "server-only";
 import { Prisma, type PrismaClient } from "@/lib/generated/prisma/client";
 import {
   EsimStatus,
+  FulfilmentState,
   FulfilmentStatus,
   OrderItemType,
   OrderSource,
@@ -10,6 +11,7 @@ import {
   RefundStatus,
 } from "@/lib/generated/prisma/enums";
 import { dataLabel, planDestination, planLabel } from "@/lib/admin/labels";
+import { validityLabel } from "@/lib/format";
 import { ConflictError, NotFoundError, ValidationError } from "@/server/core/errors";
 import type { Mailer } from "@/server/core/mailer";
 import { PAYSERA_RECEIVED, type PayseraGateway, type PayseraRefundStatus } from "@/server/core/paysera";
@@ -24,6 +26,8 @@ import {
 import type { CreateOrderInput, OrdersQuery, RefundInput } from "./admin.schema";
 import { invoiceAttachmentFor } from "@/server/modules/orders/invoice";
 import { createWithOrderNumber } from "@/server/modules/orders/order-number";
+import { onSaleWhere } from "@/server/modules/catalogue/catalogue";
+import { enqueuePaidOrder, settleOrder } from "@/server/modules/fulfilment/queue";
 import { esimDetailsEmail } from "./orders.emails";
 
 const orderDetailSelect = {
@@ -52,6 +56,7 @@ const orderDetailSelect = {
       plan: { select: planSummarySelect },
       esim: { select: { id: true, iccid: true, status: true, lpaString: true } },
       targetEsim: { select: { iccid: true } },
+      fulfilment: { select: { id: true, status: true, uncertain: true, keepgoRequestId: true } },
     },
   },
   payments: {
@@ -70,6 +75,27 @@ const orderDetailSelect = {
     },
   },
 } satisfies Prisma.OrderSelect;
+
+/** Plans Keepgo itself has confirmed and that are on sale. */
+const buyablePlanWhere = {
+  ...onSaleWhere,
+  bundle: { ...onSaleWhere.bundle, syncedAt: { not: null } },
+} satisfies Prisma.PlanWhereInput;
+
+const STOPPABLE: FulfilmentState[] = [
+  FulfilmentState.PENDING,
+  FulfilmentState.PROCESSING,
+  FulfilmentState.AWAITING_BALANCE,
+  FulfilmentState.UNKNOWN,
+  FulfilmentState.NEEDS_REVIEW,
+];
+
+/** Failed, and Keepgo certainly didn't issue it. */
+const canRetry = (item: OrderRecord["items"][number]) =>
+  item.status === FulfilmentStatus.FAILED &&
+  item.fulfilment?.status === FulfilmentState.FAILED &&
+  !item.fulfilment.uncertain &&
+  item.fulfilment.keepgoRequestId === null;
 
 type OrderRecord = Prisma.OrderGetPayload<{ select: typeof orderDetailSelect }>;
 
@@ -175,7 +201,7 @@ export class AdminOrdersService {
     const openIntents = order.payments.filter(
       (p) => p.status === PaymentStatus.PENDING || p.status === PaymentStatus.REQUIRES_ACTION,
     );
-    const hasFailedItems = order.items.some((item) => item.status === FulfilmentStatus.FAILED);
+    const retryable = order.items.some((item) => canRetry(item));
     const hasDelivered = order.items.some((item) => item.esim && item.esim.status !== EsimStatus.CANCELLED);
     const isPaid = succeeded.length > 0 || order.source === OrderSource.ADMIN;
     const closed = order.status === OrderStatus.CANCELLED || order.status === OrderStatus.REFUNDED;
@@ -186,7 +212,7 @@ export class AdminOrdersService {
       refundableMinor,
       timeline: timeline(order),
       can: {
-        retry: hasFailedItems && isPaid && !closed,
+        retry: retryable && isPaid && !closed,
         resendEmail: hasDelivered,
         refund: refundableMinor > 0,
         cancel: !closed && !hasDelivered && refundableMinor === 0,
@@ -196,14 +222,19 @@ export class AdminOrdersService {
     };
   }
 
-  /** Options for the "Create order" dialog. */
+  /** Options for the "Create order" dialog: what's on sale, with what it takes from the Keepgo balance. */
   async planOptions() {
     const plans = await this.db.plan.findMany({
-      where: { archivedAt: null },
-      select: planSummarySelect,
+      where: buyablePlanWhere,
+      select: { ...planSummarySelect, costMinor: true },
       orderBy: { slug: "asc" },
     });
-    return plans.map((plan) => ({ id: plan.id, label: `${planLabel(plan)} · ${plan.validityDays} days`, slug: plan.slug }));
+    return plans
+      .map((plan) => ({
+        id: plan.id,
+        label: `${planDestination(plan)} · ${dataLabel(plan.dataMb)} · ${validityLabel(plan.validityDays)} · costs $${(plan.costMinor / 100).toFixed(2)}`,
+      }))
+      .sort((a, b) => a.label.localeCompare(b.label, "en", { numeric: true }));
   }
 
   async exportCsv(query: OrdersQuery) {
@@ -252,23 +283,26 @@ export class AdminOrdersService {
   }
 
   /**
-   * Puts failed items back in the fulfilment queue (status PENDING) for the
-   * fulfilment worker to pick up again; attempts are kept for the record.
+   * Puts failed items back in the buying queue with their original key, so
+   * Keepgo can't issue them twice. Items whose purchase may have gone through
+   * are left to the Fulfilment page, where the risk is spelled out.
    */
   async retryFulfilment(id: string) {
     const order = await this.require(id);
-    if (!order.can.retry) throw new ConflictError("This order has no failed items that can be retried");
-    const { count } = await this.db.$transaction(async (tx) => {
-      const result = await tx.orderItem.updateMany({
-        where: { orderId: id, status: FulfilmentStatus.FAILED },
-        data: { status: FulfilmentStatus.PENDING },
+    if (!order.can.retry) {
+      throw new ConflictError("Nothing here can be retried safely. Open Fulfilment to decide what happens with this order.");
+    }
+    const items = order.items.filter(canRetry);
+    return this.db.$transaction(async (tx) => {
+      const { count } = await tx.fulfilment.updateMany({
+        where: { orderItemId: { in: items.map((item) => item.id) }, status: FulfilmentState.FAILED, uncertain: false, keepgoRequestId: null },
+        data: { status: FulfilmentState.PENDING, nextAttemptAt: new Date(), checks: 0 },
       });
-      if (order.status === OrderStatus.FAILED) {
-        await tx.order.update({ where: { id }, data: { status: OrderStatus.PAID } });
-      }
-      return result;
+      if (count !== items.length) throw new ConflictError("This order has just changed. Reload the page.");
+      await tx.orderItem.updateMany({ where: { id: { in: items.map((item) => item.id) } }, data: { status: FulfilmentStatus.PROCESSING } });
+      await settleOrder(tx, id);
+      return { queued: count };
     });
-    return { queued: count };
   }
 
   async resendEsimEmail(id: string) {
@@ -280,7 +314,7 @@ export class AdminOrdersService {
     );
     if (esims.length === 0) throw new ConflictError("This order has no delivered eSIMs to send");
     const invoice = await invoiceAttachmentFor(this.db, order.id);
-    await this.mailer.send(esimDetailsEmail(order.email, order.orderNumber, esims, invoice));
+    await this.mailer.send(await esimDetailsEmail(order.email, order.orderNumber, esims, invoice));
     return { sentTo: order.email, esims: esims.length };
   }
 
@@ -298,13 +332,21 @@ export class AdminOrdersService {
     }
 
     const paymentId = await this.payseraPaymentId(order, payment);
-    const remote = await this.paysera.refund({
-      paymentId,
-      amountMinor,
-      currency: order.currency,
-      reference: `${order.orderNumber} ${reason.replaceAll("_", " ")}`,
-      idempotencyKey: `admin-refund:${payment.id}:${amountMinor}`,
-    });
+    // With all the money going back, nothing more is bought for this order.
+    const stopped = amountMinor === order.refundableMinor ? await this.stopPurchases(id, FulfilmentState.REFUNDED) : [];
+    const remote = await this.paysera
+      .refund({
+        paymentId,
+        amountMinor,
+        currency: order.currency,
+        reference: `${order.orderNumber} ${reason.replaceAll("_", " ")}`,
+        idempotencyKey: `admin-refund:${payment.id}:${amountMinor}`,
+      })
+      .catch(async (error) => {
+        await this.resumePurchases(stopped);
+        throw error;
+      });
+    if (remote.status === "failed") await this.resumePurchases(stopped);
     const status = refundStatus(remote.status);
 
     return this.db.$transaction(async (tx) => {
@@ -323,6 +365,28 @@ export class AdminOrdersService {
       }
       return { refundId: remote.refund_id, status };
     });
+  }
+
+  /** Takes an order's open purchases out of the queue. Refused while one is being bought this very moment. */
+  private async stopPurchases(orderId: string, status: FulfilmentState) {
+    return this.db.$transaction(async (tx) => {
+      const where = { orderItem: { orderId } };
+      const open = await tx.fulfilment.findMany({ where: { ...where, status: { in: STOPPABLE } }, select: { id: true, status: true } });
+      for (const row of open) {
+        const { count } = await tx.fulfilment.updateMany({ where: { id: row.id, status: row.status }, data: { status } });
+        if (count === 0) throw new ConflictError("The eSIM is being bought right now. Try again in a minute.");
+      }
+      if (await tx.fulfilment.count({ where: { ...where, status: FulfilmentState.SUBMITTING } })) {
+        throw new ConflictError("The eSIM is being bought right now. Try again in a minute.");
+      }
+      return open;
+    });
+  }
+
+  private async resumePurchases(stopped: { id: string; status: FulfilmentState }[]) {
+    for (const { id, status } of stopped) {
+      await this.db.fulfilment.updateMany({ where: { id, status: FulfilmentState.REFUNDED }, data: { status } });
+    }
   }
 
   /** From a Paysera refund webhook: a refund completed or failed. */
@@ -345,6 +409,13 @@ export class AdminOrdersService {
           ? OrderStatus.REFUNDED
           : OrderStatus.PARTIALLY_REFUNDED;
       if (next !== order.status) await this.db.order.update({ where: { id: order.id }, data: { status: next } });
+      if (!refunded) {
+        // The customer has neither the money nor the eSIM now, so someone must decide.
+        await this.db.fulfilment.updateMany({
+          where: { orderItem: { orderId: order.id }, status: FulfilmentState.REFUNDED },
+          data: { status: FulfilmentState.NEEDS_REVIEW, lastErrorCode: "refund_failed", lastError: "The refund failed at Paysera" },
+        });
+      }
     }
     return true;
   }
@@ -392,6 +463,7 @@ export class AdminOrdersService {
       });
     }
 
+    await this.stopPurchases(id, FulfilmentState.FAILED);
     await this.db.$transaction([
       this.db.payment.updateMany({
         where: { id: { in: open.map((p) => p.id) } },
@@ -402,27 +474,31 @@ export class AdminOrdersService {
     return { cancelled: true };
   }
 
-  /** A complimentary order (no charge), queued for fulfilment like any paid order. */
+  /** A complimentary order: free for the customer, bought from our Keepgo balance like any paid order. */
   async createComplimentary(input: CreateOrderInput) {
-    const plan = await this.db.plan.findUnique({ where: { id: input.planId }, select: { id: true, archivedAt: true } });
-    if (!plan || plan.archivedAt) {
+    const plan = await this.db.plan.findFirst({ where: { AND: [buyablePlanWhere, { id: input.planId }] }, select: { id: true, costMinor: true } });
+    if (!plan) {
       throw new ValidationError("Choose an active plan", { fieldErrors: { planId: ["Choose an active plan"] } });
     }
     const user = await this.db.user.findUnique({ where: { email: input.email }, select: { id: true } });
 
     return createWithOrderNumber(this.db, (orderNumber) =>
-      this.db.order.create({
-        data: {
-          orderNumber,
-          email: input.email,
-          userId: user?.id,
-          currency: input.currency,
-          totalMinor: 0,
-          source: OrderSource.ADMIN,
-          status: OrderStatus.PAID,
-          items: { create: { planId: plan.id, type: OrderItemType.NEW_ESIM, unitPriceMinor: 0 } },
-        },
-        select: { id: true, orderNumber: true },
+      this.db.$transaction(async (tx) => {
+        const order = await tx.order.create({
+          data: {
+            orderNumber,
+            email: input.email,
+            userId: user?.id,
+            currency: input.currency,
+            totalMinor: 0,
+            source: OrderSource.ADMIN,
+            status: OrderStatus.PAID,
+            items: { create: { planId: plan.id, type: OrderItemType.NEW_ESIM, unitPriceMinor: 0, costMinor: plan.costMinor } },
+          },
+          select: { id: true, orderNumber: true },
+        });
+        await enqueuePaidOrder(tx, order.id);
+        return order;
       }),
     );
   }

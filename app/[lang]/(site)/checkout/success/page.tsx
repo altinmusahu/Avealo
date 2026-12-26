@@ -5,9 +5,9 @@ import { AutoRefresh } from "@/components/checkout/AutoRefresh";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { ToastProvider } from "@/components/ui/Toast";
 import { ArrowRight, Check } from "@/components/ui/icons";
-import { planLabel } from "@/lib/admin/labels";
+import { dataLabel, planLabel } from "@/lib/admin/labels";
 import { db } from "@/lib/db";
-import { FulfilmentStatus, OrderStatus } from "@/lib/generated/prisma/enums";
+import { FulfilmentStatus, OrderItemType, OrderStatus } from "@/lib/generated/prisma/enums";
 import { formatMoney } from "@/lib/format";
 import { ROUTES } from "@/lib/routes";
 import { checkoutService } from "@/server/container";
@@ -31,10 +31,8 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps<"/
   if (!owner) return <Problem title="We couldn’t find that order" />;
 
   // Who may see the order: its account's owner once signed in, and the buyer coming back from Paysera,
-  // whose return link carries a key only our server can make. Payment-free test mode, whose sandbox
-  // eSIMs can't be installed, shows it to anyone with the link.
-  const fromPayment = key !== null && checkoutService.isReturnKey(orderId, key);
-  const openLink = fromPayment || checkoutService.paymentFreeTest;
+  // whose return link carries a key only our server can make.
+  const openLink = key !== null && checkoutService.isReturnKey(orderId, key);
   // A signed-out buyer who used the email of an existing account: the order was saved to that account,
   // so its eSIM is shown only after signing in (it's also emailed to that address).
   let savedToAccount = false;
@@ -54,7 +52,6 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps<"/
     console.error(result);
     return <Problem title="We couldn’t confirm your payment yet" retry />;
   }
-  await checkoutService.syncOrder(orderId).catch(console.error);
   const guest = !owner.userId;
 
   const order = await db.order.findUnique({
@@ -68,9 +65,11 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps<"/
       createdAt: true,
       items: {
         select: {
+          type: true,
           status: true,
           plan: { select: planSummarySelect },
-          esim: { select: { id: true, iccid: true, lpaString: true } },
+          esim: { select: { id: true, lpaString: true } },
+          targetEsimId: true,
         },
       },
     },
@@ -156,13 +155,29 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps<"/
     );
   }
   const esim = item?.esim;
+  const topUp = item?.type === OrderItemType.TOP_UP;
   const failed = order.status === OrderStatus.FAILED || item?.status === FulfilmentStatus.FAILED;
   const waitedTooLong = Date.now() - order.createdAt.getTime() > MAX_WAIT_MS;
 
   return (
     <main className={`container ${styles.page}`}>
       <div className={styles.card}>
-        {esim ? (
+        {topUp && item.status === FulfilmentStatus.FULFILLED ? (
+          <>
+            <span className={styles.badge} data-tone="ok">
+              <Check width={28} height={28} />
+            </span>
+            <h1>Your data is ready!</h1>
+            <p className={styles.lead}>
+              Payment received and <strong>{dataLabel(item.plan.dataMb)}</strong> added to your eSIM. There’s nothing to install.
+            </p>
+            <div className={styles.actions}>
+              <Link href={`/account/esims/${item.targetEsimId}`} className="btn btn--primary">
+                See your eSIM <ArrowRight />
+              </Link>
+            </div>
+          </>
+        ) : esim ? (
           <>
             <span className={styles.badge} data-tone="ok">
               <Check width={28} height={28} />
@@ -193,10 +208,10 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps<"/
         ) : failed ? (
           <>
             <span className={styles.badge} data-tone="error">!</span>
-            <h1>We couldn’t issue your eSIM</h1>
+            <h1>{topUp ? "We couldn’t add your data" : "We couldn’t issue your eSIM"}</h1>
             <p className={styles.lead}>
-              Your payment went through, but our network partner couldn’t create the eSIM. Our team has been alerted
-              and will issue it or refund you in full. You don’t need to do anything.
+              Your payment went through, but we couldn’t complete the order. Our team has been alerted and will
+              fix it or refund you in full. You don’t need to do anything.
             </p>
             <div className={styles.actions}>
               <Link href={`${ROUTES.contact}?topic=billing`} className="btn btn--primary">
@@ -207,15 +222,16 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps<"/
         ) : (
           <>
             <span className={styles.spinner} aria-hidden="true" />
-            <h1>Preparing your eSIM…</h1>
+            <h1>{topUp ? "Adding your data…" : "Preparing your eSIM…"}</h1>
             <p className={styles.lead} role="status">
-              Payment received. Our network partner is creating your <strong>{label}</strong> eSIM, which usually takes
-              a few seconds and at busy times a few minutes. This page updates by itself.
+              Payment received.{" "}
+              {topUp ? "We’re adding the data to your eSIM" : <>We’re preparing your <strong>{label}</strong> eSIM</>}, which
+              usually takes less than a minute and at busy times longer. This page updates by itself.
             </p>
             {waitedTooLong ? (
               <p className={styles.lead}>
                 It’s taking longer than usual. We’ll email you the moment it’s ready
-                {guest ? <> at <strong>{order.email}</strong>.</> : <>, and it will appear in <Link href="/account/esims">My eSIMs</Link>.</>}
+                {guest || topUp ? <> at <strong>{order.email}</strong>.</> : <>, and it will appear in <Link href="/account/esims">My eSIMs</Link>.</>}
               </p>
             ) : (
               <AutoRefresh everyMs={4000} />
@@ -242,7 +258,7 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps<"/
   );
 }
 
-/** QR code plus one-tap install links (iOS 17.4+, Android 12+) and the manual code. */
+/** QR code and manual code. The code is as good as the eSIM, so it never goes into a link. */
 async function InstallBlock({ lpa }: { lpa: string }) {
   const qrSvg = await QRCode.toString(lpa, {
     type: "svg",
@@ -250,7 +266,6 @@ async function InstallBlock({ lpa }: { lpa: string }) {
     errorCorrectionLevel: "M",
     color: { dark: "#0b1324", light: "#ffffff00" },
   });
-  const carddata = encodeURIComponent(lpa);
   return (
     <div className={styles.install}>
       {/* Markup generated by the qrcode library from the LPA string. */}
@@ -260,12 +275,9 @@ async function InstallBlock({ lpa }: { lpa: string }) {
           <strong>On another phone or a computer?</strong> Scan this QR code with the phone you’re travelling with.
         </p>
         <p>
-          <strong>On your travel phone right now?</strong> Tap to install:
+          <strong>On your travel phone right now?</strong> Copy the code below and paste it under Settings › Add eSIM ›
+          Enter details manually.
         </p>
-        <div className={styles.oneTap}>
-          <a href={`https://esimsetup.apple.com/esim_qrcode_provisioning?carddata=${carddata}`}>Install on iPhone</a>
-          <a href={`https://esimsetup.android.com/esim_qrcode_provisioning?carddata=${carddata}`}>Install on Android</a>
-        </div>
         {/* A div, not a <p>: the toast provider renders its own <div>, which a <p> can't contain. */}
         <div className={styles.code}>
           <span>Manual code</span>

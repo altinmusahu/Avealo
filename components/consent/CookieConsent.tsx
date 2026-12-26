@@ -3,7 +3,9 @@
 import Script from "next/script";
 import { useEffect, useState } from "react";
 import { useMessages } from "@/lib/i18n/client";
+import { usePathname } from "next/navigation";
 import { Link } from "@/lib/i18n/navigation";
+import { unlocalizedPath } from "@/lib/i18n/paths";
 import {
   clearAnalyticsCookies,
   type Consent,
@@ -29,6 +31,13 @@ declare global {
 const GA_COOKIE_SECONDS = 60 * 60 * 24 * 395;
 
 /**
+ * Pages that show an eSIM's activation code. Analytics scripts can read
+ * everything on a page, so they never run on these.
+ */
+const PRIVATE_PATHS = ["/checkout/success", "/account"];
+const isPrivate = (path: string) => PRIVATE_PATHS.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+
+/**
  * The cookie banner, on every page until the visitor chooses, and again from
  * any "Cookie settings" link. Google Tag Manager and Analytics only load after "Accept".
  */
@@ -37,6 +46,12 @@ export function CookieConsent() {
   /** undefined until the cookie is read in the browser, so server and first client render match. */
   const [consent, setConsent] = useState<Consent | null>();
   const [open, setOpen] = useState(false);
+  const privatePage = isPrivate(unlocalizedPath(usePathname()));
+
+  useEffect(() => {
+    // Moving here from a page where the tags already ran keeps them alive; a fresh load drops them.
+    if (privatePage && window.gtag) window.location.reload();
+  }, [privatePage]);
 
   useEffect(() => {
     const stored = readConsent();
@@ -60,7 +75,7 @@ export function CookieConsent() {
 
   return (
     <>
-      {consent === "granted" && <GoogleTags />}
+      {consent === "granted" && !privatePage && <GoogleTags />}
       {open && (
         <section className={styles.banner} role="region" aria-labelledby="cookie-consent-title">
           <h2 id="cookie-consent-title" className={styles.title}>{t.title}</h2>

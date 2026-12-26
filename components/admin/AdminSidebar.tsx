@@ -16,13 +16,14 @@ import {
   SimIcon,
   TagIcon,
   TicketIcon,
+  TruckIcon,
   UsersIcon,
 } from "./icons";
 
 type Props = {
   name: string;
   initials: string;
-  counts: { orders: number; webhooks: number; support: number };
+  counts: { orders: number; webhooks: number; support: number; fulfilments: number };
 };
 
 const SECTIONS = [
@@ -31,6 +32,7 @@ const SECTIONS = [
     links: [
       { href: ADMIN_PATHS.overview, label: "Overview", Icon: GridIcon },
       { href: ADMIN_PATHS.orders, label: "Orders", Icon: ReceiptIcon, count: "orders" },
+      { href: ADMIN_PATHS.fulfilment, label: "Fulfilment", Icon: TruckIcon, count: "fulfilments" },
       { href: ADMIN_PATHS.esims, label: "eSIMs", Icon: SimIcon },
       { href: ADMIN_PATHS.customers, label: "Customers", Icon: UsersIcon },
       { href: ADMIN_PATHS.support, label: "Support chat", Icon: ChatIcon, count: "support" },

@@ -1,5 +1,5 @@
 import { WebhookSource } from "@/lib/generated/prisma/enums";
-import { checkoutService, payseraClassic } from "@/server/container";
+import { handlePayseraEvent, payseraClassic } from "@/server/container";
 import { recordWebhook } from "@/server/modules/orders/webhooks";
 
 /**
@@ -27,7 +27,7 @@ async function handle(req: Request) {
     `classic:${callback.requestid ?? callback.orderid}:${callback.status}`,
     `classic.status_${callback.status}`,
     callback,
-    () => checkoutService.confirmClassicPayment(callback),
+    () => handlePayseraEvent({ type: `classic.status_${callback.status}`, payload: callback }),
     () => new Response("OK", { headers: { "Content-Type": "text/plain" } }),
   );
 }

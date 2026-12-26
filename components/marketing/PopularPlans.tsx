@@ -2,8 +2,8 @@ import Image from "next/image";
 import { Link } from "@/lib/i18n/navigation";
 import { DestinationFlag } from "@/components/plans/DestinationFlag";
 import { Carousel } from "@/components/ui/Carousel";
-import { ArrowRight, Chip, Signal, Star } from "@/components/ui/icons";
-import { findEntry, planOptions, type CatalogueEntry } from "@/lib/catalogue";
+import { ArrowRight, Chip, Star } from "@/components/ui/icons";
+import { daysLabel, findEntry, planSizeLabel, type CatalogueEntry, type PlanOption } from "@/lib/catalogue";
 import { cataloguePrice } from "@/lib/destination-presentation";
 import { format, plural } from "@/lib/i18n/format";
 import { getLocale, getMessages } from "@/lib/i18n/server";
@@ -26,21 +26,32 @@ const FEATURED = [
   { slug: "greece", gb: 10, photo: "/images/destinations/greece.jpg" },
 ] as const;
 
-export async function PopularPlans({ entries }: { entries: CatalogueEntry[] }) {
+type PopularItem = { item: (typeof FEATURED)[number]; entry: CatalogueEntry; plan: PlanOption | undefined };
+
+/** The featured destinations on sale, each with its plan of the featured size (30 days if there's a choice). */
+export async function popularPlans(
+  entries: CatalogueEntry[],
+  plansOf: (entry: CatalogueEntry) => Promise<PlanOption[] | null>,
+): Promise<PopularItem[]> {
+  const items = FEATURED.map(async (item) => {
+    const entry = findEntry(item.slug, entries);
+    if (!entry) return [];
+    const sized = ((await plansOf(entry)) ?? []).filter((plan) => plan.dataGb === item.gb && plan.details?.kind === "data");
+    return [{ item, entry, plan: sized.find((plan) => plan.validityDays === 30) ?? sized[0] }];
+  });
+  return (await Promise.all(items)).flat();
+}
+
+export async function PopularPlans({ items: featured }: { items: PopularItem[] }) {
   const [locale, { home }] = await Promise.all([getLocale(), getMessages()]);
   const t = home.popular;
   const names: Record<string, string | undefined> = t.names;
-  const featured = FEATURED.flatMap((item) => {
-    const entry = findEntry(item.slug, entries);
-    return entry ? [{ item, entry }] : [];
-  });
   if (featured.length === 0) return null;
 
-  const preview = featured.some(({ entry }) => entry.providerSlug);
   return (
     <section className={`container ${styles.section}`} id="destinations" aria-labelledby="popular-title">
       <header className={styles.header}>
-        <h2 id="popular-title">{preview ? t.titlePreview : t.title}</h2>
+        <h2 id="popular-title">{t.titlePreview}</h2>
         <Link href={ROUTES.destinations} className={styles.all}>
           {t.seeAll} <ArrowRight />
         </Link>
@@ -48,8 +59,7 @@ export async function PopularPlans({ entries }: { entries: CatalogueEntry[] }) {
 
       <Carousel label={t.carouselLabel}>
       <ul className={styles.grid}>
-        {featured.map(({ item, entry }) => {
-          const plan = planOptions(entry).find((option) => option.dataGb === item.gb);
+        {featured.map(({ item, entry, plan }) => {
           const name = names[item.slug] ?? entry.name;
           const popular = "popular" in item && item.popular;
           const path = esimPath(entry.slug);
@@ -71,9 +81,6 @@ export async function PopularPlans({ entries }: { entries: CatalogueEntry[] }) {
                 <div className={styles.body}>
                   {plan && <ul className={styles.chips}>
                     <li>
-                      <Signal width={12} height={12} /> 5G
-                    </li>
-                    <li>
                       <Chip width={12} height={12} />
                       {entry.countryCount ? format(t.countries, { count: entry.countryCount }) : t.instant}
                     </li>
@@ -81,8 +88,8 @@ export async function PopularPlans({ entries }: { entries: CatalogueEntry[] }) {
                   <div className={styles.foot}>
                     {plan && <>
                       <div>
-                        <strong className={styles.data}>{plan.dataGb} GB</strong>
-                        <small>{plural(locale, plan.validityDays, t.days)}</small>
+                        <strong className={styles.data}>{planSizeLabel(plan.dataGb)}</strong>
+                        <small>{plan.validityDays === null ? daysLabel(null) : plural(locale, plan.validityDays, t.days)}</small>
                       </div>
                       <span className={styles.price}>{cataloguePrice(plan.price)}</span>
                     </>}

@@ -129,7 +129,6 @@ function seller() {
 function totals(order: InvoiceOrder) {
   const subtotal = order.items.reduce((sum, item) => sum + item.unitPriceMinor, 0);
   const succeeded = order.payments.filter((payment) => payment.status === PaymentStatus.SUCCEEDED);
-  const paid = succeeded.reduce((sum, payment) => sum + payment.amountMinor, 0);
   const refunded = succeeded
     .flatMap((payment) => payment.refunds)
     .filter((refund) => refund.status === RefundStatus.SUCCEEDED)

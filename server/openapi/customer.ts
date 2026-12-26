@@ -9,7 +9,7 @@ import {
 } from "@/server/modules/auth/auth.schema";
 import { googleAppExchangeSchema, googleAppStartSchema } from "@/server/modules/auth/google";
 import { paginationQuery } from "@/server/core/pagination";
-import { orderIdParams } from "@/server/modules/orders/orders.schema";
+import { checkoutSchema, esimIdParams, orderIdParams, topUpSchema } from "@/server/modules/orders/orders.schema";
 import { chatMessageSchema, chatPollQuery, startChatSchema } from "@/server/modules/support/chat.schema";
 import { contactSchema } from "@/server/modules/support/support.schema";
 import {
@@ -21,6 +21,7 @@ import {
 } from "@/server/modules/users/user.schema";
 import {
   binary,
+  boolean,
   content,
   data,
   dateTime,
@@ -55,6 +56,8 @@ const chatMessage = object({
   author: { ...nullable(string), description: "Always null here. The team's replies are signed \"Avealo\"." },
 });
 const orders = ["Orders"];
+const catalogue = ["Catalogue and checkout"];
+const esims = ["My eSIMs"];
 const user = schemaRef("User");
 const orderStatus = {
   ...string,
@@ -83,7 +86,7 @@ const orderDetail = {
           countryName: string,
           flagCode: { ...nullable(string), description: "ISO 3166 alpha-2, lowercase; null for regional and global plans." },
           dataTotalMb: { ...nullable(integer), description: "null = unlimited." },
-          validityDays: integer,
+          validityDays: { ...nullable(integer), description: "null = never expires." },
           priceMinor: integer,
           status: { ...string, enum: ["PENDING", "PROCESSING", "FULFILLED", "FAILED"] },
           esim: nullable(object({
@@ -96,6 +99,43 @@ const orderDetail = {
       },
     }),
   ],
+};
+const minorPrice = { ...integer, description: "US cents." };
+const validity = { ...nullable(integer), description: "null = never expires." };
+const dataAmount = { ...nullable(integer), description: "MB; null = unlimited." };
+const destination = object({
+  slug: string,
+  name: string,
+  countryCode: nullable(string),
+  kind: { ...string, enum: ["country", "super", "global"] },
+  region: string,
+  countries: { ...integer, description: "How many countries it covers." },
+  fromPriceMinor: nullable(minorPrice),
+  currency: string,
+});
+const esimStatus = { ...string, enum: ["PROVISIONING", "READY", "ACTIVE", "DEPLETED", "EXPIRED", "CANCELLED"] };
+const esimFields = {
+  id: { ...string, description: "Starts with \"pending-\" while the eSIM is still being prepared." },
+  countryName: string,
+  code: string,
+  flagCode: nullable(string),
+  tone: string,
+  planName: string,
+  dataTotalMb: dataAmount,
+  dataUsedMb: integer,
+  validityDays: validity,
+  status: esimStatus,
+  expiresAt: nullable(dateTime),
+};
+const checkoutStart = {
+  oneOf: [
+    object({ url: { ...string, format: "uri", description: "Paysera's payment page: open it in a browser." }, orderNumber: string }),
+    object({ window: object({ data: string, sign: string }), successUrl: { ...string, format: "uri" }, orderNumber: string }),
+  ],
+};
+const payment = {
+  method: { description: "\"card\" goes straight to the card form where possible; \"other\" shows every way to pay." },
+  priceMinor: { description: "The price shown to the customer, in US cents. If it has changed since, the answer is 409." },
 };
 const sent = object({ sent: { const: true, type: "boolean" } });
 const password = { format: "password" };
@@ -433,6 +473,126 @@ export const customerPaths: Paths = {
       responses: { 200: data(orderDetail, "The order."), ...errors(400, 401, 403, 404, 500) },
     },
   },
+  "/api/catalogue/": {
+    get: {
+      operationId: "listDestinations",
+      summary: "List the destinations on sale",
+      tags: catalogue,
+      responses: { 200: data({ type: "array", items: destination }, "Countries, regions and global plans."), ...errors(429, 500, 503) },
+    },
+  },
+  "/api/catalogue/{slug}/": {
+    get: {
+      operationId: "getDestination",
+      summary: "Get a destination and its plans",
+      tags: catalogue,
+      parameters: [{ name: "slug", in: "path", required: true, schema: string }],
+      responses: {
+        200: data(
+          {
+            allOf: [
+              destination,
+              object({
+                coverage: { type: "array", items: object({ code: string, name: string, networks: { type: "array", items: string } }) },
+                plans: {
+                  type: "array",
+                  items: object({
+                    id: { ...string, description: "Send it as planId to /api/checkout/." },
+                    name: nullable(string),
+                    dataMb: dataAmount,
+                    validityDays: validity,
+                    includesCalls: boolean,
+                    priceMinor: minorPrice,
+                    currency: string,
+                  }),
+                },
+              }),
+            ],
+          },
+          "The destination.",
+        ),
+        ...errors(400, 404, 429, 500, 503),
+      },
+    },
+  },
+  "/api/checkout/": {
+    post: {
+      operationId: "startCheckout",
+      summary: "Buy an eSIM",
+      description:
+        "Creates the order and returns where to pay. The eSIM is delivered by email, and in My eSIMs for account holders, once Paysera confirms the payment. " +
+        "Signed-out buyers must send an email.",
+      tags: catalogue,
+      security: optionalSession,
+      requestBody: jsonBody(checkoutSchema, { ...payment, destination: { description: "The destination's slug." } }),
+      responses: { 201: data(checkoutStart, "Where to pay."), ...errors(400, 401, 403, 404, 409, 429, 500, 502, 503) },
+    },
+  },
+  "/api/users/me/esims/": {
+    get: {
+      operationId: "listMyEsims",
+      summary: "List my eSIMs",
+      description: "Newest first, with paid ones still being prepared at the top. Requires a verified email.",
+      tags: esims,
+      security: signedIn,
+      responses: { 200: data({ type: "array", items: object(esimFields) }, "The eSIMs."), ...errors(401, 403, 500) },
+    },
+  },
+  "/api/users/me/esims/{id}/": {
+    get: {
+      operationId: "getMyEsim",
+      summary: "Get one of my eSIMs",
+      description: "With its activation code, history and the top-ups it accepts. Other customers' eSIMs return 404.",
+      tags: esims,
+      security: signedIn,
+      parameters: idParameter(esimIdParams),
+      responses: {
+        200: data(
+          object({
+            ...esimFields,
+            iccid: nullable(string),
+            lpaString: { ...nullable(string), description: "LPA activation code; render it as a QR code. Treat it like a password." },
+            phoneNumber: nullable(string),
+            orderNumber: string,
+            purchasedAt: dateTime,
+            usageUpdatedAt: nullable(dateTime),
+            history: {
+              type: "array",
+              items: object({
+                id: string,
+                kind: { ...string, enum: ["PURCHASE", "TOP_UP"] },
+                dataMb: dataAmount,
+                pending: { ...boolean, description: "Paid, but the data isn't on the eSIM yet." },
+                createdAt: dateTime,
+                orderNumber: string,
+                amountMinor: integer,
+                currency: string,
+                invoiceUrl: nullable({ ...string, format: "uri-reference" }),
+              }),
+            },
+            topUpOptions: {
+              type: "array",
+              items: object({ id: string, dataMb: dataAmount, extraDays: validity, priceMinor: minorPrice, currency: string }),
+            },
+          }),
+          "The eSIM.",
+        ),
+        ...errors(400, 401, 403, 404, 500),
+      },
+    },
+  },
+  "/api/users/me/esims/{id}/top-ups/": {
+    post: {
+      operationId: "topUpEsim",
+      summary: "Add data to one of my eSIMs",
+      description: "optionId is one of the eSIM's topUpOptions. The data is added once Paysera confirms the payment.",
+      tags: esims,
+      security: signedIn,
+      parameters: idParameter(esimIdParams),
+      requestBody: jsonBody(topUpSchema, payment),
+      responses: { 201: data(checkoutStart, "Where to pay."), ...errors(400, 401, 403, 404, 409, 429, 500, 502, 503) },
+    },
+  },
   "/api/orders/{id}/invoice/": {
     get: {
       operationId: "downloadInvoice",
@@ -555,4 +715,4 @@ export const customerPaths: Paths = {
   },
 };
 
-export const customerTags = [...auth, ...profile, ...photos, ...orders, ...support, ...users];
+export const customerTags = [...auth, ...profile, ...photos, ...catalogue, ...esims, ...orders, ...support, ...users];

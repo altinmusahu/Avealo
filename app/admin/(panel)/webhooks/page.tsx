@@ -22,7 +22,7 @@ function stamp(date: Date) {
 const SOURCES = [
   [undefined, "All"],
   ["PAYSERA", "Paysera"],
-  ["ESIM_PROVIDER", "eSIM provider"],
+  ["KEEPGO", "Keepgo"],
 ] as const;
 
 export default async function AdminWebhooksPage({ searchParams }: PageProps<"/admin/webhooks">) {

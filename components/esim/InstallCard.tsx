@@ -55,7 +55,7 @@ export function InstallCard({ lpaString, qrSvg }: { lpaString: string; qrSvg: st
         />
         <p className={styles.qrHint}>
           <strong>Scan from another device</strong>
-          <span>Or install directly on the phone you’re using now.</span>
+          <span>Or enter the code below by hand on this phone.</span>
         </p>
       </div>
 

@@ -5,6 +5,7 @@
 export const ADMIN_PATHS = {
   overview: "/",
   orders: "/orders/",
+  fulfilment: "/fulfilment/",
   esims: "/esims/",
   customers: "/customers/",
   support: "/support/",

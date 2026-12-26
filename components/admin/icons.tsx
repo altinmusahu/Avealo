@@ -20,6 +20,14 @@ function Icon({ children, ...props }: IconProps) {
   );
 }
 
+export const TruckIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M3 6.5h11v10H3zM14 10h4l3 3.2v3.3h-7" />
+    <circle cx="7.5" cy="17.5" r="1.8" />
+    <circle cx="17" cy="17.5" r="1.8" />
+  </Icon>
+);
+
 export const GridIcon = (p: IconProps) => (
   <Icon {...p}>
     <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />

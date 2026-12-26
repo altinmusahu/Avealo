@@ -9,8 +9,8 @@ import styles from "@/styles/checkout/checkout.module.css";
 
 /**
  * The "Pay" button: creates the order on our server, then hands over to
- * Paysera's hosted payment page. `terms` is set for plans with a phone number,
- * which the customer must accept first.
+ * Paysera's hosted payment page. The customer first confirms that their phone
+ * can use an eSIM.
  *
  * Once card payments are on (`cardPayments`), the customer picks "Card" or
  * "Other ways to pay". With `cardWindow`, Card opens Paysera's card form in a
@@ -29,10 +29,9 @@ export function CheckoutForm({
   destination,
   total,
   available,
-  testOrder,
   cardPayments,
   cardWindow,
-  terms,
+  priceMinor,
 }: {
   /** Nobody is signed in: ask for an account or a guest email before paying. */
   guest: boolean;
@@ -42,13 +41,12 @@ export function CheckoutForm({
   destination: string;
   total: string;
   available: boolean;
-  /** Test checkout: the order goes to the MegaEsim sandbox without any payment. */
-  testOrder: boolean;
   /** Paysera offers card payments: show the Card / Other choice. */
   cardPayments: boolean;
   /** Card opens Paysera's card window on this page instead of leaving for Paysera's site. */
   cardWindow: boolean;
-  terms: string[] | null;
+  /** The price shown, so the server can tell the customer if it has changed since. */
+  priceMinor: number;
 }) {
   const [accepted, setAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -90,7 +88,7 @@ export function CheckoutForm({
   }
   const dialog = useRef<HTMLDialogElement>(null);
 
-  const payLabel = testOrder ? "Place test order" : `Pay ${total}`;
+  const payLabel = `Pay ${total}`;
 
   async function startPayment(guestEmail?: string) {
     setBusy(true);
@@ -100,7 +98,7 @@ export function CheckoutForm({
       const response = await fetch("/api/checkout/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ planId, destination, acceptTerms: accepted, method, ...(guestEmail && { email: guestEmail }) }),
+        body: JSON.stringify({ planId, destination, method, priceMinor, ...(guestEmail && { email: guestEmail }) }),
       });
       const body = await response.json().catch(() => null);
       if (response.status === 401) {
@@ -151,22 +149,14 @@ export function CheckoutForm({
   return (
     <>
       <form onSubmit={pay} className={styles.form}>
-        {terms && (
-          <div className={styles.terms}>
-            <p>This plan comes with a phone number. Please read its terms:</p>
-            <ul>
-              {terms.map((term) => (
-                <li key={term}>{term}</li>
-              ))}
-            </ul>
-            <label>
-              <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} required />
-              I’ve read and accept these terms, including that this plan can’t be refunded.
-            </label>
-          </div>
-        )}
+        <div className={styles.terms}>
+          <label>
+            <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} required />
+            My phone supports eSIM and isn’t locked to a carrier.
+          </label>
+        </div>
 
-        {cardPayments && !testOrder && (
+        {cardPayments && (
           <fieldset className={styles.payWith}>
             <legend>Pay with</legend>
             <label className={styles.payOption}>
@@ -198,9 +188,9 @@ export function CheckoutForm({
           </p>
         )}
 
-        <button type="submit" className={styles.pay} disabled={!available || busy || (terms !== null && !accepted)}>
+        <button type="submit" className={styles.pay} disabled={!available || busy || !accepted}>
           <Lock width={18} height={18} />
-          {busy ? (testOrder ? "Placing test order…" : "Opening secure payment…") : payLabel}
+          {busy ? "Opening secure payment…" : payLabel}
           {!busy && <ArrowRight />}
         </button>
         {!available && (
@@ -208,14 +198,8 @@ export function CheckoutForm({
             Online payment isn’t switched on yet. Please check back soon.
           </p>
         )}
-        {testOrder ? (
-          <p className={styles.secure}>No payment in test mode. The eSIM comes from the MegaEsim sandbox.</p>
-        ) : (
-          <>
-            <p className={styles.secure}>Secure payment by Paysera. We never see your card details.</p>
-            <PaymentMethods className={styles.methods} />
-          </>
-        )}
+        <p className={styles.secure}>Secure payment by Paysera. We never see your card details.</p>
+        <PaymentMethods className={styles.methods} />
       </form>
 
       {intro && <CardIntro total={total} />}
@@ -260,7 +244,7 @@ export function CheckoutForm({
             <p id="guest-email-hint" className={styles.optionNote}>Double-check it: this is where your QR code goes.</p>
           )}
           <button type="submit" className={styles.pay} disabled={busy}>
-            {busy ? (testOrder ? "Placing test order…" : "Opening secure payment…") : <>{testOrder ? "Place test order" : "Continue to payment"} <ArrowRight /></>}
+            {busy ? "Opening secure payment…" : <>Continue to payment <ArrowRight /></>}
           </button>
         </form>
       </dialog>

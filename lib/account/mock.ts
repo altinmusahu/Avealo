@@ -2,7 +2,6 @@ import "server-only";
 import type {
   EsimDetail,
   EsimSummary,
-  TopUpOption,
 } from "./types";
 
 const MINUTE = 60 * 1000;
@@ -16,12 +15,6 @@ const GB = 1024;
  * once those modules exist; pages and components won't need to change.
  * Dates are relative to now so countdowns always look right.
  */
-
-const TOP_UP_OPTIONS: TopUpOption[] = [
-  { id: "topup_1gb", dataMb: 1 * GB, extraDays: 7, priceMinor: 450, currency: "EUR" },
-  { id: "topup_3gb", dataMb: 3 * GB, extraDays: 15, priceMinor: 900, currency: "EUR" },
-  { id: "topup_5gb", dataMb: 5 * GB, extraDays: 30, priceMinor: 1400, currency: "EUR" },
-];
 
 function mockEsims(now: number): EsimDetail[] {
   return [
@@ -38,15 +31,15 @@ function mockEsims(now: number): EsimDetail[] {
       expiresAt: new Date(now + 4 * DAY - 2 * HOUR),
       iccid: "89410000001234567890",
       lpaString: "LPA:1$smdp.example.com$K2-7F3A-91QX",
-      providerName: "[PROVIDER]",
+      phoneNumber: null,
       orderNumber: "AV-10102",
       purchasedAt: new Date(now - 26 * DAY),
-      installedOn: "iPhone · this account",
       usageUpdatedAt: new Date(now - 12 * MINUTE),
       history: [
         {
           id: "hist_10291",
           kind: "TOP_UP",
+          pending: false,
           dataMb: 3 * GB,
           createdAt: new Date(now - 10 * DAY),
           orderNumber: "AV-10291",
@@ -56,6 +49,7 @@ function mockEsims(now: number): EsimDetail[] {
         {
           id: "hist_10102",
           kind: "PURCHASE",
+          pending: false,
           dataMb: 2 * GB,
           createdAt: new Date(now - 26 * DAY),
           orderNumber: "AV-10102",
@@ -63,7 +57,6 @@ function mockEsims(now: number): EsimDetail[] {
           currency: "EUR",
         },
       ],
-      topUpOptions: TOP_UP_OPTIONS,
     },
     {
       id: "esim_hnd",
@@ -78,15 +71,15 @@ function mockEsims(now: number): EsimDetail[] {
       expiresAt: null,
       iccid: "89810000009876543210",
       lpaString: "LPA:1$smdp.example.com$J9-4C2D-77PL",
-      providerName: "[PROVIDER]",
+      phoneNumber: null,
       orderNumber: "AV-10377",
       purchasedAt: new Date(now - 6 * DAY),
-      installedOn: null,
       usageUpdatedAt: null,
       history: [
         {
           id: "hist_10377",
           kind: "PURCHASE",
+          pending: false,
           dataMb: 10 * GB,
           createdAt: new Date(now - 6 * DAY),
           orderNumber: "AV-10377",
@@ -94,7 +87,6 @@ function mockEsims(now: number): EsimDetail[] {
           currency: "EUR",
         },
       ],
-      topUpOptions: TOP_UP_OPTIONS,
     },
     {
       id: "esim_lis",
@@ -109,15 +101,15 @@ function mockEsims(now: number): EsimDetail[] {
       expiresAt: null,
       iccid: null,
       lpaString: null,
-      providerName: "[PROVIDER]",
+      phoneNumber: null,
       orderNumber: "AV-10482",
       purchasedAt: new Date(now - 1 * DAY),
-      installedOn: null,
       usageUpdatedAt: null,
       history: [
         {
           id: "hist_10482",
           kind: "PURCHASE",
+          pending: false,
           dataMb: 1 * GB,
           createdAt: new Date(now - 1 * DAY),
           orderNumber: "AV-10482",
@@ -125,7 +117,6 @@ function mockEsims(now: number): EsimDetail[] {
           currency: "EUR",
         },
       ],
-      topUpOptions: [],
     },
     {
       id: "esim_prn",
@@ -140,15 +131,15 @@ function mockEsims(now: number): EsimDetail[] {
       expiresAt: new Date(now - 40 * DAY),
       iccid: "89383000005551234567",
       lpaString: "LPA:1$smdp.example.com$P4-1B8E-03KA",
-      providerName: "[PROVIDER]",
+      phoneNumber: null,
       orderNumber: "AV-09611",
       purchasedAt: new Date(now - 49 * DAY),
-      installedOn: "iPhone · this account",
       usageUpdatedAt: new Date(now - 41 * DAY),
       history: [
         {
           id: "hist_09611",
           kind: "PURCHASE",
+          pending: false,
           dataMb: 1 * GB,
           createdAt: new Date(now - 49 * DAY),
           orderNumber: "AV-09611",
@@ -156,7 +147,6 @@ function mockEsims(now: number): EsimDetail[] {
           currency: "EUR",
         },
       ],
-      topUpOptions: [],
     },
   ];
 }

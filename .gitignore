@@ -1,12 +1,16 @@
 node_modules/
 .next/
+.local-db/
 out/
 next-env.d.ts
 *.tsbuildinfo
-.env*.local
+.env*
+!.env.example
 .DS_Store
-.env
 lib/generated/
 
 # Paysera domain ownership check (served from public/, never committed)
 paysera-verify-*.txt
+
+# Supplier price lists: they show what we pay
+*keepgo-prices*.csv

@@ -159,7 +159,7 @@ export function PlanCatalogue({
           <section className={styles.section} aria-labelledby="popular-title">
             <header className={styles.sectionHead}>
               <h2 id="popular-title">Featured destinations</h2>
-              {lowestPrice !== null && <p className={styles.note}>Prices per plan, incl. VAT</p>}
+              {lowestPrice !== null && <p className={styles.note}>Prices per plan, in US dollars</p>}
             </header>
             <ul className={styles.popular}>
               {popular.map((entry) => (
@@ -190,7 +190,7 @@ export function PlanCatalogue({
                       <div className={styles.regionText}>
                         <small>{entry.tagline ?? (global ? "Worldwide" : "Multi-country")} · {global ? "Global eSIM" : "Regional eSIM"}</small>
                         <h3>{entry.name}</h3>
-                        {entry.providerSlug && <p>{entry.countryCount} countries</p>}
+                        <p>{entry.countryCount} countries</p>
                         {covered.length > 0 && (
                           <p className={styles.coveragePreview}>Includes {covered.slice(0, 4).map((c) => c.name).join(", ")}</p>
                         )}

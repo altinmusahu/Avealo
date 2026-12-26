@@ -47,11 +47,11 @@ function greeting() {
 
 function AttentionAction({ item }: { item: AttentionItem }) {
   switch (item.kind) {
-    case "order-failed":
+    case "fulfilment":
       return (
-        <ActionButton endpoint={`/admin/orders/${item.orderId}/retry`} size="small" success="Queued for fulfilment">
-          Retry
-        </ActionButton>
+        <Link className={`${ui.btn} ${ui.small}`} href={`${ADMIN_PATHS.fulfilment}?id=${item.fulfilmentId}`}>
+          Resolve
+        </Link>
       );
     case "webhook-failed":
       return (
@@ -90,7 +90,7 @@ export default async function AdminOverviewPage({ searchParams }: PageProps<"/ad
             <option value="90">Last 90 days</option>
           </AutoSubmitSelect>
           <AutoSubmitSelect name="currency" defaultValue={currency} aria-label="Currency">
-            {["EUR", "USD", "GBP", "CHF"].map((c) => (
+            {["USD", "EUR", "GBP", "CHF"].map((c) => (
               <option key={c}>{c}</option>
             ))}
           </AutoSubmitSelect>

@@ -8,6 +8,7 @@ import styles from "@/styles/esim/esim-detail.module.css";
 import { InstallCard } from "@/components/esim/InstallCard";
 import { TopUpPicker } from "@/components/esim/TopUpPicker";
 import type { EsimStatus } from "@/lib/generated/prisma/enums";
+import { topUpService } from "@/server/container";
 import { getEsim } from "@/server/modules/orders/account.queries";
 import { describePlan } from "@/lib/format";
 import { requireAccountUser } from "@/server/modules/auth/auth.guard";
@@ -28,16 +29,17 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/account/es
   return { title: `${esim?.countryName ?? "eSIM"} eSIM` };
 }
 
-export default async function EsimPage({ params }: PageProps<"/[lang]/account/esims/[id]">) {
-  const { id } = await params;
+export default async function EsimPage({ params, searchParams }: PageProps<"/[lang]/account/esims/[id]">) {
+  const [{ id }, { cancelled }] = await Promise.all([params, searchParams]);
   const user = await requireAccountUser(`/account/esims/${id}`);
   const esim = await getEsim(user.id, id);
   if (!esim) notFound();
+  const topUps = await topUpService.options(user.id, id);
 
   const status = STATUS[esim.status];
   // Only installable eSIMs get a QR code and install steps.
   const lpa = esim.status === "ACTIVE" || esim.status === "READY" ? esim.lpaString : null;
-  const canTopUp = esim.topUpOptions.length > 0;
+  const canTopUp = topUps.length > 0;
   const qrSvg = lpa
     ? await QRCode.toString(lpa, {
         type: "svg",
@@ -85,6 +87,12 @@ export default async function EsimPage({ params }: PageProps<"/[lang]/account/es
         </div>
       </header>
 
+      {cancelled === "1" && (
+        <p className={styles.notice} role="status">
+          Payment cancelled, you haven’t been charged.
+        </p>
+      )}
+
       <div className={styles.layout}>
         <div className={styles.column}>
           <UsageCard esim={esim} />
@@ -95,7 +103,7 @@ export default async function EsimPage({ params }: PageProps<"/[lang]/account/es
         <div className={styles.column}>
           {lpa && qrSvg && <InstallCard lpaString={lpa} qrSvg={qrSvg} />}
           {esim.status === "PROVISIONING" && <PreparingCard />}
-          {canTopUp && <TopUpPicker options={esim.topUpOptions} />}
+          {canTopUp && <TopUpPicker esimId={esim.id} options={topUps} />}
         </div>
       </div>
     </main>

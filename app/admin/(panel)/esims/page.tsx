@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AutoSubmitSelect } from "@/components/admin/actions";
-import { RefreshIcon } from "@/components/admin/icons";
+import { ActionButton, AutoSubmitSelect } from "@/components/admin/actions";
+import { PromptButton } from "@/components/admin/forms";
 import { Empty, PageHeader, Pager, SearchForm, StatusPill, UsageBar } from "@/components/admin/ui";
 import { dataLabel, humanize, planDestination, planProduct, statusTone } from "@/lib/admin/labels";
 import { ADMIN_PATHS, hrefWith, type QueryState } from "@/lib/admin/url";
-import { formatDate, formatGb, formatIccid } from "@/lib/format";
+import { formatData, formatDate, formatIccid } from "@/lib/format";
 import { adminEsimsService } from "@/server/container";
 import { esimsQuery, readSearchParams } from "@/server/modules/admin/admin.schema";
+import { canBlock } from "@/server/modules/admin/esims.service";
 import { requireAdminPage } from "@/server/modules/auth/auth.guard";
 import ui from "@/styles/admin/ui.module.css";
 
@@ -24,17 +25,7 @@ export default async function AdminEsimsPage({ searchParams }: PageProps<"/admin
 
   return (
     <>
-      <PageHeader title="eSIMs">
-        <button
-          type="button"
-          className={ui.btn}
-          disabled
-          title="No eSIM provider API is connected yet — usage arrives through esim.usage_updated webhooks"
-        >
-          <RefreshIcon />
-          Sync usage from provider
-        </button>
-      </PageHeader>
+      <PageHeader title="eSIMs" />
 
       <nav className={ui.tiles} aria-label="Filter by status">
         <Link href={hrefWith(path, current, { status: null })} className={ui.tile} aria-current={!query.status ? "page" : undefined}>
@@ -105,12 +96,13 @@ export default async function AdminEsimsPage({ searchParams }: PageProps<"/admin
                       <td className={ui.muted}>{esim.provider.name}</td>
                       <td>
                         <StatusPill status={esim.status} />
+                        {esim.blockedAt && <span className={ui.subtle}>Blocked {formatDate(esim.blockedAt)}</span>}
                       </td>
                       <td className={ui.nowrap}>
                         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                           <UsageBar used={esim.dataUsedMb} total={esim.dataTotalMb} />
                           <span className={ui.subtle} style={{ margin: 0 }}>
-                            {formatGb(esim.dataUsedMb)} GB / {esim.dataTotalMb === null ? "∞" : `${formatGb(esim.dataTotalMb)} GB`}
+                            {formatData(esim.dataUsedMb)} / {esim.dataTotalMb === null ? "∞" : formatData(esim.dataTotalMb)}
                           </span>
                         </div>
                       </td>
@@ -119,6 +111,7 @@ export default async function AdminEsimsPage({ searchParams }: PageProps<"/admin
                         <Link className={`${ui.btn} ${ui.small}`} href={`${ADMIN_PATHS.orders}?q=${encodeURIComponent(order.orderNumber)}&id=${order.id}`}>
                           {order.orderNumber}
                         </Link>
+                        {esim.provider.slug === "keepgo" && <EsimActions esim={esim} />}
                       </td>
                     </tr>
                   );
@@ -129,6 +122,81 @@ export default async function AdminEsimsPage({ searchParams }: PageProps<"/admin
         )}
         <Pager path={path} current={current} page={list.page} pageSize={list.pageSize} total={list.total} />
       </section>
+    </>
+  );
+}
+
+type Row = Awaited<ReturnType<typeof adminEsimsService.list>>["rows"][number];
+
+function EsimActions({ esim }: { esim: Row }) {
+  const endpoint = `/admin/esims/${esim.id}`;
+  const refund = esim.supplierRefunds[0];
+  return (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 6 }}>
+      <ActionButton endpoint={endpoint} body={{ action: "refresh" }} size="small" success="Usage refreshed">
+        Refresh
+      </ActionButton>
+      {canBlock(esim) &&
+        (esim.blockedAt ? (
+          <ActionButton
+            endpoint={endpoint}
+            body={{ action: "restore" }}
+            size="small"
+            success="eSIM restored"
+            confirm={{ title: "Restore this eSIM?", text: "The customer can use its data again.", action: "Restore" }}
+          >
+            Restore
+          </ActionButton>
+        ) : (
+          <PromptButton
+            endpoint={endpoint}
+            body={{ action: "block" }}
+            field="reason"
+            label="Block…"
+            title="Block this eSIM?"
+            text="The customer loses the connection straight away. You can restore it later."
+            inputLabel="Reason"
+            success="eSIM blocked"
+            danger
+          />
+        ))}
+      {!refund || refund.status === "REJECTED" ? (
+        <PromptButton
+          endpoint={endpoint}
+          body={{ action: "supplier-refund" }}
+          field="reason"
+          label="Claim from Keepgo…"
+          title="Ask Keepgo for our money back?"
+          text="Keepgo reviews this by hand. It doesn’t refund the customer: do that from the order."
+          inputLabel="Reason"
+          success="Refund requested from Keepgo"
+          checkbox={{ field: "installed", label: "The customer has installed this eSIM" }}
+        />
+      ) : (
+        <SupplierRefund refund={refund} />
+      )}
+    </div>
+  );
+}
+
+/** Keepgo tells us by email how a refund ended; an admin records it here. */
+function SupplierRefund({ refund }: { refund: Row["supplierRefunds"][number] }) {
+  const endpoint = `/admin/supplier-refunds/${refund.id}`;
+  return (
+    <>
+      <span className={ui.tag} title={refund.keepgoRefundId ?? undefined}>
+        Keepgo refund: {humanize(refund.status).toLowerCase()}
+      </span>
+      {refund.status !== "CREDITED" && (
+        <>
+          <ActionButton endpoint={endpoint} method="PATCH" body={{ status: "CREDITED" }} size="small" success="Marked as credited">
+            Credited
+          </ActionButton>
+          <ActionButton endpoint={endpoint} method="PATCH" body={{ status: "REJECTED" }} size="small" success="Marked as rejected">
+            Rejected
+          </ActionButton>
+        </>
+      )}
     </>
   );
 }

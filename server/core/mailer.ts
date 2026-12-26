@@ -16,19 +16,29 @@ export type MailAttachment = {
   /** The extension sets the file type, e.g. "invoice.pdf". */
   filename: string;
   content: Uint8Array;
+  /** Set to show the file inside the email: <img src="cid:…">. */
+  contentId?: string;
 };
 
 export interface Mailer {
   send(message: MailMessage): Promise<void>;
 }
 
-/** Development mailer: prints the email to the server console instead of sending it. */
+/**
+ * Development mailer: prints the email to the server console instead of
+ * sending it. In production the text is left out, since server logs must not
+ * hold eSIM activation codes.
+ */
 export class ConsoleMailer implements Mailer {
   async send({ to, subject, text, replyTo, attachments = [] }: MailMessage) {
     const reply = replyTo ? `\n   Reply-To: ${replyTo}` : "";
     const files = attachments
       .map((file) => `\n   Attachment: ${file.filename} (${Math.ceil(file.content.byteLength / 1024)} KB)`)
       .join("");
+    if (process.env.NODE_ENV === "production") {
+      console.warn("Email not sent: RESEND_API_KEY isn’t set");
+      throw new MailDeliveryError("No email provider is configured");
+    }
     console.info(`\n✉  To: ${to}${reply}\n   Subject: ${subject}${files}\n\n${text.replace(/^/gm, "   ")}\n`);
   }
 }
@@ -54,9 +64,10 @@ export class ResendMailer implements Mailer {
 
   async send({ to, subject, text, html, replyTo, attachments }: MailMessage) {
     // Resend takes file contents base64-encoded.
-    const files = attachments?.map(({ filename, content }) => ({
+    const files = attachments?.map(({ filename, content, contentId }) => ({
       filename,
       content: Buffer.from(content).toString("base64"),
+      ...(contentId && { content_id: contentId }),
     }));
     let res: Response;
     try {

@@ -74,6 +74,7 @@ export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
     };
   }, [open, plansOpen]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: closes the menu on every page change
   useEffect(() => {
     setOpen(false);
     setDisclosure(null);

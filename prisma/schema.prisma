@@ -1,4 +1,4 @@
-// Route66 eSIM — database schema (PostgreSQL + Prisma 7).
+// Avealo — database schema (PostgreSQL + Prisma 7).
 // The connection URL lives in prisma.config.ts, not here.
 // Money is always stored as integer minor units (cents) alongside a Currency.
 
@@ -98,7 +98,40 @@ enum EsimStatus {
 
 enum WebhookSource {
   PAYSERA
+  /// The previous eSIM supplier. Kept so its old events stay readable; nothing new arrives here.
   ESIM_PROVIDER
+  KEEPGO
+}
+
+/// Where one supplier purchase stands. Only PENDING rows are ever sent to Keepgo.
+enum FulfilmentState {
+  PENDING
+  /// The request is on its way to Keepgo right now
+  SUBMITTING
+  /// Keepgo accepted an asynchronous order; we poll for the result
+  PROCESSING
+  FULFILLED
+  /// Our prepaid Keepgo balance is too low; resumes after a top-up
+  AWAITING_BALANCE
+  /// We don't know whether Keepgo carried the request out; it is checked before anything is re-sent
+  UNKNOWN
+  /// A person has to decide; never retried automatically
+  NEEDS_REVIEW
+  FAILED
+  REFUNDED
+}
+
+enum FulfilmentKind {
+  NEW_ESIM
+  TOP_UP
+}
+
+/// Our refund claim towards Keepgo. Separate from the customer's refund.
+enum SupplierRefundStatus {
+  REQUESTED
+  ACCEPTED
+  CREDITED
+  REJECTED
 }
 
 enum WebhookStatus {
@@ -279,24 +312,95 @@ model Plan {
   coverage            PlanCoverage
   /// null = unlimited data
   dataMb              Int?
-  validityDays        Int
+  /// null = never expires
+  validityDays        Int?
   providerId          String
   providerPackageCode String
   /// Wholesale cost in minor units of the provider's billing currency
   costMinor           Int
   isFeatured          Boolean      @default(false)
+  /// What customers read as the destination of a multi-country plan ("Europe No Expiry")
+  destinationName     String?
+  /// The Keepgo bundle this plan is one refill option of; null for plans of the previous supplier
+  bundleId            Int?
+  /// `amount_mb` exactly as Keepgo lists it (unlimited plans can carry a value too)
+  supplierMb          Int?
+  voiceMinutes        Int?
+  smsCount            Int?
+  /// A fixed retail price set by an admin, instead of cost + markup
+  priceOverrideMinor  Int?
+  /// An admin allowed selling this plan below cost plus payment fees
+  allowBelowCost      Boolean      @default(false)
+  /// The price doesn't cover cost plus payment fees, so the plan isn't sold
+  saleBlocked         Boolean      @default(false)
+  /// Set when Keepgo no longer offers the plan
+  withdrawnAt         DateTime?
   /// Set when an admin archives the plan: hidden from sale, kept for order history
   archivedAt          DateTime?
   createdAt           DateTime     @default(now())
   updatedAt           DateTime     @updatedAt
 
   provider   Provider      @relation(fields: [providerId], references: [id], onDelete: Restrict)
+  bundle     Bundle?       @relation(fields: [bundleId], references: [id], onDelete: Restrict)
   countries  PlanCountry[]
   prices     PlanPrice[]
   orderItems OrderItem[]
 
   @@unique([providerId, providerPackageCode])
+  @@index([bundleId])
   @@map("plans")
+}
+
+/// A Keepgo bundle: one supplier product with fixed coverage. Its refill options are Plans.
+model Bundle {
+  /// Keepgo's bundle id
+  id           Int       @id
+  /// Keepgo's internal name ("Vela"); never shown to customers
+  name         String
+  bundleType   String
+  isEsim       Boolean   @default(true)
+  isUnlimited  Boolean   @default(false)
+  /// Lines come with a phone number, calls and SMS
+  hasNumber    Boolean   @default(false)
+  /// ISO 3166-1 alpha-2 codes, sorted
+  countryCodes String[]
+  /// { "FR": ["Orange", …] }, or { "*": […] } when the source doesn't say which country
+  networks     Json      @default("{}")
+  privacyIp    String?
+  /// Keepgo requires an identity check for it, which we don't offer, so it isn't sold
+  kycRequired  Boolean   @default(false)
+  blockTier    String?
+  /// Ordered through /line/create_async
+  isAsync      Boolean   @default(false)
+  /// Overrides the shop's markup for this bundle, in basis points (2000 = 20%)
+  markupBps    Int?
+  isActive     Boolean   @default(true)
+  /// Last time Keepgo's API confirmed the bundle; null while it only comes from a price list
+  syncedAt     DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  plans Plan[]
+
+  @@index([isActive])
+  @@map("bundles")
+}
+
+/// One row, id "default": pricing rules and alert settings, edited in the admin panel.
+model ShopSettings {
+  id              String   @id @default("default")
+  /// Added on top of Keepgo's cost, in basis points (2000 = 20%)
+  markupBps       Int      @default(2000)
+  /// What the payment provider keeps of each sale; used to stop sales at a loss
+  paymentFeeBps   Int      @default(0)
+  paymentFeeMinor Int      @default(0)
+  /// Alert when the Keepgo balance falls below this
+  lowBalanceMinor Int      @default(5000)
+  /// Where operational alerts go; the support inbox when empty
+  alertEmail      String?
+  updatedAt       DateTime @updatedAt
+
+  @@map("shop_settings")
 }
 
 model PlanCountry {
@@ -378,16 +482,19 @@ model OrderItem {
   /// Set only for TOP_UP items: the eSIM receiving the extra data
   targetEsimId   String?
   unitPriceMinor Int
+  /// Wholesale cost when the order was placed. Admin only.
+  costMinor      Int?
   status         FulfilmentStatus @default(PENDING)
   attempts       Int              @default(0)
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
 
-  order      Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  plan       Plan  @relation(fields: [planId], references: [id], onDelete: Restrict)
-  targetEsim Esim? @relation("EsimTopUps", fields: [targetEsimId], references: [id], onDelete: Restrict)
+  order      Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  plan       Plan        @relation(fields: [planId], references: [id], onDelete: Restrict)
+  targetEsim Esim?       @relation("EsimTopUps", fields: [targetEsimId], references: [id], onDelete: Restrict)
   /// The eSIM this item provisioned (NEW_ESIM items only)
-  esim       Esim? @relation("EsimProvisioning")
+  esim       Esim?       @relation("EsimProvisioning")
+  fulfilment Fulfilment?
 
   @@index([orderId])
   @@index([planId])
@@ -444,18 +551,128 @@ model Esim {
   dataTotalMb Int?
   dataUsedMb  Int        @default(0)
   expiresAt   DateTime?
+  /// Bundles with calls and SMS; can arrive after the eSIM itself
+  phoneNumber String?
+  /// Whether Keepgo lets us block and restore this line
+  blockTier   String?
+  blockedAt   DateTime?
+  /// Time of the newest supplier data applied; older data never overwrites it
+  usageAt     DateTime?
+  statusAt    DateTime?
+  /// Last successful read from Keepgo, and when to read again
+  syncedAt    DateTime?
+  nextSyncAt  DateTime   @default(now())
+  /// "<threshold>:<number of refills>" of the last low-data email, so each is sent once
+  lowDataKey  String?
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 
-  user      User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
-  orderItem OrderItem   @relation("EsimProvisioning", fields: [orderItemId], references: [id], onDelete: Restrict)
-  provider  Provider    @relation(fields: [providerId], references: [id], onDelete: Restrict)
-  topUps    OrderItem[] @relation("EsimTopUps")
+  user            User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  orderItem       OrderItem        @relation("EsimProvisioning", fields: [orderItemId], references: [id], onDelete: Restrict)
+  provider        Provider         @relation(fields: [providerId], references: [id], onDelete: Restrict)
+  topUps          OrderItem[]      @relation("EsimTopUps")
+  supplierRefunds SupplierRefund[]
 
   @@index([userId])
   @@index([providerId])
   @@index([status])
+  @@index([nextSyncAt])
   @@map("esims")
+}
+
+/// One supplier purchase: a new eSIM or a refill. The table is also the worker's queue.
+model Fulfilment {
+  id                String          @id @default(cuid())
+  /// Unique, so a paid item can never be queued twice
+  orderItemId       String          @unique
+  kind              FulfilmentKind
+  status            FulfilmentState @default(PENDING)
+  /// Sent as Idempotency-Key. Only an admin's explicit "order again" replaces it.
+  idempotencyKey    String          @unique
+  /// Path and exact JSON body, saved before the first call and repeated unchanged
+  endpoint          String?
+  body              Json?
+  /// ICCID being refilled (top-ups), or the one Keepgo issued
+  iccid             String?
+  /// Async order id from /line/create_async
+  keepgoRequestId   String?         @unique
+  /// X-Request-Id of the last answer, for Keepgo support
+  lastRequestId     String?
+  transactionId     String?
+  dataBundleId      Int?
+  expectedCostMinor Int
+  attempts          Int             @default(0)
+  /// True once a call was made whose outcome we couldn't establish
+  uncertain         Boolean         @default(false)
+  lastErrorCode     String?
+  lastError         String?
+  /// When the first call with the current key went out; Keepgo remembers keys for 24 hours
+  firstSentAt       DateTime?
+  lastSentAt        DateTime?
+  /// The one automatic repeat after an unknown outcome
+  resentAt          DateTime?
+  checks            Int             @default(0)
+  nextAttemptAt     DateTime        @default(now())
+  fulfilledAt       DateTime?
+  /// Delivery email: sent once, retried on its own, never linked to purchasing
+  emailSentAt       DateTime?
+  emailAttempts     Int             @default(0)
+  emailNextAt       DateTime        @default(now())
+  /// "Your eSIM is taking longer" email
+  delayEmailAt      DateTime?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  orderItem OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+
+  @@index([status, nextAttemptAt])
+  @@index([iccid])
+  @@map("fulfilments")
+}
+
+/// Worker bookkeeping: schedules, leases and alert throttling, one row per key.
+model WorkerState {
+  key         String    @id
+  lockedBy    String?
+  lockedUntil DateTime?
+  lastRunAt   DateTime?
+  value       Json?
+  updatedAt   DateTime  @updatedAt
+
+  @@map("worker_state")
+}
+
+/// Who did what in the admin panel, for actions that cost money or touch a customer's eSIM.
+model AuditLog {
+  id         String   @id @default(cuid())
+  /// Kept as text, so the entry survives the admin's account
+  adminId    String
+  adminEmail String
+  action     String
+  targetType String
+  targetId   String
+  details    Json?
+  createdAt  DateTime @default(now())
+
+  @@index([targetType, targetId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+model SupplierRefund {
+  id             String               @id @default(cuid())
+  esimId         String
+  keepgoRefundId String?
+  status         SupplierRefundStatus @default(REQUESTED)
+  reason         String
+  note           String?
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  esim Esim @relation(fields: [esimId], references: [id], onDelete: Restrict)
+
+  @@index([esimId])
+  @@map("supplier_refunds")
 }
 
 model WebhookEvent {

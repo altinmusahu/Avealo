@@ -7,7 +7,7 @@ import { PlanCatalogue } from "./PlanCatalogue";
 import { ROUTES, esimPath } from "@/lib/routes";
 import { buildMetadata, pageSeo } from "@/lib/seo";
 import { faqSchema, itemListSchema, webPageSchema } from "@/lib/schema";
-import { getCatalogue } from "@/server/modules/catalogue/megaesim";
+import { getCatalogue } from "@/server/modules/catalogue/catalogue";
 import styles from "@/styles/plans/catalogue.module.css";
 
 type Category = "destinations" | "countries" | "regions";
@@ -41,13 +41,13 @@ export async function directoryMetadata(category: Category, searchParams: Params
   const hasFilters = Object.keys(params).some((key) => !key.startsWith("utm_") && !["gclid", "fbclid", "msclkid"].includes(key));
   return buildMetadata({
     ...(await pageSeo(category)), path: ROUTES[category], absoluteTitle: true,
-    index: !hasFilters && !unavailable && entries.some((entry) => entry.providerSlug && matchesCategory(entry.kind, category)),
+    index: !hasFilters && !unavailable && entries.some((entry) => matchesCategory(entry.kind, category)),
   });
 }
 
 export async function DestinationDirectory({ category }: { category: Category }) {
   const { entries, unavailable } = await getCatalogue();
-  const listed = entries.filter((entry) => matchesCategory(entry.kind, category) && (category === "destinations" || entry.providerSlug));
+  const listed = entries.filter((entry) => matchesCategory(entry.kind, category));
   const { title, intro, name } = pages[category];
   const crumbs: { label: string; href: string }[] = [{ label: "Home", href: ROUTES.home }, { label: "eSIMs", href: ROUTES.destinations }];
   if (category !== "destinations") crumbs.push({ label: name, href: ROUTES[category] });
@@ -61,7 +61,7 @@ export async function DestinationDirectory({ category }: { category: Category })
         ...(faqs.length ? [faqSchema(faqs)] : []),
       ]} />
       <PlanCatalogue category={category} title={title} description={intro} entries={listed}
-        unavailable={unavailable || (category !== "destinations" && !entries.some((entry) => entry.providerSlug))}
+        unavailable={unavailable}
         breadcrumb={<Breadcrumb items={crumbs} tone="light" />} />
       <section className={`container ${styles.guidance}`}>
         {category === "destinations" ? <HowItWorksStrip /> : (

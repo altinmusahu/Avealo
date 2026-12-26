@@ -3,6 +3,7 @@ import type {
   DestinationShortcut,
   DestinationTone,
   EsimDetail,
+  EsimHistoryEntry,
   EsimSummary,
   OrderDetail,
   OrderSummary,
@@ -13,11 +14,12 @@ import type { Prisma } from "@/lib/generated/prisma/client";
 import { EsimStatus, FulfilmentStatus, OrderItemType, OrderStatus } from "@/lib/generated/prisma/enums";
 import { humanize, planDestination, planLabel } from "@/lib/admin/labels";
 import { planSummarySelect } from "@/server/modules/admin/admin.shared";
+import { BUYABLE_ORDER } from "@/server/modules/fulfilment/queue";
 import { INVOICEABLE_STATUSES, invoicePath } from "./invoice";
 
 /*
- * The account area's eSIMs and orders, read from the database. Same shapes as
- * lib/account/mock.ts, so the pages only swap the import.
+ * The account area's eSIMs and orders, read from the database. Used by the
+ * website and the mobile API: nothing here names the supplier or our costs.
  */
 
 const TONES: DestinationTone[] = ["red", "ink", "sea", "sun", "peach", "sand"];
@@ -37,7 +39,6 @@ const planSelect = {
     take: 1,
     select: { country: { select: { name: true, isoCode: true, airportCode: true, region: { select: { name: true } } } } },
   },
-  provider: { select: { name: true } },
 } satisfies Prisma.PlanSelect;
 
 const orderSelect = { id: true, orderNumber: true, status: true, currency: true, createdAt: true } satisfies Prisma.OrderSelect;
@@ -55,8 +56,9 @@ const esimSelect = {
   dataTotalMb: true,
   dataUsedMb: true,
   expiresAt: true,
+  phoneNumber: true,
+  usageAt: true,
   createdAt: true,
-  updatedAt: true,
   orderItem: {
     select: {
       unitPriceMinor: true,
@@ -79,13 +81,13 @@ type Plan = Prisma.PlanGetPayload<{ select: typeof planSelect }>;
 type EsimRow = Prisma.EsimGetPayload<{ select: typeof esimSelect }>;
 type PendingItem = Prisma.OrderItemGetPayload<{ select: typeof pendingItemSelect }>;
 
-/** Items of paid orders that MegaEsim is still allocating. Their id is prefixed so the detail page can tell. */
+/** Items of paid orders whose eSIM is still being issued. Their id is prefixed so the detail page can tell. */
 const PENDING_PREFIX = "pending-";
 const pendingItemsWhere = (userId: string): Prisma.OrderItemWhereInput => ({
   type: OrderItemType.NEW_ESIM,
   status: { in: [FulfilmentStatus.PENDING, FulfilmentStatus.PROCESSING] },
   esim: null,
-  order: { userId, status: { in: [OrderStatus.PAID, OrderStatus.PARTIALLY_FULFILLED] } },
+  order: { userId, status: { in: BUYABLE_ORDER } },
 });
 
 function destination(plan: Plan) {
@@ -134,12 +136,32 @@ export async function getEsim(userId: string, id: string): Promise<EsimDetail | 
       select: pendingItemSelect,
     });
     if (!item) return null;
-    return detail(pendingSummary(item), item.plan, item.order, item.unitPriceMinor, null);
+    return detail(pendingSummary(item), item.plan, item.order, item.unitPriceMinor, null, []);
   }
   const esim = await db.esim.findFirst({ where: { id, userId }, select: esimSelect });
   if (!esim) return null;
-  return detail(esimSummary(esim), esim.orderItem.plan, esim.orderItem.order, esim.orderItem.unitPriceMinor, esim);
+  const topUps = await db.orderItem.findMany({
+    where: { targetEsimId: id, type: OrderItemType.TOP_UP, order: customerOrdersWhere(userId) },
+    orderBy: { createdAt: "desc" },
+    select: { id: true, status: true, unitPriceMinor: true, plan: { select: { dataMb: true } }, order: { select: orderSelect } },
+  });
+  const history = topUps.map((item): EsimHistoryEntry => ({
+    ...historyEntry(item.order, item.unitPriceMinor, item.plan.dataMb),
+    id: item.id,
+    kind: "TOP_UP",
+    pending: BUYABLE_ORDER.includes(item.order.status) && item.status !== FulfilmentStatus.FULFILLED,
+  }));
+  return detail(esimSummary(esim), esim.orderItem.plan, esim.orderItem.order, esim.orderItem.unitPriceMinor, esim, history);
 }
+
+const historyEntry = (order: OrderRef, amountMinor: number, dataMb: number | null) => ({
+  dataMb,
+  createdAt: order.createdAt,
+  orderNumber: order.orderNumber,
+  amountMinor,
+  currency: order.currency,
+  invoiceUrl: invoiceUrl(order),
+});
 
 function detail(
   base: EsimSummary,
@@ -147,30 +169,20 @@ function detail(
   order: OrderRef,
   priceMinor: number,
   esim: EsimRow | null,
+  topUps: EsimHistoryEntry[],
 ): EsimDetail {
   return {
     ...base,
     iccid: esim?.iccid ?? null,
     lpaString: esim?.lpaString ?? null,
-    providerName: plan.provider.name,
+    phoneNumber: esim?.phoneNumber ?? null,
     orderNumber: order.orderNumber,
     purchasedAt: order.createdAt,
-    installedOn: null,
-    usageUpdatedAt: esim && esim.status !== EsimStatus.READY ? esim.updatedAt : null,
+    usageUpdatedAt: esim && esim.status !== EsimStatus.READY ? esim.usageAt : null,
     history: [
-      {
-        id: `${base.id}-purchase`,
-        kind: "PURCHASE",
-        dataMb: plan.dataMb ?? 0,
-        createdAt: order.createdAt,
-        orderNumber: order.orderNumber,
-        amountMinor: priceMinor,
-        currency: order.currency,
-        invoiceUrl: invoiceUrl(order),
-      },
+      ...topUps,
+      { ...historyEntry(order, priceMinor, plan.dataMb), id: `${base.id}-purchase`, kind: "PURCHASE", pending: false },
     ],
-    // Top-ups aren't sold on the site yet.
-    topUpOptions: [],
   };
 }
 

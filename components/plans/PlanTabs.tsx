@@ -22,7 +22,7 @@ const isTab = (value: string): value is TabId => TABS.some((tab) => tab.id === v
  * #installation or #faq (the hero's quick links) open the matching tab.
  */
 export function PlanTabs({ faqs }: { faqs: FaqItem[] }) {
-  const { current, selected } = usePlanSelection();
+  const { entry, selected } = usePlanSelection();
   const [active, setActive] = useState<TabId>("plan-details");
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -69,8 +69,8 @@ export function PlanTabs({ faqs }: { faqs: FaqItem[] }) {
         {selected ? (
           <>
             <div className={info.grid}>
-              <CoverageNetworks entry={current} />
-              <PlanDetails entry={current} option={selected} />
+              <CoverageNetworks entry={entry} />
+              <PlanDetails entry={entry} option={selected} />
             </div>
             {selected.details?.fairUse && <p className={styles.note}>{selected.details.fairUse}</p>}
             {selected.details && selected.details.terms.length > 0 && (

@@ -1,9 +1,10 @@
 import "server-only";
 import type { NextRequest } from "next/server";
 import { isAdminHost } from "@/lib/admin-host";
-import { ForbiddenError, NotFoundError } from "@/server/core/errors";
+import { AppError, ForbiddenError, NotFoundError } from "@/server/core/errors";
 import { route } from "@/server/core/http";
 import { requireAdmin } from "@/server/modules/auth/auth.guard";
+import { KeepgoDisabledError, KeepgoError } from "@/server/modules/keepgo/errors";
 import type { PublicUser } from "@/server/modules/users/user.types";
 
 type AdminHandler<Ctx> = (req: NextRequest, ctx: Ctx, admin: PublicUser) => Promise<Response>;
@@ -27,6 +28,10 @@ export function adminRoute<Ctx>(handler: AdminHandler<Ctx>) {
 
     const admin = await requireAdmin();
     if (isWrite) console.info(`[admin] ${admin.email} ${req.method} ${req.nextUrl.pathname}`);
-    return handler(req, ctx, admin);
+    return handler(req, ctx, admin).catch((error) => {
+      // Admins see what Keepgo said; customers' routes answer with a general message instead.
+      if (error instanceof KeepgoError || error instanceof KeepgoDisabledError) throw new AppError(502, "KEEPGO_ERROR", error.message);
+      throw error;
+    });
   });
 }

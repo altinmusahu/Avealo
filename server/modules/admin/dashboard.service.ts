@@ -10,7 +10,7 @@ import {
   WebhookStatus,
 } from "@/lib/generated/prisma/enums";
 import { planLabel } from "@/lib/admin/labels";
-import { attentionOrderWhere, DAY_MS, paidOrderWhere, planSummarySelect } from "./admin.shared";
+import { attentionOrderWhere, DAY_MS, paidOrderWhere, planSummarySelect, stuckFulfilmentWhere } from "./admin.shared";
 import type { OverviewQuery } from "./admin.schema";
 import type { AdminSupportService } from "./support.service";
 
@@ -18,13 +18,14 @@ export type Kpi = { value: number; previous: number };
 
 export type AttentionItem = {
   id: string;
-  kind: "order-failed" | "order-partial" | "payment-action" | "webhook-failed";
+  kind: "fulfilment" | "order-failed" | "order-partial" | "payment-action" | "webhook-failed";
   status: string;
   title: string;
   meta: string;
   at: Date;
   orderId?: string;
   webhookId?: string;
+  fulfilmentId?: string;
 };
 
 export type Overview = Awaited<ReturnType<AdminDashboardService["getOverview"]>>;
@@ -37,12 +38,13 @@ export class AdminDashboardService {
   ) {}
 
   async getNavCounts() {
-    const [orders, webhooks, support] = await Promise.all([
+    const [orders, webhooks, support, fulfilments] = await Promise.all([
       this.db.order.count({ where: attentionOrderWhere }),
       this.db.webhookEvent.count({ where: { status: WebhookStatus.FAILED } }),
       this.support.unreadCount(),
+      this.db.fulfilment.count({ where: stuckFulfilmentWhere }),
     ]);
-    return { orders, webhooks, support };
+    return { orders, webhooks, support, fulfilments };
   }
 
   async getOverview({ range, currency }: OverviewQuery) {
@@ -204,7 +206,7 @@ export class AdminDashboardService {
       payments: { select: { status: true } },
     } as const;
 
-    const [orders, orderCount, webhooks, webhookCount] = await Promise.all([
+    const [orders, orderCount, webhooks, webhookCount, stuck, stuckCount] = await Promise.all([
       this.db.order.findMany({
         where: attentionOrderWhere,
         select: orderSelect,
@@ -219,9 +221,33 @@ export class AdminDashboardService {
         take: 6,
       }),
       this.db.webhookEvent.count({ where: { status: WebhookStatus.FAILED } }),
+      this.db.fulfilment.findMany({
+        where: stuckFulfilmentWhere,
+        select: {
+          id: true,
+          status: true,
+          lastError: true,
+          updatedAt: true,
+          orderItem: { select: { plan: { select: planSummarySelect }, order: { select: { orderNumber: true } } } },
+        },
+        orderBy: { updatedAt: "desc" },
+        take: 6,
+      }),
+      this.db.fulfilment.count({ where: stuckFulfilmentWhere }),
     ]);
 
     const items: AttentionItem[] = [
+      ...stuck.map(
+        (row): AttentionItem => ({
+          id: row.id,
+          kind: "fulfilment",
+          status: row.status,
+          title: `${row.orderItem.order.orderNumber} · ${planLabel(row.orderItem.plan)}`,
+          meta: row.lastError ?? "Waiting",
+          at: row.updatedAt,
+          fulfilmentId: row.id,
+        }),
+      ),
       ...orders.map((order): AttentionItem => {
         const label = order.items.map((item) => planLabel(item.plan)).join(" + ") || "No items";
         if (order.status === OrderStatus.FAILED) {
@@ -271,7 +297,7 @@ export class AdminDashboardService {
       ),
     ].sort((a, b) => b.at.getTime() - a.at.getTime());
 
-    return { total: orderCount + webhookCount, items: items.slice(0, 5) };
+    return { total: orderCount + webhookCount + stuckCount, items: items.slice(0, 5) };
   }
 
   /** Country plans only — regional and global plans have no single destination. */

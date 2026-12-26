@@ -17,10 +17,20 @@ export function formatGb(mb: number) {
   return Number.isInteger(gb) ? String(gb) : gb.toFixed(1);
 }
 
+/** 5120 → "5 GB"; 500 → "500 MB" */
+export function formatData(mb: number) {
+  return mb < 1024 ? `${Math.round(mb)}${NBSP}MB` : `${formatGb(mb)}${NBSP}GB`;
+}
+
+/** 30 → "30 days"; null → "No expiry" */
+export function validityLabel(days: number | null) {
+  return days === null ? "No expiry" : `${days}${NBSP}${days === 1 ? "day" : "days"}`;
+}
+
 /** "Explorer · 5 GB · 30 days" */
-export function describePlan(planName: string, dataTotalMb: number | null, validityDays: number) {
-  const data = dataTotalMb === null ? "Unlimited" : `${formatGb(dataTotalMb)}${NBSP}GB`;
-  return `${planName} · ${data} · ${validityDays}${NBSP}days`;
+export function describePlan(planName: string, dataTotalMb: number | null, validityDays: number | null) {
+  const data = dataTotalMb === null ? "Unlimited" : formatData(dataTotalMb);
+  return `${planName} · ${data} · ${validityLabel(validityDays)}`;
 }
 
 /** "2 Nov 2026" */

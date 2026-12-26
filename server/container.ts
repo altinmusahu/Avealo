@@ -1,4 +1,5 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 import { db } from "@/lib/db";
 import { ConsoleMailer, ResendMailer, type Mailer } from "./core/mailer";
 import { RateLimiter } from "./core/rate-limit";
@@ -8,14 +9,22 @@ import { AdminCouponsService } from "./modules/admin/coupons.service";
 import { AdminCustomersService } from "./modules/admin/customers.service";
 import { AdminDashboardService } from "./modules/admin/dashboard.service";
 import { AdminEsimsService } from "./modules/admin/esims.service";
+import { AdminFulfilmentService } from "./modules/admin/fulfilment.service";
 import { AdminOrdersService } from "./modules/admin/orders.service";
 import { AdminPlansService } from "./modules/admin/plans.service";
 import { AdminSupportService } from "./modules/admin/support.service";
 import { AdminWebhooksService } from "./modules/admin/webhooks.service";
 import { AuthRepository } from "./modules/auth/auth.repository";
-import { megaEsimKey } from "./modules/catalogue/megaesim";
+import { Alerts } from "./modules/fulfilment/alerts";
+import { DeliveryMailer } from "./modules/fulfilment/delivery";
+import { FulfilmentEngine } from "./modules/fulfilment/engine";
+import { UsageService } from "./modules/fulfilment/usage";
+import { WebhookInbox } from "./modules/fulfilment/webhook-inbox";
+import { KeepgoClient } from "./modules/keepgo/client";
+import { readKeepgoConfig } from "./modules/keepgo/env";
 import { CheckoutService } from "./modules/orders/checkout.service";
-import { MegaEsimClient } from "./modules/orders/megaesim.client";
+import { payseraHandler } from "./modules/orders/paysera-events";
+import { TopUpService } from "./modules/orders/top-up.service";
 import { AuthService } from "./modules/auth/auth.service";
 import { EmailChangeService } from "./modules/auth/email-change.service";
 import { EmailVerificationService } from "./modules/auth/email-verification.service";
@@ -88,6 +97,27 @@ export const supportChatService = new SupportChatService(
   new RateLimiter(20, 60 * 1000),
 );
 
+// ─── Keepgo, checkout & fulfilment ───────────────────────────────────────────
+
+const { config: keepgoConfig, problem } = readKeepgoConfig();
+/** What's wrong with the KEEPGO_ settings, if anything. */
+export const keepgoProblem = problem;
+export const keepgoWebhookSecrets = keepgoConfig.webhookSecrets;
+export const keepgo = new KeepgoClient(keepgoConfig);
+
+export const checkoutService = new CheckoutService(db, paysera, payseraClassic, keepgo);
+export const topUpService = new TopUpService(db, keepgo);
+export { paysera };
+/** Starting a checkout: 10 per IP per 10 minutes. */
+export const checkoutLimiter = new RateLimiter(10, 10 * 60 * 1000);
+/** Public catalogue API: 120 requests per IP per minute. */
+export const catalogueLimiter = new RateLimiter(120, 60 * 1000);
+
+export const alerts = new Alerts(db, mailer, supportInbox);
+export const deliveryMailer = new DeliveryMailer(db, mailer, alerts);
+export const fulfilmentEngine = new FulfilmentEngine(db, keepgo, alerts);
+export const usageService = new UsageService(db, keepgo, deliveryMailer);
+
 // ─── Admin panel ─────────────────────────────────────────────────────────────
 
 
@@ -97,19 +127,16 @@ export const adminLoginLimiter = new RateLimiter(10, 15 * 60 * 1000);
 export const adminSupportService = new AdminSupportService(db, mailer, supportInbox);
 export const adminDashboardService = new AdminDashboardService(db, adminSupportService);
 export const adminOrdersService = new AdminOrdersService(db, paysera, mailer);
-export const adminEsimsService = new AdminEsimsService(db);
+export const adminEsimsService = new AdminEsimsService(db, keepgo, usageService);
 export const adminCustomersService = new AdminCustomersService(db, authService);
+export const adminFulfilmentService = new AdminFulfilmentService(db, keepgo, fulfilmentEngine);
 export const adminPlansService = new AdminPlansService(db);
 export const adminCouponsService = new AdminCouponsService(db);
 export const adminWebhooksService = new AdminWebhooksService(db);
 
-// ─── Checkout & fulfilment ───────────────────────────────────────────────────
-
-export const megaEsim = new MegaEsimClient(
-  megaEsimKey(),
-  process.env.MEGAESIM_WEBHOOK_SECRET?.trim().replace(/^(["'])(.*)\1$/, "$2") || undefined,
+export const handlePayseraEvent = payseraHandler(checkoutService, adminOrdersService);
+export const webhookInbox = new WebhookInbox(
+  db,
+  { keepgo: (event) => usageService.handleEvent(event), paysera: handlePayseraEvent },
+  randomUUID(),
 );
-export const checkoutService = new CheckoutService(db, paysera, payseraClassic, megaEsim, mailer);
-export { paysera };
-/** Starting a checkout: 10 per IP per 10 minutes. */
-export const checkoutLimiter = new RateLimiter(10, 10 * 60 * 1000);

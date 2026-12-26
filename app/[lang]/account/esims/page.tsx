@@ -7,7 +7,7 @@ import { Badge, type BadgeTone } from "@/components/ui/Badge";
 import { ArrowRight, Bolt, ChevronDown, Clock, Download } from "@/components/ui/icons";
 import type { EsimSummary, OrderSummary } from "@/lib/account/types";
 import type { EsimStatus } from "@/lib/generated/prisma/enums";
-import { describePlan, formatDate, formatGb, formatMoney } from "@/lib/format";
+import { describePlan, formatData, formatDate, formatMoney } from "@/lib/format";
 import { ROUTES } from "@/lib/routes";
 import { userService } from "@/server/container";
 import { requireAccountUser } from "@/server/modules/auth/auth.guard";
@@ -184,11 +184,6 @@ function EsimRow({ esim }: { esim: EsimSummary }) {
       </span>
     </Link>
   );
-}
-
-/** "650 MB" under a gigabyte, "1.5 GB" above. */
-function formatData(mb: number) {
-  return mb < 1024 ? `${Math.round(mb)} MB` : `${formatGb(mb)} GB`;
 }
 
 function Usage({ esim }: { esim: EsimSummary }) {

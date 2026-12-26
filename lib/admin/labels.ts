@@ -26,6 +26,16 @@ const TONES: Record<string, Tone> = {
   ACTIVE: "green",
   DEPLETED: "red",
   EXPIRED: "gray",
+  // Fulfilments
+  SUBMITTING: "amber",
+  AWAITING_BALANCE: "red",
+  UNKNOWN: "red",
+  NEEDS_REVIEW: "red",
+  // Supplier refunds
+  REQUESTED: "amber",
+  ACCEPTED: "amber",
+  CREDITED: "green",
+  REJECTED: "red",
   // Webhooks
   RECEIVED: "amber",
   PROCESSED: "green",
@@ -56,7 +66,8 @@ export const SOURCE_LABELS: Record<string, string> = {
 
 export const WEBHOOK_SOURCE_LABELS: Record<string, string> = {
   PAYSERA: "Paysera",
-  ESIM_PROVIDER: "eSIM provider",
+  KEEPGO: "Keepgo",
+  ESIM_PROVIDER: "Previous supplier",
 };
 
 /** "5 GB", "500 MB", "Unlimited" */
@@ -67,6 +78,8 @@ export function dataLabel(mb: number | null) {
 
 export type PlanForLabel = {
   slug: string;
+  /** Set on multi-country plans: "Europe No Expiry". */
+  destinationName?: string | null;
   tier: string;
   coverage: string;
   dataMb: number | null;
@@ -75,6 +88,7 @@ export type PlanForLabel = {
 
 /** "Italy", "Europe", "Global" */
 export function planDestination(plan: PlanForLabel) {
+  if (plan.destinationName) return plan.destinationName;
   if (plan.coverage === "GLOBAL") return "Global";
   const first = plan.countries[0]?.country;
   if (plan.coverage === "REGIONAL") return first?.region?.name ?? "Regional";

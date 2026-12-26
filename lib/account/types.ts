@@ -16,7 +16,8 @@ export type EsimSummary = {
   /** null = unlimited. */
   dataTotalMb: number | null;
   dataUsedMb: number;
-  validityDays: number;
+  /** null = never expires. */
+  validityDays: number | null;
   status: EsimStatus;
   /** Set once the eSIM is active and its validity clock is running. */
   expiresAt: Date | null;
@@ -45,7 +46,8 @@ export type OrderLine = {
   flagCode: string | null;
   /** null = unlimited. */
   dataTotalMb: number | null;
-  validityDays: number;
+  /** null = never expires. */
+  validityDays: number | null;
   priceMinor: number;
   /** PENDING / PROCESSING while the eSIM is being issued, then FULFILLED or FAILED. */
   status: FulfilmentStatus;
@@ -70,7 +72,10 @@ export type DestinationShortcut = Pick<CatalogueEntry, "slug" | "code" | "name" 
 export type EsimHistoryEntry = {
   id: string;
   kind: "PURCHASE" | "TOP_UP";
-  dataMb: number;
+  /** null = unlimited. */
+  dataMb: number | null;
+  /** Paid, but the data isn't on the eSIM yet. */
+  pending: boolean;
   createdAt: Date;
   orderNumber: string;
   amountMinor: number;
@@ -81,8 +86,10 @@ export type EsimHistoryEntry = {
 
 export type TopUpOption = {
   id: string;
-  dataMb: number;
-  extraDays: number;
+  /** null = unlimited. */
+  dataMb: number | null;
+  /** null = never expires. */
+  extraDays: number | null;
   priceMinor: number;
   currency: Currency;
 };
@@ -92,12 +99,10 @@ export type EsimDetail = EsimSummary & {
   iccid: string | null;
   /** LPA activation string for the QR code; null while provisioning. */
   lpaString: string | null;
-  providerName: string;
+  /** For plans with calls and texts. */
+  phoneNumber: string | null;
   orderNumber: string;
   purchasedAt: Date;
-  /** e.g. "iPhone · this account"; null until installed. */
-  installedOn: string | null;
   usageUpdatedAt: Date | null;
   history: EsimHistoryEntry[];
-  topUpOptions: TopUpOption[];
 };

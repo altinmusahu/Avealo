@@ -1,20 +1,7 @@
 import "server-only";
 import type { PrismaClient } from "@/lib/generated/prisma/client";
-import {
-  Currency,
-  EsimStatus,
-  FulfilmentStatus,
-  OrderItemType,
-  OrderSource,
-  OrderStatus,
-  PaymentStatus,
-  PlanCoverage,
-  PlanTier,
-} from "@/lib/generated/prisma/enums";
-import { planLabel } from "@/lib/admin/labels";
-import type { CatalogueEntry } from "@/lib/catalogue";
-import { AppError, ConflictError, NotFoundError, ValidationError } from "@/server/core/errors";
-import type { Mailer } from "@/server/core/mailer";
+import { OrderItemType, OrderSource, OrderStatus, PaymentStatus } from "@/lib/generated/prisma/enums";
+import { AppError, ConflictError, NotFoundError } from "@/server/core/errors";
 import {
   CARD_METHOD_KEY,
   PaymentGatewayError,
@@ -24,19 +11,28 @@ import {
   type PayseraPayment,
 } from "@/server/core/paysera";
 import { CLASSIC_LANG, CLASSIC_PAID, type ClassicCallback, type PayseraClassicGateway } from "@/server/core/paysera-classic";
-import { planSummarySelect } from "@/server/modules/admin/admin.shared";
-import { esimDetailsEmail } from "@/server/modules/admin/orders.emails";
-import { ProviderError, type MegaEsimClient, type ProviderOrder, type ProviderPlan } from "./megaesim.client";
-import { invoiceAttachmentFor } from "./invoice";
+import { findPlan, onSaleWhere } from "@/server/modules/catalogue/catalogue";
+import { SHOP_CURRENCY as CURRENCY } from "@/server/modules/catalogue/import";
+import { enqueuePaidOrder } from "@/server/modules/fulfilment/queue";
+import type { KeepgoClient } from "@/server/modules/keepgo/client";
 import { createWithOrderNumber } from "./order-number";
 
-const PROVIDER_SLUG = "megaesim";
-/** We sell at MegaEsim's live retail price, which is quoted in US dollars. */
-const CURRENCY = Currency.USD;
-/** A PROCESSING item untouched this long lost its worker mid-order; it's safe to re-send (same partner_ref). */
-const STALE_PROCESSING_MS = 2 * 60 * 1000;
+/** What is being bought, priced by the server: a new eSIM, or more data for one the customer has. */
+export type CheckoutProduct = {
+  planId: string;
+  type: OrderItemType;
+  targetEsimId?: string;
+  priceMinor: number;
+  /** What Keepgo charges us; kept on the order, never shown to customers. */
+  costMinor: number;
+  /** For the payment page, e.g. "Italy eSIM · 5 GB, 30 days" */
+  title: string;
+  /** Where "cancel" on the payment page leads, relative to the site. */
+  cancelPath: string;
+};
 
-export type CheckoutPlan = ProviderPlan & { priceMinor: number };
+/** Without a sign of life from the worker for this long, nothing new is sold. */
+const WORKER_SILENCE_MS = 30 * 60 * 1000;
 
 /** paid: delivering or delivered. pending: Paysera hasn't confirmed the payment yet. unpaid: abandoned or cancelled. */
 export type CheckoutResult = { state: "paid" | "pending" | "unpaid"; orderId: string };
@@ -58,25 +54,16 @@ export type CheckoutStart =
   | { url: string; orderNumber: string }
   | { window: { data: string; sign: string }; successUrl: string; orderNumber: string };
 
-/** "AV-10001-ckx3…": unique per item, so each eSIM is ordered (and charged) exactly once. */
-const partnerRef = (orderNumber: string, itemId: string) => `${orderNumber}-${itemId}`;
-const itemIdFromRef = (ref: string) => ref.slice(ref.lastIndexOf("-") + 1);
-const toMinor = (amount: number) => Math.round(amount * 100);
-
-function tierFor(validityDays: number) {
-  return validityDays <= 7 ? PlanTier.WEEKEND : validityDays <= 15 ? PlanTier.EXPLORER : PlanTier.NOMAD;
-}
-
 /**
  * Customer checkout, from "Buy eSIM now" to an installed-ready eSIM:
  *
  *   startCheckout     order PENDING → Paysera order + hosted payment page
- *   confirmPayment    Paysera says paid → order PAID, payment recorded
- *   fulfil            one MegaEsim order per eSIM → Esim row, order FULFILLED, email
- *   syncOrder         finishes eSIMs MegaEsim allocated slowly
+ *   confirmPayment    Paysera says paid → order PAID, payment recorded, eSIM queued
  *
+ * Buying the eSIM isn't done here: marking an order paid also queues it, in the
+ * same transaction, and the worker takes it from there (modules/fulfilment).
  * Every step is idempotent: the Paysera webhook, the success page and the
- * MegaEsim webhook can all run them, in any order, any number of times.
+ * worker's payment check can all run them, in any order, any number of times.
  */
 export class CheckoutService {
   private cardMethodCache: { at: number; method: PayseraMethod | null } | null = null;
@@ -85,32 +72,17 @@ export class CheckoutService {
     private readonly db: PrismaClient,
     private readonly paysera: PayseraGateway,
     private readonly classic: PayseraClassicGateway,
-    private readonly provider: MegaEsimClient,
-    private readonly mailer: Mailer,
+    private readonly keepgo: KeepgoClient,
   ) {}
 
-  get available() {
-    return this.provider.configured && (this.paysera.configured || this.classic.configured || this.paymentFreeTest);
-  }
-
-  get testMode() {
-    return this.provider.mode === "test";
-  }
-
   /**
-   * No payment provider yet and a MegaEsim test key: orders skip payment and go
-   * straight to the MegaEsim sandbox, which is free and issues test eSIMs that
-   * don't install. Never active with a live key, and off in production unless
-   * ALLOW_TEST_CHECKOUT=true.
+   * Whether we can take money right now: a way to pay, buying from Keepgo
+   * switched on, and a worker that is alive to deliver.
    */
-  get paymentFreeTest() {
-    return (
-      this.provider.configured &&
-      this.provider.mode === "test" &&
-      !this.paysera.configured &&
-      !this.classic.configured &&
-      (process.env.NODE_ENV !== "production" || process.env.ALLOW_TEST_CHECKOUT === "true")
-    );
+  async available() {
+    if (!this.keepgo.purchasesEnabled || !(this.paysera.configured || this.classic.configured)) return false;
+    const heartbeat = await this.db.workerState.findUnique({ where: { key: "heartbeat" }, select: { lastRunAt: true } });
+    return Boolean(heartbeat?.lastRunAt && Date.now() - heartbeat.lastRunAt.getTime() < WORKER_SILENCE_MS);
   }
 
   /**
@@ -129,12 +101,11 @@ export class CheckoutService {
 
   /** The card form opens in a window on our page (Paysera Classic's Payment Window). */
   get cardWindow() {
-    return this.classic.configured && this.provider.configured;
+    return this.classic.configured;
   }
 
   /** Whether the checkout page can offer "Pay by card". Never throws. */
   async cardPaymentsAvailable(amountMinor: number) {
-    if (this.paymentFreeTest) return false;
     if (this.cardWindow) return true;
     const method = await this.cardMethod().catch((error) => {
       console.error("Paysera payment methods unavailable:", error);
@@ -144,10 +115,25 @@ export class CheckoutService {
     return (method.min_amount ?? 0) <= amountMinor && (method.max_amount ?? Infinity) >= amountMinor;
   }
 
-  /** The plan with its live price, for the checkout page. */
-  async quote(planId: string): Promise<CheckoutPlan> {
-    const plan = await this.provider.getPlan(planId);
-    return { ...plan, priceMinor: toMinor(plan.retail_price) };
+  /** A plan from the catalogue, as `destination` sells it, at the price in the database. */
+  async planProduct(destination: string, planSlug: string): Promise<CheckoutProduct> {
+    const found = await findPlan(destination, planSlug);
+    // The price list alone isn't enough to sell: Keepgo itself must have confirmed the bundle.
+    const plan =
+      found &&
+      (await this.db.plan.findFirst({
+        where: { ...onSaleWhere, slug: planSlug, bundle: { ...onSaleWhere.bundle, syncedAt: { not: null } } },
+        select: { id: true, costMinor: true, prices: { where: { currency: CURRENCY }, select: { amountMinor: true } } },
+      }));
+    if (!found || !plan) throw new NotFoundError("Plan");
+    return {
+      planId: plan.id,
+      type: OrderItemType.NEW_ESIM,
+      priceMinor: plan.prices[0].amountMinor,
+      costMinor: plan.costMinor,
+      title: `${found.entry.name} eSIM · ${found.plan.details?.name ?? ""}`,
+      cancelPath: `/checkout/?${new URLSearchParams({ plan: planSlug, from: found.entry.slug, cancelled: "1" })}`,
+    };
   }
 
   /**
@@ -157,19 +143,16 @@ export class CheckoutService {
    */
   async startCheckout(
     buyer: { id: string | null; email: string },
-    input: { entry: CatalogueEntry; planId: string; acceptTerms: boolean },
+    product: CheckoutProduct,
     origin: string,
     /** The payment page's language: an ISO 639-1 code such as "en" or "de". */
     language = "en",
-    payment: { method: PayMethod; country: string | null } = { method: "other", country: null },
+    payment: { method: PayMethod; country: string | null; shownPriceMinor?: number } = { method: "other", country: null },
   ): Promise<CheckoutStart> {
-    if (!this.available) throw new AppError(503, "CHECKOUT_UNAVAILABLE", "Checkout isn’t available right now");
-
-    const plan = await this.quote(input.planId);
-    if (plan.plan_kind === "number" && !input.acceptTerms) {
-      throw new ValidationError("Please accept the plan terms", { fieldErrors: { acceptTerms: ["Required"] } });
+    if (!(await this.available())) throw new AppError(503, "CHECKOUT_UNAVAILABLE", "Checkout isn’t available right now");
+    if (payment.shownPriceMinor !== undefined && payment.shownPriceMinor !== product.priceMinor) {
+      throw new ConflictError("The price has just changed. Reload the page to see the new one.");
     }
-    const planRowId = await this.savePlan(input.entry, plan);
 
     // A signed-out buyer who types the email of a verified Avealo account is that customer: the order goes
     // straight into the account's history. (An unverified account picks it up once it verifies the address.)
@@ -190,36 +173,37 @@ export class CheckoutService {
           userId,
           email: buyer.email,
           currency: CURRENCY,
-          totalMinor: plan.priceMinor,
+          totalMinor: product.priceMinor,
           source: OrderSource.WEB,
-          items: { create: { planId: planRowId, type: OrderItemType.NEW_ESIM, unitPriceMinor: plan.priceMinor } },
+          items: {
+            create: {
+              planId: product.planId,
+              type: product.type,
+              targetEsimId: product.targetEsimId,
+              unitPriceMinor: product.priceMinor,
+              costMinor: product.costMinor,
+            },
+          },
         },
         select: { id: true, orderNumber: true },
       }),
     );
 
-    if (this.paymentFreeTest) {
-      // Test checkout: nothing to pay, so the order is paid as soon as it exists.
-      await this.db.order.update({ where: { id: order.id }, data: { status: OrderStatus.PAID } });
-      await this.fulfil(order.id);
-      return { url: `${origin}/checkout/success/?order=${encodeURIComponent(order.id)}`, orderNumber: order.orderNumber };
-    }
-
     const successUrl = `${origin}/checkout/success/?${new URLSearchParams({ order: order.id, key: this.returnKey(order.id) })}`;
-    const retryUrl = `${origin}/checkout/?${new URLSearchParams({ plan: input.planId, from: input.entry.slug, cancelled: "1" })}`;
+    const retryUrl = `${origin}${product.cancelPath}`;
 
     // Card in the window on our page: hand the browser the signed request; Paysera's callback confirms the payment.
     if ((payment.method === "card" && this.cardWindow) || (!this.paysera.configured && this.classic.configured)) {
       const window = this.classic.windowRequest({
         orderId: order.id,
-        amountMinor: plan.priceMinor,
+        amountMinor: product.priceMinor,
         currency: CURRENCY,
         email: buyer.email,
         acceptUrl: successUrl,
         cancelUrl: retryUrl,
         callbackUrl: `${origin}/api/webhooks/paysera-classic/`,
         lang: CLASSIC_LANG[language] ?? "ENG",
-        paytext: `Avealo order ${order.orderNumber}: ${input.entry.name} eSIM, ${plan.name}`,
+        paytext: `Avealo order ${order.orderNumber}: ${product.title}`,
       });
       return { window, successUrl, orderNumber: order.orderNumber };
     }
@@ -227,7 +211,7 @@ export class CheckoutService {
     try {
       const remote = await this.paysera.createOrder({
         reference: order.orderNumber,
-        amountMinor: plan.priceMinor,
+        amountMinor: product.priceMinor,
         currency: CURRENCY,
         successUrl,
         failureUrl: retryUrl,
@@ -236,13 +220,13 @@ export class CheckoutService {
       await this.db.order.update({ where: { id: order.id }, data: { paymentRef: remote.order_id } });
       const linkInput = {
         orderId: remote.order_id,
-        name: `${input.entry.name} eSIM · ${plan.name} (${order.orderNumber})`,
-        amountMinor: plan.priceMinor,
+        name: `${product.title} (${order.orderNumber})`,
+        amountMinor: product.priceMinor,
         language,
         email: buyer.email,
         lifetimeSeconds: PAYMENT_LINK_LIFETIME_SECONDS,
       };
-      const direct = payment.method === "card" ? await this.cardDirect(plan.priceMinor, payment.country) : null;
+      const direct = payment.method === "card" ? await this.cardDirect(product.priceMinor, payment.country) : null;
       const link = direct
         ? await this.paysera.createPaymentLink({ ...linkInput, direct }).catch((error) => {
             // Paysera refused the direct card link (cards switched off meanwhile, country not served…):
@@ -291,7 +275,7 @@ export class CheckoutService {
 
   /**
    * From the card window's callback (Paysera Classic, already signature-checked):
-   * a paid order is recorded and delivered. Returns false for results we don't act on.
+   * a paid order is recorded and queued. Returns false for results we don't act on.
    */
   async confirmClassicPayment(callback: ClassicCallback) {
     if (callback.status !== CLASSIC_PAID) return false;
@@ -307,13 +291,12 @@ export class CheckoutService {
       throw new ConflictError("The payment doesn’t match this order");
     }
     await this.markPaid(order.id, [{ id: `classic:${callback.requestid ?? order.id}`, amountMinor: order.totalMinor }]);
-    await this.fulfil(order.id);
     return true;
   }
 
   /**
    * Asks Paysera about the order (never trusting the browser) and, once it's
-   * paid in full, records the payment and delivers the eSIM.
+   * paid in full, records the payment and queues the eSIM.
    */
   async confirmPayment(orderId: string): Promise<CheckoutResult> {
     const order = await this.db.order.findUnique({
@@ -323,7 +306,6 @@ export class CheckoutService {
     if (!order) throw new NotFoundError("Order");
 
     if (order.status !== OrderStatus.PENDING && order.status !== OrderStatus.CANCELLED) {
-      await this.fulfil(order.id);
       return { state: "paid", orderId: order.id };
     }
     if (!order.paymentRef) return { state: order.status === OrderStatus.PENDING ? "pending" : "unpaid", orderId: order.id };
@@ -338,7 +320,6 @@ export class CheckoutService {
       }
       const payments = (await this.paysera.listPayments(order.paymentRef)).filter((p) => PAYSERA_RECEIVED.includes(p.status));
       await this.recordPayment(order.id, payments, { ref: order.paymentRef, amountMinor: paid });
-      await this.fulfil(order.id);
       return { state: "paid", orderId: order.id };
     }
     if (remote.status === "canceled" || remote.status === "cancelled" || remote.status === "closed") {
@@ -369,99 +350,6 @@ export class CheckoutService {
     await this.db.order.updateMany({ where: { id: orderId, status: OrderStatus.PENDING }, data: { status: OrderStatus.CANCELLED } });
   }
 
-  /** Orders one eSIM from MegaEsim for every pending item of a paid order. */
-  async fulfil(orderId: string) {
-    const order = await this.db.order.findUnique({
-      where: { id: orderId },
-      select: {
-        id: true,
-        orderNumber: true,
-        email: true,
-        status: true,
-        items: {
-          where: { type: OrderItemType.NEW_ESIM, status: FulfilmentStatus.PENDING },
-          select: { id: true, plan: { select: { providerPackageCode: true } } },
-        },
-      },
-    });
-    if (!order || (order.status !== OrderStatus.PAID && order.status !== OrderStatus.PARTIALLY_FULFILLED)) return;
-
-    for (const item of order.items) {
-      // Claim the item, so a webhook and the success page running at once can't both order it.
-      const { count } = await this.db.orderItem.updateMany({
-        where: { id: item.id, status: FulfilmentStatus.PENDING },
-        data: { status: FulfilmentStatus.PROCESSING, attempts: { increment: 1 } },
-      });
-      if (count === 0) continue;
-
-      try {
-        const planId = item.plan.providerPackageCode;
-        const plan = await this.provider.getPlan(planId).catch(() => null);
-        const providerOrder = await this.provider.createOrder({
-          planId,
-          partnerRef: partnerRef(order.orderNumber, item.id),
-          email: order.email,
-          // Number plans can only be bought after the customer accepted their terms at checkout.
-          acceptNumberTerms: plan?.plan_kind === "number",
-        });
-        await this.applyProviderOrder(item.id, providerOrder);
-      } catch (error) {
-        console.error(`Fulfilment of ${order.orderNumber} item ${item.id} failed:`, error);
-        // MegaEsim answered with an error (plan gone, wallet empty…): fail it, for an admin to refund or retry.
-        // No answer at all (timeout, network): the order may have gone through, so the item stays
-        // PROCESSING and syncOrder looks it up by partner_ref, or re-sends it once stale.
-        if (error instanceof ProviderError && error.providerCode !== null) {
-          await this.db.orderItem.update({ where: { id: item.id }, data: { status: FulfilmentStatus.FAILED } });
-        }
-      }
-    }
-    await this.settleOrder(order.id);
-  }
-
-  /**
-   * Re-checks items still being allocated, and re-sends items whose worker
-   * died before MegaEsim answered (the partner_ref makes that safe).
-   */
-  async syncOrder(orderId: string) {
-    const items = await this.db.orderItem.findMany({
-      where: { orderId, status: FulfilmentStatus.PROCESSING },
-      select: { id: true, updatedAt: true, order: { select: { orderNumber: true } } },
-    });
-    for (const item of items) {
-      const found = await this.provider.findOrder(partnerRef(item.order.orderNumber, item.id)).catch((error) => {
-        console.error(error);
-        return undefined;
-      });
-      if (found) {
-        await this.applyProviderOrder(item.id, found);
-      } else if (found === null && Date.now() - item.updatedAt.getTime() > STALE_PROCESSING_MS) {
-        await this.db.orderItem.updateMany({
-          where: { id: item.id, status: FulfilmentStatus.PROCESSING },
-          data: { status: FulfilmentStatus.PENDING },
-        });
-      }
-    }
-    await this.fulfil(orderId);
-    await this.settleOrder(orderId);
-  }
-
-  /** From a MegaEsim webhook: the order behind a partner_ref changed. */
-  async syncByPartnerRef(ref: string) {
-    const item = await this.db.orderItem.findUnique({ where: { id: itemIdFromRef(ref) }, select: { orderId: true } });
-    if (item) await this.syncOrder(item.orderId);
-  }
-
-  /** From a MegaEsim webhook: an eSIM's lifecycle moved on (installed, active, used up…). */
-  async updateEsimStatus(iccid: string, status: EsimStatus, usage?: { totalBytes: number; usedBytes: number }) {
-    await this.db.esim.updateMany({
-      where: { iccid },
-      data: {
-        status,
-        ...(usage ? { dataUsedMb: Math.round(usage.usedBytes / 1024 / 1024) } : {}),
-      },
-    });
-  }
-
   // ─── Internals ───────────────────────────────────────────────────────────
 
   /**
@@ -475,158 +363,24 @@ export class CheckoutService {
     await this.markPaid(orderId, rows);
   }
 
-  /** Saves the payments and moves the order to PAID. */
+  /** Saves the payments, moves the order to PAID and queues its purchase: all of it, or none. */
   private async markPaid(orderId: string, rows: { id: string; amountMinor: number }[]) {
-    await this.db.$transaction([
-      ...rows.map((row) =>
-        this.db.payment.upsert({
+    await this.db.$transaction(async (tx) => {
+      // Paysera's callbacks and the success page often arrive together; they take turns here.
+      await tx.$queryRaw`SELECT id FROM orders WHERE id = ${orderId} FOR UPDATE`;
+      for (const row of rows) {
+        await tx.payment.upsert({
           where: { providerPaymentId: row.id },
           create: { orderId, providerPaymentId: row.id, status: PaymentStatus.SUCCEEDED, amountMinor: row.amountMinor },
           update: { status: PaymentStatus.SUCCEEDED },
-        }),
-      ),
-      // A cancelled (expired) order that still got paid is revived: the customer paid, so they get the eSIM.
-      this.db.order.updateMany({
-        where: { id: orderId, status: { in: [OrderStatus.PENDING, OrderStatus.CANCELLED] } },
-        data: { status: OrderStatus.PAID },
-      }),
-    ]);
-  }
-
-  /** Saves what MegaEsim returned for one item: the eSIM, or that it's still coming, or that it failed. */
-  private async applyProviderOrder(itemId: string, providerOrder: ProviderOrder) {
-    const item = await this.db.orderItem.findUnique({
-      where: { id: itemId },
-      select: {
-        id: true,
-        status: true,
-        esim: { select: { id: true } },
-        plan: { select: { dataMb: true, providerId: true } },
-        order: { select: { userId: true } },
-      },
-    });
-    if (!item || item.esim) return;
-
-    const esim = providerOrder.esims[0];
-    const failed =
-      providerOrder.status === "provisioning_failed" ||
-      providerOrder.status === "refunded" ||
-      esim?.status === "refunded" ||
-      esim?.status === "revoked";
-    if (failed) {
-      await this.db.orderItem.update({ where: { id: itemId }, data: { status: FulfilmentStatus.FAILED } });
-      return;
-    }
-    if (!esim?.iccid || !esim.lpa) return; // Still being allocated; esim.ready or syncOrder finishes it.
-
-    await this.db.$transaction([
-      this.db.esim.upsert({
-        where: { orderItemId: itemId },
-        create: {
-          orderItemId: itemId,
-          userId: item.order.userId,
-          providerId: item.plan.providerId,
-          iccid: esim.iccid,
-          lpaString: esim.lpa,
-          status: EsimStatus.READY,
-          dataTotalMb: item.plan.dataMb,
-        },
-        update: {},
-      }),
-      this.db.orderItem.update({ where: { id: itemId }, data: { status: FulfilmentStatus.FULFILLED } }),
-    ]);
-  }
-
-  /** Rolls item states up to the order, and emails the eSIMs (with the invoice) the moment the order is complete. */
-  private async settleOrder(orderId: string) {
-    const order = await this.db.order.findUnique({
-      where: { id: orderId },
-      select: {
-        status: true,
-        orderNumber: true,
-        email: true,
-        items: {
-          select: {
-            status: true,
-            plan: { select: planSummarySelect },
-            esim: { select: { iccid: true, lpaString: true } },
-          },
-        },
-      },
-    });
-    if (!order || (order.status !== OrderStatus.PAID && order.status !== OrderStatus.PARTIALLY_FULFILLED)) return;
-    const statuses = order.items.map((item) => item.status);
-    if (statuses.some((status) => status === FulfilmentStatus.PENDING || status === FulfilmentStatus.PROCESSING)) return;
-
-    const fulfilled = statuses.filter((status) => status === FulfilmentStatus.FULFILLED).length;
-    const next =
-      fulfilled === statuses.length
-        ? OrderStatus.FULFILLED
-        : fulfilled > 0
-          ? OrderStatus.PARTIALLY_FULFILLED
-          : OrderStatus.FAILED;
-    if (next === order.status) return;
-    const { count } = await this.db.order.updateMany({ where: { id: orderId, status: order.status }, data: { status: next } });
-    if (count === 0 || fulfilled === 0) return;
-
-    const esims = order.items.flatMap((item) =>
-      item.esim ? [{ label: planLabel(item.plan), iccid: item.esim.iccid, lpaString: item.esim.lpaString }] : [],
-    );
-    const invoice = await invoiceAttachmentFor(this.db, orderId);
-    await this.mailer.send(esimDetailsEmail(order.email, order.orderNumber, esims, invoice)).catch((error) => {
-      // The eSIM is in their account either way; a failed email mustn't undo the order.
-      console.error(`eSIM email for ${order.orderNumber} failed:`, error);
-    });
-  }
-
-  /** Mirrors the MegaEsim plan into our catalogue tables, so orders keep their plan after it changes upstream. */
-  private async savePlan(entry: CatalogueEntry, plan: CheckoutPlan) {
-    const provider = await this.db.provider.upsert({
-      where: { slug: PROVIDER_SLUG },
-      create: { slug: PROVIDER_SLUG, name: "MegaEsim" },
-      update: {},
-      select: { id: true },
-    });
-    const coverage =
-      plan.plan_id.startsWith("P") ? PlanCoverage.COUNTRY : entry.kind === "global" ? PlanCoverage.GLOBAL : PlanCoverage.REGIONAL;
-    const details = {
-      tier: tierFor(plan.validity_days),
-      coverage,
-      dataMb: plan.is_unlimited || plan.data_gb === null ? null : Math.round(plan.data_gb * 1024),
-      validityDays: plan.validity_days,
-      costMinor: toMinor(plan.your_price ?? plan.retail_price),
-      archivedAt: null,
-    };
-    const saved = await this.db.plan.upsert({
-      where: { providerId_providerPackageCode: { providerId: provider.id, providerPackageCode: plan.plan_id } },
-      create: { ...details, slug: `megaesim-${plan.plan_id.toLowerCase()}`, providerId: provider.id, providerPackageCode: plan.plan_id },
-      update: details,
-      select: { id: true },
-    });
-    await this.db.planPrice.upsert({
-      where: { planId_currency: { planId: saved.id, currency: CURRENCY } },
-      create: { planId: saved.id, currency: CURRENCY, amountMinor: plan.priceMinor },
-      update: { amountMinor: plan.priceMinor },
-    });
-
-    // Link the country, so orders and eSIMs read "Germany · …" everywhere.
-    if (coverage === PlanCoverage.COUNTRY && /^[A-Z]{2}$/.test(entry.code)) {
-      const country = await this.db.country
-        .upsert({
-          where: { isoCode: entry.code },
-          create: { isoCode: entry.code, slug: entry.slug, name: entry.name, airportCode: entry.heroCode },
-          update: {},
-          select: { id: true },
-        })
-        .catch(() => null); // A slug clash with another country only costs us the label.
-      if (country) {
-        await this.db.planCountry.upsert({
-          where: { planId_countryId: { planId: saved.id, countryId: country.id } },
-          create: { planId: saved.id, countryId: country.id },
-          update: {},
         });
       }
-    }
-    return saved.id;
+      // A cancelled (expired) order that still got paid is revived: the customer paid, so they get the eSIM.
+      await tx.order.updateMany({
+        where: { id: orderId, status: { in: [OrderStatus.PENDING, OrderStatus.CANCELLED] } },
+        data: { status: OrderStatus.PAID },
+      });
+      await enqueuePaidOrder(tx, orderId);
+    });
   }
 }

@@ -1,6 +1,6 @@
 import "server-only";
 import { Prisma } from "@/lib/generated/prisma/client";
-import { OrderStatus, PaymentStatus } from "@/lib/generated/prisma/enums";
+import { FulfilmentState, OrderStatus, PaymentStatus } from "@/lib/generated/prisma/enums";
 
 export const ADMIN_PAGE_SIZE = 20;
 export const DAY_MS = 24 * 60 * 60 * 1000;
@@ -9,6 +9,7 @@ export const DAY_MS = 24 * 60 * 60 * 1000;
 export const planSummarySelect = {
   id: true,
   slug: true,
+  destinationName: true,
   tier: true,
   coverage: true,
   dataMb: true,
@@ -34,6 +35,11 @@ export const attentionOrderWhere: Prisma.OrderWhereInput = {
     { status: OrderStatus.PARTIALLY_FULFILLED },
     { status: OrderStatus.PENDING, payments: { some: { status: PaymentStatus.REQUIRES_ACTION } } },
   ],
+};
+
+/** Purchases that wait for a person: for a decision, or for a balance top-up. */
+export const stuckFulfilmentWhere: Prisma.FulfilmentWhereInput = {
+  status: { in: [FulfilmentState.NEEDS_REVIEW, FulfilmentState.UNKNOWN, FulfilmentState.AWAITING_BALANCE] },
 };
 
 /** True for a unique-constraint violation (duplicate code, slug, …). */

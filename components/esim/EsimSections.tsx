@@ -3,11 +3,13 @@ import { Download } from "@/components/ui/icons";
 import type { EsimDetail } from "@/lib/account/types";
 import {
   daysUntil,
+  formatData,
   formatDate,
   formatGb,
   formatIccid,
   formatMoney,
   formatRelative,
+  validityLabel,
 } from "@/lib/format";
 import styles from "@/styles/esim/esim-detail.module.css";
 
@@ -17,7 +19,11 @@ export function UsageCard({ esim }: { esim: EsimDetail }) {
   const leftMb = dataTotalMb === null ? null : Math.max(0, dataTotalMb - dataUsedMb);
   const share = leftMb === null || !dataTotalMb ? 1 : leftMb / dataTotalMb;
   const daysUsed =
-    status === "ACTIVE" && expiresAt ? Math.min(validityDays, validityDays - daysUntil(expiresAt)) : 0;
+    status === "ACTIVE" && expiresAt && validityDays !== null
+      ? Math.min(validityDays, Math.max(0, validityDays - daysUntil(expiresAt)))
+      : 0;
+  // A top-up can run past the plan's own number of days; then only the end date is right.
+  const countsDays = validityDays !== null && !(expiresAt && daysUntil(expiresAt) > validityDays);
   const started = status === "ACTIVE" || status === "DEPLETED" || status === "EXPIRED";
 
   const radius = 44;
@@ -38,8 +44,8 @@ export function UsageCard({ esim }: { esim: EsimDetail }) {
           />
         </svg>
         <p className={styles.bigRingLabel}>
-          <strong>{leftMb === null ? "∞" : formatGb(leftMb)}</strong>
-          <span>{dataTotalMb === null ? "Unlimited data" : `GB left of ${formatGb(dataTotalMb)} GB`}</span>
+          <strong>{leftMb === null ? "∞" : leftMb < 1024 ? Math.round(leftMb) : formatGb(leftMb)}</strong>
+          <span>{leftMb === null || dataTotalMb === null ? "Unlimited data" : `${leftMb < 1024 ? "MB" : "GB"} left of ${formatData(dataTotalMb)}`}</span>
         </p>
       </div>
 
@@ -47,26 +53,32 @@ export function UsageCard({ esim }: { esim: EsimDetail }) {
         <div className={styles.validityRow}>
           <strong>Validity</strong>
           <span>
-            {started
-              ? `${daysUsed} of ${validityDays} days used`
-              : `${validityDays} days · starts when it connects`}
+            {validityDays === null
+              ? "Never expires"
+              : !started
+                ? `${validityLabel(validityDays)} · starts when it connects`
+                : status === "ACTIVE" && countsDays && expiresAt
+                  ? `${daysUsed} of ${validityDays} days used`
+                  : status === "ACTIVE" && expiresAt
+                    ? `${validityLabel(daysUntil(expiresAt))} left`
+                    : validityLabel(validityDays)}
           </span>
         </div>
         <div className={styles.validityBar} aria-hidden="true">
-          <span style={{ width: `${(daysUsed / validityDays) * 100}%` }} />
+          <span style={{ width: `${validityDays && countsDays ? (daysUsed / validityDays) * 100 : 0}%` }} />
         </div>
 
         <dl className={styles.stats}>
           <div>
             <dt>Used</dt>
-            <dd>{formatGb(dataUsedMb)} GB</dd>
+            <dd>{formatData(dataUsedMb)}</dd>
           </div>
           <div>
             <dt>{status === "ACTIVE" ? "Expires" : started ? "Ended" : "Expires"}</dt>
             {expiresAt ? (
               <dd>{shortDate(expiresAt)}</dd>
             ) : (
-              <dd className={styles.statPending}>After activation</dd>
+              <dd className={styles.statPending}>{validityDays === null ? "Never" : started ? "—" : "After activation"}</dd>
             )}
           </div>
         </dl>
@@ -84,12 +96,14 @@ function shortDate(date: Date) {
   return formatDate(date).replace(/ \d{4}$/, "");
 }
 
+const dataText = (mb: number | null) => (mb === null ? "Unlimited" : formatData(mb));
+
 export function DetailsCard({ esim }: { esim: EsimDetail }) {
   const purchase = esim.history.find((entry) => entry.kind === "PURCHASE");
-  const topUps = esim.history.filter((entry) => entry.kind === "TOP_UP");
+  const topUps = esim.history.filter((entry) => entry.kind === "TOP_UP" && !entry.pending);
   const planLabel = [
-    `${esim.planName} ${purchase ? `${formatGb(purchase.dataMb)} GB` : ""}`.trim(),
-    ...topUps.map((topUp) => `${formatGb(topUp.dataMb)} GB top-up`),
+    `${esim.planName} ${purchase ? dataText(purchase.dataMb) : ""}`.trim(),
+    ...topUps.map((topUp) => `${dataText(topUp.dataMb)} top-up`),
   ].join(" + ");
 
   return (
@@ -111,6 +125,12 @@ export function DetailsCard({ esim }: { esim: EsimDetail }) {
             )}
           </dd>
         </div>
+        {esim.phoneNumber && (
+          <div>
+            <dt>Phone number</dt>
+            <dd className={styles.mono}>{esim.phoneNumber}</dd>
+          </div>
+        )}
         <div>
           <dt>Plan</dt>
           <dd>{planLabel}</dd>
@@ -122,10 +142,6 @@ export function DetailsCard({ esim }: { esim: EsimDetail }) {
         <div>
           <dt>Purchased</dt>
           <dd>{formatDate(esim.purchasedAt)}</dd>
-        </div>
-        <div>
-          <dt>Installed on</dt>
-          <dd>{esim.installedOn ?? <span className={styles.muted}>Not installed yet</span>}</dd>
         </div>
       </dl>
     </section>
@@ -147,8 +163,8 @@ export function HistoryCard({ esim }: { esim: EsimDetail }) {
             <span className={styles.historyText}>
               <strong>
                 {entry.kind === "TOP_UP"
-                  ? `+${formatGb(entry.dataMb)} GB top-up`
-                  : `eSIM purchased · ${formatGb(entry.dataMb)} GB`}
+                  ? `+${dataText(entry.dataMb)} top-up${entry.pending ? " · being added" : ""}`
+                  : `eSIM purchased · ${dataText(entry.dataMb)}`}
               </strong>
               <span>
                 {formatDate(entry.createdAt)} · {entry.orderNumber}
@@ -199,7 +215,7 @@ export function PreparingCard() {
         <strong>Preparing your eSIM…</strong>
       </div>
       <p className={styles.muted}>
-        This usually takes under a minute. We’ll email you the QR code the moment it’s ready.
+        This usually takes under a minute. At busy times it can take longer. We’ll email you the QR code the moment it’s ready.
       </p>
     </section>
   );

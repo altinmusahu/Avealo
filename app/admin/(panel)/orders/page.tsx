@@ -182,6 +182,11 @@ function OrderPanel({ order }: { order: NonNullable<OrderDetail> }) {
                     attempts {item.attempts}
                   </span>
                   {item.esim && <span className={`${ui.subtle} ${ui.mono}`}>{formatIccid(item.esim.iccid)}</span>}
+                  {item.fulfilment && (
+                    <Link href={`${ADMIN_PATHS.fulfilment}?id=${item.fulfilment.id}`} className={ui.subtle} style={{ color: "var(--brand)" }}>
+                      {humanize(item.fulfilment.status)} · open in Fulfilment
+                    </Link>
+                  )}
                 </div>
                 <StatusPill status={item.status} />
               </div>

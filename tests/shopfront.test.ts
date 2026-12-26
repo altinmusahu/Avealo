@@ -1,0 +1,162 @@
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { importBundles, repriceAll, type SupplierBundle } from "@/server/modules/catalogue/import";
+import { loadDestinations } from "@/server/modules/catalogue/catalogue";
+import { costToMinor, pricePlan, retailMinor } from "@/server/modules/catalogue/pricing";
+import { publicEntry, publicPlan } from "@/server/modules/catalogue/public";
+import { sweepPayments } from "@/server/modules/fulfilment/jobs";
+import { getEsim, getEsims, getOrder } from "@/server/modules/orders/account.queries";
+import { TopUpService } from "@/server/modules/orders/top-up.service";
+import { db, MINUTE, openShop, type Shop } from "./shop";
+
+let shop: Shop;
+beforeEach(async () => {
+  shop = await openShop();
+});
+afterAll(() => db.$disconnect());
+
+const bundle = (id: number, costMinor: number, countryCodes = ["FR"]): SupplierBundle => ({
+  id,
+  name: `Secret supplier name ${id}`,
+  bundleType: "Travel",
+  isEsim: true,
+  isUnlimited: false,
+  hasNumber: false,
+  countryCodes,
+  unknownCountries: [],
+  networks: { FR: ["Orange"] },
+  privacyIp: null,
+  live: { kycRequired: false, blockTier: null, isAsync: false },
+  options: [{ dataMb: 5120, supplierMb: 5120, validityDays: 30, voiceMinutes: null, smsCount: null, costMinor }],
+});
+
+describe("prices", () => {
+  it("adds 20% to the cost, never rounding down", () => {
+    expect(retailMinor(100, 2000)).toBe(120);
+    expect(retailMinor(55, 2000)).toBe(66);
+    expect(retailMinor(101, 2000)).toBe(122);
+    expect(costToMinor(1.1)).toBe(110);
+    expect(costToMinor(0.555)).toBe(56);
+  });
+
+  it("blocks a plan that would lose money after payment fees, unless an admin allows it", () => {
+    const rules = { markupBps: 2000, paymentFeeBps: 200, paymentFeeMinor: 25 };
+    const plan = { costMinor: 60, priceOverrideMinor: null, allowBelowCost: false, bundle: null };
+    expect(pricePlan(plan, rules).saleBlocked).toBe(true);
+    expect(pricePlan({ ...plan, allowBelowCost: true }, rules).saleBlocked).toBe(false);
+    expect(pricePlan({ ...plan, costMinor: 1000 }, rules)).toEqual({ priceMinor: 1200, saleBlocked: false });
+  });
+});
+
+describe("catalogue", () => {
+  const prices = async () => (await loadDestinations(db)).find(({ entry }) => entry.slug === "france")?.plans.map((plan) => plan.price);
+
+  it("follows Keepgo's costs and takes missing bundles off sale", async () => {
+    await importBundles(db, [bundle(1, 100, ["DE"]), bundle(7, 1000)], { complete: true });
+    expect(await prices()).toEqual(["12.00"]);
+    await importBundles(db, [bundle(1, 100, ["DE"]), bundle(7, 2000)], { complete: true });
+    expect(await prices()).toEqual(["24.00"]);
+    await importBundles(db, [bundle(1, 100, ["DE"])], { complete: true });
+    expect(await prices()).toBeUndefined();
+    expect(await db.plan.count({ where: { bundleId: 7 } })).toBe(1); // Kept: orders refer to it.
+  });
+
+  it("stays as it is when Keepgo sends nothing", async () => {
+    await importBundles(db, [bundle(7, 1000)], { complete: true });
+    await expect(importBundles(db, [], { complete: true })).rejects.toThrow(/empty/);
+    expect(await prices()).toEqual(["12.00"]);
+  });
+
+  it("applies a new markup and keeps an admin's fixed price", async () => {
+    await importBundles(db, [bundle(7, 1000)], { complete: true });
+    await db.shopSettings.create({ data: { id: "default", markupBps: 5000 } });
+    await repriceAll(db);
+    expect(await prices()).toEqual(["15.00"]);
+    await db.plan.updateMany({ where: { bundleId: 7 }, data: { priceOverrideMinor: 1999 } });
+    await repriceAll(db);
+    await importBundles(db, [bundle(7, 1100)], { complete: true });
+    expect(await prices()).toEqual(["19.99"]);
+  });
+
+  it("shows only the cheapest of two bundles with the same plan", async () => {
+    await importBundles(db, [bundle(7, 1000), bundle(8, 900)], { complete: true });
+    expect(await prices()).toEqual(["10.80"]);
+  });
+
+  it("never carries our cost, the supplier or its bundle names to customers", async () => {
+    await importBundles(db, [bundle(7, 1234)], { complete: true });
+    const found = (await loadDestinations(db)).find(({ entry }) => entry.slug === "france")!;
+    const page = JSON.stringify(found);
+    const api = JSON.stringify({ ...publicEntry(found.entry), plans: found.plans.map(publicPlan) });
+    for (const payload of [page, api]) expect(payload).not.toMatch(/cost|1234|12\.34|keepgo|Secret supplier|markup|bundle/i);
+  });
+});
+
+describe("customers", () => {
+  async function esimOf(email: string) {
+    const user = await shop.user(email);
+    const order = await shop.paidOrder({ userId: user.id });
+    await shop.engine.submitNext();
+    const esim = await db.esim.findFirstOrThrow({ where: { userId: user.id } });
+    return { user, order, esim };
+  }
+
+  it("can't read, or top up, someone else's eSIM or order", async () => {
+    const a = await esimOf("a@avealo.test");
+    const b = await esimOf("b@avealo.test");
+    const topUps = new TopUpService(db, shop.keepgo.client);
+
+    expect(await getEsim(b.user.id, b.esim.id)).toMatchObject({ lpaString: b.esim.lpaString });
+    expect(await getEsim(a.user.id, b.esim.id)).toBeNull();
+    expect(await getOrder(a.user.id, b.order.id)).toBeNull();
+    expect(JSON.stringify(await getEsims(a.user.id))).not.toContain(b.esim.id);
+
+    const [option] = await topUps.options(b.user.id, b.esim.id);
+    expect(option).toMatchObject({ dataMb: 1024, priceMinor: 120 });
+    expect(await topUps.options(a.user.id, b.esim.id)).toEqual([]);
+    await expect(topUps.product(a.user.id, b.esim.id, option.id)).rejects.toThrow(/not found/i);
+    await expect(topUps.product(b.user.id, b.esim.id, "esim-1-99999mb-1d")).rejects.toThrow(/not found/i);
+  });
+
+  it("never see what we pay in their eSIMs, orders or top-ups", async () => {
+    const { user, order, esim } = await esimOf("a@avealo.test");
+    const seen = JSON.stringify([
+      await getEsims(user.id),
+      await getEsim(user.id, esim.id),
+      await getOrder(user.id, order.id),
+      await new TopUpService(db, shop.keepgo.client).options(user.id, esim.id),
+    ]);
+    expect(seen).not.toMatch(/cost|keepgo|provider/i);
+  });
+
+  it("can top up with a refill the catalogue doesn't sell, without it appearing there", async () => {
+    const { user, esim } = await esimOf("a@avealo.test");
+    shop.keepgo.refills = [{ title: "3 GB", amount_mb: 3072, amount_days: 15, price_usd: 2.5, voice_minutes: null, sms_count: null }];
+    const topUps = new TopUpService(db, shop.keepgo.client);
+    const [option] = await topUps.options(user.id, esim.id);
+    const product = await topUps.product(user.id, esim.id, option.id);
+    expect(product).toMatchObject({ priceMinor: 300, costMinor: 250, type: "TOP_UP", targetEsimId: esim.id });
+    expect(JSON.stringify(await loadDestinations(db))).not.toContain(option.id);
+  });
+});
+
+describe("safety nets", () => {
+  it("finds a payment whose webhook never came, and a paid order that wasn't queued", async () => {
+    const missed = await shop.pendingOrder();
+    const stranded = await shop.pendingOrder();
+    await db.order.update({ where: { id: missed.id }, data: { createdAt: new Date(Date.now() - 10 * MINUTE) } });
+    await db.order.update({ where: { id: stranded.id }, data: { status: "PAID" } });
+    await sweepPayments(db, shop.checkout);
+    await sweepPayments(db, shop.checkout);
+    expect(await db.fulfilment.count()).toBe(2);
+    while (await shop.engine.submitNext());
+    expect(shop.keepgo.charges).toHaveLength(2);
+  });
+
+  it("closes checkout when no worker is alive", async () => {
+    expect(await shop.checkout.available()).toBe(false);
+    await db.workerState.create({ data: { key: "heartbeat", lastRunAt: new Date() } });
+    expect(await shop.checkout.available()).toBe(true);
+    await db.workerState.updateMany({ data: { lastRunAt: new Date(Date.now() - 60 * MINUTE) } });
+    expect(await shop.checkout.available()).toBe(false);
+  });
+});

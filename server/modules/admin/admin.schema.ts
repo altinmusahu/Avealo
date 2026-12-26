@@ -2,10 +2,11 @@ import { z } from "zod";
 import {
   Currency,
   EsimStatus,
+  FulfilmentState,
   OrderSource,
   OrderStatus,
   PlanCoverage,
-  PlanTier,
+  SupplierRefundStatus,
   SupportStatus,
   UserRole,
   WebhookSource,
@@ -22,7 +23,7 @@ const id = z.string().min(1).max(64).optional().catch(undefined);
 
 export const overviewQuery = z.object({
   range: z.enum(["7", "30", "90"]).catch("30").transform(Number),
-  currency: z.enum(Currency).catch(Currency.EUR),
+  currency: z.enum(Currency).catch(Currency.USD),
 });
 
 /** "ATTENTION" = failed, partially fulfilled, or waiting on 3-D Secure. */
@@ -40,6 +41,14 @@ export const esimsQuery = z.object({
   status: z.enum(EsimStatus).optional().catch(undefined),
   provider: text,
   page,
+});
+
+/** "ATTENTION" = waiting for a decision or a balance top-up. */
+export const fulfilmentsQuery = z.object({
+  q: text,
+  status: z.union([z.enum(FulfilmentState), z.literal("ATTENTION")]).optional().catch(undefined),
+  page,
+  id,
 });
 
 export const customersQuery = z.object({
@@ -73,6 +82,7 @@ export const supportQuery = z.object({
 
 export type OverviewQuery = z.output<typeof overviewQuery>;
 export type OrdersQuery = z.output<typeof ordersQuery>;
+export type FulfilmentsQuery = z.output<typeof fulfilmentsQuery>;
 export type EsimsQuery = z.output<typeof esimsQuery>;
 export type CustomersQuery = z.output<typeof customersQuery>;
 export type PlansQuery = z.output<typeof plansQuery>;
@@ -117,58 +127,49 @@ export const refundSchema = z
 
 export const updateCustomerSchema = z.object({ role: z.enum(UserRole) }).strict();
 
-const pricesSchema = z
-  .object({
-    EUR: minor,
-    USD: minor.nullable(),
-    GBP: minor.nullable(),
-    CHF: minor.nullable(),
-  })
-  .partial()
-  .refine((prices) => prices.EUR === undefined || prices.EUR > 0, {
-    message: "The EUR price must be above zero",
-    path: ["EUR"],
-  });
+const basisPoints = z.number().int().min(0).max(100_000);
 
 export const updatePlanSchema = z
   .object({
     isFeatured: z.boolean(),
     archived: z.boolean(),
-    prices: pricesSchema,
+    /** A fixed USD price in cents; null goes back to cost plus markup. */
+    priceOverrideMinor: z.number().int().min(1, "Enter a price").max(100_000_000).nullable(),
+    /** Sell even when cost and payment fees are higher than the price. */
+    allowBelowCost: z.boolean(),
+    /** Markup for the plan's whole bundle, in basis points; null uses the shop's. */
+    bundleMarkupBps: basisPoints.nullable(),
   })
   .partial()
   .strict();
 
-export const createPlanSchema = z
+export const settingsSchema = z
   .object({
-    slug: z
-      .string()
-      .trim()
-      .toLowerCase()
-      .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Use lowercase letters, numbers and dashes"),
-    tier: z.enum(PlanTier),
-    coverage: z.enum(PlanCoverage),
-    /** null = unlimited */
-    dataMb: z.number().int().min(1).max(10_000_000).nullable(),
-    validityDays: z.number().int().min(1).max(3650),
-    providerId: z.string().min(1, "Choose a provider"),
-    providerPackageCode: z.string().trim().min(1, "Enter the provider's package code").max(100),
-    costMinor: minor,
-    countryCodes: z
-      .array(z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/, "Use 2-letter ISO codes"))
-      .max(250),
-    eurPriceMinor: z.number().int().min(1, "Enter a EUR price").max(100_000_000),
-    isFeatured: z.boolean().default(false),
+    markupBps: basisPoints,
+    paymentFeeBps: z.number().int().min(0).max(5000),
+    paymentFeeMinor: minor,
+    lowBalanceMinor: minor,
+    alertEmail: email.nullable(),
   })
-  .strict()
-  .refine((plan) => plan.coverage === "GLOBAL" || plan.countryCodes.length > 0, {
-    message: "Add at least one country",
-    path: ["countryCodes"],
-  })
-  .refine((plan) => plan.coverage !== "COUNTRY" || plan.countryCodes.length === 1, {
-    message: "A country plan covers exactly one country",
-    path: ["countryCodes"],
-  });
+  .strict();
+
+export const fulfilmentActionSchema = z.discriminatedUnion("action", [
+  z.object({ action: z.enum(["recheck", "retry", "fail"]) }).strict(),
+  // Buys a second time, so the browser must say so explicitly.
+  z.object({ action: z.literal("order-again"), confirm: z.literal(true) }).strict(),
+  z.object({ action: z.literal("attach"), iccid: z.string().trim().regex(/^[\d ]{15,30}$/, "Enter the ICCID") }).strict(),
+]);
+
+const reason = z.string().trim().min(3, "Say why").max(500);
+export const esimActionSchema = z.discriminatedUnion("action", [
+  z.object({ action: z.enum(["refresh", "restore"]) }).strict(),
+  z.object({ action: z.literal("block"), reason }).strict(),
+  z.object({ action: z.literal("supplier-refund"), reason, installed: z.boolean() }).strict(),
+]);
+
+export const supplierRefundSchema = z
+  .object({ status: z.enum(SupplierRefundStatus), note: z.string().trim().max(500).optional() })
+  .strict();
 
 export const createCouponSchema = z
   .object({
@@ -193,5 +194,7 @@ export const createCouponSchema = z
 export type CreateOrderInput = z.output<typeof createOrderSchema>;
 export type RefundInput = z.output<typeof refundSchema>;
 export type UpdatePlanInput = z.output<typeof updatePlanSchema>;
-export type CreatePlanInput = z.output<typeof createPlanSchema>;
+export type SettingsInput = z.output<typeof settingsSchema>;
+export type EsimActionInput = z.output<typeof esimActionSchema>;
+export type SupplierRefundInput = z.output<typeof supplierRefundSchema>;
 export type CreateCouponInput = z.output<typeof createCouponSchema>;

@@ -12,29 +12,23 @@ import { PlanTabs } from "@/components/plans/PlanTabs";
 import {
   Antenna,
   ArrowRight,
-  Bolt,
   BookOpen,
   Calendar,
   Cart,
-  Check,
   Globe,
   Grid,
   Handset,
   Headset,
-  Layers,
-  Lock,
-  NoEntry,
   Plane,
-  Signal,
   Smartphone,
   Wifi,
 } from "@/components/ui/icons";
-import { findEntry, introFor, faqsFor, planOptions, type CatalogueEntry } from "@/lib/catalogue";
+import { daysLabel, findEntry, introFor, type CatalogueEntry } from "@/lib/catalogue";
 import capitals from "@/lib/map-capitals.json";
 import { regionalEntryFor } from "@/lib/destination-presentation";
 import { ROUTES, esimPath } from "@/lib/routes";
 import { buildMetadata } from "@/lib/seo";
-import { getCatalogue, getMegaEsimPlans } from "@/server/modules/catalogue/megaesim";
+import { getCatalogue, getPlans } from "@/server/modules/catalogue/catalogue";
 import styles from "@/styles/plans/country-page.module.css";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/esim/[slug]">): Promise<Metadata> {
@@ -85,51 +79,39 @@ export default async function DestinationPage({ params, searchParams }: PageProp
   }
   const entry = findEntry(slug, entries);
   if (!entry) notFound();
-  const preview = Boolean(entry.providerSlug);
-  const regional = entry.kind === "country" && !preview ? regionalEntryFor(entry, entries) : null;
   const global = entry.slug === "global" ? null : findEntry("global", entries);
-  const providerPlans = preview ? await getMegaEsimPlans(entry) : undefined;
+  const loaded = await getPlans(entry);
+  const plans = loaded ?? [];
   const map = mapFor(entry);
   const place = entry.kind === "country" ? entry.name : "a covered country";
-  const days = (preview ? providerPlans ?? [] : planOptions(entry)).map((option) => option.validityDays);
+  const days = plans.flatMap((option) => (option.validityDays === null ? [] : [option.validityDays]));
   const minDays = days.length ? Math.min(...days) : null;
   const maxDays = days.length ? Math.max(...days) : null;
+  const noExpiry = plans.some((option) => option.validityDays === null);
+  const validity =
+    minDays === null || maxDays === null
+      ? noExpiry ? "Your data doesn’t expire" : "Depends on the plan"
+      : `${minDays === maxDays ? daysLabel(minDays) : `From ${minDays} to ${maxDays} days`}${noExpiry ? ", or no expiry" : ""}`;
   // "Travelling beyond…?": the region for a country, Global for a region.
   const beyond =
     entry.kind === "country" ? regionalEntryFor(entry, entries) : entry.kind === "super" ? global : null;
 
   const faqs = [
-    ...(preview ? [
-      { question: "Where can I use this plan?", answer: entry.kind === "country" ? `This plan is for ${entry.name}. Check the selected plan’s network details before you buy.` : "Check the country list under Coverage & networks for every stop on your route. Local signal depends on the partner network." },
-      { question: "Which data allowance and validity do I get?", answer: "Choose an option in the plan picker. Your plan summary shows the allowance, duration and price for that option." },
-      { question: "Does my plan include calls or hotspot?", answer: "Open Plan details for the selected option to check calls, texts and hotspot support." },
-    ] : faqsFor(entry)),
-    ...(preview
-      ? []
-      : [
-          {
-            question: "Can I use my phone as a hotspot?",
-            answer: "Yes. Hotspot sharing is allowed, so you can share your data with a laptop or a travel companion.",
-          },
-          {
-            question: "What are the refund terms?",
-            answer:
-              "If the eSIM hasn’t been installed or activated, you can cancel for a full refund within 5 days of purchase. Once it’s installed or activated it can’t be refunded, unless it doesn’t work because of a fault we can’t fix.",
-          },
-        ]),
+    { question: "Where can I use this plan?", answer: entry.kind === "country" ? `This plan is for ${entry.name}. Check the selected plan’s network details before you buy.` : "Check the country list under Coverage & networks for every stop on your route. Local signal depends on the partner network." },
+    { question: "Which data allowance and validity do I get?", answer: "Choose an option in the plan picker. Your plan summary shows the allowance, duration and price for that option." },
+    { question: "Does my plan include calls or hotspot?", answer: "Open Plan details for the selected option to check calls, texts and hotspot support." },
   ];
 
-  // Provider plans say per plan whether hotspot and calls are included; only claim what every plan has.
-  const plans = providerPlans ?? [];
-  const allData = !preview || (plans.length > 0 && plans.every((option) => option.details?.kind === "data"));
-  const allHotspot = !preview || (plans.length > 0 && plans.every((option) => option.details?.hotspot === true));
+  // Only claim what every plan on the page has.
+  const allData = plans.length > 0 && plans.every((option) => option.details?.kind === "data");
+  const allHotspot = plans.length > 0 && plans.every((option) => option.details?.hotspot === true);
 
   const facts = [
-    { icon: Calendar, title: "Starts", body: !allData ? "Check the selected plan’s activation terms" : `When it first connects in ${place}` },
+    { icon: Calendar, title: "Starts", body: `When it first connects in ${place}` },
     {
       icon: Calendar,
       title: "Validity",
-      body: minDays === null ? "Depends on the plan" : minDays === maxDays ? `${minDays} days` : `From ${minDays} to ${maxDays} days`,
+      body: validity,
     },
     {
       icon: Handset,
@@ -143,9 +125,7 @@ export default async function DestinationPage({ params, searchParams }: PageProp
     <PlanSelectionProvider
       key={entry.slug + String(plan ?? "")}
       entry={entry}
-      regionalEntry={regional}
-      globalEntry={preview ? null : global}
-      providerPlans={providerPlans}
+      plans={loaded}
       initialPlanId={typeof plan === "string" ? plan : undefined}
     >
       <div className={styles.page}>

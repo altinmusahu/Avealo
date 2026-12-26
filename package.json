@@ -14,7 +14,12 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
+    "db:local": "tsx scripts/local-db.mts",
     "db:studio": "prisma studio",
+    "worker": "node --conditions=react-server --import tsx server/worker.mts",
+    "catalogue:import": "node --conditions=react-server --import tsx scripts/import-prices.mts",
+    "lint": "biome lint",
+    "test": "vitest run",
     "i18n:check": "node scripts/check-messages.mjs"
   },
   "dependencies": {
@@ -22,7 +27,7 @@
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "dotenv": "^18.0.9",
-    "next": "^16.4.3",
+    "next": "^16.4.6",
     "pdf-lib": "^1.17.1",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
@@ -30,14 +35,18 @@
     "server-only": "^0.0.1",
     "sharp": "^0.35.5",
     "swagger-ui-dist": "5.35.1",
+    "tsx": "^4.23.16",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
     "@types/node": "^26.6.6",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "embedded-postgres": "^19.0.0-beta.20",
     "prisma": "^7.10.1",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   }
 }

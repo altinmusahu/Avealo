@@ -3,10 +3,13 @@ import {
   adminIdParams,
   createCouponSchema,
   createOrderSchema,
-  createPlanSchema,
   customersQuery,
+  esimActionSchema,
+  fulfilmentActionSchema,
   ordersQuery,
   refundSchema,
+  settingsSchema,
+  supplierRefundSchema,
   updateCustomerSchema,
   updatePlanSchema,
 } from "@/server/modules/admin/admin.schema";
@@ -30,6 +33,7 @@ import {
   sessionResponse,
   signedIn,
   string,
+  unionBody,
   type Paths,
 } from "./shared";
 
@@ -39,6 +43,7 @@ const orders = ["Orders"];
 const plans = ["Plans"];
 const coupons = ["Coupons"];
 const webhooks = ["Webhooks"];
+const fulfilment = ["Fulfilment"];
 const id = idParameter(adminIdParams);
 const yes = { const: true, ...boolean };
 const password = { format: "password" };
@@ -183,6 +188,7 @@ export const adminPaths: Paths = {
     post: {
       operationId: "retryOrderFulfilment",
       summary: "Requeue failed order items",
+      description: "Only items Keepgo certainly didn't issue, with their original idempotency key. Anything else is decided under Fulfilment.",
       tags: orders,
       security: signedIn,
       parameters: id,
@@ -235,25 +241,68 @@ export const adminPaths: Paths = {
       },
     },
   },
-  "/api/admin/plans/": {
+  "/api/admin/fulfilments/{id}/": {
     post: {
-      operationId: "createPlan",
-      summary: "Create a plan",
-      description: "Country plans require exactly one country code. Other non-global plans require at least one.",
+      operationId: "decideFulfilment",
+      summary: "Decide about one Keepgo purchase",
+      description:
+        "recheck looks at Keepgo again; retry repeats the same request with the same key; attach adopts an eSIM Keepgo already issued; " +
+        "fail gives up so the customer can be refunded; order-again is a new purchase that spends the balance again. Written to the audit log.",
+      tags: fulfilment,
+      security: signedIn,
+      parameters: id,
+      requestBody: unionBody(fulfilmentActionSchema),
+      responses: { 200: data(object({}), "Done, or queued for the worker."), ...errors(400, 401, 403, 404, 409, 500, 502) },
+    },
+  },
+  "/api/admin/esims/{id}/": {
+    post: {
+      operationId: "manageEsim",
+      summary: "Refresh, block, restore or claim an eSIM at Keepgo",
+      description: "supplier-refund asks Keepgo for our money back; refunding the customer is a separate step on the order.",
+      tags: fulfilment,
+      security: signedIn,
+      parameters: id,
+      requestBody: unionBody(esimActionSchema),
+      responses: { 200: data(object({}), "Done."), ...errors(400, 401, 403, 404, 409, 500, 502) },
+    },
+  },
+  "/api/admin/supplier-refunds/{id}/": {
+    patch: {
+      operationId: "updateSupplierRefund",
+      summary: "Record how Keepgo decided about a refund",
+      tags: fulfilment,
+      security: signedIn,
+      parameters: id,
+      requestBody: jsonBody(supplierRefundSchema),
+      responses: { 200: data(object({ updated: yes }), "Saved."), ...errors(400, 401, 403, 404, 500) },
+    },
+  },
+  "/api/admin/settings/": {
+    patch: {
+      operationId: "updateSettings",
+      summary: "Change markup, payment fees and alerts",
+      description: "Recalculates every price without a rule of its own. Rates are in basis points (2000 = 20%), amounts in US cents.",
       tags: plans,
       security: signedIn,
-      requestBody: jsonBody(createPlanSchema, { dataMb: { description: "Send null for unlimited data." } }),
-      responses: {
-        201: data(object({ id: string, slug: string }), "Plan created."),
-        ...errors(400, 401, 403, 409, 500),
-      },
+      requestBody: jsonBody(settingsSchema),
+      responses: { 200: data(object({ repriced: integer }), "Saved settings and the number of changed prices."), ...errors(400, 401, 403, 500) },
+    },
+  },
+  "/api/admin/catalogue/sync/": {
+    post: {
+      operationId: "syncCatalogue",
+      summary: "Read Keepgo's bundles and costs now",
+      tags: plans,
+      security: signedIn,
+      responses: { 200: data(object({ requested: yes }), "The worker starts within seconds."), ...errors(401, 403, 500) },
     },
   },
   "/api/admin/plans/{id}/": {
     patch: {
       operationId: "updatePlan",
-      summary: "Update plan prices, featuring, or archiving",
-      description: "Prices use minor units. A EUR price must be positive. Set a non-EUR price to null to remove it.",
+      summary: "Update a plan's price, markup, featuring, or archiving",
+      description: "Plans themselves come from Keepgo. A price override is in US cents; null goes back to cost plus markup.",
       tags: plans,
       security: signedIn,
       parameters: id,
@@ -312,7 +361,7 @@ export const adminPaths: Paths = {
   },
 };
 
-export const adminTags = [...auth, ...customers, ...orders, ...plans, ...coupons, ...webhooks];
+export const adminTags = [...auth, ...customers, ...orders, ...fulfilment, ...plans, ...coupons, ...webhooks];
 
 export const adminSchemas = {
   PlanDetails: object({
@@ -321,11 +370,25 @@ export const adminSchemas = {
     tier: { ...string, enum: Object.values(PlanTier) },
     coverage: { ...string, enum: Object.values(PlanCoverage) },
     dataMb: nullable(integer),
-    validityDays: integer,
+    validityDays: { ...nullable(integer), description: "null = never expires." },
     providerPackageCode: string,
     costMinor: integer,
     isFeatured: boolean,
     archivedAt: nullable(dateTime),
+    withdrawnAt: { ...nullable(dateTime), description: "Set while Keepgo doesn't offer the plan." },
+    destinationName: nullable(string),
+    priceOverrideMinor: nullable(integer),
+    allowBelowCost: boolean,
+    saleBlocked: { ...boolean, description: "Off sale because it would sell at a loss after payment fees." },
+    bundle: nullable(object({
+      id: integer,
+      name: string,
+      markupBps: nullable(integer),
+      isActive: boolean,
+      isEsim: boolean,
+      kycRequired: boolean,
+      syncedAt: nullable(dateTime),
+    })),
     provider: object({ name: string }),
     prices: {
       type: "array",

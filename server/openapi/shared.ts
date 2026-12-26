@@ -60,6 +60,11 @@ function inputSchema(schema: z.ZodType) {
   return input;
 }
 
+/** For bodies that are a union rather than a plain object. */
+export function unionBody(schema: z.ZodType) {
+  return { required: true as const, content: { "application/json": { schema: inputSchema(schema) } } };
+}
+
 export function jsonBody(schema: z.ZodObject, overrides?: Record<string, Record<string, unknown>>) {
   const input = inputSchema(schema);
   const properties = Object.fromEntries(
