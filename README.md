@@ -6,9 +6,7 @@ Travel eSIM site and account area for Avealo, built with Next.js (App Router), T
 
 ```bash
 npm install
-npm run db:local   # local database; leave it running (its address goes in .env.development.local)
-npm run worker     # second terminal: fills the catalogue from Keepgo (read-only while purchases are off)
-npm run dev        # third terminal: http://localhost:3000
+npm run dev        # http://localhost:3000
 npm run build      # production build
 npm run typecheck
 ```
@@ -55,12 +53,7 @@ Fonts: Montserrat (headlines), Inter (body) and JetBrains Mono (eyebrows, codes)
 
 ## eSIMs: Keepgo catalogue, checkout and delivery
 
-Avealo sells [Keepgo](https://www.keepgo.com/) eSIMs, bought from a prepaid USD balance. Two processes share one PostgreSQL database:
-
-| Process | Command | Does |
-| --- | --- | --- |
-| Website | `npm run build && npm run start` | Pages, API, payments, storing webhooks. Never buys anything. |
-| Worker | `npm run worker` | The only thing that spends the balance: buys eSIMs, sends their emails, syncs the catalogue, usage and balance. |
+Avealo sells [Keepgo](https://www.keepgo.com/) eSIMs, bought from a prepaid USD balance. Everything runs in one service: `npm run start` serves the website and also starts the background worker (`server/background.ts`, from `instrumentation.ts`). The worker is the only thing that spends the balance: it buys eSIMs, sends their emails, and syncs the catalogue, usage and balance. It doesn't run in `npm run dev`, so a laptop never buys anything. The host must keep the process running (no app sleeping, no serverless).
 
 Checkout closes by itself when Keepgo purchases are off, Paysera isn't configured, or the worker hasn't been seen for 30 minutes.
 
@@ -83,7 +76,7 @@ Test payments: switch the Paysera project to Test Mode in the Merchant Portal. T
 
 ### Environment variables
 
-Set these on the website **and** the worker (names in `.env.example`). The worker refuses to start if the Keepgo values are inconsistent.
+Names are in `.env.example`. If the Keepgo values are inconsistent, the log says which one, and nothing is sold.
 
 | Variable | What it's for |
 | --- | --- |
@@ -98,11 +91,11 @@ Set these on the website **and** the worker (names in `.env.example`). The worke
 ### Going live on Railway
 
 1. Set the variables, with `KEEPGO_PURCHASES_ENABLED=false`.
-2. Back up the database, then `npm run db:deploy`.
-3. Deploy the website, and add a second service from the same repository with the start command `npm run worker` and no public address.
+2. Back up the database, then run the new `migration.sql` files in pgAdmin's query tool, each once. (`npm run db:deploy` does the same, but only on a database whose earlier migrations were all applied that way.)
+3. Deploy. The log says `[worker] started`.
 4. In Keepgo, add the webhook `https://<your domain>/api/webhooks/keepgo/`.
 5. In the admin panel, check *Fulfilment* (balance, worker running) and *Plans & pricing* (last read from Keepgo). Set Paysera's fees and the alert email.
-6. Set `KEEPGO_PURCHASES_ENABLED=true` on both services and buy the cheapest suitable plan yourself.
+6. Set `KEEPGO_PURCHASES_ENABLED=true` and buy the cheapest suitable plan yourself.
 
 ### When something is stuck
 
@@ -116,10 +109,10 @@ Everything is under *Fulfilment* in the admin panel.
 | Needs review | The worker couldn't tell what happened. | Find the order at Keepgo using the request id. If an eSIM was issued, attach its ICCID. Use *Order again* only once Keepgo confirms that nothing was issued. |
 | Failed | Keepgo refused, or an admin gave up. | Retry if offered, otherwise refund the customer. |
 
-- **Stop all buying:** set `KEEPGO_PURCHASES_ENABLED=false` on both services. Paid orders wait and resume later.
+- **Stop all buying:** set `KEEPGO_PURCHASES_ENABLED=false`. Paid orders wait and resume later.
 - **Refunds:** the customer's refund (Paysera) and our own (Keepgo) are separate steps; the second is tracked on the eSIM.
 - **Daily check:** compares Keepgo's lines and charges with our orders and emails anything that doesn't match.
-- **Restarting the worker** is safe at any time: a purchase that was cut off is looked up, not repeated.
+- **Restarting or redeploying** is safe at any time: a purchase that was cut off is looked up, not repeated.
 
 ### Tests
 
