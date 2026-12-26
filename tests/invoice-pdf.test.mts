@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { PDFDocument, PDFName } from "pdf-lib";
 import { invoiceAttachment, type InvoiceOrder } from "../server/modules/orders/invoice";
-import { renderInvoicePdf } from "../server/modules/orders/invoice-pdf";
+import { formatInvoiceMoney, renderInvoicePdf } from "../server/modules/orders/invoice-pdf";
 
 const date = new Date("2026-12-26T12:00:00Z");
 const makeOrder = (overrides: Partial<InvoiceOrder> = {}): InvoiceOrder => ({
@@ -70,4 +70,13 @@ test("the existing email attachment entry point returns the redesigned PDF", asy
   const pdf = await PDFDocument.load(attachment.content);
   assert.equal(pdf.getTitle(), "Invoice AV-TEST-001");
   assert.ok(pdf.getPages()[0].node.Resources()?.has(PDFName.of("XObject")));
+});
+
+
+test("invoice currency amounts put a space between symbol and number", () => {
+  assert.equal(formatInvoiceMoney(790, "EUR"), "€ 7.90");
+  assert.equal(formatInvoiceMoney(790, "GBP"), "£ 7.90");
+  assert.equal(formatInvoiceMoney(790, "USD"), "US$ 7.90");
+  assert.equal(formatInvoiceMoney(790, "CHF"), "CHF 7.90");
+  assert.equal(formatInvoiceMoney(-790, "EUR"), "-€ 7.90");
 });

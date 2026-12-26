@@ -27,11 +27,15 @@ function seller() {
   const env = (key: string) => process.env[key]?.trim() || "";
   return {
     name: env("INVOICE_COMPANY_NAME") || "Avealo",
-    address: env("INVOICE_COMPANY_ADDRESS").split("|").map((line) => line.trim()).filter(Boolean),
     companyNumber: env("INVOICE_COMPANY_NUMBER"),
     vatNumber: env("INVOICE_VAT_NUMBER"),
     email: env("INVOICE_CONTACT_EMAIL") || "info@avealo.com",
   };
+}
+
+/** Space currency symbols from the amount in PDFs without altering account formatting. */
+export function formatInvoiceMoney(minor: number, currency: InvoiceOrder["currency"]) {
+  return formatMoney(minor, currency).replace(/[\u00a0\u202f]/g, " ").replace(/([€£$])(?=\d)/g, "$1 ");
 }
 
 function totals(order: InvoiceOrder) {
@@ -130,7 +134,7 @@ export async function renderInvoicePdf(order: InvoiceOrder): Promise<Uint8Array>
   const rule = (baseline: number, color = LINE) =>
     page.drawLine({ start: { x: MARGIN, y: baseline }, end: { x: RIGHT, y: baseline }, thickness: 0.75, color });
 
-  const money = (minor: number) => formatMoney(minor, order.currency);
+  const money = (minor: number) => formatInvoiceMoney(minor, order.currency);
   const { subtotal, discount, total, refunded, issuedAt } = totals(order);
   const refundStatus = order.status === "REFUNDED" || order.status === "PARTIALLY_REFUNDED";
   const badge = order.status === "REFUNDED" ? "REFUNDED" : order.status === "PARTIALLY_REFUNDED" ? "PARTIALLY REFUNDED" : "PAID";
@@ -176,7 +180,6 @@ export async function renderInvoicePdf(order: InvoiceOrder): Promise<Uint8Array>
   text("BILLED TO", partyX, y, { font: bold, size: 9, color: BRAND });
   let sellerY = lines(from.name, MARGIN, y - 19, partyWidth, { font: bold, size: 12 }, 16);
   for (const line of [
-    ...from.address,
     from.email,
     ...(from.companyNumber ? [`NUI ${from.companyNumber}`] : []),
     ...(from.vatNumber ? [`VAT no. ${from.vatNumber}`] : []),

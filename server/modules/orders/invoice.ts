@@ -15,7 +15,6 @@ export { renderInvoicePdf } from "./invoice-pdf";
  * Seller details come from the environment, so they can be filled in once the
  * company is registered:
  *   INVOICE_COMPANY_NAME     e.g. "Avealo L.L.C."
- *   INVOICE_COMPANY_ADDRESS  lines separated by "|", e.g. "Rr. Example 1|10000 Prishtina|Kosovo"
  *   INVOICE_COMPANY_NUMBER   NUI, the Kosovo business number (shown as "NUI …")
  *   INVOICE_VAT_NUMBER       VAT / tax number
  *   INVOICE_CONTACT_EMAIL    defaults to info@avealo.com
