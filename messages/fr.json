@@ -144,6 +144,20 @@
       "tabs": { "country": "eSIM par pays", "super": "eSIM régionale", "global": "eSIM mondiale" },
       "findGlobal": "Trouver un forfait mondial"
     },
+    "unlimited": {
+      "pill": "Données illimitées dès {price}",
+      "eyebrow": "Données illimitées",
+      "title": "Ne comptez plus vos gigas.",
+      "titleAccent": "Passez à l’illimité.",
+      "lead": "Cartes, appels vidéo, stories et streaming pendant tout le voyage. Choisissez vos jours, payez une seule fois et oubliez les Go restants.",
+      "benefits": ["Aucun quota de Go à épuiser", "Un seul prix pour tous vos jours", "Gardez votre numéro sur votre SIM habituelle"],
+      "tripLength": "Combien de temps partez-vous ?",
+      "days": {"one": "{count} jour", "other": "{count} jours"},
+      "dataOnly": "∞ GB",
+      "withCalls": "∞ GB + appels et SMS",
+      "seeAll": "Voir toutes les destinations",
+      "note": "Disponible pour certaines destinations. Le débit dépend du réseau local, dont les règles d’usage raisonnable peuvent s’appliquer."
+    },
     "popular": {
       "title": "Forfaits eSIM populaires",
       "titlePreview": "Destinations populaires",

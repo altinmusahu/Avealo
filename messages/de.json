@@ -144,6 +144,20 @@
       "tabs": { "country": "Länder-eSIM", "super": "Regionale eSIM", "global": "Globale eSIM" },
       "findGlobal": "Globale Tarife finden"
     },
+    "unlimited": {
+      "pill": "Unbegrenzte Daten ab {price}",
+      "eyebrow": "Unbegrenzte Daten",
+      "title": "Schluss mit Gigabyte-Zählen.",
+      "titleAccent": "Surfe unbegrenzt.",
+      "lead": "Karten, Videoanrufe, Storys und Streaming auf der ganzen Reise. Wähle deine Tage, zahle einmal und denk nicht mehr daran, wie viele GB noch übrig sind.",
+      "benefits": ["Kein GB-Limit, das ausgehen kann", "Ein Preis für alle deine Tage", "Behalte deine Nummer auf deiner Heim-SIM"],
+      "tripLength": "Wie lange dauert deine Reise?",
+      "days": {"one": "{count} Tag", "other": "{count} Tage"},
+      "dataOnly": "∞ GB",
+      "withCalls": "∞ GB + Anrufe & SMS",
+      "seeAll": "Alle Reiseziele ansehen",
+      "note": "Für ausgewählte Reiseziele verfügbar. Die Geschwindigkeit hängt vom lokalen Netz ab, dessen Fair-Use-Regeln gelten können."
+    },
     "popular": {
       "title": "Beliebte eSIM-Tarife",
       "titlePreview": "Beliebte Reiseziele",

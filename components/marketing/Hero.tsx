@@ -4,12 +4,14 @@ import { Link } from "@/lib/i18n/navigation";
 import { ROUTES } from "@/lib/routes";
 import Image from "next/image";
 import { useState } from "react";
+import { useCurrency } from "@/components/currency/Currency";
 import { StoreBadges } from "@/components/marketing/StoreBadges";
 import { DestinationSearch } from "@/components/plans/DestinationSearch";
 import { ArrowRight, Globe, Layers } from "@/components/ui/icons";
 import type { AppStoreLinks } from "@/lib/app-stores";
 import type { CatalogueEntry, PlanKind } from "@/lib/catalogue";
 import { useMessages } from "@/lib/i18n/client";
+import { format } from "@/lib/i18n/format";
 import styles from "@/styles/marketing/hero.module.css";
 
 const TABS: { kind: PlanKind; icon: typeof Globe }[] = [
@@ -18,8 +20,18 @@ const TABS: { kind: PlanKind; icon: typeof Globe }[] = [
   { kind: "global", icon: Globe },
 ];
 
-export function Hero({ entries, stores }: { entries: CatalogueEntry[]; stores: AppStoreLinks }) {
-  const t = useMessages().home.hero;
+export function Hero({
+  entries,
+  stores,
+  unlimitedFromMinor,
+}: {
+  entries: CatalogueEntry[];
+  stores: AppStoreLinks;
+  /** Cheapest unlimited plan in the section below; null hides the link to it. */
+  unlimitedFromMinor: number | null;
+}) {
+  const { hero: t, unlimited } = useMessages().home;
+  const { price } = useCurrency();
   const [kind, setKind] = useState<PlanKind>("country");
   return (
     <section className={styles.hero} id="top" aria-labelledby="hero-title">
@@ -34,6 +46,13 @@ export function Hero({ entries, stores }: { entries: CatalogueEntry[]; stores: A
         />
       </div>
       <div className={`container ${styles.copy}`}>
+        {unlimitedFromMinor !== null && (
+          <a href="#unlimited" className={styles.pill}>
+            <span aria-hidden="true">∞</span>
+            {format(unlimited.pill, { price: price(unlimitedFromMinor) })}
+            <ArrowRight width={14} height={14} />
+          </a>
+        )}
         <h1 id="hero-title" className={styles.title}>
           {t.titleLine1}
           <br />

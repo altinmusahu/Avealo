@@ -49,6 +49,17 @@
   backdrop-filter: blur(8px);
   font-size: 15px;
   font-weight: 600;
+  transition: background-color 0.2s;
+}
+
+.pill:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.pill span {
+  color: var(--teal);
+  font-size: 24px;
+  line-height: 1;
 }
 
 .title {
