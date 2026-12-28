@@ -3,7 +3,7 @@ import { LOCALES } from "@/lib/i18n/config";
 import { localizePath } from "@/lib/i18n/paths";
 import { ROUTES, esimPath } from "@/lib/routes";
 import { absoluteUrl } from "@/lib/schema";
-import { languageAlternates, SEO_PAGES, type PageSeo, type SeoPageKey } from "@/lib/seo";
+import { SEO_PAGES, type PageSeo, type SeoPageKey } from "@/lib/seo";
 import { SITE_INDEXABLE } from "@/lib/site";
 import { getCatalogue } from "@/server/modules/catalogue/catalogue";
 
@@ -11,14 +11,12 @@ import { getCatalogue } from "@/server/modules/catalogue/catalogue";
 const PAGES: readonly SeoPageKey[] = ["home", "destinations", "countries", "regions", "guide", "devices", "faq", "contact", "terms", "privacy"];
 
 /**
- * One entry per page per language, each listing all its language versions
- * (hreflang), so search engines connect the translations of a page.
+ * One plain entry per page per language. The language versions are connected
+ * by the hreflang links in each page's head (buildMetadata in lib/seo.ts), not
+ * here: xhtml:link tags make browsers show the sitemap as unformatted text.
  */
 function localized(path: string): MetadataRoute.Sitemap {
-  const languages = Object.fromEntries(
-    Object.entries(languageAlternates(path)).map(([hreflang, href]) => [hreflang, absoluteUrl(href)]),
-  );
-  return LOCALES.map((locale) => ({ url: absoluteUrl(localizePath(path, locale)), alternates: { languages } }));
+  return LOCALES.map((locale) => ({ url: absoluteUrl(localizePath(path, locale)) }));
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
