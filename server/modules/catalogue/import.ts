@@ -34,7 +34,8 @@ export type SupplierBundle = {
   hasNumber: boolean;
   countryCodes: string[];
   unknownCountries: string[];
-  networks: Record<string, string[]>;
+  /** null when the source doesn't say (Keepgo's list): what we have is kept, see networks.ts. */
+  networks: Record<string, string[]> | null;
   privacyIp: string | null;
   /** What only the API knows; null when it came from a price list. */
   live: { kycRequired: boolean; blockTier: string | null; isAsync: boolean } | null;
@@ -134,7 +135,7 @@ export async function importBundles(
           isUnlimited: bundle.isUnlimited,
           hasNumber: bundle.hasNumber,
           countryCodes,
-          networks: bundle.networks,
+          ...(bundle.networks && { networks: bundle.networks }),
           privacyIp: bundle.privacyIp,
           isActive: true,
           ...(bundle.live && { ...bundle.live, syncedAt: now }),

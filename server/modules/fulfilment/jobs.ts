@@ -2,6 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import type { Prisma, PrismaClient } from "@/lib/generated/prisma/client";
 import { FulfilmentState, FulfilmentStatus, OrderStatus } from "@/lib/generated/prisma/enums";
+import { refreshNetworks, type NetworksProgress } from "@/server/modules/catalogue/networks";
 import { getSettings } from "@/server/modules/catalogue/settings";
 import { syncCatalogue } from "@/server/modules/catalogue/sync";
 import type { KeepgoClient } from "@/server/modules/keepgo/client";
@@ -23,6 +24,7 @@ export const HEARTBEAT = "heartbeat";
 export const BALANCE_JOB = "job:balance";
 export const CATALOGUE_JOB = "job:catalogue";
 export const RECONCILE_JOB = "job:reconcile";
+const NETWORKS_JOB = "job:networks";
 /** Written by the balance job, shown in the admin panel. */
 export type BalanceValue = { balanceMinor: number };
 
@@ -46,6 +48,15 @@ export function createLoops(services: Services) {
 
   const jobs: Job[] = [
     { key: CATALOGUE_JOB, everyMs: HOUR, retryMs: 5 * MINUTE, run: async () => ({ ...(await syncCatalogue(db, keepgo)) }) },
+    {
+      key: NETWORKS_JOB,
+      everyMs: MINUTE,
+      retryMs: 5 * MINUTE,
+      run: async () => {
+        const state = await db.workerState.findUnique({ where: { key: NETWORKS_JOB }, select: { value: true } });
+        return refreshNetworks(db, keepgo, (state?.value ?? null) as NetworksProgress | null);
+      },
+    },
     {
       key: BALANCE_JOB,
       everyMs: 10 * MINUTE,

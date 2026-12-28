@@ -7,6 +7,7 @@ import {
   asyncResultSchema,
   availableRefillsSchema,
   balanceSchema,
+  bundleNetworksSchema,
   bundleSchema,
   bundlesSchema,
   createdLineSchema,
@@ -77,6 +78,11 @@ export class KeepgoClient {
       return parsed.success ? [parsed.data] : [];
     });
     return { bundles, skipped: data.bundles.length - bundles.length };
+  }
+
+  async getBundleNetworks(id: number) {
+    const { data } = await this.read(`/bundles/${id}`, bundleNetworksSchema);
+    return data.bundle.networks;
   }
 
   async getLines(page: number, perPage = 100) {

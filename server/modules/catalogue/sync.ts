@@ -47,12 +47,7 @@ export function fromKeepgo(bundle: KeepgoBundle, isAsync: boolean): SupplierBund
     hasNumber: refills.some((refill) => refill.voice_minutes !== null || refill.sms_count !== null),
     countryCodes: [...new Set(codes.filter((code) => code !== null))],
     unknownCountries: bundle.coverage.filter((_, index) => codes[index] === null),
-    networks: Object.fromEntries(
-      bundle.networks.flatMap(({ title, local_networks }) => {
-        const code = countryCode(title);
-        return code && local_networks?.length ? [[code, local_networks]] : [];
-      }),
-    ),
+    networks: null,
     privacyIp: bundle.privacy_ip,
     live: { kycRequired: bundle.kyc_required, blockTier: bundle.block_tier, isAsync },
     options: refills.map((refill) => toOption(refill, isUnlimitedRefill(refill))),

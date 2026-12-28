@@ -5,6 +5,10 @@ import { costToMinor, pricePlan, retailMinor } from "@/server/modules/catalogue/
 import { planNetworks } from "@/lib/catalogue";
 import { readPriceList } from "@/server/modules/catalogue/price-list";
 import { publicEntry, publicPlan } from "@/server/modules/catalogue/public";
+import { refreshNetworks } from "@/server/modules/catalogue/networks";
+import { fromKeepgo } from "@/server/modules/catalogue/sync";
+import { KeepgoClient } from "@/server/modules/keepgo/client";
+import { bundleSchema } from "@/server/modules/keepgo/schemas";
 import { sweepPayments } from "@/server/modules/fulfilment/jobs";
 import { getEsim, getEsims, getOrder } from "@/server/modules/orders/account.queries";
 import { TopUpService } from "@/server/modules/orders/top-up.service";
@@ -101,6 +105,47 @@ describe("catalogue", () => {
     await importBundles(db, readPriceList(csv), { complete: true });
     const { plans } = (await loadDestinations(db)).find(({ entry }) => entry.slug === "north-america")!;
     expect(planNetworks(plans[0])).toEqual(["AT&T", "Bell", "Movistar"]);
+  });
+
+  it("keeps the networks through a sync, since Keepgo's list leaves them out", async () => {
+    await importBundles(db, [bundle(7, 1000)], { complete: true });
+    const listed = bundleSchema.parse({ id: 7, name: "Vela", coverage: ["France"], refills: [{ title: "5 GB", amount_mb: 5120, amount_days: 30, price_usd: 11 }] });
+    await importBundles(db, [fromKeepgo(listed, false)], { complete: true });
+    const { plans } = (await loadDestinations(db)).find(({ entry }) => entry.slug === "france")!;
+    expect(plans.map((plan) => [plan.price, planNetworks(plan)])).toEqual([["13.20", ["Orange"]]]);
+  });
+
+  it("reads each bundle's networks from its own page, a few at a time", async () => {
+    const ids = Array.from({ length: 20 }, (_, index) => 100 + index);
+    await importBundles(db, ids.map((id) => ({ ...bundle(id, 1000), networks: null })), { complete: true });
+    const asked: string[] = [];
+    let status = 200;
+    const keepgo = new KeepgoClient(
+      { baseUrl: "https://keepgo.test", apiKey: "key", accessToken: "token", webhookSecrets: [], purchasesEnabled: false },
+      async (url) => {
+        const id = String(url).split("/").pop()!;
+        asked.push(id);
+        if (id === "101") return Response.json({ ack: "fail", code: "bundle_not_found" }, { status: 404 });
+        const networks = [{ title: "France", local_networks: ["Orange", "SFR"], flag: "x" }, { title: "Atlantis", local_networks: ["Aqua"] }];
+        return Response.json({ ack: "success", bundle: { id: Number(id), networks: id === "102" ? [] : networks } }, { status });
+      },
+      1,
+    );
+    const networksOf = async (id: number) => (await db.bundle.findUniqueOrThrow({ where: { id } })).networks;
+
+    const half = await refreshNetworks(db, keepgo, null, 0);
+    expect(half).toEqual({ afterId: 114, restUntil: 0 });
+    expect(await networksOf(100)).toEqual({ FR: ["Orange", "SFR"], "*": ["Aqua"] });
+    expect(await networksOf(119)).toEqual({});
+    const done = await refreshNetworks(db, keepgo, half, 0);
+    expect(asked).toEqual(ids.map(String));
+    expect(await networksOf(119)).toEqual({ FR: ["Orange", "SFR"], "*": ["Aqua"] });
+    await refreshNetworks(db, keepgo, done, 1);
+    expect(asked).toHaveLength(20);
+
+    status = 401;
+    await expect(refreshNetworks(db, keepgo, null, 0)).rejects.toThrow();
+    expect(await networksOf(100)).toEqual({ FR: ["Orange", "SFR"], "*": ["Aqua"] });
   });
 
   it("never carries our cost, the supplier or its bundle names to customers", async () => {

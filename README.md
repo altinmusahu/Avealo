@@ -61,6 +61,8 @@ Checkout closes by itself when Keepgo purchases are off, Paysera isn't configure
 
 The worker reads bundles and costs from Keepgo every hour. The retail price is **cost + 20%, rounded up to the cent**, in USD. Change the markup, Paysera's fees and the low-balance alert under *Plans & pricing → Pricing & alerts* in the admin panel; a single plan can also have a fixed price. A plan that would lose money after payment fees is taken off sale unless an admin allows it. Costs never appear on public pages or in the customer API.
 
+The networks each plan works on aren't in Keepgo's bundle list, only on each bundle's own page. The worker reads those 15 a minute, so they are complete about 20 minutes after the first start, and are read again every 6 hours.
+
 To fill the shop from a price list before the worker's first sync: `npm run catalogue:import -- path/to/keepgo-prices.csv`. Those plans are visible but can't be bought until a live sync has confirmed them. Don't commit price lists: they show our costs.
 
 ### From payment to eSIM

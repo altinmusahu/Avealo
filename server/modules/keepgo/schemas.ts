@@ -28,16 +28,22 @@ export const bundleSchema = z.object({
   product_type: text,
   coverage: z.array(z.string()).nullish().transform((value) => value ?? []),
   refills: z.array(refillSchema).nullish().transform((value) => value ?? []),
-  networks: z
-    .array(z.object({ title: z.string(), local_networks: z.array(z.string()).nullish() }))
-    .nullish()
-    .catch(null)
-    .transform((value) => value ?? []),
   privacy_ip: text,
   kyc_required: z.boolean().nullish().transform((value) => value ?? false),
   block_tier: text,
 });
 export type KeepgoBundle = z.output<typeof bundleSchema>;
+
+/** Only /bundles/{id} lists the networks; /bundles leaves them out. */
+export const bundleNetworksSchema = z.object({
+  bundle: z.object({
+    networks: z
+      .array(z.object({ title: z.string(), local_networks: z.array(z.string()).nullish() }))
+      .nullish()
+      .transform((value) => value ?? []),
+  }),
+});
+export type KeepgoNetworks = z.output<typeof bundleNetworksSchema>["bundle"]["networks"];
 
 export const bundlesSchema = z.object({ bundles: z.array(z.unknown()) });
 
