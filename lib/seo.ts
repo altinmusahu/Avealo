@@ -45,8 +45,8 @@ export const SEO_PAGES = {
   countries: {},
   regions: {},
   guide: {},
-  terms: { index: false }, // The page still contains draft legal details.
-  privacy: { index: false }, // The page still contains draft legal details.
+  terms: {},
+  privacy: {},
   refund: {},
   cookies: {},
 } satisfies Partial<Record<RouteKey, Pick<PageSeo, "index">>>;

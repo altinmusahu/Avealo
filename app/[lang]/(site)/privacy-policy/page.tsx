@@ -9,7 +9,6 @@ import { pageMetadata, pageSeo } from "@/lib/seo";
 
 export const generateMetadata = () => pageMetadata("privacy");
 
-/** Values in [BRACKETS] are placeholders from the design — fill them in before launch. */
 const COLLECTED: [string, string][] = [
   [
     "Account",
@@ -218,7 +217,7 @@ const SECTIONS: LegalSection[] = [
     title: "Children",
     body: (
       <p>
-        Avealo is not intended for children under [16]. We do not knowingly collect their data; if you believe we have,
+        Avealo is not intended for children under 16. We do not knowingly collect their data; if you believe we have,
         contact us and we will delete it.
       </p>
     ),
@@ -254,7 +253,7 @@ export default async function PrivacyPolicyPage() {
       <LegalPage
         title="Privacy"
         accent="policy"
-        meta="Last updated: [DATE] · Applies to avealo.[DOMAIN], the Avealo apps and our support channels."
+        meta="Last updated: 28 December 2026 · Applies to avealo.com, the Avealo apps and our support channels."
         highlights={[
           {
             icon: <ListIcon />,

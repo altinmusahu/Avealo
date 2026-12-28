@@ -8,7 +8,6 @@ import styles from "@/styles/legal/legal-page.module.css";
 
 export const generateMetadata = () => pageMetadata("terms");
 
-/** Values in [BRACKETS] are placeholders from the design — fill them in before launch. */
 const SECTIONS: LegalSection[] = [
   {
     id: "about-these-terms",
@@ -27,7 +26,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <p>
         You can buy as a guest with an email address, or create an account with email and password, Google or Apple.
-        Keep your sign-in details safe; you’re responsible for activity on your account. You must be at least [16] years
+        Keep your sign-in details safe; you’re responsible for activity on your account. You must be at least 16 years
         old, or have permission from a parent or guardian.
       </p>
     ),
