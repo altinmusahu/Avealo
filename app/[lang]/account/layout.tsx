@@ -1,9 +1,11 @@
+import { CurrencyProvider } from "@/components/currency/Currency";
 import { AccountNav } from "@/components/layout/AccountNav";
 import { SupportWidget } from "@/components/support/SupportWidget";
 import { ToastProvider } from "@/components/ui/Toast";
 import { initials } from "@/lib/format";
 import { whatsappNumber } from "@/lib/support";
 import { getCurrentSession } from "@/server/modules/auth/auth.guard";
+import { getCurrencySettings } from "@/server/modules/currency/rates";
 
 /**
  * Shell for every /account page. Access control is NOT done here — layouts
@@ -13,11 +15,12 @@ export default async function AccountLayout({ children }: LayoutProps<"/[lang]/a
   const session = await getCurrentSession();
   if (!session) return children;
 
-  const { name, email, image } = session.user;
+  const { name, email, image, preferredCurrency } = session.user;
+  const currency = await getCurrencySettings(preferredCurrency);
   return (
     <ToastProvider>
       <AccountNav name={name} email={email} initials={initials(name, email)} image={image} />
-      {children}
+      <CurrencyProvider {...currency}>{children}</CurrencyProvider>
       <SupportWidget whatsapp={whatsappNumber()} signedIn />
     </ToastProvider>
   );

@@ -9,6 +9,8 @@ import { Globe } from "@/components/ui/icons";
 import { Badge } from "@/components/ui/Badge";
 import { ProfileAvatar } from "@/components/ui/ProfileAvatar";
 import { useToast } from "@/components/ui/Toast";
+import { setCurrency, useCurrency } from "@/components/currency/Currency";
+import { CURRENCIES, isDisplayCurrency } from "@/lib/currency";
 import { api } from "@/lib/api";
 import { PROFILE_PHOTO_MAX_BYTES, PROFILE_PHOTO_PATH, PROFILE_PHOTO_TYPES, profilePhotoVersion } from "@/lib/profile-photo";
 import styles from "@/styles/settings/settings.module.css";
@@ -428,20 +430,21 @@ function PasswordChange({ hasPassword, email, onClose }: { hasPassword: boolean;
 /** Each language in its own name, so people can find theirs whatever the page's language. */
 const LANGUAGES = LOCALES.map((code) => ({ value: code, label: LOCALE_META[code].nativeName }));
 
-const CURRENCY_CODES = ["EUR", "USD", "GBP", "CHF"] as const;
-
-export function PreferencesSection({ locale, currency }: { locale: string; currency: string }) {
+export function PreferencesSection({ locale }: { locale: string }) {
   const router = useRouter();
   const toast = useToast();
   const t = useMessages().settings.preferences;
-  const [values, setValues] = useState({ locale, preferredCurrency: currency });
+  const { currency } = useCurrency();
+  const [language, setLanguage] = useState(locale);
+  const values = { locale: language, preferredCurrency: currency };
   const [pending, setPending] = useState(false);
-  const currencies = CURRENCY_CODES.map((code) => ({ value: code, label: t.currencies[code] }));
+  const currencies = CURRENCIES.map((code) => ({ value: code, label: t.currencies[code] }));
 
   async function update(field: keyof typeof values, value: string, label: string) {
     const previous = values;
     setPending(true);
-    setValues({ ...values, [field]: value });
+    if (field === "locale") setLanguage(value);
+    else if (isDisplayCurrency(value)) setCurrency(value);
     const result = await api("/users/me", { method: "PATCH", body: { [field]: value } });
     if (result.ok && field === "locale" && isLocale(value)) {
       // Reload this page in the new language (the toast would be in the old one).
@@ -452,7 +455,8 @@ export function PreferencesSection({ locale, currency }: { locale: string; curre
       toast(format(t.saved, { label }));
       router.refresh();
     } else {
-      setValues(previous);
+      setLanguage(previous.locale);
+      if (field === "preferredCurrency") setCurrency(previous.preferredCurrency);
       toast(result.error.message, "error");
     }
   }

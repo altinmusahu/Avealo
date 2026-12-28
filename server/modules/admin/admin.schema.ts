@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CURRENCIES } from "@/lib/currency";
 import {
   Currency,
   EsimStatus,
@@ -114,7 +115,7 @@ export const createOrderSchema = z
   .object({
     email,
     planId: z.string().min(1, "Choose a plan"),
-    currency: z.enum(Currency),
+    currency: z.enum(CURRENCIES),
   })
   .strict();
 

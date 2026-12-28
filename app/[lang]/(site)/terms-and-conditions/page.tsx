@@ -52,7 +52,7 @@ const SECTIONS: LegalSection[] = [
           Each plan shows its data amount (or “unlimited”, where offered), validity period, coverage countries and price
           before you pay.
         </li>
-        <li>Prices are shown in your chosen currency (EUR, USD, GBP or CHF) and include VAT where applicable.</li>
+        <li>Prices are set and charged in US dollars and include VAT where applicable. You can view them in EUR, USD or CHF; EUR and CHF amounts are converted at the current exchange rate, and the exact US dollar amount is shown before you pay.</li>
         <li>
           Coupons can be used once per order, can’t be exchanged for cash, and may have an expiry date or a limited
           number of uses.

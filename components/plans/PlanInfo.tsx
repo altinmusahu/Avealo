@@ -5,6 +5,7 @@ import { useId, useMemo, useState, useSyncExternalStore } from "react";
 import { Search } from "@/components/ui/icons";
 import {
   planFacts,
+  planNetworks,
   type CatalogueEntry,
   type CoverageCountry,
   type CoverageStatus,
@@ -13,6 +14,7 @@ import {
 import { normalizeDestination } from "@/lib/destination-presentation";
 import { ROUTES } from "@/lib/routes";
 import styles from "@/styles/plans/plan-info.module.css";
+import { usePlanSelection } from "./PlanSelection";
 
 /** Opens the contact form with "Before buying" already selected. */
 export const ASK_BEFORE_BUYING = `${ROUTES.contact}?topic=before-buying`;
@@ -41,29 +43,51 @@ export function PlanDetails({ entry, option }: { entry: CatalogueEntry; option: 
             <dd>{fact.value ?? <NotConfirmed />}</dd>
           </div>
         ))}
+        <div>
+          <dt>Works on these networks</dt>
+          <dd><NetworkList names={planNetworks(option)} /></dd>
+        </div>
       </dl>
     </section>
   );
 }
 
-/** "Coverage & networks": carriers for a country plan, a searchable country list for a region. */
-export function CoverageNetworks({ entry }: { entry: CatalogueEntry }) {
+/** A global plan has over a hundred networks: those open on request. */
+function NetworkList({ names }: { names: string[] }) {
+  if (names.length === 0) return <NotConfirmed />;
+  if (names.length <= 12) return names.join(", ");
+  return (
+    <details>
+      <summary>See all {names.length} networks</summary>
+      {names.join(", ")}
+    </details>
+  );
+}
+
+/** The selected plan's networks under the hero; other plans for the country can use different ones. */
+export function CoverageLine() {
+  const { entry, selected } = usePlanSelection();
+  if (entry.kind !== "country") return entry.countryCount ? `${entry.countryCount} countries` : "Multi-country";
+  return planNetworks(selected).join(" · ") || `Partner networks in ${entry.name}`;
+}
+
+/** "Coverage & networks" of the selected plan: carriers for a country, a searchable country list for a region. */
+export function CoverageNetworks({ entry, option }: { entry: CatalogueEntry; option: PlanOption }) {
   return (
     <section className={styles.block} aria-labelledby="coverage-title">
       <h3 id="coverage-title">Coverage &amp; networks</h3>
-      {entry.kind === "country" ? <LocalCoverage entry={entry} /> : <RegionalCoverage entry={entry} />}
+      {entry.kind === "country" ? <LocalCoverage entry={entry} option={option} /> : <RegionalCoverage entry={entry} option={option} />}
     </section>
   );
 }
 
-function LocalCoverage({ entry }: { entry: CatalogueEntry }) {
+function LocalCoverage({ entry, option }: { entry: CatalogueEntry; option: PlanOption }) {
   const row = entry.coverage?.find((country) => country.code === entry.code);
-  const networks = row?.status === "covered" && row.networks?.length ? row.networks : null;
   return (
     <dl className={styles.facts}>
       <div>
         <dt>Networks in {entry.name}</dt>
-        <dd>{networks ? networks.join(", ") : <NotConfirmed />}</dd>
+        <dd><NetworkList names={planNetworks(option)} /></dd>
       </div>
       <div>
         <dt>Speed</dt>
@@ -73,7 +97,7 @@ function LocalCoverage({ entry }: { entry: CatalogueEntry }) {
   );
 }
 
-function RegionalCoverage({ entry }: { entry: CatalogueEntry }) {
+function RegionalCoverage({ entry, option }: { entry: CatalogueEntry; option: PlanOption }) {
   const inputId = useId();
   const [query, setQuery] = useState("");
   const countries = entry.coverage;
@@ -123,7 +147,7 @@ function RegionalCoverage({ entry }: { entry: CatalogueEntry }) {
       ) : (
         <ul className={styles.countries}>
           {matches.map((country) => (
-            <CountryRow key={country.code} country={country} />
+            <CountryRow key={country.code} country={country} networks={option.details?.networks[country.code]} />
           ))}
         </ul>
       )}
@@ -222,8 +246,8 @@ export function InstallHelp() {
   );
 }
 
-function CountryRow({ country }: { country: CoverageCountry }) {
-  const detail = [country.networks?.join(", "), country.technology].filter(Boolean).join(" · ");
+function CountryRow({ country, networks }: { country: CoverageCountry; networks: string[] | undefined }) {
+  const detail = [networks?.join(", "), country.technology].filter(Boolean).join(" · ");
   return (
     <li className={styles.country}>
       <span>

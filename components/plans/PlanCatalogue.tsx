@@ -4,9 +4,10 @@ import Image from "next/image";
 import { Link } from "@/lib/i18n/navigation";
 import { useSearchParams } from "next/navigation";
 import { useMemo, type ReactNode } from "react";
+import { useCurrency } from "@/components/currency/Currency";
 import { ArrowRight, ChevronDown, Globe, Search } from "@/components/ui/icons";
-import { REGIONS, findEntry, type CatalogueEntry, type RegionId } from "@/lib/catalogue";
-import { cataloguePrice, matchesDestination, normalizeDestination } from "@/lib/destination-presentation";
+import { REGIONS, findEntry, usdMinor, type CatalogueEntry, type RegionId } from "@/lib/catalogue";
+import { matchesDestination, normalizeDestination } from "@/lib/destination-presentation";
 import { ROUTES, esimPath } from "@/lib/routes";
 import styles from "@/styles/plans/catalogue.module.css";
 import { DestinationCard } from "./DestinationCard";
@@ -47,6 +48,7 @@ export function PlanCatalogue({
   unavailable: boolean;
 }) {
   const params = useSearchParams();
+  const { currency, price } = useCurrency();
   const query = params.get("q") ?? "";
   const region: Region = category === "regions" ? "all" : REGIONS.find((item) => item.id === params.get("region"))?.id ?? "all";
   const legacyRegional = category === "destinations" && ["regional", "global"].includes(params.get("type") ?? "");
@@ -101,7 +103,7 @@ export function PlanCatalogue({
             </h1>
             <p className={styles.lede}>{description}</p>
             <p className={styles.meta}>
-              {category === "destinations" ? "Country, regional and global plans" : category === "countries" ? "Single-country coverage" : "Compare coverage across borders"}{lowestPrice !== null && ` · from ${cataloguePrice(lowestPrice)}`}
+              {category === "destinations" ? "Country, regional and global plans" : category === "countries" ? "Single-country coverage" : "Compare coverage across borders"}{lowestPrice !== null && ` · from ${price(usdMinor(lowestPrice))}`}
             </p>
           </div>
           <form className={styles.search} role="search" onSubmit={(event) => event.preventDefault()}>
@@ -159,7 +161,7 @@ export function PlanCatalogue({
           <section className={styles.section} aria-labelledby="popular-title">
             <header className={styles.sectionHead}>
               <h2 id="popular-title">Featured destinations</h2>
-              {lowestPrice !== null && <p className={styles.note}>Prices per plan, in US dollars</p>}
+              {lowestPrice !== null && <p className={styles.note}>Prices per plan, in {currency}</p>}
             </header>
             <ul className={styles.popular}>
               {popular.map((entry) => (
@@ -199,7 +201,7 @@ export function PlanCatalogue({
                             Explore plans <ArrowRight width={14} height={14} />
                           </span>
                           {entry.priceFrom !== null && (
-                            <span>From <strong>{cataloguePrice(entry.priceFrom)}</strong></span>
+                            <span>From <strong>{price(usdMinor(entry.priceFrom))}</strong></span>
                           )}
                         </div>
                       </div>
@@ -226,7 +228,7 @@ export function PlanCatalogue({
                     <DestinationFlag entry={entry} size={34} />
                     <span className={styles.rowText}>
                       <strong>{entry.name}</strong>
-                      {entry.priceFrom !== null && <small>From {cataloguePrice(entry.priceFrom)}</small>}
+                      {entry.priceFrom !== null && <small>From {price(usdMinor(entry.priceFrom))}</small>}
                     </span>
                     <span className={styles.rowArrow} aria-hidden="true">
                       <ArrowRight />

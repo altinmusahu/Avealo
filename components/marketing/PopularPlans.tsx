@@ -1,10 +1,10 @@
 import Image from "next/image";
 import { Link } from "@/lib/i18n/navigation";
+import { Price } from "@/components/currency/Currency";
 import { DestinationFlag } from "@/components/plans/DestinationFlag";
 import { Carousel } from "@/components/ui/Carousel";
 import { ArrowRight, Chip, Star } from "@/components/ui/icons";
-import { daysLabel, findEntry, planSizeLabel, type CatalogueEntry, type PlanOption } from "@/lib/catalogue";
-import { cataloguePrice } from "@/lib/destination-presentation";
+import { daysLabel, findEntry, planSizeLabel, usdMinor, type CatalogueEntry, type PlanOption } from "@/lib/catalogue";
 import { format, plural } from "@/lib/i18n/format";
 import { getLocale, getMessages } from "@/lib/i18n/server";
 import { ROUTES, esimPath } from "@/lib/routes";
@@ -91,7 +91,7 @@ export async function PopularPlans({ items: featured }: { items: PopularItem[] }
                         <strong className={styles.data}>{planSizeLabel(plan.dataGb)}</strong>
                         <small>{plan.validityDays === null ? daysLabel(null) : plural(locale, plan.validityDays, t.days)}</small>
                       </div>
-                      <span className={styles.price}>{cataloguePrice(plan.price)}</span>
+                      <span className={styles.price}><Price usdMinor={usdMinor(plan.price)} /></span>
                     </>}
                     <span className={styles.viewPlan}>
                       {plan ? t.viewPlan : t.viewPlans} <ArrowRight width={14} height={14} />

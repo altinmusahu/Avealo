@@ -90,7 +90,7 @@ export default async function AdminOverviewPage({ searchParams }: PageProps<"/ad
             <option value="90">Last 90 days</option>
           </AutoSubmitSelect>
           <AutoSubmitSelect name="currency" defaultValue={currency} aria-label="Currency">
-            {["USD", "EUR", "GBP", "CHF"].map((c) => (
+            {["USD", "EUR", "CHF"].map((c) => (
               <option key={c}>{c}</option>
             ))}
           </AutoSubmitSelect>

@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { Link } from "@/lib/i18n/navigation";
 import { notFound } from "next/navigation";
+import { ChargedInDollars, Price } from "@/components/currency/Currency";
 import { CheckoutForm } from "@/components/checkout/CheckoutForm";
 import { DestinationFlag } from "@/components/plans/DestinationFlag";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
-import { Calendar, Check, Mail, Signal, Smartphone } from "@/components/ui/icons";
-import { planSizeLabel } from "@/lib/catalogue";
-import { formatMoney, validityLabel } from "@/lib/format";
+import { Antenna, Calendar, Check, Mail, Signal, Smartphone } from "@/components/ui/icons";
+import { planNetworks, planSizeLabel, usdMinor } from "@/lib/catalogue";
+import { validityLabel } from "@/lib/format";
+import { formatPrice } from "@/lib/currency";
 import { ROUTES, esimPath } from "@/lib/routes";
 import { checkoutService } from "@/server/container";
 import { getOptionalSession, requireAccountUser } from "@/server/modules/auth/auth.guard";
@@ -30,18 +32,25 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/[lang]/
 
   const withNumber = plan.details?.kind === "number";
   const name = plan.details?.name ?? "";
-  const priceMinor = Math.round(Number(plan.price) * 100);
-  const total = formatMoney(priceMinor, "USD");
+  const priceMinor = usdMinor(plan.price);
+  // The pay button names the amount Paysera will really charge.
+  const total = formatPrice(priceMinor, "USD");
   const [available, cardPayments] = await Promise.all([
     checkoutService.available(),
     checkoutService.cardPaymentsAvailable(priceMinor),
   ]);
+  const networks = planNetworks(plan);
   const facts = [
     { icon: Signal, label: planSizeLabel(plan.dataGb) },
     { icon: Calendar, label: plan.validityDays === null ? "Never expires" : `${validityLabel(plan.validityDays)}, once activated` },
     withNumber
       ? { icon: Smartphone, label: "Includes a phone number, calls & texts" }
       : { icon: Smartphone, label: "Data only, keep your home number" },
+    ...(networks.length > 12
+      ? [{ icon: Antenna, label: `Works on ${networks.length} networks in ${entry.countryCount} countries` }]
+      : networks.length > 0
+        ? [{ icon: Antenna, label: `Works on ${networks.join(", ")}` }]
+        : []),
   ];
 
   return (
@@ -140,13 +149,14 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/[lang]/
               <dt>
                 {entry.name} · {name}
               </dt>
-              <dd>{total}</dd>
+              <dd><Price usdMinor={priceMinor} /></dd>
             </div>
             <div className={styles.total}>
               <dt>Total</dt>
-              <dd>{total}</dd>
+              <dd><Price usdMinor={priceMinor} /></dd>
             </div>
           </dl>
+          <ChargedInDollars usdMinor={priceMinor} className={styles.charged} />
           <CheckoutForm
             guest={!user}
             loginHref={`/login/?next=${encodeURIComponent(checkoutPath)}`}
@@ -160,7 +170,7 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/[lang]/
             priceMinor={priceMinor}
           />
           <p className={styles.small}>
-            Prices in US dollars. By ordering you agree to our <Link href={ROUTES.terms}>terms</Link> and{" "}
+            Payment is taken in US dollars. By ordering you agree to our <Link href={ROUTES.terms}>terms</Link> and{" "}
             <Link href={`${ROUTES.terms}#cancellations-and-refunds`}>refund policy</Link>.
           </p>
         </aside>

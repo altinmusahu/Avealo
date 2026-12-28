@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Currency } from "@/lib/generated/prisma/enums";
+import { CURRENCIES, DEFAULT_CURRENCY } from "@/lib/currency";
 
 const email = z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address"));
 
@@ -14,7 +14,7 @@ export const signUpSchema = z
     email,
     password: newPassword,
     name: z.string().trim().min(1, "Enter your name").max(100).optional(),
-    preferredCurrency: z.enum(Currency).default(Currency.EUR),
+    preferredCurrency: z.enum(CURRENCIES).default(DEFAULT_CURRENCY),
     acceptTerms: z.literal(true, "You need to accept the Terms and Privacy Policy"),
   })
   .strict();

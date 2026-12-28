@@ -2,6 +2,7 @@
 import { Link, useRouter } from "@/lib/i18n/navigation";
 import { useState } from "react";
 import { ArrowRight, Check } from "@/components/ui/icons";
+import { DEFAULT_CURRENCY, readCurrencyCookie } from "@/lib/currency";
 import { api } from "@/lib/api";
 import { ROUTES } from "@/lib/routes";
 import styles from "@/styles/auth/auth-form.module.css";
@@ -39,7 +40,7 @@ export function SignUpForm({ afterVerify, plan, googleNotice }: {
         name: `${firstName} ${lastName}`,
         email: form.get("email"),
         password: form.get("password"),
-        preferredCurrency: "CHF",
+        preferredCurrency: readCurrencyCookie() ?? DEFAULT_CURRENCY,
         acceptTerms: form.get("acceptTerms") === "on",
       },
     });

@@ -38,7 +38,14 @@
   padding: 0;
 }
 
-.root .menu li a {
+.root .menu li a,
+.root .menu li button {
+  width: 100%;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -50,11 +57,14 @@
 }
 
 .root .menu li a:hover,
-.root .menu li a:focus-visible {
+.root .menu li a:focus-visible,
+.root .menu li button:hover,
+.root .menu li button:focus-visible {
   background: var(--surface-muted);
 }
 
-.root .menu li a[aria-current] {
+.root .menu li a[aria-current],
+.root .menu li button[aria-pressed="true"] {
   font-weight: 600;
   color: var(--brand);
 }
@@ -74,23 +84,6 @@
 
 .check {
   margin-left: auto;
-}
-
-.currency {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 6px;
-  padding: 12px 10px 6px;
-  border-top: 1px solid var(--line);
-  font-size: 13px;
-  color: var(--ink-soft);
-}
-
-.currency strong {
-  font-weight: 600;
-  color: var(--brand);
 }
 
 /* In the mobile sheet the menu opens in place, under the button. */

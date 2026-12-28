@@ -41,7 +41,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/[lang]/
               />
             )}
             {(active === "account" || active === "preferences") && (
-              <PreferencesSection locale={user.locale} currency={user.preferredCurrency} />
+              <PreferencesSection locale={user.locale} />
             )}
             {active === "payments" && (
               <section className={styles.card}>

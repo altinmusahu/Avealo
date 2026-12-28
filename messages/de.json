@@ -4,8 +4,7 @@
       "label": "Sprache",
       "menuLabel": "Sprache wählen",
       "current": "Sprache: {language}. Währung: {currency}",
-      "currency": "Währung: {currency}",
-      "changeCurrency": "Währung ändern"
+      "currencyMenuLabel": "Währung wählen"
     },
     "comingSoon": "Demnächst",
     "soon": "Bald"
@@ -318,7 +317,6 @@
       "currencies": {
         "EUR": "EUR (Euro)",
         "USD": "USD (US-Dollar)",
-        "GBP": "GBP (Britisches Pfund)",
         "CHF": "CHF (Schweizer Franken)"
       }
     }

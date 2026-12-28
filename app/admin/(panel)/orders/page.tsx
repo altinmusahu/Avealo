@@ -61,7 +61,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
         </AutoSubmitSelect>
         <AutoSubmitSelect name="currency" defaultValue={query.currency ?? ""} aria-label="Currency">
           <option value="">All currencies</option>
-          {["EUR", "USD", "GBP", "CHF"].map((c) => (
+          {["EUR", "USD", "CHF"].map((c) => (
             <option key={c}>{c}</option>
           ))}
         </AutoSubmitSelect>

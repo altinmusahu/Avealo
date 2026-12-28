@@ -1,8 +1,9 @@
 import Image from "next/image";
 import { Link } from "@/lib/i18n/navigation";
+import { Price } from "@/components/currency/Currency";
 import { ArrowRight } from "@/components/ui/icons";
-import type { CatalogueEntry } from "@/lib/catalogue";
-import { cataloguePrice, destinationPhoto } from "@/lib/destination-presentation";
+import { usdMinor, type CatalogueEntry } from "@/lib/catalogue";
+import { destinationPhoto } from "@/lib/destination-presentation";
 import { esimPath } from "@/lib/routes";
 import styles from "@/styles/plans/destination-card.module.css";
 import { DestinationFlag } from "./DestinationFlag";
@@ -26,7 +27,7 @@ export function DestinationCard({ entry }: { entry: CatalogueEntry }) {
         <div>
           <h3>{entry.name}</h3>
           {entry.priceFrom !== null && (
-            <p>From <strong>{cataloguePrice(entry.priceFrom)}</strong></p>
+            <p>From <strong><Price usdMinor={usdMinor(entry.priceFrom)} /></strong></p>
           )}
         </div>
         <span className={styles.arrow} aria-hidden="true">

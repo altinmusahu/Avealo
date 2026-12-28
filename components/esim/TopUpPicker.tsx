@@ -3,13 +3,16 @@
 import { useState } from "react";
 import { CardIntro, loadCardWindow, payInCardWindow } from "@/components/checkout/CardWindow";
 import type { TopUpOption } from "@/lib/account/types";
-import { formatData, formatMoney, validityLabel } from "@/lib/format";
+import { ChargedInDollars, useCurrency } from "@/components/currency/Currency";
+import { formatPrice } from "@/lib/currency";
+import { formatData, validityLabel } from "@/lib/format";
 import styles from "@/styles/esim/esim-detail.module.css";
 
 const dataText = (option: TopUpOption) => (option.dataMb === null ? "Unlimited data" : formatData(option.dataMb));
 
 /** The refills this eSIM accepts; paying works like checkout, on Paysera's page or in its card window. */
 export function TopUpPicker({ esimId, options }: { esimId: string; options: TopUpOption[] }) {
+  const { price } = useCurrency();
   // The middle option is the usual pick, so it starts selected.
   const [selectedId, setSelectedId] = useState(options[Math.floor(options.length / 2)]?.id);
   const [busy, setBusy] = useState(false);
@@ -68,7 +71,7 @@ export function TopUpPicker({ esimId, options }: { esimId: string; options: TopU
             <span className={styles.optionBody}>
               <strong>{dataText(option)}</strong>
               <span>{validityLabel(option.extraDays)}</span>
-              <b>{formatMoney(option.priceMinor, option.currency)}</b>
+              <b>{price(option.priceMinor)}</b>
             </span>
           </label>
         ))}
@@ -81,11 +84,12 @@ export function TopUpPicker({ esimId, options }: { esimId: string; options: TopU
       )}
       {selected && (
         <button type="button" className={`btn btn--primary ${styles.topUpButton}`} disabled={busy} onClick={() => pay(selected)}>
-          {busy ? "Opening secure payment…" : `Top up ${dataText(selected)} · ${formatMoney(selected.priceMinor, selected.currency)}`}
+          {busy ? "Opening secure payment…" : `Top up ${dataText(selected)} · ${formatPrice(selected.priceMinor, "USD")}`}
         </button>
       )}
+      {selected && <ChargedInDollars usdMinor={selected.priceMinor} className={styles.charged} />}
       <p className={styles.topUpNote}>Data is added to this eSIM. No reinstall needed. Secure payment by Paysera.</p>
-      {intro && selected && <CardIntro total={formatMoney(selected.priceMinor, selected.currency)} />}
+      {intro && selected && <CardIntro total={formatPrice(selected.priceMinor, "USD")} />}
     </section>
   );
 }

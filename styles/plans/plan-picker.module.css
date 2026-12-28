@@ -347,3 +347,11 @@
     flex-basis: 100%;
   }
 }
+
+.charged {
+  display: block;
+  margin-top: 8px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  text-align: center;
+}

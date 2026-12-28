@@ -13,7 +13,7 @@ import styles from "@/styles/layout/site-header.module.css";
 import { ROUTES, stripSlash } from "@/lib/routes";
 
 /** Present when someone is signed in: swaps "Log in" for their account. */
-export type HeaderAccount = { initials: string; preferredCurrency: string; image: string | null };
+export type HeaderAccount = { initials: string; image: string | null };
 
 /** Pages that open on the dark mountain hero, where the bar floats on top in white. */
 const OVERLAY_PATHS = ["/", "/esim", "/guide"];
@@ -82,8 +82,8 @@ export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
 
   const close = () => { setOpen(false); setDisclosure(null); };
   const preference = (
-    <LanguageMenu currency={account?.preferredCurrency ?? "CHF"} signedIn={Boolean(account)}
-      triggerClassName={styles.locale} onNavigate={close} />
+    <LanguageMenu signedIn={Boolean(account)}
+      triggerClassName={styles.locale} />
   );
 
   return (

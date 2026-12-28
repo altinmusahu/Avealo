@@ -2,6 +2,8 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { importBundles, repriceAll, type SupplierBundle } from "@/server/modules/catalogue/import";
 import { loadDestinations } from "@/server/modules/catalogue/catalogue";
 import { costToMinor, pricePlan, retailMinor } from "@/server/modules/catalogue/pricing";
+import { planNetworks } from "@/lib/catalogue";
+import { readPriceList } from "@/server/modules/catalogue/price-list";
 import { publicEntry, publicPlan } from "@/server/modules/catalogue/public";
 import { sweepPayments } from "@/server/modules/fulfilment/jobs";
 import { getEsim, getEsims, getOrder } from "@/server/modules/orders/account.queries";
@@ -80,6 +82,25 @@ describe("catalogue", () => {
   it("shows only the cheapest of two bundles with the same plan", async () => {
     await importBundles(db, [bundle(7, 1000), bundle(8, 900)], { complete: true });
     expect(await prices()).toEqual(["10.80"]);
+  });
+
+  it("gives each plan its own bundle's networks, not those of other plans for the country", async () => {
+    const other = { ...bundle(8, 2000), networks: { FR: ["SFR", "Bouygues"] } };
+    other.options = [{ ...other.options[0], dataMb: 10240 }];
+    await importBundles(db, [bundle(7, 1000), other], { complete: true });
+    const { plans } = (await loadDestinations(db)).find(({ entry }) => entry.slug === "france")!;
+    expect(plans.map(planNetworks)).toEqual([["Orange"], ["Bouygues", "SFR"]]);
+    expect(plans.map((plan) => publicPlan(plan).networks)).toEqual([["Orange"], ["Bouygues", "SFR"]]);
+  });
+
+  it("shows the price list's networks on regional plans too", async () => {
+    const csv = [
+      "Bundle family,Countries,Type,Price (USD),Data,Validity,Per GB (USD),Networks,IP location,SMS,Bundle ID",
+      'Volans,"Canada; Mexico; United States",Standard,12.94,5 GB,30 days,2.59,"AT&T; Bell; Movistar",United Kingdom,,226',
+    ].join("\n");
+    await importBundles(db, readPriceList(csv), { complete: true });
+    const { plans } = (await loadDestinations(db)).find(({ entry }) => entry.slug === "north-america")!;
+    expect(planNetworks(plans[0])).toEqual(["AT&T", "Bell", "Movistar"]);
   });
 
   it("never carries our cost, the supplier or its bundle names to customers", async () => {

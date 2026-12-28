@@ -1,7 +1,5 @@
 import { CATALOGUE, findEntry, type CatalogueEntry } from "./catalogue";
 
-/** Everything is sold in US dollars. */
-export const cataloguePrice = (price: string) => `$${price}`;
 export const normalizeDestination = (text: string) =>
   text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 export function matchesDestination(entry: CatalogueEntry, query: string) {

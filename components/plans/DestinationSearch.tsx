@@ -1,13 +1,13 @@
 "use client";
 import { Link, useRouter } from "@/lib/i18n/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import { useCurrency } from "@/components/currency/Currency";
 import { ArrowRight, Search } from "@/components/ui/icons";
 import { DestinationFlag } from "./DestinationFlag";
 import {
-  cataloguePrice,
   destinationSuggestions,
 } from "@/lib/destination-presentation";
-import type { CatalogueEntry, PlanKind } from "@/lib/catalogue";
+import { usdMinor, type CatalogueEntry, type PlanKind } from "@/lib/catalogue";
 import { categoryPath, esimPath } from "@/lib/routes";
 import styles from "@/styles/plans/destination-search.module.css";
 
@@ -29,6 +29,7 @@ function suggestionsFor(query: string, entries: CatalogueEntry[], kind?: PlanKin
 }
 
 export function DestinationSearch({ entries, kind }: { entries: CatalogueEntry[]; kind?: PlanKind }) {
+  const { price } = useCurrency();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -168,7 +169,7 @@ export function DestinationSearch({ entries, kind }: { entries: CatalogueEntry[]
                     <strong>{entry.name}</strong>
                     <small>
                       {entry.kind === "country"
-                        ? entry.priceFrom === null ? "Country eSIM plans" : `eSIM plans from ${cataloguePrice(entry.priceFrom)}`
+                        ? entry.priceFrom === null ? "Country eSIM plans" : `eSIM plans from ${price(usdMinor(entry.priceFrom))}`
                         : entry.kind === "global"
                           ? "One eSIM, across the world"
                           : "Regional eSIM · multiple countries"}

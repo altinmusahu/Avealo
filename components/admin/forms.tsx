@@ -8,8 +8,8 @@ import styles from "@/styles/admin/ui.module.css";
 import { Dialog, firstError, useAdminAction } from "./actions";
 import { PlusIcon } from "./icons";
 
-const CURRENCIES = ["EUR", "USD", "GBP", "CHF"] as const;
-const SYMBOL: Record<string, string> = { EUR: "€", USD: "$", GBP: "£", CHF: "CHF" };
+const CURRENCIES = ["EUR", "USD", "CHF"] as const;
+const SYMBOL: Record<string, string> = { EUR: "€", USD: "$", CHF: "CHF" };
 
 /** "12.50" → 1250; blank → null; invalid → NaN (caught by the server's validation). */
 function toMinor(value: FormDataEntryValue | null) {

@@ -502,6 +502,7 @@ export const customerPaths: Paths = {
                     dataMb: dataAmount,
                     validityDays: validity,
                     includesCalls: boolean,
+                    networks: { type: "array", items: string, description: "The networks this plan connects to, in all its countries." },
                     priceMinor: minorPrice,
                     currency: string,
                   }),

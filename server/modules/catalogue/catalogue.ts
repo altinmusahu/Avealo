@@ -58,8 +58,8 @@ export async function loadDestinations(client: PrismaClient): Promise<Destinatio
     const destination = destinationFor(group.map((bundle) => bundle.id), codes);
     const plans = cheapestPlans(
       group.flatMap((bundle) => {
-        const networks = networkNames(bundle.networks);
-        return bundle.plans.map((plan) => toOption(plan, bundle.hasNumber, codes.length === 1 ? networks : []));
+        const networks = networksByCountry(bundle.networks);
+        return bundle.plans.map((plan) => toOption(plan, bundle.hasNumber, networks));
       }),
     );
     return { entry: toEntry(destination, codes, group.map((bundle) => bundle.networks), plans), plans };
@@ -71,7 +71,7 @@ export async function loadDestinations(client: PrismaClient): Promise<Destinatio
 
 type PublicPlan = Prisma.PlanGetPayload<{ select: typeof publicPlanSelect }>;
 
-function toOption(plan: PublicPlan, hasNumber: boolean, networks: string[]): PlanOption {
+function toOption(plan: PublicPlan, hasNumber: boolean, networks: Record<string, string[]>): PlanOption {
   const data = plan.dataMb === null ? "Unlimited data" : plan.dataMb < 1024 ? `${plan.dataMb} MB` : `${plan.dataMb / 1024} GB`;
   const validity = plan.validityDays === null ? "no expiry" : `${plan.validityDays} ${plan.validityDays === 1 ? "day" : "days"}`;
   return {
@@ -82,7 +82,7 @@ function toOption(plan: PublicPlan, hasNumber: boolean, networks: string[]): Pla
     details: {
       name: `${data}, ${validity}${hasNumber ? ", calls & SMS" : ""}`,
       kind: hasNumber ? "number" : "data",
-      network: networks.length ? networks.join(", ") : null,
+      networks,
       hotspot: null,
       fairUse: null,
       terms: [],
@@ -107,9 +107,11 @@ function cheapestPlans(plans: PlanOption[]) {
   );
 }
 
-function networkNames(networks: Prisma.JsonValue): string[] {
-  if (!networks || typeof networks !== "object" || Array.isArray(networks)) return [];
-  return [...new Set(Object.values(networks).flatMap((names) => (Array.isArray(names) ? names.map(String) : [])))];
+function networksByCountry(networks: Prisma.JsonValue): Record<string, string[]> {
+  if (!networks || typeof networks !== "object" || Array.isArray(networks)) return {};
+  return Object.fromEntries(
+    Object.entries(networks).flatMap(([code, names]) => (Array.isArray(names) && names.length ? [[code, names.map(String)]] : [])),
+  );
 }
 
 function networksIn(code: string, sources: Prisma.JsonValue[]): string[] {

@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { LEAF } from "@/components/ui/Logo";
 import { DestinationFlag } from "@/components/plans/DestinationFlag";
+import { CoverageLine } from "@/components/plans/PlanInfo";
 import { PlanPicker } from "@/components/plans/PlanPicker";
 import { PlanSelectionProvider } from "@/components/plans/PlanSelection";
 import { PlanTabs } from "@/components/plans/PlanTabs";
@@ -59,12 +60,6 @@ function mapFor(entry: CatalogueEntry) {
   if (!existsSync(path.join(process.cwd(), "public", "images", "maps", `${code}.svg`))) return null;
   const capital = (capitals as Record<string, { name: string; x: number; y: number } | undefined>)[code];
   return { src: `/images/maps/${code}.svg`, capital: capital ?? null };
-}
-
-function coverageLine(entry: CatalogueEntry) {
-  if (entry.kind !== "country") return entry.countryCount ? `${entry.countryCount} countries` : "Multi-country";
-  const row = entry.coverage?.find((country) => country.code === entry.code);
-  return row?.status === "covered" && row.networks?.length ? row.networks.join(" · ") : `Partner networks in ${entry.name}`;
 }
 
 export default async function DestinationPage({ params, searchParams }: PageProps<"/[lang]/esim/[slug]">) {
@@ -187,7 +182,7 @@ export default async function DestinationPage({ params, searchParams }: PageProp
               </span>
               <div>
                 <strong>Coverage &amp; networks</strong>
-                <span>{coverageLine(entry)}</span>
+                <span><CoverageLine /></span>
               </div>
               <a href="#plan-details">View coverage and plan details <ArrowRight width={14} height={14} /></a>
             </div>

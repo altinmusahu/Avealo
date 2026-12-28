@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { SESSION_COOKIE } from "@/lib/session-cookie";
-import { Currency, UserRole } from "@/lib/generated/prisma/enums";
+import { CURRENCIES } from "@/lib/currency";
+import { UserRole } from "@/lib/generated/prisma/enums";
 
 type Schema = Record<string, unknown> | boolean;
 
@@ -173,7 +174,7 @@ export function document(
           image: nullable({ ...string, format: "uri-reference" }),
           role: { ...string, enum: Object.values(UserRole) },
           locale: string,
-          preferredCurrency: { ...string, enum: Object.values(Currency) },
+          preferredCurrency: { ...string, enum: [...CURRENCIES] },
           createdAt: dateTime,
         }),
         ...schemas,

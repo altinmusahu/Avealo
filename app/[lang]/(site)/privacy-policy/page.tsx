@@ -184,9 +184,9 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          <strong>Strictly necessary cookies</strong> keep you signed in, remember your language and keep checkout
+          <strong>Strictly necessary cookies</strong> keep you signed in, remember your language and currency and keep checkout
           secure. They don’t need your consent: <code>__Host-avealo.session</code> (your sign-in, up to 30 days),{" "}
-          <code>avealo_locale</code> (your language, 1 year), <code>avealo_consent</code> (your cookie choice, 6
+          <code>avealo_locale</code> (your language, 1 year), <code>avealo_currency</code> (your currency, 1 year), <code>avealo_consent</code> (your cookie choice, 6
           months) and <code>__Host-avealo_google_flow</code> (only while you sign in with Google, 10 minutes).
         </p>
         <p>

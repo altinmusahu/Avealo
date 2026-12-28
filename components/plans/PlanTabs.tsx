@@ -69,7 +69,7 @@ export function PlanTabs({ faqs }: { faqs: FaqItem[] }) {
         {selected ? (
           <>
             <div className={info.grid}>
-              <CoverageNetworks entry={entry} />
+              <CoverageNetworks entry={entry} option={selected} />
               <PlanDetails entry={entry} option={selected} />
             </div>
             {selected.details?.fairUse && <p className={styles.note}>{selected.details.fairUse}</p>}

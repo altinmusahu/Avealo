@@ -640,3 +640,11 @@
   font-size: 14px;
   font-weight: 600;
 }
+
+/* The real dollar amount, next to a converted price. */
+.charged {
+  display: block;
+  margin-top: 10px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}

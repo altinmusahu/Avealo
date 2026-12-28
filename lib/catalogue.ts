@@ -50,7 +50,12 @@ export type PlanOption = {
   details?: {
     name: string;
     kind: "data" | "number";
-    network: string | null;
+    /**
+     * The networks this very plan connects to, by country code; "*" when the
+     * supplier lists them without saying which country. Other plans for the same
+     * destination can use different ones.
+     */
+    networks: Record<string, string[]>;
     hotspot: boolean | null;
     fairUse: string | null;
     terms: string[];
@@ -267,12 +272,19 @@ export function planPathFor(plan: unknown) {
   return typeof plan === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(plan) ? esimPath(plan) : ROUTES.destinations;
 }
 
+/** "4.20" → 420 */
+export const usdMinor = (price: string) => Math.round(Number(price) * 100);
+
 /** "5 GB", "500 MB", "Unlimited" */
 export const planSizeLabel = (dataGb: number | null) =>
   dataGb === null ? "Unlimited" : dataGb < 1 ? `${Math.round(dataGb * 1024)} MB` : `${dataGb} GB`;
 
 /** "30 days", "1 day", "No expiry" */
 export const daysLabel = (days: number | null) => (days === null ? "No expiry" : `${days} ${days === 1 ? "day" : "days"}`);
+
+/** Every network a plan can use, in all its countries. */
+export const planNetworks = (option: PlanOption | undefined) =>
+  [...new Set(Object.values(option?.details?.networks ?? {}).flat())].sort((a, b) => a.localeCompare(b));
 
 /** One row under "Plan details". `null` means the supplier hasn't confirmed it yet. */
 export type PlanFact = { label: string; value: string | null };
@@ -292,7 +304,6 @@ export function planFacts(entry: CatalogueEntry, option: PlanOption): PlanFact[]
     { label: "Hotspot sharing", value: hotspot == null ? null : hotspot ? "Allowed" : "Not allowed" },
     { label: "Top-ups", value: "Add data to the same eSIM in My eSIMs, where the plan offers it" },
   ];
-  if (details?.network) facts.push({ label: "Networks", value: details.network });
   if (option.dataGb === null) {
     facts.push({ label: "Fair use", value: details?.fairUse ?? null });
   }

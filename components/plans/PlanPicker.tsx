@@ -1,22 +1,31 @@
 "use client";
 
 import { Link } from "@/lib/i18n/navigation";
+import { ChargedInDollars, useCurrency } from "@/components/currency/Currency";
 import { ArrowRight, Cart, Check, Smartphone } from "@/components/ui/icons";
 import { PaymentMethods } from "@/components/ui/PaymentMethods";
-import { daysLabel, planSizeLabel } from "@/lib/catalogue";
-import { cataloguePrice } from "@/lib/destination-presentation";
+import { daysLabel, planNetworks, planSizeLabel, usdMinor } from "@/lib/catalogue";
 import { ROUTES, esimPath } from "@/lib/routes";
 import styles from "@/styles/plans/plan-picker.module.css";
 import { usePlanSelection } from "./PlanSelection";
 
+/** Longer lists, on regional plans, are left to the "Plan details" tab. */
+const MAX_NETWORKS = 6;
+
 /** The sticky "Choose your plan" card beside the destination hero. */
 export function PlanPicker({ pageSlug }: { pageSlug: string }) {
   const { entry, options, selected, failed, selectPlan } = usePlanSelection();
+  const { price } = useCurrency();
   const details = selected?.details;
+  const networks = planNetworks(selected);
   const perks = [
     details?.kind === "number" ? "Phone number, calls and SMS included" : "Data only (no calls or SMS)",
     details?.hotspot ? "Hotspot allowed" : null,
-    details?.network,
+    networks.length > MAX_NETWORKS
+      ? `Works on ${networks.length} networks, listed in Plan details`
+      : networks.length > 0
+        ? `Works on ${networks.join(", ")}`
+        : null,
   ].filter((perk) => perk != null);
 
   return (
@@ -50,7 +59,7 @@ export function PlanPicker({ pageSlug }: { pageSlug: string }) {
                   {daysLabel(option.validityDays)}
                   {option.details?.kind === "number" && " · Calls"}
                 </span>
-                <strong className={styles.price}>{cataloguePrice(option.price)}</strong>
+                <strong className={styles.price}>{price(usdMinor(option.price))}</strong>
               </label>
             ))}
           </fieldset>
@@ -71,10 +80,11 @@ export function PlanPicker({ pageSlug }: { pageSlug: string }) {
               </ul>
             </div>
             <div className={styles.total}>
-              <span>Total (US dollars)</span>
-              <strong>{cataloguePrice(selected.price)}</strong>
+              <span>Total</span>
+              <strong>{price(usdMinor(selected.price))}</strong>
             </div>
           </div>
+          <ChargedInDollars usdMinor={usdMinor(selected.price)} className={styles.charged} />
 
           <div className={styles.actions}>
             <Link

@@ -1,5 +1,5 @@
 import "server-only";
-import type { CatalogueEntry, PlanOption } from "@/lib/catalogue";
+import { planNetworks, type CatalogueEntry, type PlanOption } from "@/lib/catalogue";
 import { SHOP_CURRENCY } from "./import";
 
 const cents = (price: string) => Math.round(Number(price) * 100);
@@ -23,6 +23,7 @@ export const publicPlan = (plan: PlanOption) => ({
   dataMb: plan.dataGb === null ? null : Math.round(plan.dataGb * 1024),
   validityDays: plan.validityDays,
   includesCalls: plan.details?.kind === "number",
+  networks: planNetworks(plan),
   priceMinor: cents(plan.price),
   currency: SHOP_CURRENCY,
 });
