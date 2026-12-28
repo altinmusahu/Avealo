@@ -5,6 +5,7 @@ import { ChargedInDollars, useCurrency } from "@/components/currency/Currency";
 import { ArrowRight, Cart, Check, Smartphone } from "@/components/ui/icons";
 import { PaymentMethods } from "@/components/ui/PaymentMethods";
 import { daysLabel, planNetworks, planSizeLabel, usdMinor } from "@/lib/catalogue";
+import { groupPlansByDuration, planDurationKey, selectDurationPlan } from "@/lib/plan-duration";
 import { ROUTES, esimPath } from "@/lib/routes";
 import styles from "@/styles/plans/plan-picker.module.css";
 import { usePlanSelection } from "./PlanSelection";
@@ -16,6 +17,10 @@ const MAX_NETWORKS = 6;
 export function PlanPicker({ pageSlug }: { pageSlug: string }) {
   const { entry, options, selected, failed, selectPlan } = usePlanSelection();
   const { price } = useCurrency();
+  // Country pages filter by duration; regional and global pages list every plan.
+  const groups = entry.kind === "country" ? groupPlansByDuration(options) : [];
+  const activeGroup = selected && groups.find((group) => group.key === planDurationKey(selected));
+  const visibleOptions = activeGroup?.options ?? options;
   const details = selected?.details;
   const networks = planNetworks(selected);
   const perks = [
@@ -42,9 +47,37 @@ export function PlanPicker({ pageSlug }: { pageSlug: string }) {
         </p>
       ) : (
         <>
-          <fieldset className={styles.options} data-scroll={options.length > 6 || undefined}>
-            <legend className="visually-hidden">Choose a data plan for {entry.name}</legend>
-            {options.map((option) => (
+          {groups.length > 0 && (
+            <fieldset className={styles.durations}>
+              <legend>Duration or unlimited data</legend>
+              <div className={styles.durationButtons}>
+                {groups.map((group) => (
+                  <button
+                    key={group.key}
+                    type="button"
+                    aria-pressed={activeGroup?.key === group.key}
+                    aria-controls="country-plan-options"
+                    onClick={() => {
+                      const option = selectDurationPlan(group, selected);
+                      if (option) selectPlan(option.id);
+                    }}
+                  >
+                    {group.label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          <fieldset
+            id="country-plan-options"
+            className={styles.options}
+            data-scroll={visibleOptions.length > 6 || undefined}
+            data-duration-filtered={groups.length > 0 || undefined}
+          >
+            <legend className="visually-hidden">
+              Choose a data plan for {entry.name}{activeGroup ? `, ${activeGroup.label}` : ""}
+            </legend>
+            {visibleOptions.map((option) => (
               <label key={option.id} className={styles.option} data-selected={selected.id === option.id || undefined}>
                 <input
                   type="radio"
