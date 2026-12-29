@@ -21,8 +21,14 @@ export type LocaleMeta = {
   nativeName: string;
   /** English name, for admin screens and logs. */
   englishName: string;
-  /** BCP 47 tag for Intl formatting (dates, numbers, currencies) and hreflang. */
+  /** BCP 47 tag for Intl formatting (dates, numbers, currencies) and <html lang>. */
   intl: string;
+  /**
+   * What search engines are told: the hreflang links and the sitemap file names
+   * (sitemap-pages-zh-CN.xml). Usually the plain language, so it reaches its
+   * speakers in every country. It isn't the URL prefix: that is the locale's code.
+   */
+  hreflang: string;
   /** Open Graph locale, e.g. "de_DE". */
   og: string;
   /** Reading direction, set on <html>. */
@@ -30,17 +36,17 @@ export type LocaleMeta = {
 };
 
 export const LOCALE_META: Record<Locale, LocaleMeta> = {
-  en: { nativeName: "English", englishName: "English", intl: "en-GB", og: "en_GB", dir: "ltr" },
-  de: { nativeName: "Deutsch", englishName: "German", intl: "de-DE", og: "de_DE", dir: "ltr" },
-  fr: { nativeName: "Français", englishName: "French", intl: "fr-FR", og: "fr_FR", dir: "ltr" },
-  it: { nativeName: "Italiano", englishName: "Italian", intl: "it-IT", og: "it_IT", dir: "ltr" },
-  es: { nativeName: "Español", englishName: "Spanish", intl: "es-ES", og: "es_ES", dir: "ltr" },
-  pt: { nativeName: "Português", englishName: "Portuguese", intl: "pt-PT", og: "pt_PT", dir: "ltr" },
-  ru: { nativeName: "Русский", englishName: "Russian", intl: "ru-RU", og: "ru_RU", dir: "ltr" },
-  ja: { nativeName: "日本語", englishName: "Japanese", intl: "ja-JP", og: "ja_JP", dir: "ltr" },
-  zh: { nativeName: "简体中文", englishName: "Chinese (Simplified)", intl: "zh-CN", og: "zh_CN", dir: "ltr" },
+  en: { nativeName: "English", englishName: "English", intl: "en-GB", hreflang: "en", og: "en_GB", dir: "ltr" },
+  de: { nativeName: "Deutsch", englishName: "German", intl: "de-DE", hreflang: "de", og: "de_DE", dir: "ltr" },
+  fr: { nativeName: "Français", englishName: "French", intl: "fr-FR", hreflang: "fr", og: "fr_FR", dir: "ltr" },
+  it: { nativeName: "Italiano", englishName: "Italian", intl: "it-IT", hreflang: "it", og: "it_IT", dir: "ltr" },
+  es: { nativeName: "Español", englishName: "Spanish", intl: "es-ES", hreflang: "es", og: "es_ES", dir: "ltr" },
+  pt: { nativeName: "Português", englishName: "Portuguese", intl: "pt-PT", hreflang: "pt", og: "pt_PT", dir: "ltr" },
+  ru: { nativeName: "Русский", englishName: "Russian", intl: "ru-RU", hreflang: "ru", og: "ru_RU", dir: "ltr" },
+  ja: { nativeName: "日本語", englishName: "Japanese", intl: "ja-JP", hreflang: "ja", og: "ja_JP", dir: "ltr" },
+  zh: { nativeName: "简体中文", englishName: "Chinese (Simplified)", intl: "zh-CN", hreflang: "zh-CN", og: "zh_CN", dir: "ltr" },
   // The Emirates, because prices beside the text use 0-9 too; ar-EG and ar-SA would mix in ٠-٩.
-  ar: { nativeName: "العربية", englishName: "Arabic", intl: "ar-AE", og: "ar_AR", dir: "rtl" },
+  ar: { nativeName: "العربية", englishName: "Arabic", intl: "ar-AE", hreflang: "ar", og: "ar_AR", dir: "rtl" },
 };
 
 /**

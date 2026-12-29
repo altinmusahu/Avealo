@@ -5,13 +5,14 @@ import { COMPANY } from "@/lib/company";
 import { rich } from "@/lib/i18n/format";
 import { Link } from "@/lib/i18n/navigation";
 import { getMessages, getUnits } from "@/lib/i18n/server";
+import { LEGAL_UPDATED } from "@/lib/legal-dates";
 import { ROUTES } from "@/lib/routes";
 import { webPageSchema } from "@/lib/schema";
 import { pageMetadata, pageSeo } from "@/lib/seo";
 import styles from "@/styles/legal/legal-page.module.css";
 
-/** The words are in the language files, under "terms": keep every language in step, and this date current. */
-const UPDATED = new Date(2026, 11, 8);
+/** The words are in the language files, under "terms": keep every language in step, and the date in lib/legal-dates.ts current. */
+const UPDATED = LEGAL_UPDATED.terms;
 
 export const generateMetadata = () => pageMetadata("terms");
 

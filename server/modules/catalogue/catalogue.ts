@@ -25,17 +25,23 @@ export const onSaleWhere = {
   OR: [{ validityDays: null }, { validityDays: { not: UNSOLD_DAYS } }],
 } satisfies Prisma.PlanWhereInput;
 
-/** What a customer may know about a plan. No cost, supplier or bundle id: keep it that way. */
+/** What a customer may know about a plan, and when it changed. No cost, supplier or bundle id: keep it that way. */
 const publicPlanSelect = {
   slug: true,
   dataMb: true,
   validityDays: true,
   voiceMinutes: true,
   smsCount: true,
+  updatedAt: true,
   prices: { where: { currency: SHOP_CURRENCY }, select: { amountMinor: true } },
 } satisfies Prisma.PlanSelect;
 
-type DestinationPlans = { entry: CatalogueEntry; plans: PlanOption[] };
+type DestinationPlans = {
+  entry: CatalogueEntry;
+  plans: PlanOption[];
+  /** The latest change to a plan or price on the page. The hourly sync leaves plans that stayed the same alone. */
+  updatedAt: Date;
+};
 
 /** Every destination with its plans, built from the bundles on sale. */
 export async function loadDestinations(client: PrismaClient): Promise<DestinationPlans[]> {
@@ -67,7 +73,8 @@ export async function loadDestinations(client: PrismaClient): Promise<Destinatio
         return bundle.plans.map((plan) => toOption(plan, bundle.hasNumber, networks));
       }),
     );
-    return { entry: toEntry(destination, codes, group.map((bundle) => bundle.networks), plans), plans };
+    const updatedAt = new Date(Math.max(...group.flatMap((bundle) => bundle.plans.map((plan) => plan.updatedAt.getTime()))));
+    return { entry: toEntry(destination, codes, group.map((bundle) => bundle.networks), plans), plans, updatedAt };
   });
   const slugs = new Set(destinations.map(({ entry }) => entry.slug));
   if (slugs.size !== destinations.length) throw new Error("Two destinations share a slug; check catalogue/destinations.ts");
@@ -175,6 +182,18 @@ export const getCatalogue = cache(async (): Promise<{ entries: CatalogueEntry[];
     return { entries: [], unavailable: true };
   }
 });
+
+/**
+ * The same destinations with the date of their last change, for the sitemap.
+ * Throws when there are none or they can't be read: a fault must not tell
+ * search engines that every destination is gone.
+ */
+export async function getDatedDestinations(): Promise<Pick<DestinationPlans, "entry" | "updatedAt">[]> {
+  await connection();
+  const found = await destinations();
+  if (found.length === 0) throw new Error("No destinations on sale");
+  return found;
+}
 
 /** A destination's plans; null when they couldn't be loaded. */
 export async function getPlans(entry: Pick<CatalogueEntry, "slug">): Promise<PlanOption[] | null> {

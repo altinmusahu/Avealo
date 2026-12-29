@@ -18,7 +18,8 @@
     "catalogue:import": "node --conditions=react-server --import tsx scripts/import-prices.mts",
     "lint": "biome lint",
     "test": "vitest run",
-    "i18n:check": "node scripts/check-messages.mjs"
+    "i18n:check": "node scripts/check-messages.mjs",
+    "sitemap:check": "node scripts/check-sitemap.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1174.0",

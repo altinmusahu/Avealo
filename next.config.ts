@@ -23,6 +23,11 @@ const nextConfig: NextConfig = {
     ];
   },
 
+  // /sitemap-countries-de.xml → app/sitemaps/[name]. A folder name can't be only partly dynamic.
+  async rewrites() {
+    return [{ source: "/sitemap-:name.xml", destination: "/sitemaps/:name" }];
+  },
+
   async redirects() {
     return [
       // Renamed destination slugs, before the generic rules so each old URL

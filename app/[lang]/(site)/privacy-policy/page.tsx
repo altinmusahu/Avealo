@@ -7,12 +7,13 @@ import { COMPANY } from "@/lib/company";
 import { rich } from "@/lib/i18n/format";
 import { Link } from "@/lib/i18n/navigation";
 import { getMessages, getUnits } from "@/lib/i18n/server";
+import { LEGAL_UPDATED } from "@/lib/legal-dates";
 import { ROUTES } from "@/lib/routes";
 import { webPageSchema } from "@/lib/schema";
 import { pageMetadata, pageSeo } from "@/lib/seo";
 
-/** The words are in the language files, under "privacy": keep every language in step, and this date current. */
-const UPDATED = new Date(2026, 11, 28);
+/** The words are in the language files, under "privacy": keep every language in step, and the date in lib/legal-dates.ts current. */
+const UPDATED = LEGAL_UPDATED.privacy;
 
 const HIGHLIGHT_ICONS = [<ListIcon key="collect" />, <Lock key="sell" />, <Shield key="control" />];
 

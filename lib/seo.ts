@@ -66,7 +66,7 @@ export async function pageSeo(key: SeoPageKey): Promise<PageSeo> {
  */
 export function languageAlternates(path: string) {
   return {
-    ...Object.fromEntries(LOCALES.map((locale) => [locale, localizePath(path, locale)])),
+    ...Object.fromEntries(LOCALES.map((locale) => [LOCALE_META[locale].hreflang, localizePath(path, locale)])),
     "x-default": localizePath(path, DEFAULT_LOCALE),
   };
 }
