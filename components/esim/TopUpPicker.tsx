@@ -4,15 +4,18 @@ import { useState } from "react";
 import { CardIntro, loadCardWindow, payInCardWindow } from "@/components/checkout/CardWindow";
 import type { TopUpOption } from "@/lib/account/types";
 import { ChargedInDollars, useCurrency } from "@/components/currency/Currency";
-import { formatPrice } from "@/lib/currency";
-import { formatData, validityLabel } from "@/lib/format";
+import { useMessages, useNamespace, useUnits } from "@/lib/i18n/client";
+import { format } from "@/lib/i18n/format";
 import styles from "@/styles/esim/esim-detail.module.css";
-
-const dataText = (option: TopUpOption) => (option.dataMb === null ? "Unlimited data" : formatData(option.dataMb));
 
 /** The refills this eSIM accepts; paying works like checkout, on Paysera's page or in its card window. */
 export function TopUpPicker({ esimId, options }: { esimId: string; options: TopUpOption[] }) {
-  const { price } = useCurrency();
+  const { price, dollars } = useCurrency();
+  const t = useNamespace("topUp");
+  const payment = useNamespace("payment");
+  const { ui, units } = useMessages();
+  const u = useUnits();
+  const dataText = (option: TopUpOption) => (option.dataMb === null ? units.unlimitedData : u.megabytes(option.dataMb));
   // The middle option is the usual pick, so it starts selected.
   const [selectedId, setSelectedId] = useState(options[Math.floor(options.length / 2)]?.id);
   const [busy, setBusy] = useState(false);
@@ -30,22 +33,24 @@ export function TopUpPicker({ esimId, options }: { esimId: string; options: TopU
         body: JSON.stringify({ optionId: option.id, priceMinor: option.priceMinor }),
       });
       const body = await response.json().catch(() => null);
-      if (!response.ok || !body?.data) throw new Error(body?.error?.message ?? "Checkout couldn’t start. Please try again.");
+      if (!response.ok || !body?.data) throw new Error(body?.error?.message ?? payment.errors.startFailed);
       if (body.data.url) {
         window.location.href = body.data.url;
         return;
       }
       setIntro(true);
-      await loadCardWindow();
+      await loadCardWindow().catch(() => {
+        throw new Error(payment.errors.notLoaded);
+      });
       setIntro(false);
       const result = await payInCardWindow(body.data.window);
       if (result.paid) {
         window.location.href = body.data.successUrl;
         return;
       }
-      setError(result.message);
+      setError(payment.errors[result.error]);
     } catch (err) {
-      setError((err as Error).message);
+      setError(err instanceof TypeError ? ui.networkError : (err as Error).message); // fetch() throws a TypeError when offline.;
     }
     setIntro(false);
     setBusy(false);
@@ -54,11 +59,11 @@ export function TopUpPicker({ esimId, options }: { esimId: string; options: TopU
   return (
     <section className={styles.card} id="top-up" aria-labelledby="top-up-title">
       <h2 id="top-up-title" className={styles.cardTitle}>
-        Add more data
+        {t.title}
       </h2>
 
       <fieldset className={styles.options} disabled={busy}>
-        <legend className="visually-hidden">Top-up size</legend>
+        <legend className="visually-hidden">{t.size}</legend>
         {options.map((option) => (
           <label key={option.id} className={styles.option}>
             <input
@@ -70,7 +75,7 @@ export function TopUpPicker({ esimId, options }: { esimId: string; options: TopU
             />
             <span className={styles.optionBody}>
               <strong>{dataText(option)}</strong>
-              <span>{validityLabel(option.extraDays)}</span>
+              <span>{u.validity(option.extraDays)}</span>
               <b>{price(option.priceMinor)}</b>
             </span>
           </label>
@@ -84,12 +89,12 @@ export function TopUpPicker({ esimId, options }: { esimId: string; options: TopU
       )}
       {selected && (
         <button type="button" className={`btn btn--primary ${styles.topUpButton}`} disabled={busy} onClick={() => pay(selected)}>
-          {busy ? "Opening secure payment…" : `Top up ${dataText(selected)} · ${formatPrice(selected.priceMinor, "USD")}`}
+          {busy ? payment.opening : format(t.pay, { data: dataText(selected), price: dollars(selected.priceMinor) })}
         </button>
       )}
       {selected && <ChargedInDollars usdMinor={selected.priceMinor} className={styles.charged} />}
-      <p className={styles.topUpNote}>Data is added to this eSIM. No reinstall needed. Secure payment by Paysera.</p>
-      {intro && selected && <CardIntro total={formatPrice(selected.priceMinor, "USD")} />}
+      <p className={styles.topUpNote}>{t.note}</p>
+      {intro && selected && <CardIntro total={dollars(selected.priceMinor)} />}
     </section>
   );
 }

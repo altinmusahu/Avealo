@@ -2,6 +2,7 @@
  * Shared shell for transactional emails. Inline styles and tables only —
  * email clients ignore stylesheets and most modern CSS.
  */
+import { DEFAULT_LOCALE, LOCALE_META, type Locale } from "@/lib/i18n/config";
 
 /** Escapes text for safe use inside email HTML. Use on anything a user typed. */
 export function escapeHtml(text: string) {
@@ -33,7 +34,7 @@ export function detailsTable(rows: [label: string, valueHtml: string][]) {
 
 /** A soft box for quoted text such as the customer's message. Content must already be safe HTML. */
 export function quoteBox(contentHtml: string) {
-  return `<div style="padding:16px 18px;border-radius:16px;background:#eef4fe;font-size:14px;line-height:1.6;color:#0b1324">${contentHtml}</div>`;
+  return `<div dir="auto" style="padding:16px 18px;border-radius:16px;background:#eef4fe;font-size:14px;line-height:1.6;color:#0b1324">${contentHtml}</div>`;
 }
 
 type LayoutOptions = {
@@ -46,6 +47,10 @@ type LayoutOptions = {
   bodyHtml: string;
   /** Small print under the content (plain text, escaped here). */
   footnote?: string;
+  /** The language the texts are in; English for emails to our own team. */
+  locale?: Locale;
+  /** The line under the card (plain text, escaped here). */
+  tagline?: string;
 };
 
 /**
@@ -61,16 +66,25 @@ export function codeBox(code: string, label: string) {
 </table>`;
 }
 
-export function renderEmail({ heading, preheader, intro, bodyHtml, footnote }: LayoutOptions) {
+export function renderEmail({
+  heading,
+  preheader,
+  intro,
+  bodyHtml,
+  footnote,
+  locale = DEFAULT_LOCALE,
+  tagline = "Travel eSIMs, installed before take-off.",
+}: LayoutOptions) {
+  const { intl, dir } = LOCALE_META[locale];
   // Zero-width padding stops the inbox preview from running on into the email's body text.
   const preview = preheader
     ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">${escapeHtml(preheader)}${"&#8199;&#847;".repeat(40)}</div>`
     : "";
   return `<!doctype html>
-<html lang="en">
-  <body style="margin:0;padding:0;background:#f4f8ff;font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;color:#0b1324">
+<html lang="${intl}" dir="${dir}">
+  <body dir="${dir}" style="margin:0;padding:0;background:#f4f8ff;font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;color:#0b1324">
     ${preview}
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f8ff;padding:32px 16px">
+    <table role="presentation" dir="${dir}" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f8ff;padding:32px 16px">
       <tr>
         <td align="center">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:24px;padding:36px 32px">
@@ -80,7 +94,7 @@ export function renderEmail({ heading, preheader, intro, bodyHtml, footnote }: L
             <tr><td style="padding-top:24px">${bodyHtml}</td></tr>
             ${footnote ? `<tr><td style="padding-top:20px;font-size:13px;line-height:1.55;color:#5a6478">${escapeHtml(footnote)}</td></tr>` : ""}
           </table>
-          <p style="margin:18px 0 0;font-size:12px;color:#8a93a6">Travel eSIMs, installed before take-off.</p>
+          <p style="margin:18px 0 0;font-size:12px;color:#8a93a6">${escapeHtml(tagline)}</p>
         </td>
       </tr>
     </table>

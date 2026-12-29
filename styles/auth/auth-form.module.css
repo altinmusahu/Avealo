@@ -11,6 +11,11 @@
   font-size: 42px;
 }
 
+/* Keeps "С возвращением" on one line on a phone. */
+.title:lang(ru) {
+  font-size: min(42px, 10vw);
+}
+
 .googleTerms {
   margin: 0;
   color: var(--ink-soft);
@@ -73,7 +78,8 @@
 .input {
   width: 100%;
   height: 51.8px;
-  padding: 0 19.6px 0 51.8px;
+  padding-block: 0;
+  padding-inline: 51.8px 19.6px;
   border: 1px solid #e3e6f3;
   border-radius: 14px;
   background: #fff;
@@ -103,7 +109,7 @@
 .inputIcon {
   position: absolute;
   top: 50%;
-  left: 18.2px;
+  inset-inline-start: 18.2px;
   width: 19.6px;
   height: 19.6px;
   color: var(--ink-soft);
@@ -112,13 +118,13 @@
 }
 
 .inputWithToggle {
-  padding-right: 56px;
+  padding-inline-end: 56px;
 }
 
 .toggle {
   position: absolute;
   top: 50%;
-  right: 8.4px;
+  inset-inline-end: 8.4px;
   display: grid;
   place-items: center;
   width: 39.2px;

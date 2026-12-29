@@ -3,21 +3,24 @@ import { Link, useRouter } from "@/lib/i18n/navigation";
 import { useState } from "react";
 import { ArrowRight, Check } from "@/components/ui/icons";
 import { DEFAULT_CURRENCY, readCurrencyCookie } from "@/lib/currency";
-import { api } from "@/lib/api";
+import { useApi, useNamespace } from "@/lib/i18n/client";
+import { rich } from "@/lib/i18n/format";
 import { ROUTES } from "@/lib/routes";
 import styles from "@/styles/auth/auth-form.module.css";
-import { Field, SocialButtons, firstErrors } from "./fields";
+import { Field, SocialButtons, firstErrors, type GoogleNotice } from "./fields";
 type Notice = { tone: "error" | "info"; text: string };
 export function SignUpForm({ afterVerify, plan, googleNotice }: {
   afterVerify: string;
   plan?: string;
-  googleNotice?: string;
+  googleNotice?: GoogleNotice;
 }) {
+  const t = useNamespace("auth");
+  const api = useApi();
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(
-    googleNotice ? { tone: "error", text: googleNotice } : null,
+    googleNotice ? { tone: "error", text: t.googleNotice[googleNotice] } : null,
   );
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -29,8 +32,8 @@ export function SignUpForm({ afterVerify, plan, googleNotice }: {
     const lastName = String(form.get("lastName") ?? "").trim();
     if (!firstName || !lastName) {
       setErrors({
-        firstName: firstName ? undefined : "Enter your first name",
-        lastName: lastName ? undefined : "Enter your last name",
+        firstName: firstName ? undefined : t.register.firstNameMissing,
+        lastName: lastName ? undefined : t.register.lastNameMissing,
       });
       return;
     }
@@ -57,12 +60,10 @@ export function SignUpForm({ afterVerify, plan, googleNotice }: {
   return (
     <>
       <h1 className={`${styles.title} ${styles.titleLong}`}>
-        Create your account
+        {t.register.title}
       </h1>
       <p className={styles.subtitle}>
-        Sign up to buy eSIMs, track your orders,
-        <br />
-        and enjoy a faster checkout.
+        {t.register.subtitle}
       </p>
       <form className={styles.form} onSubmit={onSubmit} noValidate>
         {notice && (
@@ -76,19 +77,19 @@ export function SignUpForm({ afterVerify, plan, googleNotice }: {
         )}
         <div className={styles.nameRow}>
           <Field
-            label="First name"
+            label={t.register.firstName}
             name="firstName"
             autoComplete="given-name"
-            placeholder="Enter your first name"
+            placeholder={t.register.firstNamePlaceholder}
             required
             maxLength={50}
             error={errors.firstName}
           />
           <Field
-            label="Last name"
+            label={t.register.lastName}
             name="lastName"
             autoComplete="family-name"
-            placeholder="Enter your last name"
+            placeholder={t.register.lastNamePlaceholder}
             required
             maxLength={50}
             error={errors.lastName}
@@ -100,20 +101,20 @@ export function SignUpForm({ afterVerify, plan, googleNotice }: {
           </p>
         )}
         <Field
-          label="Email"
+          label={t.email}
           name="email"
           type="email"
           autoComplete="email"
-          placeholder="Enter your email"
+          placeholder={t.emailPlaceholder}
           required
           error={errors.email}
         />
         <Field
-          label="Password"
+          label={t.password}
           name="password"
           type="password"
           autoComplete="new-password"
-          placeholder="Create a password"
+          placeholder={t.register.passwordPlaceholder}
           required
           minLength={8}
           maxLength={128}
@@ -127,10 +128,10 @@ export function SignUpForm({ afterVerify, plan, googleNotice }: {
           className={`btn btn--primary ${styles.submit}`}
           disabled={pending}
         >
-          {pending ? "Creating your account…" : "Create account"}
+          {pending ? t.register.pending : t.register.submit}
           {!pending && <ArrowRight width={21} height={21} />}
         </button>
-        <p className={styles.divider}>or continue with</p>
+        <p className={styles.divider}>{t.orContinue}</p>
         <SocialButtons
           layout="row"
           next={afterVerify === ROUTES.destinations ? ROUTES.accountHome : afterVerify}
@@ -148,8 +149,10 @@ export function SignUpForm({ afterVerify, plan, googleNotice }: {
               aria-describedby={errors.acceptTerms ? "terms-error" : undefined}
             />
             <span>
-              I agree to the <Link href={ROUTES.terms}>Terms of Service</Link>{" "}
-              and <Link href={ROUTES.privacy}>Privacy Policy</Link>.
+              {rich(t.register.agree, {
+                terms: (text) => <Link href={ROUTES.terms}>{text}</Link>,
+                privacy: (text) => <Link href={ROUTES.privacy}>{text}</Link>,
+              })}
             </span>
           </label>
           {errors.acceptTerms && (
@@ -163,22 +166,23 @@ export function SignUpForm({ afterVerify, plan, googleNotice }: {
   );
 }
 function PasswordGuidance({ password }: { password: string }) {
+  const t = useNamespace("auth").register.guidance;
   const checks = [
-    { label: "At least 8 characters", met: password.length >= 8 },
-    { label: "One number", met: /\d/.test(password) },
-    { label: "One letter", met: /[a-z]/i.test(password) },
+    { label: t.length, met: password.length >= 8 },
+    { label: t.number, met: /\d/.test(password) },
+    { label: t.letter, met: /[a-z]/i.test(password) },
   ];
   return (
     <ul
       className={styles.requirements}
-      aria-label="Password guidance: 8 characters required; a number and a letter recommended"
+      aria-label={t.label}
     >
       {checks.map((check) => (
         <li key={check.label} data-met={check.met}>
           <Check />
           <span>{check.label}</span>
           <span className="visually-hidden">
-            {check.met ? ", met" : ", not yet met"}
+            {check.met ? t.met : t.notMet}
           </span>
         </li>
       ))}

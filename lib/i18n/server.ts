@@ -15,6 +15,7 @@ import { lang } from "next/root-params";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "./config";
 import { loadMessages } from "./messages";
 import { localizePath } from "./paths";
+import { units } from "./units";
 
 /** The current page's language; the default language outside the [lang] tree (admin panel). */
 export async function getLocale(): Promise<Locale> {
@@ -24,6 +25,12 @@ export async function getLocale(): Promise<Locale> {
 
 export async function getMessages(locale?: Locale) {
   return loadMessages(locale ?? (await getLocale()));
+}
+
+/** units() in the current page's language. */
+export async function getUnits() {
+  const [locale, messages] = await Promise.all([getLocale(), getMessages()]);
+  return units(locale, messages.units);
 }
 
 /** A site path in the current page's language. */

@@ -1,12 +1,14 @@
 import "server-only";
 import type { PrismaClient } from "@/lib/generated/prisma/client";
 import { FulfilmentKind, FulfilmentState } from "@/lib/generated/prisma/enums";
-import { dataLabel, planLabel } from "@/lib/admin/labels";
-import { SITE_URL } from "@/lib/site";
+import { loadMessages } from "@/lib/i18n/messages";
+import { units } from "@/lib/i18n/units";
 import type { Mailer } from "@/server/core/mailer";
 import { planSummarySelect } from "@/server/modules/admin/admin.shared";
 import { delayEmail, esimDetailsEmail, lowDataEmail, topUpEmail } from "@/server/modules/admin/orders.emails";
+import { planNames } from "@/server/modules/catalogue/plan-names";
 import { invoiceAttachmentFor } from "@/server/modules/orders/invoice";
+import { languageFor } from "@/server/modules/users/language";
 import type { Alerts } from "./alerts";
 import { BUYABLE_ORDER } from "./queue";
 
@@ -70,18 +72,20 @@ export class DeliveryMailer {
         orderItem: {
           select: {
             plan: { select: planSummarySelect },
-            order: { select: { id: true, email: true, orderNumber: true } },
+            order: { select: { id: true, email: true, orderNumber: true, user: { select: { locale: true } } } },
             esim: { select: { iccid: true, lpaString: true, phoneNumber: true } },
           },
         },
       },
     });
     const { order, esim, plan } = orderItem;
-    const invoice = await invoiceAttachmentFor(this.db, order.id);
+    const [invoice, locale] = await Promise.all([invoiceAttachmentFor(this.db, order.id), languageFor(this.db, order.id, order.user)]);
     if (kind === FulfilmentKind.TOP_UP) {
-      await this.mailer.send(topUpEmail(order.email, order.orderNumber, dataLabel(plan.dataMb), invoice));
+      const data = units(locale, (await loadMessages(locale)).units).megabytes(plan.dataMb);
+      await this.mailer.send(await topUpEmail(order.email, order.orderNumber, data, locale, invoice));
     } else if (esim) {
-      await this.mailer.send(await esimDetailsEmail(order.email, order.orderNumber, [{ label: planLabel(plan), ...esim }], invoice));
+      const { label } = await planNames(locale);
+      await this.mailer.send(await esimDetailsEmail(order.email, order.orderNumber, [{ label: label(plan), ...esim }], locale, invoice));
     }
   }
 
@@ -95,30 +99,43 @@ export class DeliveryMailer {
         orderItem: { order: { status: { in: BUYABLE_ORDER } } },
       },
       take: 20,
-      select: { id: true, orderItem: { select: { order: { select: { email: true, orderNumber: true } } } } },
+      select: {
+        id: true,
+        orderItem: { select: { order: { select: { id: true, email: true, orderNumber: true, user: { select: { locale: true } } } } } },
+      },
     });
     for (const { id, orderItem } of late) {
       const { count } = await this.db.fulfilment.updateMany({ where: { id, delayEmailAt: null }, data: { delayEmailAt: new Date() } });
       if (count === 0) continue;
-      await this.mailer.send(delayEmail(orderItem.order.email, orderItem.order.orderNumber)).catch(async (error: Error) => {
-        console.error(`[email] ${orderItem.order.orderNumber}: ${error.message}`);
+      const { order } = orderItem;
+      try {
+        await this.mailer.send(await delayEmail(order.email, order.orderNumber, await languageFor(this.db, order.id, order.user)));
+      } catch (error) {
+        console.error(`[email] ${order.orderNumber}: ${(error as Error).message}`);
         await this.db.fulfilment.update({ where: { id }, data: { delayEmailAt: null } });
-      });
+      }
     }
   }
 
   async sendLowData(esimId: string, remainingMb: number) {
     const esim = await this.db.esim.findUniqueOrThrow({
       where: { id: esimId },
-      select: { userId: true, orderItem: { select: { plan: { select: planSummarySelect }, order: { select: { email: true } } } }, user: { select: { email: true } } },
+      select: {
+        userId: true,
+        orderItem: { select: { plan: { select: planSummarySelect }, order: { select: { id: true, email: true } } } },
+        user: { select: { email: true, locale: true } },
+      },
     });
+    const { order, plan } = esim.orderItem;
+    const locale = await languageFor(this.db, order.id, esim.user);
+    const [{ label }, { units: texts }] = await Promise.all([planNames(locale), loadMessages(locale)]);
     await this.mailer.send(
-      lowDataEmail(
-        esim.user?.email ?? esim.orderItem.order.email,
-        planLabel(esim.orderItem.plan),
-        Math.max(1, Math.round(remainingMb)),
-        // Topping up needs an account, so only account holders get the link.
-        esim.userId ? `${SITE_URL}/account/esims/${esimId}/` : null,
+      await lowDataEmail(
+        esim.user?.email ?? order.email,
+        label(plan),
+        units(locale, texts).megabytes(Math.max(1, Math.round(remainingMb))),
+        locale,
+        esim.userId ? esimId : null,
       ),
     );
   }

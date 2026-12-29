@@ -211,8 +211,8 @@
 }
 
 .trust li + li {
-  padding-left: 20px;
-  border-left: 1px solid rgba(255, 255, 255, 0.25);
+  padding-inline-start: 20px;
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.25);
 }
 
 .trust svg {
@@ -256,6 +256,13 @@
   min-width: 0;
 }
 
+/* The arrow stays beside its words when a long translation wraps. */
+.coverage > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .coverage strong,
 .facts strong {
   display: block;
@@ -276,8 +283,9 @@
   flex-direction: column;
   gap: 4px;
   margin: 0;
-  padding: 0 0 0 18px;
-  border-left: 1px solid var(--line-strong);
+  padding-block: 0;
+  padding-inline: 18px 0;
+  border-inline-start: 1px solid var(--line-strong);
   list-style: none;
   font-size: 13px;
 }
@@ -390,8 +398,8 @@
   content: "";
   position: absolute;
   top: 36px;
-  left: 108px;
-  right: 4px;
+  inset-inline-start: 108px;
+  inset-inline-end: 4px;
   height: 2px;
   border-radius: 2px;
   background: linear-gradient(90deg, var(--brand-soft), #c9cdf6, var(--brand-soft));
@@ -403,7 +411,7 @@
   place-items: center;
   width: 72px;
   height: 72px;
-  margin-left: 14px;
+  margin-inline-start: 14px;
   border-radius: 18px;
   background: var(--brand-soft);
   color: var(--brand-deep);
@@ -548,7 +556,7 @@
   .stepIcon {
     width: 52px;
     height: 52px;
-    margin-left: 0;
+    margin-inline-start: 0;
     border-radius: 14px;
   }
 
@@ -585,10 +593,15 @@
     flex-wrap: wrap;
   }
 
+  /* On a line of its own; beside the networks there is no room for it in any language. */
+  .coverage > a {
+    flex-basis: 100%;
+  }
+
   .coverage ul {
     flex-basis: 100%;
     padding: 10px 0 0;
-    border-left: 0;
+    border-inline-start: 0;
     border-top: 1px solid var(--line);
   }
 
@@ -620,7 +633,7 @@
   }
 
   .trust li + li {
-    padding-left: 0;
-    border-left: 0;
+    padding-inline-start: 0;
+    border-inline-start: 0;
   }
 }

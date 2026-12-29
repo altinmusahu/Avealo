@@ -1,6 +1,9 @@
 import { UserRole } from "@/lib/generated/prisma/enums";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/config";
+import { localizePath } from "@/lib/i18n/paths";
 import { AppError, TooManyRequestsError, ValidationError } from "@/server/core/errors";
 import type { Mailer } from "@/server/core/mailer";
+import { accountLocale } from "@/server/modules/users/language";
 import type { UserRepository } from "@/server/modules/users/user.repository";
 import type { PublicUser } from "@/server/modules/users/user.types";
 import { digestsEqual, generateSessionToken, hashPassword, sha256 } from "./auth.crypto";
@@ -36,9 +39,9 @@ export class PasswordResetService {
    * Customer "forgot password" form. Tells the user plainly when no account
    * uses the email (a product decision: clearer for customers, at the cost of
    * revealing which emails have accounts — the per-IP rate limit slows down
-   * bulk checking).
+   * bulk checking). `locale` is the language of the page, null when unknown.
    */
-  async requestForCustomer(email: string, linkBase: string) {
+  async requestForCustomer(email: string, linkBase: string, locale: Locale | null = null) {
     const user = await this.users.findByEmail(email);
     if (!user) {
       throw new ValidationError("Invalid request", {
@@ -49,7 +52,7 @@ export class PasswordResetService {
       throw new TooManyRequestsError("We just sent you a link, check your inbox or try again in a minute");
     }
     try {
-      await this.send(user, linkBase, false);
+      await this.send(user, linkBase, false, locale ?? accountLocale(user));
     } catch (err) {
       console.error("Password reset email failed:", (err as Error).message);
       throw new AppError(503, "EMAIL_NOT_SENT", "We couldn’t send the email right now — please try again in a moment");
@@ -64,7 +67,7 @@ export class PasswordResetService {
     const user = await this.users.findByEmail(email);
     if (!user || user.role !== UserRole.ADMIN) return;
     if (await this.inCooldown(user.id)) return;
-    await this.send(user, linkBase, false).catch((err) => {
+    await this.send(user, linkBase, false, DEFAULT_LOCALE).catch((err) => {
       console.error("Password reset email failed:", (err as Error).message);
     });
   }
@@ -77,7 +80,8 @@ export class PasswordResetService {
       throw new TooManyRequestsError("A reset link was just sent — wait a minute before sending another");
     }
     try {
-      await this.send(user, linkBase, true);
+      // The admin panel is in English and its links have no language in them.
+      await this.send(user, linkBase, true, user.role === UserRole.ADMIN ? DEFAULT_LOCALE : accountLocale(user));
     } catch (err) {
       console.error("Password reset email failed:", (err as Error).message);
       throw new AppError(503, "EMAIL_NOT_SENT", "We couldn’t send the email right now — please try again in a moment");
@@ -101,17 +105,18 @@ export class PasswordResetService {
     return user.emailVerified ? user : this.users.update(user.id, { emailVerified: true });
   }
 
-  private async send(user: PublicUser, linkBase: string, requestedByAdmin: boolean) {
+  private async send(user: PublicUser, linkBase: string, requestedByAdmin: boolean, locale: Locale) {
     const secret = generateSessionToken();
     await this.verifications.replace(
       identifierFor(user.id),
       { digest: sha256(secret), attempts: 0 },
       new Date(Date.now() + TOKEN_TTL_MS),
     );
-    const link = `${linkBase.replace(/\/+$/, "")}/reset-password/?token=${encodeURIComponent(`${user.id}.${secret}`)}`;
+    const page = `${linkBase.replace(/\/+$/, "")}${localizePath("/reset-password/", locale)}`;
+    const link = `${page}?token=${encodeURIComponent(`${user.id}.${secret}`)}`;
     try {
       await this.mailer.send(
-        passwordResetEmail(user.email, link, { minutes: TOKEN_TTL_MS / 60_000, requestedByAdmin }),
+        await passwordResetEmail(user.email, link, { minutes: TOKEN_TTL_MS / 60_000, requestedByAdmin }, locale),
       );
     } catch (err) {
       // An unsent link must not block the next attempt through the cooldown.

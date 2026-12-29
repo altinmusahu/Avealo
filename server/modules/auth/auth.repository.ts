@@ -34,11 +34,12 @@ export class AuthRepository {
     });
   }
 
-  createGoogleUser({ subject, email, name }: { subject: string; email: string; name?: string }) {
+  createGoogleUser({ subject, email, name, locale }: { subject: string; email: string; name?: string; locale?: string }) {
     return this.db.user.create({
       data: {
         email,
         name,
+        locale,
         emailVerified: true,
         accounts: { create: { providerId: GOOGLE_PROVIDER, accountId: subject } },
       },
@@ -120,6 +121,7 @@ export class AuthRepository {
     email: string;
     name?: string;
     preferredCurrency: Currency;
+    locale?: string;
     passwordHash: string;
   }) {
     return this.db.user.create({
@@ -127,6 +129,7 @@ export class AuthRepository {
         email: data.email,
         name: data.name,
         preferredCurrency: data.preferredCurrency,
+        locale: data.locale,
         accounts: {
           create: {
             providerId: CREDENTIAL_PROVIDER,

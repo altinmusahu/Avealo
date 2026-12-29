@@ -13,16 +13,17 @@ import { appStoreLinks } from "@/lib/app-stores";
 import { organizationSchema, websiteSchema } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
 import { lowestUnlimitedPrice, unlimitedPlans } from "@/lib/unlimited-plans";
-import { getCatalogue, getPlans } from "@/server/modules/catalogue/catalogue";
+import { getPlans } from "@/server/modules/catalogue/catalogue";
+import { getPageCatalogue } from "@/server/modules/catalogue/localized";
 
 export const generateMetadata = () => pageMetadata("home");
 
 export default async function Home() {
-  const { entries } = await getCatalogue();
+  const { entries } = await getPageCatalogue();
   const [popular, unlimited] = await Promise.all([popularPlans(entries, getPlans), unlimitedPlans(entries, getPlans)]);
   return (
     <>
-      <JsonLd data={[organizationSchema(), websiteSchema()]} />
+      <JsonLd data={[organizationSchema(), await websiteSchema()]} />
       <Hero entries={entries} stores={appStoreLinks()} unlimitedFromMinor={lowestUnlimitedPrice(unlimited)} />
       <UnlimitedPlans groups={unlimited} />
       <PopularPlans items={popular} />

@@ -1,4 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
+import type { Locale } from "@/lib/i18n/config";
 import { ConflictError, UnauthorizedError, ValidationError } from "@/server/core/errors";
 import type { UserRepository } from "@/server/modules/users/user.repository";
 import type { PublicUser } from "@/server/modules/users/user.types";
@@ -39,7 +40,8 @@ export class AuthService {
     private readonly emailVerification: EmailVerificationService,
   ) {}
 
-  async signUp(input: SignUpInput, meta: ClientMeta): Promise<IssuedSession> {
+  /** `locale` is the language of the sign-up page, null when unknown (the mobile app). */
+  async signUp(input: SignUpInput, meta: ClientMeta, locale: Locale | null = null): Promise<IssuedSession> {
     if (await this.users.findByEmail(input.email)) {
       throw new ConflictError("An account with this email already exists");
     }
@@ -47,6 +49,7 @@ export class AuthService {
       email: input.email,
       name: input.name,
       preferredCurrency: input.preferredCurrency,
+      locale: locale ?? undefined,
       passwordHash: await hashPassword(input.password),
     });
 
@@ -69,8 +72,8 @@ export class AuthService {
     return this.issueSession(credential.userId, meta, input.rememberMe);
   }
 
-  async loginWithGoogle(identity: GoogleIdentity, meta: ClientMeta) {
-    const user = await this.resolveGoogleUser(identity);
+  async loginWithGoogle(identity: GoogleIdentity, meta: ClientMeta, locale: Locale | null = null) {
+    const user = await this.resolveGoogleUser(identity, locale);
     // Staff accounts may use Google too. The session cookie is host-only, so this
     // signs in to the public site; the admin panel host keeps its password sign-in.
     return this.issueSession(user.id, meta, false);
@@ -106,11 +109,11 @@ export class AuthService {
   }
 
   /** The account for a Google login: found, created, or linked by verified email. */
-  private async resolveGoogleUser(identity: GoogleIdentity) {
+  private async resolveGoogleUser(identity: GoogleIdentity, locale: Locale | null = null) {
     let user = await this.auth.findGoogleUser(identity.subject);
     if (!user) {
       try {
-        user = await this.auth.createGoogleUser(identity);
+        user = await this.auth.createGoogleUser({ ...identity, locale: locale ?? undefined });
       } catch (error) {
         if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== "P2002") throw error;
         // The email already has an account (or a parallel sign-in just linked it): connect Google to it.

@@ -1,5 +1,7 @@
-import { SITE_URL } from "@/lib/site";
+import type { Locale } from "@/lib/i18n/config";
+import { format } from "@/lib/i18n/format";
 import { detailsTable, escapeHtml, escapeMultiline, quoteBox, renderEmail } from "@/server/core/email-layout";
+import { emailTexts } from "@/server/core/email-texts";
 import type { MailMessage } from "@/server/core/mailer";
 import { SUPPORT_TOPIC_LABELS, type ContactInput } from "./support.types";
 
@@ -46,38 +48,41 @@ export function supportNotificationEmail(input: ContactInput, supportInbox: stri
  * own the address by being signed in with it — so the form can't be used to
  * send arbitrary text to other people.
  */
-export function customerConfirmationEmail(
+export async function customerConfirmationEmail(
   input: ContactInput,
   supportInbox: string,
   includeMessage: boolean,
-): MailMessage {
-  const topic = SUPPORT_TOPIC_LABELS[input.topic];
-  const firstName = input.name.trim().split(/\s+/)[0];
-  const order = input.orderNumber ? ` for order ${input.orderNumber}` : "";
+  locale: Locale,
+): Promise<MailMessage> {
+  const { messages, t: { contact: t, hi, team }, render, href } = await emailTexts(locale);
+  const name = input.name.trim().split(/\s+/)[0];
+  const values = { topic: messages.contactForm.topics[input.topic], order: input.orderNumber ?? "" };
+  const body = format(input.orderNumber ? t.bodyOrder : t.body, values);
+  const faq = href("/faq/");
 
   return {
     to: input.email,
     // Replies from the customer land in the support inbox, not a no-reply address.
     replyTo: supportInbox,
-    subject: "We’ve got your message — Avealo support",
+    subject: t.subject,
     text: [
-      `Hi ${firstName},`,
+      format(hi, { name }),
       "",
-      `Thanks for getting in touch about “${topic}”${order}. Our team will reply to this address as soon as possible.`,
-      ...(includeMessage ? ["", "Your message:", input.message] : []),
+      body,
+      ...(includeMessage ? ["", t.yourMessage, input.message] : []),
       "",
-      "You can reply to this email to add anything else.",
-      ...(includeMessage ? [] : [`Meanwhile, many questions are answered in our FAQ: ${SITE_URL}/faq/`]),
+      t.more,
+      ...(includeMessage ? [] : [`${t.faq.replace(/<\/?link>/g, "")} ${faq}`]),
       "",
-      "— The Avealo team",
+      team,
     ].join("\n"),
-    html: renderEmail({
-      heading: `Thanks, ${firstName}`,
-      intro: `We’ve got your message about “${topic}”${order}. Our team will reply to this address as soon as possible.`,
+    html: render({
+      heading: format(t.heading, { name }),
+      intro: body,
       bodyHtml: includeMessage
-        ? `<p style="margin:0 0 10px;font-size:13px;color:#5a6478">Your message</p>${quoteBox(escapeMultiline(input.message))}`
-        : `<p style="margin:0;font-size:14px;line-height:1.6;color:#0b1324">Meanwhile, many questions are answered in our <a href="${SITE_URL}/faq/" style="color:#1a6dff">FAQ</a>.</p>`,
-      footnote: "You can reply to this email to add anything else. If you didn’t contact Avealo, you can ignore it.",
+        ? `<p style="margin:0 0 10px;font-size:13px;color:#5a6478">${escapeHtml(t.yourMessage)}</p>${quoteBox(escapeMultiline(input.message))}`
+        : `<p style="margin:0;font-size:14px;line-height:1.6;color:#0b1324">${t.faq.replace("<link>", `<a href="${escapeHtml(faq)}" style="color:#1a6dff">`).replace("</link>", "</a>")}</p>`,
+      footnote: `${t.more} ${t.ignore}`,
     }),
   };
 }

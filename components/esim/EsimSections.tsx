@@ -1,20 +1,15 @@
 import { CopyButton } from "@/components/ui/CopyButton";
 import { Download } from "@/components/ui/icons";
 import type { EsimDetail } from "@/lib/account/types";
-import {
-  daysUntil,
-  formatData,
-  formatDate,
-  formatGb,
-  formatIccid,
-  formatMoney,
-  formatRelative,
-  validityLabel,
-} from "@/lib/format";
+import { daysUntil, formatIccid } from "@/lib/format";
+import { format } from "@/lib/i18n/format";
+import { getMessages, getUnits } from "@/lib/i18n/server";
 import styles from "@/styles/esim/esim-detail.module.css";
 
 /** Big data ring, validity bar and the used / expires tiles. */
-export function UsageCard({ esim }: { esim: EsimDetail }) {
+export async function UsageCard({ esim }: { esim: EsimDetail }) {
+  const [{ esims, units }, u] = await Promise.all([getMessages(), getUnits()]);
+  const t = esims.detail;
   const { dataTotalMb, dataUsedMb, validityDays, expiresAt, status } = esim;
   const leftMb = dataTotalMb === null ? null : Math.max(0, dataTotalMb - dataUsedMb);
   const share = leftMb === null || !dataTotalMb ? 1 : leftMb / dataTotalMb;
@@ -30,7 +25,7 @@ export function UsageCard({ esim }: { esim: EsimDetail }) {
   const circumference = 2 * Math.PI * radius;
 
   return (
-    <section className={`${styles.card} ${styles.usage}`} aria-label="Data and validity">
+    <section className={`${styles.card} ${styles.usage}`} aria-label={t.usageLabel}>
       <div className={styles.bigRing}>
         <svg viewBox="0 0 100 100" aria-hidden="true">
           <circle cx="50" cy="50" r={radius} className={styles.bigRingTrack} />
@@ -44,24 +39,28 @@ export function UsageCard({ esim }: { esim: EsimDetail }) {
           />
         </svg>
         <p className={styles.bigRingLabel}>
-          <strong>{leftMb === null ? "∞" : leftMb < 1024 ? Math.round(leftMb) : formatGb(leftMb)}</strong>
-          <span>{leftMb === null || dataTotalMb === null ? "Unlimited data" : `${leftMb < 1024 ? "MB" : "GB"} left of ${formatData(dataTotalMb)}`}</span>
+          <strong>{leftMb === null ? "∞" : leftMb < 1024 ? Math.round(leftMb) : u.number(leftMb / 1024)}</strong>
+          <span>
+            {leftMb === null || dataTotalMb === null
+              ? units.unlimitedData
+              : format(t.left, { unit: format(leftMb < 1024 ? units.mb : units.gb, { count: "" }).replace(/\s/g, ""), total: u.megabytes(dataTotalMb) })}
+          </span>
         </p>
       </div>
 
       <div className={styles.usageInfo}>
         <div className={styles.validityRow}>
-          <strong>Validity</strong>
+          <strong>{t.validity}</strong>
           <span>
             {validityDays === null
-              ? "Never expires"
+              ? t.neverExpires
               : !started
-                ? `${validityLabel(validityDays)} · starts when it connects`
+                ? format(t.startsOnConnect, { validity: u.days(validityDays) })
                 : status === "ACTIVE" && countsDays && expiresAt
-                  ? `${daysUsed} of ${validityDays} days used`
+                  ? format(t.daysUsed, { used: daysUsed, total: validityDays })
                   : status === "ACTIVE" && expiresAt
-                    ? `${validityLabel(daysUntil(expiresAt))} left`
-                    : validityLabel(validityDays)}
+                    ? format(t.timeLeft, { validity: u.days(daysUntil(expiresAt)) })
+                    : u.days(validityDays)}
           </span>
         </div>
         <div className={styles.validityBar} aria-hidden="true">
@@ -70,46 +69,41 @@ export function UsageCard({ esim }: { esim: EsimDetail }) {
 
         <dl className={styles.stats}>
           <div>
-            <dt>Used</dt>
-            <dd>{formatData(dataUsedMb)}</dd>
+            <dt>{t.used}</dt>
+            <dd>{u.megabytes(dataUsedMb)}</dd>
           </div>
           <div>
-            <dt>{status === "ACTIVE" ? "Expires" : started ? "Ended" : "Expires"}</dt>
+            <dt>{started && status !== "ACTIVE" ? t.ended : t.expires}</dt>
             {expiresAt ? (
-              <dd>{shortDate(expiresAt)}</dd>
+              <dd>{u.shortDate(expiresAt)}</dd>
             ) : (
-              <dd className={styles.statPending}>{validityDays === null ? "Never" : started ? "—" : "After activation"}</dd>
+              <dd className={styles.statPending}>{validityDays === null ? t.never : started ? "—" : t.afterActivation}</dd>
             )}
           </div>
         </dl>
 
         {esim.usageUpdatedAt && (
-          <p className={styles.updated}>Usage updated {formatRelative(esim.usageUpdatedAt)}</p>
+          <p className={styles.updated}>{format(t.updated, { ago: u.ago(esim.usageUpdatedAt) })}</p>
         )}
       </div>
     </section>
   );
 }
 
-/** "7 Nov" — the stat tile has room for day and month only. */
-function shortDate(date: Date) {
-  return formatDate(date).replace(/ \d{4}$/, "");
-}
-
-const dataText = (mb: number | null) => (mb === null ? "Unlimited" : formatData(mb));
-
-export function DetailsCard({ esim }: { esim: EsimDetail }) {
+export async function DetailsCard({ esim }: { esim: EsimDetail }) {
+  const [{ esims }, u] = await Promise.all([getMessages(), getUnits()]);
+  const t = esims.detail;
   const purchase = esim.history.find((entry) => entry.kind === "PURCHASE");
   const topUps = esim.history.filter((entry) => entry.kind === "TOP_UP" && !entry.pending);
   const planLabel = [
-    `${esim.planName} ${purchase ? dataText(purchase.dataMb) : ""}`.trim(),
-    ...topUps.map((topUp) => `${dataText(topUp.dataMb)} top-up`),
+    `${esim.planName} ${purchase ? u.megabytes(purchase.dataMb) : ""}`.trim(),
+    ...topUps.map((topUp) => format(t.topUpItem, { data: u.megabytes(topUp.dataMb) })),
   ].join(" + ");
 
   return (
     <section className={styles.card} aria-labelledby="details-title">
       <h2 id="details-title" className={styles.cardTitle}>
-        Details
+        {t.details}
       </h2>
       <dl className={styles.details}>
         <div>
@@ -117,42 +111,44 @@ export function DetailsCard({ esim }: { esim: EsimDetail }) {
           <dd className={styles.iccid}>
             {esim.iccid ? (
               <>
-                <span className={styles.mono}>{formatIccid(esim.iccid)}</span>
+                <span className={styles.mono} dir="ltr">{formatIccid(esim.iccid)}</span>
                 <CopyButton value={esim.iccid} label="ICCID" />
               </>
             ) : (
-              <span className={styles.muted}>Assigning…</span>
+              <span className={styles.muted}>{t.assigning}</span>
             )}
           </dd>
         </div>
         {esim.phoneNumber && (
           <div>
-            <dt>Phone number</dt>
+            <dt>{t.phoneNumber}</dt>
             <dd className={styles.mono}>{esim.phoneNumber}</dd>
           </div>
         )}
         <div>
-          <dt>Plan</dt>
+          <dt>{t.plan}</dt>
           <dd>{planLabel}</dd>
         </div>
         <div>
-          <dt>Order</dt>
+          <dt>{t.order}</dt>
           <dd className={`${styles.mono} ${styles.order}`}>{esim.orderNumber}</dd>
         </div>
         <div>
-          <dt>Purchased</dt>
-          <dd>{formatDate(esim.purchasedAt)}</dd>
+          <dt>{t.purchased}</dt>
+          <dd>{u.date(esim.purchasedAt)}</dd>
         </div>
       </dl>
     </section>
   );
 }
 
-export function HistoryCard({ esim }: { esim: EsimDetail }) {
+export async function HistoryCard({ esim }: { esim: EsimDetail }) {
+  const [{ esims }, u] = await Promise.all([getMessages(), getUnits()]);
+  const t = esims.detail;
   return (
     <section className={styles.card} aria-labelledby="history-title">
       <h2 id="history-title" className={styles.cardTitle}>
-        Top-up history
+        {t.history}
       </h2>
       <ul className={styles.history}>
         {esim.history.map((entry) => (
@@ -163,21 +159,21 @@ export function HistoryCard({ esim }: { esim: EsimDetail }) {
             <span className={styles.historyText}>
               <strong>
                 {entry.kind === "TOP_UP"
-                  ? `+${dataText(entry.dataMb)} top-up${entry.pending ? " · being added" : ""}`
-                  : `eSIM purchased · ${dataText(entry.dataMb)}`}
+                  ? [format(t.historyTopUp, { data: u.megabytes(entry.dataMb) }), ...(entry.pending ? [t.beingAdded] : [])].join(" · ")
+                  : format(t.historyPurchase, { data: u.megabytes(entry.dataMb) })}
               </strong>
               <span>
-                {formatDate(entry.createdAt)} · {entry.orderNumber}
+                {u.date(entry.createdAt)} · {entry.orderNumber}
               </span>
             </span>
-            <span className={styles.historyAmount}>{formatMoney(entry.amountMinor, entry.currency)}</span>
+            <span className={styles.historyAmount}>{u.money(entry.amountMinor, entry.currency)}</span>
             {entry.invoiceUrl && (
               <a
                 href={entry.invoiceUrl}
                 download
                 className={styles.historyInvoice}
-                aria-label={`Download invoice for order ${entry.orderNumber}`}
-                title="Download invoice (PDF)"
+                aria-label={format(esims.invoiceFor, { order: entry.orderNumber })}
+                title={esims.invoice}
               >
                 <Download />
               </a>
@@ -204,18 +200,19 @@ function DocumentIcon() {
 }
 
 /** Right column while the provider is still preparing the eSIM. */
-export function PreparingCard() {
+export async function PreparingCard() {
+  const { esims, install } = await getMessages();
   return (
     <section className={styles.card} aria-labelledby="preparing-title" aria-busy="true">
       <h2 id="preparing-title" className={styles.cardTitle}>
-        Install
+        {install.title}
       </h2>
       <div className={styles.preparing} role="status">
         <span className={styles.spinner} aria-hidden="true" />
-        <strong>Preparing your eSIM…</strong>
+        <strong>{esims.preparing}</strong>
       </div>
       <p className={styles.muted}>
-        This usually takes under a minute. At busy times it can take longer. We’ll email you the QR code the moment it’s ready.
+        {esims.detail.preparingBody}
       </p>
     </section>
   );

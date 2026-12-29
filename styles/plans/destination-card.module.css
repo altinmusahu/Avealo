@@ -28,7 +28,7 @@
 
 .flag {
   position: absolute;
-  left: 12px;
+  inset-inline-start: 12px;
   bottom: -15px;
   display: flex;
   z-index: 1;

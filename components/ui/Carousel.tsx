@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight } from "@/components/ui/icons";
+import { useMessages } from "@/lib/i18n/client";
+import { format } from "@/lib/i18n/format";
 import styles from "@/styles/ui/carousel.module.css";
 
 /**
@@ -10,6 +12,7 @@ import styles from "@/styles/ui/carousel.module.css";
  * markup; set the per-view count with `--carousel-per-view` on the track.
  */
 export function Carousel({ label, children }: { label: string; children: React.ReactNode }) {
+  const t = useMessages().ui.carousel;
   const trackRef = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(0);
   const [pages, setPages] = useState(1);
@@ -19,7 +22,7 @@ export function Carousel({ label, children }: { label: string; children: React.R
     if (!track) return;
     const total = Math.max(1, Math.round(track.scrollWidth / track.clientWidth));
     setPages(total);
-    setPage(Math.min(total - 1, Math.round(track.scrollLeft / track.clientWidth)));
+    setPage(Math.min(total - 1, Math.round(Math.abs(track.scrollLeft) / track.clientWidth)));
   }, []);
 
   useEffect(() => {
@@ -39,11 +42,13 @@ export function Carousel({ label, children }: { label: string; children: React.R
     const track = trackRef.current;
     if (!track) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    track.scrollTo({ left: index * track.clientWidth, behavior: reduce ? "auto" : "smooth" });
+    // Right-to-left lists scroll from 0 into negative numbers.
+    const sign = getComputedStyle(track).direction === "rtl" ? -1 : 1;
+    track.scrollTo({ left: sign * index * track.clientWidth, behavior: reduce ? "auto" : "smooth" });
   };
 
   return (
-    <div className={styles.carousel} role="region" aria-roledescription="carousel" aria-label={label}>
+    <div className={styles.carousel} role="region" aria-roledescription={t.role} aria-label={label}>
       <div ref={trackRef} className={styles.track}>
         {children}
       </div>
@@ -55,7 +60,7 @@ export function Carousel({ label, children }: { label: string; children: React.R
             className={styles.arrow}
             onClick={() => goTo(page - 1)}
             disabled={page === 0}
-            aria-label="Previous destinations"
+            aria-label={t.previous}
           >
             <ArrowLeft />
           </button>
@@ -64,7 +69,7 @@ export function Carousel({ label, children }: { label: string; children: React.R
               <button
                 key={index}
                 type="button"
-                aria-label={`Show page ${index + 1} of ${pages}`}
+                aria-label={format(t.page, { page: index + 1, pages })}
                 aria-current={index === page || undefined}
                 onClick={() => goTo(index)}
               />
@@ -75,7 +80,7 @@ export function Carousel({ label, children }: { label: string; children: React.R
             className={styles.arrow}
             onClick={() => goTo(page + 1)}
             disabled={page >= pages - 1}
-            aria-label="Next destinations"
+            aria-label={t.next}
           >
             <ArrowRight />
           </button>

@@ -154,4 +154,4 @@ export class PayseraClassicGateway {
 }
 
 /** Our language codes → Paysera Classic's ISO 639-2/B codes. */
-export const CLASSIC_LANG: Record<string, string> = { en: "ENG", de: "GER", fr: "FRE", it: "ITA", es: "SPA" };
+export const CLASSIC_LANG: Record<string, string> = { en: "ENG", de: "GER", fr: "FRE", it: "ITA", es: "SPA", ru: "RUS" };

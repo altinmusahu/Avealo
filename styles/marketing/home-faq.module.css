@@ -62,7 +62,7 @@
   content: "";
   position: absolute;
   top: 50%;
-  left: 0;
+  inset-inline-start: 0;
   width: 14px;
   height: 1.6px;
   border-radius: 1px;

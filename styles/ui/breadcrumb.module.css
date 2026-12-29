@@ -22,7 +22,7 @@
 
 .list li + li::before {
   content: "/";
-  margin-right: 8px;
+  margin-inline-end: 8px;
   color: var(--ink-mute);
 }
 

@@ -20,11 +20,12 @@ export const POST = route<RouteContext<"/api/users/me/esims/[id]/top-ups">>(asyn
     console.error("Top-up unavailable:", error.message);
     throw new AppError(503, "TOP_UP_UNAVAILABLE", "Top-ups aren’t available right now. Please try again in a moment.");
   });
-  const { origin, language, country } = paymentContext(req);
+  const { origin, language, country, locale } = paymentContext(req);
   return created(
     await checkoutService.startCheckout({ id: user.id, email: user.email }, product, origin, language, {
       method: input.method,
       country,
+      locale,
       shownPriceMinor: input.priceMinor,
     }),
   );

@@ -94,7 +94,7 @@
   position: absolute;
   z-index: 1;
   top: 10px;
-  right: 10px;
+  inset-inline-end: 10px;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -109,7 +109,7 @@
 .place {
   position: absolute;
   z-index: 1;
-  left: 10px;
+  inset-inline-start: 10px;
   bottom: 10px;
   display: flex;
   align-items: center;

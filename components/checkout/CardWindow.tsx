@@ -1,5 +1,7 @@
 "use client";
 
+import { useNamespace } from "@/lib/i18n/client";
+import { rich } from "@/lib/i18n/format";
 import styles from "@/styles/checkout/card-window.module.css";
 
 /*
@@ -44,7 +46,9 @@ export function loadCardWindow(): Promise<PayseraCheckoutLib> {
   return loading;
 }
 
-export type CardWindowResult = { paid: true } | { paid: false; message: string };
+/** Why nothing was paid: a key of payment.errors in the language files. */
+export type CardWindowError = "cancelled" | "declined" | "secureCheck" | "failed";
+export type CardWindowResult = { paid: true } | { paid: false; error: CardWindowError };
 
 /** Opens the card window and waits until the customer pays or closes it. */
 export async function payInCardWindow(request: { data: string; sign: string }): Promise<CardWindowResult> {
@@ -52,17 +56,17 @@ export async function payInCardWindow(request: { data: string; sign: string }): 
   return new Promise((resolve) => {
     const app = new lib.App();
     app.on(lib.AppEvent.SUCCESS, () => resolve({ paid: true }));
-    app.on(lib.AppEvent.ERROR, (error) => resolve({ paid: false, message: errorMessage(lib, error?.code) }));
+    app.on(lib.AppEvent.ERROR, (error) => resolve({ paid: false, error: errorOf(lib, error?.code) }));
     app.pay(request);
   });
 }
 
-function errorMessage(lib: PayseraCheckoutLib, code: string | undefined) {
+function errorOf(lib: PayseraCheckoutLib, code: string | undefined): CardWindowError {
   const codes = lib.ErrorCode ?? {};
-  if (code === codes.USER_CLOSED) return "Payment cancelled. You haven’t been charged.";
-  if (code === codes.CARD_AUTHORIZATION_FAILED) return "Your card was declined. Please check the details or try another card.";
-  if (code === codes.CARD_SIGNATURE_FAILED) return "Your bank’s security check (3-D Secure) didn’t go through. Please try again.";
-  return "The card payment couldn’t be completed. You haven’t been charged. Please try again.";
+  if (code === codes.USER_CLOSED) return "cancelled";
+  if (code === codes.CARD_AUTHORIZATION_FAILED) return "declined";
+  if (code === codes.CARD_SIGNATURE_FAILED) return "secureCheck";
+  return "failed";
 }
 
 /**
@@ -71,10 +75,11 @@ function errorMessage(lib: PayseraCheckoutLib, code: string | undefined) {
  * Purely decorative: no real card data is ever shown or typed here.
  */
 export function CardIntro({ total }: { total: string }) {
+  const t = useNamespace("payment").intro;
   return (
     <div className={styles.overlay} role="status" aria-live="polite">
       <div className={styles.stage}>
-        <div className={styles.card} aria-hidden="true">
+        <div className={styles.card} dir="ltr" aria-hidden="true">
           <div className={styles.front}>
             <div className={styles.topRow}>
               <span className={styles.chip} />
@@ -91,12 +96,12 @@ export function CardIntro({ total }: { total: string }) {
             </p>
             <div className={styles.bottomRow}>
               <span className={styles.field}>
-                <small>Card holder</small>
-                <b className={styles.typing}>YOUR NAME</b>
+                <small>{t.holder}</small>
+                <b className={styles.typing}>{t.name}</b>
               </span>
               <span className={styles.field}>
-                <small>Expires</small>
-                <b className={styles.typingLate}>MM/YY</b>
+                <small>{t.expires}</small>
+                <b className={styles.typingLate}>{t.month}</b>
               </span>
             </div>
           </div>
@@ -109,9 +114,9 @@ export function CardIntro({ total }: { total: string }) {
           </div>
         </div>
         <p className={styles.caption}>
-          Opening Paysera’s secure card form for <strong>{total}</strong>…
+          {rich(t.opening, { strong: (text) => <strong>{text}</strong> }, { price: total })}
         </p>
-        <p className={styles.small}>Your card details go straight to Paysera. Avealo never sees or stores them.</p>
+        <p className={styles.small}>{t.note}</p>
       </div>
     </div>
   );

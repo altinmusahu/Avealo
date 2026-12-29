@@ -1,0 +1,1519 @@
+{
+  "common": {
+    "language": {
+      "label": "语言",
+      "menuLabel": "选择语言",
+      "current": "语言：{language}，货币：{currency}",
+      "currencyMenuLabel": "选择货币"
+    },
+    "comingSoon": "即将推出",
+    "soon": "即将"
+  },
+  "nav": {
+    "ariaLabel": "主菜单",
+    "links": {
+      "plans": "eSIM 套餐",
+      "destinations": "目的地",
+      "devices": "支持的设备",
+      "guide": "指南",
+      "faq": "常见问题",
+      "contact": "联系我们"
+    },
+    "planMenu": {
+      "all": { "label": "全部 eSIM", "hint": "浏览所有目的地" },
+      "countries": { "label": "单国 eSIM", "hint": "适用于单个目的地的流量" },
+      "regions": { "label": "区域 eSIM", "hint": "一张 eSIM，畅游多国" },
+      "global": { "label": "全球 eSIM", "hint": "一张 eSIM，多国通用" }
+    },
+    "logIn": "登录",
+    "signUp": "注册",
+    "myAccount": "我的账户",
+    "findEsim": "查找 eSIM",
+    "getEsim": "获取 eSIM",
+    "openMenu": "打开菜单",
+    "closeMenu": "关闭菜单"
+  },
+  "footer": {
+    "tagline": "世界很大，SIM 卡不用换。",
+    "blurb": "覆盖全球各国和地区的旅行 eSIM。选好目的地和流量套餐，继续规划旅途中有趣的部分吧。",
+    "cta": "探索目的地",
+    "columns": {
+      "explore": {
+        "title": "探索",
+        "links": {
+          "countries": "单国 eSIM",
+          "regions": "区域 eSIM",
+          "global": "全球 eSIM",
+          "all": "所有目的地"
+        }
+      },
+      "support": {
+        "title": "支持",
+        "links": {
+          "guide": "旅行 eSIM 指南",
+          "faq": "帮助中心",
+          "howItWorks": "使用方法",
+          "devices": "兼容设备",
+          "contact": "联系我们"
+        }
+      },
+      "legal": {
+        "title": "法律信息",
+        "links": {
+          "terms": "条款与条件",
+          "privacy": "隐私政策",
+          "cookies": "Cookie"
+        }
+      }
+    },
+    "copyright": "© {year} Avealo。保留所有权利。",
+    "imageCredits": "图片来源",
+    "checkoutCurrency": "结算货币：{currency}"
+  },
+  "seo": {
+    "pages": {
+      "home": {
+        "title": "Avealo — 旅行 eSIM 流量套餐",
+        "description": "为你的目的地找到合适的旅行 eSIM 流量套餐。可选单国、区域和全球套餐，出发前即可安装 eSIM。"
+      },
+      "howItWorks": {
+        "title": "旅行 eSIM 如何使用",
+        "description": "选择目的地，在家扫描二维码，落地后开启即可。逐步了解 Avealo 旅行 eSIM 的使用方法。"
+      },
+      "about": {
+        "title": "关于我们",
+        "description": "Avealo 让旅行上网更简单：登机前即可安装的数字 eSIM、合理的价格，以及真人客服支持。"
+      },
+      "contact": {
+        "title": "联系我们",
+        "description": "购买前有疑问、安装遇到问题或需要退款？请联系 Avealo 团队，我们会在 2–3 小时内回复。"
+      },
+      "faq": {
+        "title": "eSIM 常见问题解答",
+        "description": "关于购买、安装、使用和充值 Avealo 旅行 eSIM 的解答，包括保留号码、热点共享和退款。"
+      },
+      "devices": {
+        "title": "支持 eSIM 的手机和设备",
+        "description": "五秒查询你的 iPhone、三星、Google Pixel 或其他手机是否支持 eSIM，并查看完整的兼容设备列表。"
+      },
+      "installation": {
+        "title": "如何在 iPhone 和安卓手机上安装 eSIM",
+        "description": "通过二维码或手动输入代码，在 iPhone 和安卓手机上安装并激活旅行 eSIM 的分步指南，附常见问题解决方法。"
+      },
+      "destinations": {
+        "title": "各国和地区旅行 eSIM 套餐 | Avealo",
+        "description": "浏览适用于单个国家、区域和全球旅行的 eSIM 流量套餐，比较各种选择，找到适合行程的覆盖范围。"
+      },
+      "countries": {
+        "title": "出国旅行单国 eSIM 套餐 | Avealo",
+        "description": "按国家浏览 eSIM 流量套餐。找到目的地，比较流量和使用天数，为境外上网做好准备。"
+      },
+      "regions": {
+        "title": "多国旅行区域 eSIM 套餐 | Avealo",
+        "description": "计划前往多个国家？浏览区域旅行 eSIM 套餐，选购前先查看覆盖范围、流量和有效期。"
+      },
+      "guide": {
+        "title": "旅行 eSIM 指南",
+        "description": "规划旅行流量，检查手机兼容性，并按照 Avealo 的安装和抵达清单为下一次旅行做好准备。"
+      },
+      "terms": {
+        "title": "条款与条件",
+        "description": "购买和使用 Avealo 旅行 eSIM 时适用的条款。"
+      },
+      "privacy": {
+        "title": "隐私政策",
+        "description": "Avealo 如何收集、使用和保护你的个人数据。"
+      },
+      "refund": {
+        "title": "退款政策",
+        "description": "Avealo 旅行 eSIM 的退款条件和办理方式。"
+      },
+      "cookies": {
+        "title": "Cookie 政策",
+        "description": "Avealo 使用哪些 Cookie、使用原因以及如何管理。"
+      }
+    }
+  },
+  "home": {
+    "hero": {
+      "titleLine1": "旅行 eSIM，",
+      "titleAccent": "走到哪里",
+      "titleLastWord": "连到哪里。",
+      "lede": "在境外也能轻松上网。为你的旅程选择流量套餐，无需更换实体 SIM 卡。",
+      "tabsLabel": "eSIM 类型",
+      "tabs": { "country": "单国 eSIM", "super": "区域 eSIM", "global": "全球 eSIM" },
+      "findGlobal": "查找全球套餐"
+    },
+    "unlimited": {
+      "pill": "无限流量 {price} 起",
+      "eyebrow": "无限流量",
+      "title": "不必再数流量。",
+      "titleAccent": "直接选无限。",
+      "lead": "地图、视频通话、动态分享和在线视频，全程畅用。选好天数，一次付费，再也不用担心还剩多少 GB。",
+      "benefits": ["没有会用完的 GB 额度", "一个价格包含所有天数", "原有号码保留在你自己的 SIM 卡上"],
+      "tripLength": "你的旅行有多长？",
+      "days": {"one": "{count} 天", "other": "{count} 天"},
+      "dataOnly": "∞ GB",
+      "withCalls": "∞ GB + 通话和短信",
+      "seeAll": "查看所有目的地",
+      "note": "仅适用于部分目的地。网速取决于当地网络，并可能适用其合理使用规则。"
+    },
+    "popular": {
+      "title": "热门 eSIM 套餐",
+      "titlePreview": "热门目的地",
+      "carouselLabel": "热门目的地",
+      "seeAll": "查看所有目的地",
+      "mostPopular": "最受欢迎",
+      "countries": "{count} 个国家",
+      "instant": "即买即用 eSIM",
+      "days": { "one": "{count} 天", "other": "{count} 天" },
+      "viewPlan": "查看套餐",
+      "viewPlans": "查看套餐",
+      "photoAlt": {
+        "switzerland": "瑞士阿尔卑斯山的雪峰",
+        "germany": "德国的地标",
+        "turkey": "卡帕多奇亚上空的热气球",
+        "europe-plus": "罗马斗兽场",
+        "italy": "意大利的地标",
+        "france": "法国的地标",
+        "spain": "西班牙的地标",
+        "greece": "希腊的地标"
+      }
+    },
+    "howItWorks": {
+      "eyebrow": "使用方法",
+      "title": "三步即可联网",
+      "steps": [
+        {
+          "title": "选择目的地",
+          "body": "找到你的目的地，选择适合行程的流量套餐。"
+        },
+        {
+          "title": "安装 eSIM",
+          "body": "按照安装说明，在出发前设置好 eSIM。"
+        },
+        {
+          "title": "抵达后联网",
+          "body": "需要时启用 eSIM，并连接到支持的当地网络。"
+        }
+      ],
+      "cta": "浏览 eSIM 套餐"
+    },
+    "checkPhone": {
+      "eyebrow": "出发之前",
+      "title": "准备好了吗？",
+      "titleAccent": "检查一下手机。",
+      "lead": "大多数支持 eSIM 的手机几分钟内即可设置完成。选择套餐前，请确认你的具体机型支持 eSIM。",
+      "tickCapable": "支持 eSIM 的设备",
+      "tickUnlocked": "未锁定运营商",
+      "footnote": "不确定？拨打 <strong>*#06#</strong>，查看是否显示 <strong>EID</strong>。EID 是有用的参考，但机型、地区和运营商限制同样重要。",
+      "toolTitle": "设备兼容性",
+      "toolSubtitle": "购买前快速查询",
+      "inputLabel": "查找你的设备",
+      "placeholder": "例如 iPhone 16 Pro",
+      "suggestionsLabel": "热门机型",
+      "submit": "检查此设备",
+      "disclaimer": "是否支持取决于具体机型和销售国家。查询结果仅供参考，不构成设备认证。",
+      "found": "{device} 支持 eSIM",
+      "foundDetail": "列表中的名称为“{model}”。{note} 请确认手机未锁定运营商。",
+      "choosePlan": "选择套餐",
+      "vague": "请输入具体机型，例如“iPhone 15”或“Galaxy S24”。",
+      "unknown": "我们的列表中暂时没有“{device}”。",
+      "unknownDetail": "它仍可能支持 eSIM。请拨打 *#06# 查看是否有 EID，或<link>查看所有兼容机型</link>。"
+    },
+    "dataEstimator": {
+      "eyebrow": "流量刚刚好",
+      "title": "为你的旅行方式选对流量。",
+      "lead": "周末城市游，还是一个月的长途旅行？选择套餐前，根据你的实际用机习惯获取实用的流量估算。",
+      "cta": "显示匹配的套餐",
+      "tripLength": "旅行天数",
+      "days": { "one": "{count} 天", "other": "{count} 天" },
+      "habitsLabel": "你的流量使用习惯",
+      "habits": {
+        "light": { "label": "轻度 — 地图和聊天", "short": "轻度" },
+        "everyday": { "label": "日常 — 社交和网页", "short": "日常" },
+        "heavy": { "label": "重度 — 视频和流媒体", "short": "重度" }
+      },
+      "hotspot": "我还会使用手机热点",
+      "resultLabel": "建议流量",
+      "unlimited": "无限",
+      "resultBody": "适合 {days} 天的{habit}使用",
+      "resultBodyHotspot": "适合 {days} 天的{habit}使用，含热点",
+      "disclaimer": "仅供规划参考，不保证实际用量。视频、导航、后台应用和热点都可能增加流量需求。"
+    },
+    "explore": {
+      "eyebrow": "下一站去哪里？",
+      "title": "为值得探索的地方准备的旅行 eSIM。",
+      "lead": "无论是欧洲几日游，还是横跨亚洲或北美的长途旅行，都从目的地开始。具体供应以实时目录为准。",
+      "cta": "查找旅行 eSIM",
+      "explorePlans": "浏览套餐",
+      "eyebrows": {
+        "japan": "亚洲 · 单国 eSIM",
+        "usa": "北美",
+        "italy": "欧洲 · 单国 eSIM",
+        "united-kingdom": "欧洲 · 单国 eSIM"
+      },
+      "moreTitle": "发现更多目的地",
+      "moreHint": "按国家搜索或选择区域",
+      "labels": { "europe-plus": "欧洲区域", "global": "全球套餐" }
+    },
+    "faq": {
+      "title": "常见问题",
+      "seeAll": "查看所有问题 →",
+      "items": [
+        {
+          "question": "我的手机支持 eSIM 吗？",
+          "answer": "手机必须支持 eSIM，且未锁定运营商。兼容性因机型和地区而异。购买前请查看我们的<link>兼容设备列表</link>。"
+        },
+        {
+          "question": "什么时候安装和激活 eSIM？",
+          "answer": "请在出发前连接 Wi-Fi 安装 eSIM。激活和有效期规则因套餐而异，请在出发前查看套餐详情。"
+        },
+        {
+          "question": "使用 eSIM 可以保留原来的号码吗？",
+          "answer": "可以。在兼容的双卡手机上，你可以保留原号码用于通话和短信，同时使用 Avealo eSIM 上网。在境外通话或发短信时，你的运营商可能会收取漫游费。"
+        },
+        {
+          "question": "eSIM 流量用完了怎么办？",
+          "answer": "流量用完后，你可以为支持充值的 eSIM 套餐充值，或购买新的套餐。"
+        }
+      ]
+    },
+    "why": {
+      "title": "为什么选择 <accent>Avealo？</accent>",
+      "lead": "保留原有 SIM 卡，旅行时用 eSIM 上网。",
+      "stats": [
+        { "value": "全球", "label": "覆盖范围因套餐而异" },
+        { "value": "4G/5G", "label": "适用于支持的网络" },
+        { "value": "无需换卡", "label": "保留你的原有 SIM 卡" },
+        { "value": "24/7", "label": "英语客服支持" }
+      ]
+    },
+    "appPromo": {
+      "title": "你的 eSIM，随身携带。",
+      "body": "轻点几下即可购买、安装和充值。实时查看流量，并在用完前收到提醒。"
+    },
+    "stores": {
+      "ariaLabel": "Avealo 手机应用",
+      "appStoreCaption": "下载应用",
+      "googlePlayCaption": "立即获取",
+      "comingSoonLabel": "{store}：即将推出"
+    }
+  },
+  "search": {
+    "label": "搜索目的地",
+    "placeholder": {
+      "default": "你要去哪里旅行？",
+      "country": "你要去哪里旅行？",
+      "super": "你要去哪个区域？",
+      "global": "搜索全球 eSIM"
+    },
+    "clear": "清除目的地搜索",
+    "submit": "查找套餐",
+    "suggestionsLabel": "目的地建议",
+    "countryPlans": "单国 eSIM 套餐",
+    "countryPlansFrom": "eSIM 套餐 {price} 起",
+    "global": "一张 eSIM，全球通用",
+    "regional": "区域 eSIM · 多个国家",
+    "empty": "未找到与“{query}”匹配的目的地。",
+    "browseCountries": "浏览单国套餐",
+    "browseRegions": "浏览区域套餐",
+    "viewAll": "查看所有目的地"
+  },
+  "settings": {
+    "preferences": {
+      "title": "旅行偏好",
+      "lede": "定制你的 Avealo 体验。",
+      "language": "首选语言",
+      "currency": "默认货币",
+      "saved": "{label}已保存",
+      "currencies": {
+        "EUR": "EUR（欧元）",
+        "USD": "USD（美元）",
+        "CHF": "CHF（瑞士法郎）"
+      }
+    }
+  },
+  "cookies": {
+    "title": "Avealo 的 Cookie",
+    "body": "我们使用必要的 Cookie 来保持你的登录状态并确保结账正常运行。如果你同意，我们还会使用 Google Analytics 的 Cookie 了解网站的使用情况，以便不断改进。",
+    "policy": "了解更多",
+    "accept": "接受分析 Cookie",
+    "reject": "仅限必要",
+    "current": {
+      "granted": "分析 Cookie 目前已开启。",
+      "denied": "分析 Cookie 目前已关闭。"
+    },
+    "settings": "Cookie 设置"
+  },
+  "support": {
+    "launcher": "联系客服",
+    "close": "关闭",
+    "whatsappHint": "通过 WhatsApp 联系我们",
+    "whatsappText": "你好，Avealo，我需要帮助： ",
+    "title": "Avealo 客服",
+    "subtitle": "通常几分钟内回复",
+    "intro": "你好！关于 eSIM 的任何问题都可以问我们。我们会在这里回复；如果你已离开，也会通过电子邮件回复。",
+    "name": "姓名",
+    "email": "电子邮箱",
+    "message": "留言",
+    "messagePlaceholder": "有什么可以帮你？",
+    "start": "开始聊天",
+    "starting": "正在开始…",
+    "placeholder": "输入消息…",
+    "send": "发送",
+    "team": "Avealo",
+    "closed": "此聊天已结束。感谢你的咨询！",
+    "newChat": "开始新聊天",
+    "offline": "暂时无法连接 Avealo，正在重试…",
+    "required": "请填写此项",
+    "unread": {
+      "one": "{count} 条新消息",
+      "other": "{count} 条新消息"
+    },
+    "privacy": "使用聊天即表示你同意我们按照<link>隐私政策</link>使用你的信息来回复你。"
+  },
+  "units": {
+    "gb": "{count} GB",
+    "mb": "{count} MB",
+    "unlimited": "无限量",
+    "unlimitedData": "无限流量",
+    "noExpiry": "永不过期",
+    "noExpiryInline": "永不过期",
+    "planName": "{data}，{validity}",
+    "planNameCalls": "{data}，{validity}，含通话和短信",
+    "days": { "one": "{count} 天", "other": "{count} 天" },
+    "countries": { "one": "{count} 个国家和地区", "other": "{count} 个国家和地区" },
+    "tiers": { "WEEKEND": "周末", "EXPLORER": "探索者", "NOMAD": "游牧者" },
+    "justNow": "刚刚"
+  },
+  "ui": {
+    "home": "首页",
+    "breadcrumb": "面包屑导航",
+    "carousel": { "role": "轮播", "previous": "上一组目的地", "next": "下一组目的地", "page": "显示第 {page} 页，共 {pages} 页" },
+    "copy": { "action": "复制{label}", "copied": "{label}已复制", "failed": "无法复制，请手动选择文本" },
+    "securePayment": "安全支付",
+    "paymentMethods": "支持的支付方式",
+    "chargedInDollars": "实际扣款 {price}（美元），按今日汇率换算",
+    "tryAgain": "请重试。",
+    "cancel": "取消",
+    "close": "关闭",
+    "networkError": "无法连接 Avealo。请检查网络连接后重试。",
+    "genericError": "出了点问题，请重试",
+    "logoHome": "Avealo — 首页"
+  },
+  "catalogue": {
+    "names": {
+      "europe-plus": "欧洲",
+      "asia-pacific": "亚洲",
+      "north-america": "北美",
+      "global": "全球",
+      "middle-east": "中东",
+      "latin-america": "拉丁美洲",
+      "africa": "非洲",
+      "global-lite": "全球 Lite",
+      "europe-no-expiry": "欧洲（永不过期）",
+      "europe-calls": "欧洲通话与流量",
+      "europe-24": "欧洲 24",
+      "asia-australia": "亚洲和澳大利亚",
+      "usa-canada": "美国和加拿大",
+      "asia-australia-no-expiry": "亚洲和澳大利亚（永不过期）",
+      "asia-oceania-no-expiry": "亚洲和大洋洲（永不过期）",
+      "asia-plus-no-expiry": "亚洲 Plus（永不过期）",
+      "europe-uk-no-expiry": "欧洲和英国（永不过期）",
+      "europe-uae-no-expiry": "欧洲和阿联酋（永不过期）",
+      "europe-usa-no-expiry": "欧洲和美国（永不过期）",
+      "latin-america-caribbean-no-expiry": "拉丁美洲和加勒比（永不过期）",
+      "latin-america-no-expiry": "拉丁美洲（永不过期）",
+      "russia-ukraine": "俄罗斯和乌克兰",
+      "france-martinique": "法国和马提尼克",
+      "south-pacific-no-expiry": "南太平洋（永不过期）"
+    },
+    "taglines": {
+      "mostCountries": "覆盖国家最多",
+      "backpacker": "背包客之选",
+      "usaCanadaMexico": "美国、加拿大和墨西哥",
+      "worldwide": "全球通用",
+      "business": "商务出行",
+      "centralSouth": "中美和南美",
+      "safari": "野生之旅",
+      "neverExpires": "永不过期的流量",
+      "withNumber": "含电话号码",
+      "longStays": "长期停留",
+      "longHaul": "长途旅行",
+      "roadTrip": "自驾之旅",
+      "twoCountries": "两个国家"
+    },
+    "andMore": "{names} 等 {count} 个以上国家",
+    "across": {
+      "europe": "欧洲",
+      "balkans": "巴尔干地区",
+      "asia-pacific": "亚洲",
+      "americas": "美洲",
+      "africa": "非洲",
+      "middle-east": "中东",
+      "oceania": "大洋洲",
+      "worldwide": "全球"
+    },
+    "introCountry": "落地{name}即可上网。在家安装，抵达后开启，原号码照常用于通话和短信。",
+    "introMulti": "一张 eSIM，畅游{where} {countries}。跨越国境，无需更换套餐。",
+    "intros": { "switzerland": "从苏黎世的有轨电车到阿尔卑斯山，随时在线。在家安装，抵达苏黎世或日内瓦后开启。", "japan": "从东京地铁到京都古寺，落地即可上网。在家安装，抵达羽田或成田后开启。" }
+  },
+  "plans": {
+    "catalogue": {
+      "metaDestinations": "单国、区域和全球套餐",
+      "metaCountries": "单国覆盖",
+      "metaRegions": "比较跨境覆盖范围",
+      "metaFrom": "{price} 起",
+      "search": "搜索目的地",
+      "searchRegions": "搜索区域或国家，用逗号分隔",
+      "regionFilter": "地区",
+      "allDestinations": "所有目的地",
+      "regions": {
+        "europe": "欧洲",
+        "asia-pacific": "亚洲",
+        "americas": "美洲",
+        "africa": "非洲",
+        "middle-east": "中东",
+        "oceania": "大洋洲"
+      },
+      "kindsLabel": "套餐类型",
+      "kinds": { "all": "全部", "country": "单国", "regional": "区域", "global": "全球" },
+      "sort": { "label": "排序方式", "popular": "最受欢迎", "price": "价格从低到高", "name": "按名称" },
+      "featured": "精选目的地",
+      "pricesIn": "每个套餐的价格，以 {currency} 计",
+      "compareRegional": "比较区域覆盖范围",
+      "regionalGlobal": "区域和全球 eSIM",
+      "regionalLead": "一张 eSIM，畅游多国。自驾和多站旅行的理想之选。",
+      "worldwide": "全球通用",
+      "multiCountry": "多个国家",
+      "globalEsim": "全球 eSIM",
+      "regionalEsim": "区域 eSIM",
+      "includes": "包括{countries}",
+      "explorePlans": "查看套餐",
+      "from": "<price>{price}</price> 起",
+      "findCountry": "查找你的目的地国家",
+      "destinationCount": { "one": "{count} 个目的地", "other": "{count} 个目的地" },
+      "unavailable": { "title": "eSIM 目录暂时不可用", "body": "请刷新页面重试。", "browse": "浏览目的地" },
+      "empty": { "title": "未找到目的地", "body": "请尝试其他目的地或清除筛选条件。", "clear": "清除筛选" }
+    },
+    "photoAlt": "目的地：{name}",
+    "strip": {
+      "title": "使用方法",
+      "lead": "简单 3 步，即可上网。",
+      "steps": ["1. 选择套餐", "2. 安装 eSIM", "3. 保持在线"]
+    },
+    "picker": {
+      "title": "选择套餐",
+      "unavailable": "套餐暂时不可用。请刷新页面重试。",
+      "none": "该目的地暂无可用套餐。",
+      "duration": "时长或无限流量",
+      "choose": "选择{name}的流量套餐",
+      "calls": "通话",
+      "yourPlan": "你的套餐",
+      "withNumber": "含电话号码、通话和短信",
+      "dataOnly": "仅含流量（不含通话和短信）",
+      "hotspot": "支持热点共享",
+      "networksMany": "支持 {count} 个网络，详见“套餐详情”",
+      "networks": "支持网络：{networks}",
+      "total": "总计",
+      "buy": "立即购买 eSIM"
+    },
+    "checkPhone": "检查我的手机",
+    "tabs": {
+      "label": "套餐信息",
+      "details": "套餐详情",
+      "installation": "安装与帮助",
+      "faq": "常见问题",
+      "terms": "套餐条款",
+      "pending": "套餐上线后将显示详情。"
+    },
+    "info": {
+      "notConfirmed": "尚未确认",
+      "askFirst": "购买前请咨询我们",
+      "worksOn": "支持的网络",
+      "seeAllNetworks": "查看全部 {count} 个网络",
+      "partnerNetworks": "{name}的合作网络",
+      "coverage": "覆盖范围和网络",
+      "networksIn": "{name}的网络",
+      "speed": "网速",
+      "confirming": "我们正在与网络合作伙伴确认完整的国家和网络列表。正在规划路线？购买前请<link>咨询具体国家</link>。",
+      "checkLabel": "查看“{name}”套餐是否包含某个国家",
+      "checkPlaceholder": "查看路线上的国家",
+      "listed": "列出的国家：{count}",
+      "notOnPlan": "“{name}”套餐不包含“{query}”。请尝试覆盖更广的区域套餐，或<link>咨询哪个套餐包含它</link>。",
+      "pendingNote": "标有“待确认”的国家仍在与网络合作伙伴确认。如果你的行程涉及这些国家，请<link>咨询我们</link>。",
+      "status": { "covered": "已覆盖", "excluded": "未覆盖", "pending": "待确认" }
+    },
+    "facts": {
+      "starts": "开始时间",
+      "startsCountry": "首次连接{name}的网络时开始，而非购买或安装时",
+      "startsMulti": "首次连接覆盖国家的网络时开始，而非购买或安装时",
+      "validity": "有效期",
+      "neverExpires": "流量永不过期",
+      "fromActivation": "激活后 {days}",
+      "calls": "通话和短信",
+      "callsIncluded": "包含电话号码、通话和短信",
+      "dataOnly": "仅含流量。你的号码仍保留在原 SIM 卡上",
+      "hotspot": "热点共享",
+      "allowed": "支持",
+      "notAllowed": "不支持",
+      "topUps": "充值",
+      "topUpsBody": "如果套餐支持，可在“我的 eSIM”中为同一张 eSIM 充值",
+      "fairUse": "合理使用"
+    },
+    "install": {
+      "phone": "你的手机",
+      "samePhone": "我正在使用这部手机",
+      "samePhoneHint": "无法用同一部手机扫描其屏幕上的二维码，请改用手动安装代码。",
+      "land": "抵达后，将移动数据切换到 Avealo 号码，并为该号码打开数据漫游。",
+      "iphone": {
+        "qr": [
+          "出发前连接 Wi‑Fi，打开“设置”›“蜂窝网络”›“添加 eSIM”。",
+          "选择“使用二维码”，扫描另一块屏幕上显示的订单邮件或“我的 eSIM”中的二维码。",
+          "将新号码命名为“Avealo”，并保留原号码作为通话和短信的默认号码。"
+        ],
+        "samePhone": [
+          "在这部已连接 Wi‑Fi 的 iPhone 上打开订单邮件或“我的 eSIM”。",
+          "长按二维码，然后轻点“添加 eSIM”（iOS 17.4 或更高版本）。",
+          "或前往“设置”›“蜂窝网络”›“添加 eSIM”›“使用二维码”›“手动输入详细信息”，并使用订单中的手动激活码。"
+        ]
+      },
+      "android": {
+        "qr": [
+          "出发前连接 Wi‑Fi，打开“设置”›“网络和互联网”›“SIM 卡”›“添加 eSIM”。三星手机：“设置”›“连接”›“SIM 卡管理器”›“添加 eSIM”。",
+          "选择扫描二维码，扫描另一块屏幕上显示的订单邮件或“我的 eSIM”中的二维码。",
+          "为新号码取个名字，如“Avealo”，并保持原 SIM 卡开启以便通话和收发短信。"
+        ],
+        "samePhone": [
+          "在这部手机上打开订单邮件或“我的 eSIM”，复制手动激活码。",
+          "前往“设置”›“网络和互联网”›“SIM 卡”›“添加 eSIM”（三星：“设置”›“连接”›“SIM 卡管理器”›“添加 eSIM”）。",
+          "选择“输入激活码”（部分手机显示为“需要帮助？”或“手动输入代码”），然后粘贴激活码。"
+        ]
+      },
+      "links": { "noInternet": "我无法上网", "qrWontScan": "二维码无法扫描", "refund": "退款条款", "contact": "联系客服" }
+    }
+  },
+  "destination": {
+    "metaTitle": "{name} eSIM — 旅行流量套餐",
+    "heading": "{name} eSIM",
+    "countryEsims": "单国 eSIM",
+    "regionalEsims": "区域 eSIM",
+    "esims": "eSIM",
+    "lead": "几分钟即可在{name}上网：稳定的 4G/5G 流量、即时设置，没有意外漫游费。",
+    "glance": "{name}套餐一览",
+    "viewDetails": "查看覆盖范围和套餐详情",
+    "facts": {
+      "starts": "开始时间",
+      "startsCountry": "首次在{name}连接时",
+      "startsMulti": "首次在覆盖国家连接时",
+      "validity": "有效期",
+      "range": "{min} 至 {max} 天",
+      "orNoExpiry": "{validity}，或永不过期",
+      "neverExpires": "流量永不过期",
+      "depends": "取决于套餐",
+      "calls": "通话和短信",
+      "dataOnly": "仅含流量，保留原号码",
+      "seePlan": "见所选套餐",
+      "checkPlan": "请查看套餐供应情况",
+      "hotspot": "热点",
+      "allowed": "支持"
+    },
+    "links": { "installation": "安装指南", "support": "客服" },
+    "steps": [
+      { "title": "选择套餐", "body": "选择适合行程的流量和时长。" },
+      { "title": "安装 eSIM", "body": "按照安装指南中的简单步骤操作。" },
+      { "title": "落地即连", "body": "抵达覆盖国家后，将移动数据切换到旅行 eSIM。" }
+    ],
+    "landCountry": "抵达{name}后，将移动数据切换到旅行 eSIM。",
+    "faq": {
+      "whereQuestion": "这个套餐可以在哪里使用？",
+      "whereCountry": "此套餐适用于{name}。购买前请查看所选套餐的网络详情。",
+      "whereMulti": "请在“覆盖范围和网络”下的国家列表中核对路线上的每一站。当地信号取决于合作网络。",
+      "whichQuestion": "我能获得多少流量，有效期多长？",
+      "whichAnswer": "在套餐选择器中选择一个选项。套餐摘要会显示该选项的流量、时长和价格。",
+      "includesQuestion": "我的套餐包含通话或热点吗？",
+      "includesAnswer": "打开所选选项的“套餐详情”，查看是否支持通话、短信和热点。"
+    },
+    "beyond": {
+      "title": "还要去{name}以外的地方？",
+      "lead": "了解{name} eSIM。",
+      "body": "一张 eSIM，覆盖 {countries}，设置同样简单，流量同样稳定。",
+      "link": "查看{name} eSIM"
+    }
+  },
+  "directory": {
+    "destinations": { "title": "适用于各个目的地的旅行 eSIM 套餐", "intro": "为你的下一次旅行查找流量套餐。" },
+    "countries": {
+      "title": "适用于出境旅行的单国 eSIM 套餐",
+      "intro": "选择目的地，按流量和行程天数比较当地套餐。",
+      "heading": "一个目的地，一个流量套餐",
+      "guidance": "如果只在一个国家停留，先看当地套餐。让有效期与抵离日期相符，再按地图、消息和途中常用应用选择流量。",
+      "faqTitle": "单国 eSIM 常见问题",
+      "faq": [
+        { "question": "我应该选择哪个国家？", "answer": "选择你将使用移动数据的国家。打开其套餐，比较流量、有效期和网络详情。" },
+        { "question": "单国 eSIM 在下一站还能用吗？", "answer": "单国套餐仅覆盖产品页面上的目的地。如需跨境，请确认区域套餐是否包含每一站，包括过夜中转地。" },
+        { "question": "我能保留原号码吗？", "answer": "在兼容的双卡手机上，你可以保留原号码用于通话和短信，并选择旅行 eSIM 上网。原运营商仍可能对其号码收取漫游费。" }
+      ]
+    },
+    "regions": {
+      "title": "适用于多国旅行的区域 eSIM 套餐",
+      "intro": "核对行程中的每一站，用一个套餐走完全程。",
+      "heading": "为跨境做好准备",
+      "guidance": "列出所有停留地点，包括顺路短途游。区域名称只是参考，覆盖列表会显示同一张 eSIM 可在哪些地方使用。各国境内的网络情况也有差异。",
+      "faqTitle": "区域 eSIM 常见问题",
+      "faq": [
+        { "question": "覆盖范围重叠的区域套餐该如何比较？", "answer": "输入以逗号分隔的各站，查找全部包含的区域。打开每个候选套餐，将覆盖列表与其余行程核对，再比较整个行程的流量和有效期。" },
+        { "question": "区域 eSIM 包含该区域的所有国家吗？", "answer": "覆盖范围以产品所列国家为准。邻国、岛屿和海外领地的覆盖可能不同。购买前请核对每一站。" },
+        { "question": "什么时候更适合选择全球套餐？", "answer": "如果行程跨越多个区域，请将全球 eSIM 包含的国家与你的路线对比。较短的一段行程仍可能更适合单国或区域套餐。" }
+      ]
+    },
+    "compareLabel": "比较套餐类型",
+    "compareCountry": "比较单国 eSIM",
+    "exploreRegional": "查看区域 eSIM",
+    "checkGlobal": "查看全球覆盖范围",
+    "readGuide": "阅读旅行 eSIM 指南"
+  },
+  "deviceLabels": {
+    "otherBrands": "其他品牌",
+    "series": "{model} 系列",
+    "allModels": "{model}（所有型号）",
+    "andLater": "{model} 及更新机型",
+    "fromYear": "{model}（{year} 年及之后）",
+    "secondGen": "{model}（第 2 代及更新机型）",
+    "recentModels": "{model}（近期型号）",
+    "notes": {
+      "apple": "iPhone XS 及更新机型支持 eSIM。在某些国家或地区（例如中国大陆或香港）销售的部分型号可能不含 eSIM。",
+      "samsung": "在美国、韩国或中国大陆销售的部分 Galaxy 型号可能不含 eSIM。",
+      "google": "在澳大利亚、日本或台湾购买的 Pixel 3 可能不支持 eSIM。",
+      "other": "这些品牌对 eSIM 的支持因型号和地区而异。请拨打 *#06# 查看是否有 EID，或在购买前咨询我们。"
+    }
+  },
+  "devices": {
+    "title": "兼容设备",
+    "heading": "你的手机",
+    "headingAccent": "支持 eSIM 吗？",
+    "lede": "5 秒自查：打开手机拨号界面，输入 <strong>*#06#</strong>。如果看到 <strong>EID</strong> 号码，说明你的手机支持 eSIM。",
+    "backToPlan": "返回你的套餐",
+    "unlockedTitle": "手机必须未锁定运营商",
+    "unlockedBody": "合约机可能被锁定在某个网络。请在出发前联系运营商解锁。",
+    "models": "兼容型号",
+    "brand": "品牌",
+    "search": "搜索你的机型",
+    "listed": "列出 {count} 个型号",
+    "empty": "列表中找不到“{query}”。请试试上方的 *#06# 检查：如果手机显示 EID，就支持 eSIM。",
+    "supported": "支持 eSIM",
+    "readyTitle": "手机准备好了吗？",
+    "readyBody": "选择目的地，落地前就准备好上网。",
+    "browse": "浏览目的地"
+  },
+  "checkout": {
+    "title": "结账",
+    "cancelled": "付款已取消，未向你收取任何费用。你可以随时重试。",
+    "stepPlan": "1 · 你的 eSIM",
+    "change": "更换套餐",
+    "neverExpires": "永不过期",
+    "onceActivated": "激活后 {days}",
+    "withNumber": "含电话号码、通话和短信",
+    "dataOnly": "仅含流量，保留原号码",
+    "networksMany": "支持 {count} 个网络（{countries}）",
+    "networks": "支持网络：{networks}",
+    "stepDelivery": "2 · 交付",
+    "deliveryTitle": "二维码几分钟内送达",
+    "emailedTo": "发送至 <strong>{email}</strong>",
+    "savedIn": "保存在<link>我的 eSIM</link> 中，附安装步骤",
+    "guestEmail": "连同发票通过电子邮件发送，无需账户",
+    "guestLogin": "已有账户？<link>登录</link>即可保存在“我的 eSIM”中",
+    "stepReady": "3 · 付款前",
+    "readyTitle": "确认你的手机已准备好",
+    "supports": "你的手机支持 eSIM 且未锁定运营商。<link>检查我的手机</link>",
+    "noEndDate": "此套餐没有截止日期，你可以随时安装。",
+    "installBefore": "你可以在出发前安装 eSIM，抵达后再打开其数据。",
+    "summary": "订单摘要",
+    "total": "总计",
+    "agree": "以美元付款。下单即表示你同意我们的<terms>条款</terms>和<refund>退款政策</refund>。"
+  },
+  "payment": {
+    "accept": "我的手机支持 eSIM，且未锁定运营商。",
+    "payWith": "付款方式",
+    "card": "银行卡",
+    "cardWindowHint": "Visa、Mastercard。在此页面的 Paysera 安全窗口中输入。",
+    "cardHint": "Visa、Mastercard。在 Paysera 的安全表单中输入。",
+    "other": "其他付款方式",
+    "otherHint": "Apple Pay、Google Pay、银行账户或 Paysera 账户",
+    "opening": "正在打开安全支付…",
+    "pay": "支付 {price}",
+    "notAvailable": "在线支付尚未开通，请稍后再来。",
+    "secure": "由 Paysera 提供安全支付。我们绝不会看到你的银行卡信息。",
+    "whoTitle": "你想如何结账？",
+    "accountTitle": "已有 Avealo 账户？",
+    "accountBody": "登录后，eSIM 还会保存在“我的 eSIM”中，附安装步骤和用量。",
+    "logIn": "登录",
+    "newHere": "首次使用？<link>创建账户</link>",
+    "or": "或",
+    "guestTitle": "无需账户直接购买",
+    "guestBody": "只需留下电子邮箱，我们会将 eSIM 二维码和发票发送给你。",
+    "email": "电子邮箱",
+    "emailPlaceholder": "you@example.com",
+    "emailInvalid": "请输入有效的电子邮箱地址",
+    "emailHint": "请仔细核对：二维码将发送到此邮箱。",
+    "continue": "继续付款",
+    "errors": {
+      "notLoaded": "安全银行卡表单无法加载。请检查网络连接，或选择“其他付款方式”。",
+      "startFailed": "无法开始结账，请重试。",
+      "cancelled": "付款已取消，未向你收取任何费用。",
+      "declined": "银行卡被拒。请检查信息或换一张卡。",
+      "secureCheck": "银行的安全验证（3-D Secure）未通过，请重试。",
+      "failed": "银行卡付款未能完成，未向你收取费用。请重试。"
+    },
+    "intro": {
+      "holder": "持卡人",
+      "name": "YOUR NAME",
+      "expires": "有效期",
+      "month": "MM/YY",
+      "opening": "正在打开 Paysera 安全银行卡表单，金额 <strong>{price}</strong>…",
+      "note": "银行卡信息直接发送给 Paysera。Avealo 不会看到或保存这些信息。"
+    }
+  },
+  "order": {
+    "metaTitle": "订单确认",
+    "notFound": "找不到该订单",
+    "problemBody": "如果已扣款，你的订单是安全的：eSIM 准备好后我们会立即通过电子邮件发送。",
+    "contact": "联系客服",
+    "notConfirmed": "我们暂时无法确认你的付款",
+    "unpaidTitle": "付款未成功",
+    "unpaidBody": "此订单已取消，未向你收取费用。你可以返回重试。",
+    "pendingTitle": "正在确认付款…",
+    "pendingBody": "我们正在等待 Paysera 确认你的付款。银行卡付款通常只需几秒，银行转账可能更久。本页面会自动更新。",
+    "pendingSlow": "仍在等待确认。你可以关闭此页面：付款确认后，我们会将 eSIM 和发票发送至 <strong>{email}</strong>。",
+    "number": "订单",
+    "total": "总计",
+    "paid": "已付",
+    "email": "电子邮箱",
+    "savedTitle": "已收到付款！",
+    "savedBody": "你的 eSIM（<strong>{plan}</strong>）和发票正在发送至你填写的邮箱。该邮箱已有 Avealo 账户，因此我们也将此订单保存到了该账户。",
+    "savedLogin": "登录后可在“我的 eSIM”中查看二维码、安装步骤和用量。",
+    "savedCta": "登录查看你的 eSIM",
+    "topUpTitle": "流量已到账！",
+    "topUpBody": "已收到付款，<strong>{data}</strong> 已添加到你的 eSIM。无需安装任何内容。",
+    "seeEsim": "查看你的 eSIM",
+    "readyTitle": "一切就绪！",
+    "readyBody": "已收到付款，你的 eSIM（<strong>{plan}</strong>）已准备好。我们也已通过电子邮件发送给你。",
+    "readyBodyGuest": "已收到付款，你的 eSIM（<strong>{plan}</strong>）已准备好。我们也已将其连同发票发送至 <strong>{email}</strong>。",
+    "guestKeep": "请保留该邮件，以便再次找到二维码。想在一处管理所有 eSIM？使用同一邮箱<link>创建免费账户</link>，它们就会显示在“我的 eSIM”中。",
+    "openInEsims": "在“我的 eSIM”中打开",
+    "installHelp": "安装帮助",
+    "failedTopUp": "无法添加流量",
+    "failedEsim": "无法签发你的 eSIM",
+    "failedBody": "付款已成功，但我们未能完成订单。团队已收到通知，将尽快解决或全额退款。你无需进行任何操作。",
+    "addingTitle": "正在添加流量…",
+    "preparingTitle": "正在准备你的 eSIM…",
+    "addingBody": "已收到付款。我们正在为你的 eSIM 添加流量，通常不到一分钟，高峰时段可能更久。本页面会自动更新。",
+    "preparingBody": "已收到付款。我们正在准备你的 eSIM（<strong>{plan}</strong>），通常不到一分钟，高峰时段可能更久。本页面会自动更新。",
+    "slowEmail": "耗时比平时更长。准备好后，我们会立即发送邮件至 <strong>{email}</strong>。",
+    "slowAccount": "耗时比平时更长。准备好后我们会立即发送邮件，它也会显示在<link>我的 eSIM</link> 中。",
+    "qrLabel": "eSIM 二维码",
+    "otherDevice": "<strong>正在使用另一部手机或电脑？</strong>请用旅行时携带的手机扫描此二维码。",
+    "thisPhone": "<strong>正在使用旅行手机？</strong>复制下方代码，粘贴到“设置”›“添加 eSIM”›“手动输入详细信息”。",
+    "manualCode": "手动代码"
+  },
+  "accountNav": {
+    "label": "账户",
+    "destinations": "目的地",
+    "esims": "我的 eSIM",
+    "settings": "设置",
+    "buy": "购买 eSIM",
+    "menu": "账户菜单",
+    "accountSettings": "账户设置",
+    "signOut": "退出登录"
+  },
+  "esims": {
+    "eyebrow": "你的 Avealo 账户",
+    "title": "下一站，<accent>去哪里？</accent>",
+    "lead": "管理你的 eSIM、查看用量，让下次旅行也保持在线。",
+    "stats": { "total": "eSIM 总数", "active": "有效套餐", "expired": "已过期" },
+    "listTitle": "你的 eSIM",
+    "showLess": "收起",
+    "viewAll": "查看全部",
+    "empty": "还没有 eSIM。选择目的地，不到一分钟即可收到 eSIM。",
+    "promoTitle": "无论去哪里，始终在线。",
+    "promoBody": "几分钟获取新的 eSIM，畅行无阻。",
+    "status": {
+      "ACTIVE": "使用中",
+      "READY": "可安装",
+      "PROVISIONING": "准备中",
+      "DEPLETED": "已用完",
+      "EXPIRED": "已过期",
+      "CANCELLED": "已取消"
+    },
+    "preparing": "正在准备你的 eSIM…",
+    "notInstalled": "尚未安装",
+    "dataUsed": "{name} 已用流量",
+    "ordersTitle": "最近订单",
+    "ordersEmpty": "暂无订单，你的第一张 eSIM 会显示在这里。",
+    "invoice": "下载发票（PDF）",
+    "invoiceFor": "下载订单 {order} 的发票",
+    "trip": { "title": "正在计划下一次旅行？", "search": "搜索国家或地区", "submit": "搜索", "popular": "热门目的地" },
+    "detail": {
+      "title": "{name} eSIM",
+      "installHelp": "安装帮助",
+      "topUp": "充值流量",
+      "cancelled": "付款已取消，未向你收取任何费用。",
+      "usageLabel": "流量与有效期",
+      "left": "{unit} 剩余，共 {total}",
+      "validity": "有效期",
+      "neverExpires": "永不过期",
+      "startsOnConnect": "{validity} · 首次连接时开始",
+      "daysUsed": "已用 {used} 天，共 {total} 天",
+      "timeLeft": "剩余 {validity}",
+      "used": "已用",
+      "expires": "到期",
+      "ended": "已结束",
+      "never": "永不",
+      "afterActivation": "激活后",
+      "updated": "用量更新于{ago}",
+      "details": "详情",
+      "assigning": "正在分配…",
+      "phoneNumber": "电话号码",
+      "plan": "套餐",
+      "order": "订单",
+      "purchased": "购买日期",
+      "topUpItem": "充值 {data}",
+      "history": "充值记录",
+      "historyTopUp": "充值 +{data}",
+      "beingAdded": "正在添加",
+      "historyPurchase": "购买 eSIM · {data}",
+      "preparingBody": "通常不到一分钟，高峰时段可能更久。二维码准备好后，我们会立即通过电子邮件发送给你。"
+    }
+  },
+  "install": {
+    "title": "安装",
+    "phoneType": "手机类型",
+    "qrLabel": "用于安装此 eSIM 的二维码",
+    "scan": "在其他设备上显示并扫描",
+    "byHand": "或在这部手机上手动输入下方代码。",
+    "steps": {
+      "iphone": ["打开“设置”›“蜂窝网络”›“添加 eSIM”。", "选择“使用二维码”并扫描，或手动输入下方的激活码。", "将其命名为“Avealo”，抵达后为它打开数据漫游。"],
+      "android": ["打开“设置”›“网络和互联网”›“SIM 卡”›“添加 eSIM”。", "选择“扫描二维码”，或手动输入下方的激活码。", "将其命名为“Avealo”，抵达后为它打开漫游。"]
+    },
+    "manualLabel": "手动激活码",
+    "code": "激活码"
+  },
+  "topUp": { "title": "添加更多流量", "size": "充值流量大小", "pay": "充值 {data} · {price}", "note": "流量将添加到此 eSIM，无需重新安装。由 Paysera 提供安全支付。" },
+  "settingsPage": {
+    "navLabel": "设置分区",
+    "nav": {
+      "account": "账户",
+      "plans": "套餐与用量",
+      "payments": "付款方式",
+      "notifications": "通知",
+      "preferences": "偏好设置"
+    },
+    "paymentsLede": "结账时选择付款方式。",
+    "invoices": "查看最近订单和发票",
+    "notificationsLede": "eSIM 安装信息和收据会通过电子邮件发送。",
+    "accountEmail": "账户邮箱"
+  },
+  "profile": {
+    "title": "账户信息",
+    "lede": "更新你的个人信息和账户设置。",
+    "photo": {
+      "invalid": "请选择不超过 5 MB 的 JPEG、PNG 或 WebP 图片。",
+      "updated": "头像已更新",
+      "removed": "头像已移除",
+      "updating": "正在更新头像",
+      "upload": "上传头像",
+      "remove": "移除照片"
+    },
+    "saved": "个人资料已保存",
+    "yourProfile": "你的个人资料",
+    "edit": "编辑资料",
+    "firstName": "名字",
+    "lastName": "姓氏",
+    "notSet": "未设置",
+    "emailField": "电子邮箱",
+    "verified": "已验证",
+    "notVerified": "未验证",
+    "password": "密码",
+    "passwordGoogle": "未设置，你使用 Google 登录",
+    "changeEmail": "更改邮箱",
+    "changePassword": "更改密码",
+    "setPassword": "设置密码",
+    "cancel": "取消",
+    "saving": "正在保存…",
+    "save": "保存更改",
+    "sending": "正在发送…",
+    "email": {
+      "title": "更改你的邮箱",
+      "checkInbox": "请查看新邮箱的收件箱",
+      "intro": "我们会向新地址发送 6 位验证码。确认之前，当前邮箱继续有效。",
+      "newEmail": "新邮箱",
+      "placeholder": "you@example.com",
+      "sent": "我们已向 <b>{email}</b> 发送 6 位验证码，10 分钟内有效。",
+      "useAnother": "使用其他邮箱",
+      "code": "验证码",
+      "resendIn": "{seconds} 秒后可重新发送",
+      "resend": "重新发送验证码",
+      "send": "发送验证码",
+      "verifying": "正在验证…",
+      "verify": "验证邮箱",
+      "changed": "邮箱已更改并验证"
+    },
+    "passwordForm": {
+      "title": "更改你的密码",
+      "intro": "至少使用 8 个字符。其他设备将退出登录，此设备保持登录。",
+      "current": "当前密码",
+      "new": "新密码",
+      "confirm": "确认新密码",
+      "forgot": "忘记密码？发送重置链接到我的邮箱",
+      "enterCurrent": "请输入当前密码",
+      "tooShort": "密码至少需要 8 个字符",
+      "mismatch": "两次输入的密码不一致",
+      "changed": "密码已更改",
+      "changedOthers": "密码已更改，其他设备已退出登录。",
+      "linkTitle": "请查看收件箱",
+      "linkSent": "我们已向 <b>{email}</b> 发送链接。打开链接即可设置新密码，30 分钟内有效。",
+      "linkSignOut": "设置后，包括此设备在内的所有设备都会退出登录，请使用新密码重新登录。",
+      "done": "完成",
+      "googleIntro": "你使用 Google 登录。我们会向 <b>{email}</b> 发送链接，让你也能使用密码登录。",
+      "emailLink": "发送链接到我的邮箱"
+    }
+  },
+  "auth": {
+    "haveAccount": "已有账户？",
+    "remembered": "想起来了？",
+    "noAccount": "还没有账户？",
+    "signUp": "注册",
+    "logIn": "登录",
+    "email": "电子邮箱",
+    "emailPlaceholder": "输入你的电子邮箱",
+    "password": "密码",
+    "showPassword": "显示密码",
+    "hidePassword": "隐藏密码",
+    "orContinue": "或使用以下方式继续",
+    "google": "使用 Google 继续",
+    "apple": "使用 Apple 继续",
+    "appleSoon": "Apple 登录即将推出，目前请使用电子邮箱。",
+    "googleNotice": {
+      "existing": "此邮箱的 Avealo 账户已关联另一个 Google 账户。请使用该 Google 账户或密码登录。",
+      "cancelled": "Google 登录已取消。",
+      "failed": "Google 登录未能完成，请重试。"
+    },
+    "login": {
+      "title": "欢迎回来",
+      "subtitle": "登录 Avealo 账户，管理你的 eSIM、订单和个人资料。",
+      "passwordChanged": "密码已更改，请使用新密码登录。",
+      "passwordPlaceholder": "输入密码",
+      "remember": "记住我",
+      "forgot": "忘记密码？",
+      "pending": "正在登录…",
+      "googleTerms": "使用 Google 创建账户即表示你同意我们的<terms>条款与条件</terms>和<privacy>隐私政策</privacy>。",
+      "staff": "员工登录",
+      "staffSubtitle": "使用你的 Avealo 团队账户登录。",
+      "noStaffAccess": "此账户没有员工权限。"
+    },
+    "register": {
+      "title": "创建你的账户",
+      "subtitle": "注册后即可购买 eSIM、跟踪订单并更快结账。",
+      "firstName": "名字",
+      "firstNamePlaceholder": "输入你的名字",
+      "firstNameMissing": "请输入你的名字",
+      "lastName": "姓氏",
+      "lastNamePlaceholder": "输入你的姓氏",
+      "lastNameMissing": "请输入你的姓氏",
+      "passwordPlaceholder": "创建密码",
+      "pending": "正在创建账户…",
+      "submit": "创建账户",
+      "agree": "我同意<terms>条款与条件</terms>和<privacy>隐私政策</privacy>。",
+      "guidance": {
+        "label": "密码要求：至少 8 个字符；建议包含数字和字母",
+        "length": "至少 8 个字符",
+        "number": "一个数字",
+        "letter": "一个字母",
+        "met": "，已满足",
+        "notMet": "，尚未满足"
+      }
+    },
+    "forgot": {
+      "metaTitle": "忘记密码",
+      "title": "忘记密码了？",
+      "subtitle": "输入你的账户邮箱，我们会发送链接供你设置新密码。",
+      "sending": "正在发送…",
+      "submit": "发送重置链接",
+      "sentTitle": "请查看收件箱",
+      "sentBody": "我们已向 <strong>{email}</strong> 发送设置新密码的链接，30 分钟内有效。如未收到，请查看垃圾邮件。",
+      "back": "返回登录",
+      "wrongAddress": "地址有误？",
+      "tryAnother": "尝试其他邮箱"
+    },
+    "reset": {
+      "title": "设置新密码",
+      "subtitle": "至少使用 8 个字符。所有设备都会退出登录，之后可使用新密码登录。",
+      "newPassword": "新密码",
+      "newPlaceholder": "至少 8 个字符",
+      "confirm": "确认新密码",
+      "confirmPlaceholder": "再次输入",
+      "mismatch": "两次输入的密码不一致",
+      "saving": "正在保存…",
+      "submit": "保存新密码",
+      "requestNew": "申请新链接",
+      "expiredTitle": "此链接已过期",
+      "expiredBody": "重置链接仅可使用一次，30 分钟后过期。请重新申请，并使用最新的邮件。"
+    },
+    "verify": {
+      "metaTitle": "验证你的邮箱",
+      "title": "请查看<accent>收件箱</accent>",
+      "sent": "我们已向 <strong>{email}</strong> 发送 6 位验证码。",
+      "enter": "在下方输入以验证你的邮箱。",
+      "expires": "验证码 10 分钟内有效。",
+      "codeLabel": "验证码",
+      "digit": "第 {number} 位",
+      "incomplete": "请输入完整的 6 位验证码。",
+      "resent": "我们已向 {email} 发送新的验证码。",
+      "pending": "正在验证…",
+      "submit": "验证并继续",
+      "notReceived": "没收到？请查看垃圾邮件，或",
+      "resend": "重新发送验证码",
+      "resendIn": "（{time} 后）"
+    }
+  },
+  "help": {
+    "eyebrow": "常见问题",
+    "crumb": "常见问题",
+    "title": "我们能<accent>帮你什么？</accent>",
+    "stuck": { "title": "仍未解决？", "body": "把订单号发给我们，我们来解决。几分钟内回复。", "contact": "联系客服" },
+    "phone": { "title": "先检查你的手机", "body": "大多数安装问题是由于手机被运营商锁定或不支持 eSIM。", "link": "查看兼容设备" },
+    "contactAbout": "就此联系我们",
+    "entries": {
+      "before": { "label": "购买前", "body": "覆盖范围、兼容性和保留号码。" },
+      "install": { "label": "安装我的 eSIM", "body": "二维码、手动代码以及在同一部手机上安装。" },
+      "noInternet": { "label": "落地后没有网络", "body": "联系我们之前先检查三项设置。" }
+    },
+    "searchLabel": "搜索帮助文章",
+    "searchPlaceholder": "试试“安装”“充值”或“退款”",
+    "topicsLabel": "帮助主题",
+    "allTopics": "所有主题",
+    "articles": { "one": "{count} 篇文章", "other": "{count} 篇文章" },
+    "results": { "one": "{count} 条结果", "other": "{count} 条结果" },
+    "empty": "没有与“{query}”匹配的内容。请减少关键词，或联系我们直接获得解答。",
+    "topics": {
+      "getting-started": "入门",
+      "installing": "安装",
+      "using-abroad": "境外使用",
+      "billing": "充值与付款",
+      "account": "我的账户"
+    },
+    "items": {
+      "what-is-an-esim": { "question": "什么是 eSIM？", "answer": "eSIM 是内置在手机中的数字 SIM 卡。无需插入实体卡，扫描二维码即可将套餐下载到手机。" },
+      "when-to-install": { "question": "什么时候安装和激活 eSIM？", "answer": "请在出发前连接 Wi-Fi 安装 eSIM。激活和有效期规则因套餐而异，请在出发前查看套餐详情。" },
+      "keep-my-number": {
+        "question": "使用 eSIM 可以保留原来的号码吗？",
+        "answer": "可以。在兼容的双卡手机上，你可以保留原号码用于通话和短信，同时使用 Avealo eSIM 上网。在境外通话或发短信时，你的运营商可能会收取漫游费。"
+      },
+      "data-runs-out": { "question": "eSIM 流量用完了怎么办？", "answer": "流量用完后，你可以为支持充值的 eSIM 套餐充值，或购买新的套餐。" },
+      "qr-wont-scan": { "question": "二维码扫不出来，怎么办？", "answer": "调高屏幕亮度，或在另一台设备上打开二维码。你也可以不用二维码：在账户的 eSIM 页面复制手动激活码，然后在手机的 eSIM 设置中输入。" },
+      "install-twice": { "question": "同一张 eSIM 可以安装两次吗？", "answer": "通常不可以。大多数 eSIM 只能安装一次，因此安装后请勿从手机中删除 Avealo。如果误删，请提供订单号联系我们。" },
+      "no-internet": { "question": "落地后没有网络", "answer": "请确认 Avealo 线路已开启、已选为移动数据线路，并已打开数据漫游。如仍无法连接，请重启手机，并等待一分钟让其找到合作网络。" },
+      "hotspot": { "question": "可以使用热点吗？", "answer": "可以。只要当地网络允许，你可以与笔记本电脑或同伴共享流量。热点流量与其他流量一样计入套餐。" },
+      "top-up": {
+        "question": "如何充值流量？",
+        "answer": "如果你的套餐支持充值，请打开“我的 eSIM”，选择正在使用的 eSIM，然后在“添加更多流量”下选择流量大小。流量会添加到同一张 eSIM，无需重新安装。"
+      },
+      "refund": { "question": "可以退款吗？", "answer": "从未安装的 eSIM 可在购买后 5 天内退款。安装或激活后，仅当 eSIM 因我们的问题无法使用时才能退款。详情请参阅条款与条件。" },
+      "delete-account": { "question": "如何删除我的账户？", "answer": "前往“我的账户”›“设置”›“删除账户”。已安装的 eSIM 在到期前可继续使用，收据会按法律要求的期限保留。" }
+    }
+  },
+  "contact": {
+    "crumb": "联系我们",
+    "schemaName": "联系 Avealo",
+    "title": "我们一直都在，",
+    "titleAccent": "无论你落地何处。",
+    "lead": "购买前的疑问、安装问题或退款申请，我们的团队几分钟内回复。",
+    "email": "电子邮箱",
+    "liveChat": "在线聊天",
+    "liveChatHint": "就在这里与我们的团队聊天",
+    "appChat": "应用内聊天",
+    "appChatHint": "帮助 › 给我们留言",
+    "faq": "常见问题",
+    "faqHint": "常见问题即时解答"
+  },
+  "contactForm": {
+    "title": "给我们留言",
+    "about": "咨询内容",
+    "topics": {
+      "before-buying": "购买前",
+      "installing": "安装",
+      "no-connection": "无法连接",
+      "billing": "付款与退款",
+      "other": "其他"
+    },
+    "name": "姓名",
+    "namePlaceholder": "你的姓名",
+    "email": "电子邮箱",
+    "emailPlaceholder": "you@example.com",
+    "orderNumber": "订单号",
+    "optional": "（可选）",
+    "message": "留言内容",
+    "messagePlaceholder": "告诉我们遇到了什么情况，以及你的目的地",
+    "sending": "正在发送…",
+    "send": "发送留言",
+    "legal": "发送即表示你同意我们按照<link>隐私政策</link>使用你的信息来回复你的请求。",
+    "sentTitle": "留言已发送",
+    "sentBody": "谢谢！我们会在几分钟内回复至 <strong>{email}</strong>。",
+    "again": "再发一条留言"
+  },
+  "guide": {
+    "crumb": "指南",
+    "title": "旅行 eSIM 指南",
+    "lead": "选择适合行程的覆盖范围，安装 eSIM，落地即可联网。",
+    "beforeTitle": "购买前",
+    "beforeBody": "请确认你的具体机型支持 eSIM 且未锁定运营商。只去一个地方，可从单国套餐选起。行程较长时，请在区域或全球套餐的覆盖列表中逐一核对目的地，再比较流量和有效期。",
+    "linksLabel": "规划你的行程",
+    "links": { "phone": "检查我的手机", "country": "单国套餐", "regional": "区域覆盖", "global": "全球覆盖" },
+    "setupTitle": "设置你的旅行线路",
+    "setupBody": "连接 Wi-Fi 后，从订单邮件或“我的 eSIM”中打开安装信息。添加到手机前，请先查看所购套餐的激活条款。",
+    "ctaTitle": "抵达后需要帮助？",
+    "ctaBody": "获取有关二维码、选择正确数据线路或连接合作网络的帮助。",
+    "ctaHelp": "打开帮助中心"
+  },
+  "imageCredits": {
+    "metaTitle": "图片来源",
+    "metaDescription": "Avealo 目的地照片的摄影师和图片许可。",
+    "back": "返回目的地",
+    "intro": "感谢让这些目的地鲜活起来的摄影师。图片以裁剪形式展示，原图可通过来源链接查看。",
+    "original": "原图",
+    "more": "其他目的地和航班照片：<unsplash>Unsplash</unsplash>，依据 <license>Unsplash 许可</license>。旗帜：<flags>FlagCDN</flags>。"
+  },
+  "legal": { "eyebrow": "法律信息", "onThisPage": "本页内容" },
+  "privacy": {
+    "name": "隐私政策",
+    "title": "隐私<accent>政策</accent>",
+    "meta": "最后更新：{date} · 适用于 avealo.com、Avealo 应用及我们的客服渠道。",
+    "highlights": [
+      { "title": "我们只收集必要的信息", "body": "你的账户、订单，以及交付和运行 eSIM 所需的技术数据。" },
+      { "title": "我们绝不出售你的数据", "body": "我们仅与帮助我们提供服务的合作伙伴共享，例如支付和网络服务商。" },
+      { "title": "一切由你掌控", "body": "你可以随时在账户中或通过联系我们来访问、更正、导出或删除你的数据。" }
+    ],
+    "who": {
+      "title": "我们是谁",
+      "operator": "Avealo 由 <strong>Avealo</strong>（{address}，以下称“Avealo”或“我们”）运营。我们是本政策所述个人数据的控制者。你可以通过 <strong>{email}</strong> 联系我们。",
+      "law": "本政策说明我们如何依据欧盟《通用数据保护条例》（GDPR）、瑞士《联邦数据保护法》（FADP）以及你使用 Avealo 所在地适用的其他法律处理个人数据。"
+    },
+    "collect": {
+      "title": "我们收集什么",
+      "category": "类别",
+      "examples": "示例",
+      "rows": [
+        { "category": "账户", "examples": "电子邮箱、姓名、头像（如使用 Google 或 Apple 登录）、语言和首选货币、邮箱验证状态。" },
+        { "category": "登录与安全", "examples": "经哈希处理的密码（如有设置）、来自 Google 或 Apple 的登录标识和令牌、包含 IP 地址及设备/浏览器类型的活跃会话、一次性验证码。" },
+        {
+          "category": "订单与付款",
+          "examples": "订单号、购买的套餐、价格、货币、使用的优惠券、付款状态和退款。银行卡和银行信息直接在我们的支付服务商 Paysera 处输入；我们绝不会看到或存储你的卡号。"
+        },
+        { "category": "eSIM 与用量", "examples": "eSIM 标识（ICCID）、激活码、状态、已用和剩余流量、到期日期以及提供服务的网络合作伙伴。" },
+        { "category": "应用与通知", "examples": "推送通知令牌和设备平台（iOS 或 Android），以便我们发送流量不足和即将到期提醒。" },
+        { "category": "客服", "examples": "你发送给我们的消息、订单号以及你选择提供的任何信息。" }
+      ],
+      "notCollected": "我们不会收集你的浏览内容、通话或消息内容。你的移动数据经由我们的网络合作伙伴传输，而非 Avealo。"
+    },
+    "use": {
+      "title": "我们如何使用",
+      "items": [
+        "创建并保护你的账户，保持登录状态。",
+        "销售、交付、安装和充值 eSIM，并显示你的用量。",
+        "收取付款、开具收据、处理退款并防止欺诈。",
+        "发送服务消息：订单确认、二维码、流量不足和到期提醒。",
+        "回复你的客服请求。",
+        "仅在你同意的情况下：产品资讯和优惠。你可以随时退订。"
+      ]
+    },
+    "bases": {
+      "title": "法律依据",
+      "body": "我们处理你的数据，是因为这是<strong>履行我们与你的合同所必需</strong>（账户、订单、eSIM 交付）、为履行<strong>法律义务</strong>（会计和税务记录）、基于我们的<strong>合法利益</strong>（安全、防欺诈、改进服务），以及基于你的<strong>同意</strong>（营销邮件、可选分析），你可以随时撤回同意。"
+    },
+    "share": {
+      "title": "我们与谁共享",
+      "intro": "我们仅共享每个合作伙伴履行职责所需的信息：",
+      "items": [
+        "<strong>Paysera</strong>——付款处理和反欺诈检查。",
+        "<strong>Google / Apple</strong>——仅当你选择用其登录时。",
+        "<strong>Google Analytics</strong>——匿名使用统计，仅当你接受分析 Cookie 时。",
+        "在法律要求时向主管机关提供。"
+      ],
+      "never": "我们不会出售你的个人数据，也不会为第三方广告而共享。"
+    },
+    "transfers": { "title": "跨境传输", "body": "部分合作伙伴在瑞士和欧洲经济区以外处理数据。在此情况下，我们依据充分性认定或欧盟委员会的标准合同条款（及瑞士的对应条款），并在必要时采取额外保障措施。" },
+    "keep": {
+      "title": "我们保存多久",
+      "items": [
+        "<strong>账户数据</strong>——在你的账户存续期间。当你在个人资料设置中点击<strong>删除账户</strong>时，我们会立即删除：个人资料、姓名、电子邮箱、电话号码、头像、密码和登录信息、会话及偏好设置。我们绝不存储你的银行卡信息。银行卡付款完全由我们的支付服务商处理，我们也不保存银行卡，因此不会留存任何卡片数据。仅保留法律要求我们保存的订单和发票记录（见下文），且不再与账户关联。",
+        "<strong>会话和验证码</strong>——直至过期或你退出登录。",
+        "<strong>客服消息</strong>——仅保存至你的问题解决为止。之后我们会关闭请求并删除对话。"
+      ]
+    },
+    "rights": {
+      "title": "你的权利",
+      "body": "你可以要求<strong>访问</strong>、<strong>更正</strong>、<strong>删除</strong>或<strong>导出</strong>你的数据，<strong>限制</strong>或<strong>反对</strong>某些处理，以及<strong>撤回同意</strong>。其中许多操作你可以在<link>账户设置</link>中自行完成。其他请求请发送邮件至 {email}，我们会在 2 小时内回复。"
+    },
+    "cookies": {
+      "title": "Cookie",
+      "necessary": "<strong>严格必要的 Cookie</strong> 用于保持登录、记住你的语言和货币，并保障结账安全，无需你的同意：<code>__Host-avealo.session</code>（登录状态，最长 30 天）、<code>avealo_locale</code>（语言，1 年）、<code>avealo_currency</code>（货币，1 年）、<code>avealo_consent</code>（Cookie 选择，6 个月）和 <code>__Host-avealo_google_flow</code>（仅在使用 Google 登录期间，10 分钟）。",
+      "analytics": "<strong>分析 Cookie</strong> 仅在你点击“{accept}”后设置。届时我们使用 <strong>Google Analytics</strong>（Google Ireland Ltd.）了解哪些页面被访问、访客大致来自哪个国家以及使用何种设备，以便改进网站。它会设置 <code>_ga</code> 和 <code>_ga_*</code> Cookie，最长保存 13 个月。我们不会将 Google Analytics 用于广告，Google 信号和广告个性化均已关闭。",
+      "change": "你可以随时更改选择：{button}。如果关闭分析，相关 Cookie 将被删除。"
+    },
+    "security": { "title": "安全", "body": "我们对传输中的数据加密，对密码进行哈希处理，将员工访问权限限制在必要范围内，并保留登录会话，你可以随时在账户中查看和结束。" },
+    "children": { "title": "儿童", "body": "Avealo 不面向 16 岁以下儿童。我们不会有意收集他们的数据；如果你认为我们收集了，请联系我们，我们将予以删除。" },
+    "changes": {
+      "title": "变更与联系方式",
+      "body": "我们可能会更新本政策。如有重大变更，我们会在生效前通过电子邮件或应用通知你。",
+      "questions": "有疑问？<strong>{email}</strong> · Avealo, {address}"
+    }
+  },
+  "terms": {
+    "name": "条款与条件",
+    "title": "条款与<accent>条件</accent>",
+    "meta": "最后更新：{date} · 购买 eSIM 前请阅读本条款。",
+    "highlights": [
+      { "title": "先检查你的手机", "body": "必须支持 eSIM 且未锁定运营商。" },
+      { "title": "有效期从抵达时开始", "body": "从 eSIM 在目的地首次连接时开始计算。" },
+      { "title": "未使用即可退款", "body": "从未安装的 eSIM 可在 5 天内退款。" }
+    ],
+    "about": {
+      "title": "关于本条款",
+      "body": "本条款是你与 <strong>Avealo</strong>（{address}，以下称“Avealo”或“我们”）之间的合同，适用于你使用我们的网站或应用以及购买 eSIM 或充值。下单即表示你接受本条款。我们如何处理个人数据，请参阅<link>隐私政策</link>。"
+    },
+    "account": {
+      "title": "你的账户",
+      "body": "你可以使用电子邮箱以访客身份购买，也可以通过邮箱和密码、Google 或 Apple 创建账户。请妥善保管登录信息；你需对账户中的活动负责。你必须年满 16 岁，或已获得父母或监护人许可。"
+    },
+    "devices": {
+      "title": "兼容设备",
+      "body": "Avealo eSIM 仅适用于支持 eSIM 且<strong>未锁定运营商</strong>的设备。购买前请查看我们的<link>兼容设备</link>页面。如因设备不兼容或被锁定，我们无法退款，除非 eSIM 从未安装（见第 08 节）。"
+    },
+    "buying": {
+      "title": "购买套餐",
+      "items": [
+        "每个套餐在付款前都会显示流量（或“无限”，如有提供）、有效期、覆盖国家和价格。",
+        "价格以美元设定和收取，并在适用时包含增值税。你可以用 EUR、USD 或 CHF 查看价格；EUR 和 CHF 金额按当前汇率换算，付款前会显示准确的美元金额。",
+        "优惠券每个订单可使用一次，不可兑换现金，并可能有到期日期或使用次数限制。",
+        "付款由 Paysera 处理。付款成功后，你的订单即被确认。"
+      ]
+    },
+    "delivery": {
+      "title": "交付与激活",
+      "sent": "付款后，我们会通过电子邮件发送 eSIM 二维码和手动激活码，并在你的账户中显示。通常只需几秒，但在网络合作伙伴准备 eSIM 时可能需要更长时间。",
+      "once": "<strong>重要提示：</strong>大多数 eSIM 只能安装一次。如果你从手机中删除已安装的 eSIM，通常无法重新安装。",
+      "validity": "除非套餐另有说明，套餐有效期从 eSIM 在目的地<strong>首次连接到受支持网络</strong>时开始。有效期届满或流量用完时（以先到者为准）套餐结束。未使用的流量不会结转。"
+    },
+    "coverage": {
+      "title": "覆盖范围与流量",
+      "body": "服务由我们在各国的网络合作伙伴提供。速度和覆盖取决于当地网络、你的位置、设备以及网络拥堵情况，因此我们无法保证特定速度或不间断的服务。除非套餐另有说明，套餐仅含流量，不包含电话号码、通话或短信。在当地网络允许的情况下可使用热点。"
+    },
+    "topUps": { "title": "充值", "body": "如果套餐支持充值，你可以在账户或应用中为使用中的 eSIM 添加流量。充值适用与其所扩展套餐相同的条款，其有效期会在付款前显示。" },
+    "refunds": {
+      "title": "取消与退款",
+      "items": [
+        "<strong>未安装：</strong>只要 eSIM 尚未安装或激活，你可在购买后 5 天内取消并获得全额退款。",
+        "<strong>已安装或已激活：</strong>由于服务已开始，无法退款，除非因我们或合作伙伴的故障导致无法使用且我们无法修复。",
+        "<strong>故障：</strong>请在 5 天内提供订单号联系我们。如确认存在故障，我们将提供更换或退款至原付款方式。"
+      ],
+      "withdrawal": "如果你是欧盟或瑞士的消费者：要求我们在购买后立即交付 eSIM，即表示你同意服务立即开始。一旦 eSIM 被安装或激活，你的法定撤回权即告终止。上述退款选项是对你法定权利的补充。"
+    },
+    "use": {
+      "title": "可接受的使用",
+      "body": "请勿将 Avealo 用于任何违法行为、发送垃圾信息、未经我们书面同意转售 eSIM，或在套餐未允许的情况下用于路由器或物联网设备。如我们有合理理由认为违反了这些规则，可能会暂停服务。"
+    },
+    "liability": {
+      "title": "责任",
+      "body": "我们负责以合理的谨慎提供服务。在法律允许的范围内，我们不对间接损失（如错过预订或业务损失）负责，也不对因你的设备、其设置或我们无法控制的当地网络造成的问题负责。我们对任何订单的全部责任以你为该订单支付的金额为限。本条款不限制法律规定不可限制的责任。"
+    },
+    "changes": { "title": "变更", "body": "我们可能会更新本条款，例如新增功能或法律发生变化时。你购买套餐时有效的版本适用于该套餐。如有重要变更，我们会通过电子邮件或应用通知你。" },
+    "law": {
+      "title": "法律与联系方式",
+      "body": "本条款受<strong>科索沃共和国法律</strong>管辖。<strong>科索沃共和国有管辖权的法院</strong>享有管辖权，但不影响你居住国的强制性消费者保护规定。",
+      "questions": "有疑问或投诉？请<link>联系我们</link>或发送邮件至 <strong>{email}</strong> · Avealo, {address} · NUI（企业编号）{number}"
+    }
+  },
+  "notFound": {
+    "eyebrow": "错误 404",
+    "metaTitle": "找不到页面",
+    "title": "这个页面<accent>已经先行起飞了。</accent>",
+    "body": "链接可能已失效，或者地址输入有误。可以从这里继续。",
+    "home": "返回首页",
+    "destinations": "浏览目的地",
+    "help": "获取帮助"
+  },
+  "errors": {
+    "invalidRequest": "请求无效",
+    "internal": "出了点问题",
+    "emailNotSent": "暂时无法发送邮件，请稍后重试",
+    "duplicateRecord": "已存在相同内容的记录",
+    "relatedRecord": "该操作与关联记录冲突",
+    "exists": "该内容已存在",
+    "tooManyRequests": "请求过于频繁，请稍后重试",
+    "signInFirst": "请先登录",
+    "noAccess": "你没有访问权限",
+    "tooLong": "最多 {max} 个字符",
+    "notFound": {
+      "resource": "未找到",
+      "plan": "未找到该套餐",
+      "order": "未找到该订单",
+      "esim": "未找到该 eSIM",
+      "topUp": "未找到该充值选项",
+      "chat": "未找到该对话",
+      "user": "未找到该账户",
+      "photo": "未找到头像",
+      "invoice": "未找到该发票",
+      "destination": "未找到该目的地"
+    },
+    "auth": {
+      "accountExists": "该邮箱已注册账户",
+      "invalidLogin": "邮箱或密码不正确",
+      "noPassword": "你的账户尚未设置密码",
+      "wrongPassword": "密码不正确",
+      "samePassword": "请选择与当前不同的密码",
+      "verifyCurrentEmail": "请先验证当前邮箱",
+      "sameEmail": "这已经是你的邮箱",
+      "emailTaken": "该邮箱已被其他账户使用",
+      "newCodeIn": "{seconds} 秒后可重新获取验证码",
+      "codeNotSent": "暂时无法发送验证码，请稍后重试",
+      "verificationNotSent": "暂时无法发送验证邮件，请稍后重试",
+      "codeExpired": "验证码已过期，请重新获取",
+      "tooManyCodes": "错误次数过多，请重新获取验证码",
+      "wrongCode": "验证码不正确，请核对后重试",
+      "unknownEmail": "该邮箱没有对应的账户，请核对或注册",
+      "linkJustSent": "我们刚给你发送了链接，请查看收件箱或一分钟后重试",
+      "invalidLink": "该重置链接无效或已过期，请重新获取",
+      "alreadyVerified": "你的邮箱已验证",
+      "tooManyResets": "重置请求过于频繁，请稍后重试",
+      "tooManyAttempts": "尝试次数过多，请稍后重试"
+    },
+    "fields": {
+      "email": "请输入有效的邮箱地址",
+      "passwordShort": "密码至少需要 8 个字符",
+      "passwordLong": "密码最多 128 个字符",
+      "name": "请输入你的姓名",
+      "terms": "你需要同意条款与隐私政策",
+      "password": "请输入密码",
+      "code": "请输入 6 位验证码",
+      "currentPassword": "请输入当前密码",
+      "resetToken": "该重置链接不完整",
+      "message": "请输入消息",
+      "messageLong2000": "请控制在 2,000 个字符以内",
+      "messageLong5000": "请控制在 5,000 个字符以内",
+      "messageShort": "请再多说一点（至少 10 个字符）",
+      "topic": "请选择消息的主题",
+      "orderNumber": "订单号格式如 AV-10482",
+      "fullName": "全名最多 100 个字符。",
+      "phone": "请输入有效的电话号码。",
+      "phoneDigits": "请输入 4 至 15 位数字的号码。"
+    },
+    "support": {
+      "chatsStarted": "你已发起多个对话，请稍等片刻",
+      "chatClosed": "该对话已关闭，请发起新对话以继续",
+      "tooFast": "你发送消息过快，请稍候",
+      "contactLimit": "你已发送多条消息，请稍后再发"
+    },
+    "photo": {
+      "changed": "你的头像已更改。请刷新页面后重试。",
+      "unavailable": "头像功能暂时不可用。",
+      "type": "请选择 JPEG、PNG 或 WebP 图片。",
+      "size": "请选择不超过 5 MB 的图片。",
+      "invalid": "请选择不超过 2500 万像素的有效 JPEG、PNG 或 WebP 图片。"
+    },
+    "orders": {
+      "checkoutUnavailable": "暂时无法结账",
+      "priceChanged": "价格刚刚发生变化。请刷新页面查看新价格。",
+      "noPaymentPage": "Paysera 未返回支付页面",
+      "paymentMismatch": "付款与该订单不符。我们已通知团队处理。",
+      "noOrderNumber": "无法分配订单号，请重试",
+      "signInOrEmail": "请登录或输入邮箱以结账",
+      "verifyForEsims": "请验证邮箱以查看你的 eSIM",
+      "verifyForOrders": "请验证邮箱以查看你的订单",
+      "verifyForTopUp": "请验证邮箱以进行充值",
+      "topUpUnavailable": "暂时无法充值，请稍后重试。",
+      "catalogueUnavailable": "目录暂时不可用"
+    }
+  },
+  "emails": {
+    "tagline": "旅行 eSIM，起飞前即可安装。",
+    "hi": "{name}，你好：",
+    "team": "Avealo 团队",
+    "code": { "line": "你的 Avealo 验证码是 {code}。", "expires": "验证码 10 分钟内有效。", "label": "你的验证码" },
+    "verify": {
+      "subject": "{code} 是你的 Avealo 验证码",
+      "heading": "验证你的邮箱",
+      "enter": "在验证页面输入此验证码，即可完成账户创建。",
+      "footnote": "验证码 10 分钟内有效。如果你没有创建 Avealo 账户，请忽略此邮件。"
+    },
+    "emailChange": {
+      "subject": "{code} 是你更换 Avealo 邮箱的验证码",
+      "heading": "确认你的新邮箱",
+      "enter": "在账户设置中输入此验证码，即可将此地址用于你的 Avealo 账户。",
+      "footnote": "验证码 10 分钟内有效。如果不是你本人操作，请忽略此邮件，不会有任何更改。"
+    },
+    "emailChanged": {
+      "subject": "你的 Avealo 邮箱地址已更改",
+      "heading": "你的邮箱地址已更改",
+      "line": "你的 Avealo 账户邮箱已更改为 {email}。",
+      "next": "今后请使用新地址登录，eSIM 和收据也会发送到该地址。",
+      "footnote": "如果不是你本人操作，请立即联系我们：{support}"
+    },
+    "reset": {
+      "subject": "重置你的 Avealo 密码",
+      "heading": "重置密码",
+      "asked": "有人（希望是你本人）请求重置此 Avealo 账户的密码。",
+      "bySupport": "Avealo 客服向你发送了此链接，以便你设置新密码。",
+      "button": "设置新密码",
+      "paste": "或将此链接粘贴到浏览器中：",
+      "footnote": "该链接仅可使用一次，{minutes} 分钟后失效。如果不是你本人操作，请忽略此邮件，密码不会更改。"
+    },
+    "esim": {
+      "subject": "你的 eSIM 信息 · {order}",
+      "heading": "你的 eSIM 信息",
+      "scan": "请用旅行时携带的手机扫描二维码，或手动输入以下信息。订单 {order}。",
+      "textIntro": "以下是你的 Avealo 订单 {order} 的 eSIM 信息。",
+      "attached": "二维码已作为图片附上。",
+      "once": "请在出行前安装 eSIM，且每个 eSIM 只安装一次。",
+      "qrAlt": "用于安装 eSIM 的二维码",
+      "phone": "电话号码",
+      "activationCode": "激活码（LPA）",
+      "smdp": "SM-DP+ 地址",
+      "matchingId": "匹配 ID",
+      "lpa": "LPA 码"
+    },
+    "invoiceAttached": "订单 {order} 的发票已作为 PDF 附上。",
+    "topUp": { "subject": "流量已添加 · {order}", "heading": "充值已完成", "body": "我们已为你的 eSIM 添加 {data}，无需重新安装。" },
+    "delay": {
+      "subject": "你的 eSIM 准备时间比平时长 · {order}",
+      "heading": "你的 eSIM 正在准备中",
+      "received": "我们已收到订单 {order} 的付款，但准备 eSIM 的时间比平时长。",
+      "wait": "你无需进行任何操作，也请不要重复下单。准备好后我们会立即通过邮件发送给你。如果无法交付，我们将全额退款。",
+      "questions": "有疑问或即将出行？请联系我们：{url}"
+    },
+    "lowData": {
+      "subject": "你的 eSIM 流量即将用完",
+      "heading": "流量即将用完",
+      "left": "你的 eSIM（{label}）还剩约 {data}。",
+      "topUp": "如果你的套餐支持，可在此为同一 eSIM 添加流量：{url}",
+      "wifi": "下载大文件时请使用 Wi‑Fi，流量更耐用。"
+    },
+    "contact": {
+      "subject": "我们已收到你的消息 — Avealo 客服",
+      "heading": "谢谢你，{name}",
+      "body": "我们已收到你关于“{topic}”的消息，团队会尽快回复到此邮箱。",
+      "bodyOrder": "我们已收到你关于订单 {order}“{topic}”的消息，团队会尽快回复到此邮箱。",
+      "yourMessage": "你的消息",
+      "faq": "在此期间，你可以在<link>常见问题</link>中找到许多答案。",
+      "more": "如需补充，直接回复此邮件即可。",
+      "ignore": "如果你没有联系过 Avealo，请忽略此邮件。"
+    },
+    "chat": {
+      "subject": "Avealo 客服回复了你",
+      "heading": "{name}，你有一条回复",
+      "replied": "Avealo 客服回复了你的对话：",
+      "button": "继续对话",
+      "footnote": "你也可以直接回复此邮件。如果你没有联系过 Avealo，请忽略。"
+    }
+  }
+}

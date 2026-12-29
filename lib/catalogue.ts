@@ -4,6 +4,7 @@
  * its prices and coverage come from the database: server/modules/catalogue.
  */
 import type { TileTone } from "./content";
+import type { Messages } from "./i18n/types";
 import { ROUTES, esimPath } from "./routes";
 
 export type RegionId =
@@ -16,29 +17,11 @@ export type RegionId =
   | "oceania"
   | "worldwide";
 export type PlanKind = "country" | "super" | "global";
+/** A short label under a multi-country plan's name, from catalogue.taglines in the language files. */
+export type TaglineKey = keyof Messages["catalogue"]["taglines"];
 
 /** Region filter chips on /esim/. Balkans countries count as Europe there. */
-export const REGIONS: { id: RegionId; label: string }[] = [
-  { id: "europe", label: "Europe" },
-  { id: "asia-pacific", label: "Asia" },
-  { id: "americas", label: "Americas" },
-  { id: "africa", label: "Africa" },
-  { id: "middle-east", label: "Middle East" },
-  { id: "oceania", label: "Oceania" },
-];
-
-const REGION_LABEL: Record<RegionId, string> = {
-  europe: "Europe",
-  balkans: "the Balkans",
-  "asia-pacific": "Asia",
-  americas: "the Americas",
-  africa: "Africa",
-  "middle-east": "the Middle East",
-  oceania: "Oceania",
-  worldwide: "Worldwide",
-};
-
-export const regionLabel = (id: RegionId) => REGION_LABEL[id];
+export const REGIONS = ["europe", "asia-pacific", "americas", "africa", "middle-east", "oceania"] as const satisfies readonly RegionId[];
 
 export type PlanOption = {
   id: string;
@@ -70,6 +53,8 @@ export type CoverageStatus = "covered" | "excluded" | "pending";
 
 export type CoverageCountry = {
   name: string;
+  /** The English name, when `name` is translated: search finds both. */
+  englishName?: string;
   /** ISO 3166-1 alpha-2, or "XK" for Kosovo. */
   code: string;
   status: CoverageStatus;
@@ -87,6 +72,8 @@ export type FaqItem = { question: string; answer: string };
 export type CatalogueEntry = {
   slug: string;
   name: string;
+  /** The English name, when `name` is translated: search finds both. */
+  englishName?: string;
   /** Two-letter code on list tiles ("CH", "EU"). */
   code: string;
   /** Airport-style code on the detail hero ("HND"); falls back to `code`. */
@@ -98,9 +85,8 @@ export type CatalogueEntry = {
   priceFrom: string | null;
   /** Super and global plans only. */
   countryCount?: string;
-  /** Super and global plans only: the small label on the /esim/ card ("Road trip"). */
+  /** Super and global plans only: the small label on the /esim/ card ("Road trip"). In the page's language once localized. */
   tagline?: string;
-  intro?: string;
   pins?: CoveragePin[];
   /**
    * Country plans: the one-row list of confirmed carriers in that country.
@@ -132,8 +118,6 @@ const country = (
 export const CATALOGUE: CatalogueEntry[] = [
   country("switzerland", "Switzerland", "CH", "europe", 1, {
     heroCode: "ZRH",
-    intro:
-      "From Zürich’s trams to the Alps, stay online. Install at home, switch on when you land in Zürich or Geneva.",
     pins: [
       { name: "Basel", x: 34, y: 28 },
       { name: "Zürich", x: 55, y: 34 },
@@ -188,8 +172,6 @@ export const CATALOGUE: CatalogueEntry[] = [
   country("mexico", "Mexico", "MX", "americas", 25, { heroCode: "MEX" }),
   country("japan", "Japan", "JP", "asia-pacific", 8, {
     heroCode: "HND",
-    intro:
-      "From Tokyo’s subway to Kyoto’s temples, land online. Install at home, switch on when you touch down at Haneda or Narita.",
     pins: [
       { name: "Sapporo", x: 72, y: 24 },
       { name: "Tokyo", x: 63, y: 46 },
@@ -285,43 +267,3 @@ export const daysLabel = (days: number | null) => (days === null ? "No expiry" :
 /** Every network a plan can use, in all its countries. */
 export const planNetworks = (option: PlanOption | undefined) =>
   [...new Set(Object.values(option?.details?.networks ?? {}).flat())].sort((a, b) => a.localeCompare(b));
-
-/** One row under "Plan details". `null` means the supplier hasn't confirmed it yet. */
-export type PlanFact = { label: string; value: string | null };
-
-/**
- * The answers a traveller needs before buying, for the selected option.
- * Anything the supplier hasn't confirmed stays `null` rather than being guessed.
- */
-export function planFacts(entry: CatalogueEntry, option: PlanOption): PlanFact[] {
-  const details = option.details;
-  const place = entry.kind === "country" ? entry.name : "a covered country";
-  const hotspot = details?.hotspot;
-  const facts: PlanFact[] = [
-    { label: "When it starts", value: `When it first connects to a network in ${place}, not when you buy or install it` },
-    { label: "Validity", value: option.validityDays === null ? "Your data doesn’t expire" : `${daysLabel(option.validityDays)} from activation` },
-    { label: "Calls & texts", value: details?.kind === "number" ? "Includes a phone number, calls and SMS" : "Data only. Your home SIM keeps your number" },
-    { label: "Hotspot sharing", value: hotspot == null ? null : hotspot ? "Allowed" : "Not allowed" },
-    { label: "Top-ups", value: "Add data to the same eSIM in My eSIMs, where the plan offers it" },
-  ];
-  if (option.dataGb === null) {
-    facts.push({ label: "Fair use", value: details?.fairUse ?? null });
-  }
-  return facts;
-}
-
-export function kindLabel(entry: CatalogueEntry) {
-  return entry.kind === "country"
-    ? "Country"
-    : entry.kind === "super"
-      ? "Regional plan"
-      : "Global";
-}
-
-export function introFor(entry: CatalogueEntry) {
-  if (entry.intro) return entry.intro;
-  if (entry.kind === "country") {
-    return `Land online anywhere in ${entry.name}. Install at home, switch on when you touch down, and keep your number for calls and texts.`;
-  }
-  return `One eSIM for ${entry.countryCount} countries${entry.kind === "global" ? " worldwide" : ` across ${regionLabel(entry.region)}`}. Cross borders without swapping plans.`;
-}

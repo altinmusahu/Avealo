@@ -3,14 +3,17 @@
 import { Link } from "@/lib/i18n/navigation";
 import { useState } from "react";
 import { Check, Send } from "@/components/ui/icons";
-import { api } from "@/lib/api";
 import { CONTACT_TOPICS, type ContactTopic } from "@/lib/help";
+import { useApi, useNamespace } from "@/lib/i18n/client";
+import { rich } from "@/lib/i18n/format";
 import styles from "@/styles/contact/contact.module.css";
 import { ROUTES } from "@/lib/routes";
 
 type Errors = Record<string, string | undefined>;
 
 export function ContactForm({ name, email, topic: initialTopic = "installing" }: { name?: string; email?: string; topic?: ContactTopic }) {
+  const t = useNamespace("contactForm");
+  const api = useApi();
   const [pending, setPending] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [notice, setNotice] = useState<string>();
@@ -51,12 +54,12 @@ export function ContactForm({ name, email, topic: initialTopic = "installing" }:
         <span className={styles.sentIcon} aria-hidden="true">
           <Check />
         </span>
-        <h2 className={styles.cardTitle}>Message sent</h2>
+        <h2 className={styles.cardTitle}>{t.sentTitle}</h2>
         <p className={styles.sentText}>
-          Thanks — we’ll reply to <strong>{sentTo}</strong> within minutes.
+          {rich(t.sentBody, { strong: (text) => <strong>{text}</strong> }, { email: sentTo })}
         </p>
         <button type="button" className={`btn btn--sm ${styles.again}`} onClick={() => setSentTo(undefined)}>
-          Send another message
+          {t.again}
         </button>
       </div>
     );
@@ -64,15 +67,15 @@ export function ContactForm({ name, email, topic: initialTopic = "installing" }:
 
   return (
     <form className={styles.card} onSubmit={onSubmit} noValidate>
-      <h2 className={styles.cardTitle}>Send us a message</h2>
+      <h2 className={styles.cardTitle}>{t.title}</h2>
 
       <fieldset className={styles.topics}>
-        <legend className={styles.label}>What’s it about?</legend>
+        <legend className={styles.label}>{t.about}</legend>
         <div className={styles.chips}>
           {CONTACT_TOPICS.map((topic) => (
-            <label key={topic.value} className={styles.chip}>
-              <input type="radio" name="topic" value={topic.value} defaultChecked={topic.value === initialTopic} />
-              <span>{topic.label}</span>
+            <label key={topic} className={styles.chip}>
+              <input type="radio" name="topic" value={topic} defaultChecked={topic === initialTopic} />
+              <span>{t.topics[topic]}</span>
             </label>
           ))}
         </div>
@@ -80,24 +83,24 @@ export function ContactForm({ name, email, topic: initialTopic = "installing" }:
       </fieldset>
 
       <div className={styles.row}>
-        <Field label="Name" name="name" error={errors.name}>
+        <Field label={t.name} name="name" error={errors.name}>
           <input
             id="contact-name"
             name="name"
             className={styles.input}
-            placeholder="Your name"
+            placeholder={t.namePlaceholder}
             autoComplete="name"
             defaultValue={name}
             aria-invalid={errors.name ? true : undefined}
           />
         </Field>
-        <Field label="Email" name="email" error={errors.email}>
+        <Field label={t.email} name="email" error={errors.email}>
           <input
             id="contact-email"
             name="email"
             type="email"
             className={styles.input}
-            placeholder="you@example.com"
+            placeholder={t.emailPlaceholder}
             autoComplete="email"
             defaultValue={email}
             aria-invalid={errors.email ? true : undefined}
@@ -105,7 +108,7 @@ export function ContactForm({ name, email, topic: initialTopic = "installing" }:
         </Field>
       </div>
 
-      <Field label="Order number" optional name="orderNumber" error={errors.orderNumber}>
+      <Field label={t.orderNumber} note={t.optional} name="orderNumber" error={errors.orderNumber}>
         <input
           id="contact-orderNumber"
           name="orderNumber"
@@ -116,12 +119,12 @@ export function ContactForm({ name, email, topic: initialTopic = "installing" }:
         />
       </Field>
 
-      <Field label="Message" name="message" error={errors.message}>
+      <Field label={t.message} name="message" error={errors.message}>
         <textarea
           id="contact-message"
           name="message"
           className={`${styles.input} ${styles.textarea}`}
-          placeholder="Tell us what’s going on, and where you’re travelling"
+          placeholder={t.messagePlaceholder}
           rows={4}
           maxLength={5000}
           aria-invalid={errors.message ? true : undefined}
@@ -135,13 +138,12 @@ export function ContactForm({ name, email, topic: initialTopic = "installing" }:
       )}
 
       <button type="submit" className={`btn btn--primary ${styles.submit}`} disabled={pending}>
-        {pending ? "Sending…" : "Send message"}
+        {pending ? t.sending : t.send}
         {!pending && <Send />}
       </button>
 
       <p className={styles.legal}>
-        By sending, you agree we use your details to answer your request, as described in our{" "}
-        <Link href={ROUTES.privacy}>Privacy policy</Link>.
+        {rich(t.legal, { link: (text) => <Link href={ROUTES.privacy}>{text}</Link> })}
       </p>
     </form>
   );
@@ -150,13 +152,14 @@ export function ContactForm({ name, email, topic: initialTopic = "installing" }:
 function Field({
   label,
   name,
-  optional,
+  note,
   error,
   children,
 }: {
   label: string;
   name: string;
-  optional?: boolean;
+  /** Beside the label: "(optional)". */
+  note?: string;
   error?: string;
   children: React.ReactNode;
 }) {
@@ -164,7 +167,7 @@ function Field({
     <div className={styles.field}>
       <label htmlFor={`contact-${name}`} className={styles.label}>
         {label}
-        {optional && <span> (optional)</span>}
+        {note && <span> {note}</span>}
       </label>
       {children}
       {error && <p className={styles.error}>{error}</p>}

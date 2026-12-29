@@ -26,6 +26,12 @@
     linear-gradient(180deg, rgba(17, 26, 72, 0.5) 0%, rgba(17, 26, 72, 0) 35%);
 }
 
+[dir="rtl"] .hero::after {
+  background:
+    linear-gradient(270deg, rgba(30, 42, 120, 0.85) 0%, rgba(30, 42, 120, 0.4) 50%, rgba(30, 42, 120, 0.1) 100%),
+    linear-gradient(180deg, rgba(17, 26, 72, 0.5) 0%, rgba(17, 26, 72, 0) 35%);
+}
+
 .heroInner {
   display: flex;
   align-items: center;
@@ -173,7 +179,8 @@
 
 .sort select {
   height: 38px;
-  padding: 0 34px 0 14px;
+  padding-block: 0;
+  padding-inline: 14px 34px;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--surface);
@@ -187,7 +194,7 @@
 
 .sort svg {
   position: absolute;
-  right: 12px;
+  inset-inline-end: 12px;
   pointer-events: none;
 }
 
@@ -399,11 +406,9 @@
 
 .rowText strong {
   display: block;
-  overflow: hidden;
   font-size: 14px;
   font-weight: 600;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .rowText small {

@@ -27,7 +27,9 @@ import type { CreateOrderInput, OrdersQuery, RefundInput } from "./admin.schema"
 import { invoiceAttachmentFor } from "@/server/modules/orders/invoice";
 import { createWithOrderNumber } from "@/server/modules/orders/order-number";
 import { onSaleWhere } from "@/server/modules/catalogue/catalogue";
+import { planNames } from "@/server/modules/catalogue/plan-names";
 import { enqueuePaidOrder, settleOrder } from "@/server/modules/fulfilment/queue";
+import { languageFor } from "@/server/modules/users/language";
 import { esimDetailsEmail } from "./orders.emails";
 
 const orderDetailSelect = {
@@ -307,14 +309,17 @@ export class AdminOrdersService {
 
   async resendEsimEmail(id: string) {
     const order = await this.require(id);
+    const owner = await this.db.order.findUnique({ where: { id }, select: { user: { select: { locale: true } } } });
+    const locale = await languageFor(this.db, id, owner?.user);
+    const { label } = await planNames(locale);
     const esims = order.items.flatMap((item) =>
       item.esim && item.esim.status !== EsimStatus.CANCELLED
-        ? [{ label: planLabel(item.plan), iccid: item.esim.iccid, lpaString: item.esim.lpaString }]
+        ? [{ label: label(item.plan), iccid: item.esim.iccid, lpaString: item.esim.lpaString }]
         : [],
     );
     if (esims.length === 0) throw new ConflictError("This order has no delivered eSIMs to send");
     const invoice = await invoiceAttachmentFor(this.db, order.id);
-    await this.mailer.send(await esimDetailsEmail(order.email, order.orderNumber, esims, invoice));
+    await this.mailer.send(await esimDetailsEmail(order.email, order.orderNumber, esims, locale, invoice));
     return { sentTo: order.email, esims: esims.length };
   }
 

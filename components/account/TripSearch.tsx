@@ -2,10 +2,11 @@ import { Link } from "@/lib/i18n/navigation";
 import { DestinationFlag } from "@/components/plans/DestinationFlag";
 import { Search } from "@/components/ui/icons";
 import type { DestinationShortcut } from "@/lib/account/types";
+import { getMessages, localizeHref } from "@/lib/i18n/server";
 import { ROUTES, esimPath } from "@/lib/routes";
 import styles from "@/styles/account/trip-search.module.css";
 
-export function TripSearch({
+export async function TripSearch({
   destinations,
   stacked = false,
 }: {
@@ -13,6 +14,7 @@ export function TripSearch({
   /** Title, search and chips in one column, for half-width slots. */
   stacked?: boolean;
 }) {
+  const { trip: t } = (await getMessages()).esims;
   return (
     <section
       className={styles.card}
@@ -21,28 +23,28 @@ export function TripSearch({
     >
       <div className={styles.searchCol}>
         <h2 id="trip-search-title" className={styles.title}>
-          Planning another trip?
+          {t.title}
         </h2>
-        <form action={ROUTES.destinations} className={styles.search} role="search">
+        <form action={await localizeHref(ROUTES.destinations)} className={styles.search} role="search">
           <Search className={styles.icon} />
           <label htmlFor="trip-search" className="visually-hidden">
-            Search a country or region
+            {t.search}
           </label>
           <input
             id="trip-search"
             name="q"
             type="search"
             className={styles.input}
-            placeholder="Search a country or region"
+            placeholder={t.search}
             autoComplete="off"
           />
           <button type="submit" className={`btn btn--primary btn--sm ${styles.submit}`}>
-            Search
+            {t.submit}
           </button>
         </form>
       </div>
 
-      <ul className={styles.chips} aria-label="Popular destinations">
+      <ul className={styles.chips} aria-label={t.popular}>
         {destinations.map((destination) => (
           <li key={destination.slug}>
             <Link href={esimPath(destination.slug)} className={styles.chip}>

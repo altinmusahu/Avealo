@@ -32,7 +32,7 @@
 }
 
 .step {
-  margin-left: auto;
+  margin-inline-start: auto;
   color: var(--ink-mute);
   font-family: var(--font-mono), monospace;
   font-size: 12px;

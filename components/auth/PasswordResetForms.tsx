@@ -3,11 +3,14 @@
 import { Link, useRouter } from "@/lib/i18n/navigation";
 import { useState } from "react";
 import { ArrowRight } from "@/components/ui/icons";
-import { api } from "@/lib/api";
+import { useApi, useNamespace } from "@/lib/i18n/client";
+import { rich } from "@/lib/i18n/format";
 import styles from "@/styles/auth/auth-form.module.css";
 import { Field, firstErrors } from "./fields";
 
 export function ForgotPasswordForm({ defaultEmail }: { defaultEmail?: string }) {
+  const t = useNamespace("auth");
+  const api = useApi();
   const [pending, setPending] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -32,18 +35,17 @@ export function ForgotPasswordForm({ defaultEmail }: { defaultEmail?: string }) 
   if (sentTo) {
     return (
       <>
-        <h1 className={styles.title}>Check your inbox</h1>
+        <h1 className={styles.title}>{t.forgot.sentTitle}</h1>
         <p className={styles.subtitle}>
-          We’ve sent a link to <strong>{sentTo}</strong> to choose a new password. It expires in 30 minutes —
-          check your spam folder if it doesn’t arrive.
+          {rich(t.forgot.sentBody, { strong: (text) => <strong>{text}</strong> }, { email: sentTo })}
         </p>
         <Link href="/login/" className={`btn btn--primary ${styles.submit}`}>
-          Back to log in
+          {t.forgot.back}
         </Link>
         <p className={styles.legal} style={{ marginTop: 16 }}>
-          Wrong address?{" "}
+          {t.forgot.wrongAddress}{" "}
           <button type="button" className={styles.forgot} onClick={() => setSentTo(null)}>
-            Try another email
+            {t.forgot.tryAnother}
           </button>
         </p>
       </>
@@ -52,8 +54,8 @@ export function ForgotPasswordForm({ defaultEmail }: { defaultEmail?: string }) 
 
   return (
     <>
-      <h1 className={styles.title}>Forgot your password?</h1>
-      <p className={styles.subtitle}>Enter your account’s email and we’ll send you a link to choose a new one.</p>
+      <h1 className={styles.title}>{t.forgot.title}</h1>
+      <p className={styles.subtitle}>{t.forgot.subtitle}</p>
       <form className={styles.form} onSubmit={onSubmit} noValidate>
         {error && (
           <p className={styles.alert} role="alert">
@@ -61,18 +63,18 @@ export function ForgotPasswordForm({ defaultEmail }: { defaultEmail?: string }) 
           </p>
         )}
         <Field
-          label="Email"
+          label={t.email}
           name="email"
           type="email"
           autoComplete="email"
-          placeholder="Enter your email"
+          placeholder={t.emailPlaceholder}
           defaultValue={defaultEmail}
           required
           autoFocus
           error={fieldErrors.email}
         />
         <button type="submit" className={`btn btn--primary ${styles.submit}`} disabled={pending}>
-          {pending ? "Sending…" : "Send reset link"}
+          {pending ? t.forgot.sending : t.forgot.submit}
           {!pending && <ArrowRight width={21} height={21} />}
         </button>
       </form>
@@ -82,9 +84,13 @@ export function ForgotPasswordForm({ defaultEmail }: { defaultEmail?: string }) 
 
 /** Step 2: the page the emailed link opens. */
 export function ResetPasswordForm({ token }: { token: string }) {
+  const t = useNamespace("auth");
+  const api = useApi();
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** The link stopped working while the page was open. */
+  const [expired, setExpired] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string | undefined>>({});
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -92,9 +98,10 @@ export function ResetPasswordForm({ token }: { token: string }) {
     const form = new FormData(event.currentTarget);
     const password = String(form.get("password") ?? "");
     setError(null);
+    setExpired(false);
     setFieldErrors({});
     if (password !== form.get("confirm")) {
-      setFieldErrors({ confirm: "The passwords don’t match" });
+      setFieldErrors({ confirm: t.reset.mismatch });
       return;
     }
     setPending(true);
@@ -102,7 +109,11 @@ export function ResetPasswordForm({ token }: { token: string }) {
     if (!result.ok) {
       setPending(false);
       setFieldErrors(firstErrors(result.error.fieldErrors));
-      if (!result.error.fieldErrors.password) setError(result.error.message);
+      if (!result.error.fieldErrors.password) {
+        setError(result.error.message);
+        // Without a problem in the password itself, a refused reset means the link no longer works.
+        setExpired(result.error.code === "VALIDATION_ERROR");
+      }
       return;
     }
     router.replace("/login/?reset=done");
@@ -111,42 +122,42 @@ export function ResetPasswordForm({ token }: { token: string }) {
 
   return (
     <>
-      <h1 className={styles.title}>Choose a new password</h1>
+      <h1 className={styles.title}>{t.reset.title}</h1>
       <p className={styles.subtitle}>
-        Use at least 8 characters. You’ll be signed out on all your devices and can log in with the new password.
+        {t.reset.subtitle}
       </p>
       <form className={styles.form} onSubmit={onSubmit} noValidate>
         {error && (
           <p className={styles.alert} role="alert">
             {error}{" "}
-            {error.includes("expired") && (
+            {expired && (
               <Link href="/forgot-password/" className={styles.link}>
-                Request a new link
+                {t.reset.requestNew}
               </Link>
             )}
           </p>
         )}
         <Field
-          label="New password"
+          label={t.reset.newPassword}
           name="password"
           type="password"
           autoComplete="new-password"
-          placeholder="At least 8 characters"
+          placeholder={t.reset.newPlaceholder}
           required
           autoFocus
           error={fieldErrors.password}
         />
         <Field
-          label="Confirm new password"
+          label={t.reset.confirm}
           name="confirm"
           type="password"
           autoComplete="new-password"
-          placeholder="Type it again"
+          placeholder={t.reset.confirmPlaceholder}
           required
           error={fieldErrors.confirm}
         />
         <button type="submit" className={`btn btn--primary ${styles.submit}`} disabled={pending}>
-          {pending ? "Saving…" : "Save new password"}
+          {pending ? t.reset.saving : t.reset.submit}
           {!pending && <ArrowRight width={21} height={21} />}
         </button>
       </form>

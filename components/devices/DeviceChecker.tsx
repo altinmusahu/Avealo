@@ -2,12 +2,16 @@
 
 import { useMemo, useState } from "react";
 import { Check, Search } from "@/components/ui/icons";
-import { DEVICE_BRANDS, type BrandId } from "@/lib/devices";
+import { brandName, DEVICE_BRANDS, modelName, type BrandId } from "@/lib/devices";
+import { useMessages, useNamespace } from "@/lib/i18n/client";
+import { format } from "@/lib/i18n/format";
 import styles from "@/styles/devices/devices.module.css";
 
 const fold = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
 export function DeviceChecker() {
+  const t = useNamespace("devices");
+  const labels = useMessages().deviceLabels;
   const [brand, setBrand] = useState<BrandId>("apple");
   const [query, setQuery] = useState("");
 
@@ -20,20 +24,20 @@ export function DeviceChecker() {
     return DEVICE_BRANDS.flatMap((b) =>
       b.models
         .filter((model) => words.every((word) => fold(`${b.label} ${model}`).includes(word)))
-        .map((model) => ({ brand: b.label, model })),
+        .map((model) => ({ brand: b, model })),
     );
   }, [query]);
 
-  const items = searching ? matches : active.models.map((model) => ({ brand: active.label, model }));
+  const items = searching ? matches : active.models.map((model) => ({ brand: active, model }));
 
   return (
     <section className={styles.checker} aria-labelledby="models-title">
       <h2 id="models-title" className="visually-hidden">
-        Compatible models
+        {t.models}
       </h2>
 
       <div className={styles.toolbar}>
-        <div className={styles.brands} role="group" aria-label="Brand">
+        <div className={styles.brands} role="group" aria-label={t.brand}>
           {DEVICE_BRANDS.map((b) => (
             <button
               key={b.id}
@@ -45,7 +49,7 @@ export function DeviceChecker() {
                 setQuery("");
               }}
             >
-              {b.label}
+              {brandName(b, labels)}
             </button>
           ))}
         </div>
@@ -53,13 +57,13 @@ export function DeviceChecker() {
         <div className={styles.search}>
           <Search className={styles.searchIcon} />
           <label htmlFor="model-search" className="visually-hidden">
-            Search your model
+            {t.search}
           </label>
           <input
             id="model-search"
             type="search"
             className={styles.searchInput}
-            placeholder="Search your model"
+            placeholder={t.search}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             autoComplete="off"
@@ -68,31 +72,30 @@ export function DeviceChecker() {
       </div>
 
       <p className="visually-hidden" aria-live="polite">
-        {items.length} models listed
+        {format(t.listed, { count: items.length })}
       </p>
 
       {items.length === 0 ? (
         <p className={styles.empty}>
-          We can’t find “{query}” in our list. Try the *#06# check above — if your phone shows an EID, it supports
-          eSIM.
+          {format(t.empty, { query })}
         </p>
       ) : (
         <ul className={styles.models}>
-          {items.map(({ brand: label, model }) => (
-            <li key={`${label}-${model}`} className={styles.model}>
+          {items.map(({ brand: maker, model }) => (
+            <li key={`${maker.id}-${model}`} className={styles.model}>
               <span className={styles.check} aria-hidden="true">
                 <Check />
               </span>
               <span>
-                {searching && <small>{label}</small>}
-                {model}
+                {searching && <small>{brandName(maker, labels)}</small>}
+                {modelName(model, labels)}
               </span>
             </li>
           ))}
         </ul>
       )}
 
-      {!searching && <p className={styles.note}>{active.note}</p>}
+      {!searching && <p className={styles.note}>{labels.notes[active.id]}</p>}
     </section>
   );
 }

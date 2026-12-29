@@ -1,3 +1,4 @@
+import { requestLocale } from "@/lib/i18n/request";
 import { supportChatService } from "@/server/container";
 import { created, ok, parseBody, parseQuery, route } from "@/server/core/http";
 import { chatPollQuery, startChatSchema } from "@/server/modules/support/chat.schema";
@@ -15,7 +16,7 @@ export const GET = route(async (req) => {
 /** Starts a chat (or adds to the visitor's open one). */
 export const POST = route(async (req) => {
   const input = await parseBody(req, startChatSchema);
-  const { token } = await supportChatService.start(await chatVisitor(req), input);
+  const { token } = await supportChatService.start(await chatVisitor(req), input, requestLocale(req));
   if (token) await setSupportToken(token);
   return created({ started: true });
 });

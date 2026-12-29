@@ -1,3 +1,4 @@
+import { requestLocale } from "@/lib/i18n/request";
 import { passwordResetLimiter, passwordResetService } from "@/server/container";
 import { TooManyRequestsError } from "@/server/core/errors";
 import { ok, parseBody, route } from "@/server/core/http";
@@ -15,6 +16,6 @@ export const POST = route(async (req) => {
     throw new TooManyRequestsError("Too many reset requests, try again later", limit.retryAfterSeconds);
   }
   const { email } = await parseBody(req, forgotPasswordSchema);
-  await passwordResetService.requestForCustomer(email, SITE_URL);
+  await passwordResetService.requestForCustomer(email, SITE_URL, requestLocale(req));
   return ok({ sent: true });
 });

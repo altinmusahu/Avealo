@@ -1,6 +1,8 @@
 "use client";
 
+import { useLocale, useMessages, useNamespace } from "@/lib/i18n/client";
 import { Link, usePathname } from "@/lib/i18n/navigation";
+import { localizePath } from "@/lib/i18n/paths";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/ui/Logo";
 import { ProfileAvatar } from "@/components/ui/ProfileAvatar";
@@ -9,10 +11,10 @@ import { ROUTES, stripSlash } from "@/lib/routes";
 import styles from "@/styles/layout/account-nav.module.css";
 
 const TABS = [
-  { href: ROUTES.destinations, label: "Destinations" },
-  { href: "/account/esims", label: "My eSIMs" },
-  { href: "/account/settings", label: "Settings" },
-];
+  { href: ROUTES.destinations, label: "destinations" },
+  { href: "/account/esims", label: "esims" },
+  { href: "/account/settings", label: "settings" },
+] as const;
 
 type Props = {
   name: string | null;
@@ -22,13 +24,15 @@ type Props = {
 };
 
 export function AccountNav({ name, email, initials, image }: Props) {
+  const t = useNamespace("accountNav");
+  const { ui } = useMessages();
   const pathname = usePathname();
   const isActive = (href: string) => stripSlash(pathname).startsWith(stripSlash(href));
 
   return (
     <header className={styles.wrap}>
-      <nav className={styles.bar} aria-label="Account">
-        <Logo href="/" className={styles.logo} />
+      <nav className={styles.bar} aria-label={t.label}>
+        <Logo href={localizePath("/", useLocale())} label={ui.logoHome} className={styles.logo} />
 
         <ul className={styles.tabs}>
           {TABS.map((tab) => (
@@ -38,7 +42,7 @@ export function AccountNav({ name, email, initials, image }: Props) {
                 className={styles.tab}
                 aria-current={isActive(tab.href) ? "page" : undefined}
               >
-                {tab.label}
+                {t[tab.label]}
               </Link>
             </li>
           ))}
@@ -46,7 +50,7 @@ export function AccountNav({ name, email, initials, image }: Props) {
 
         <div className={styles.actions}>
           <Link href="/#plans" className={`btn btn--primary btn--sm ${styles.buy}`}>
-            Buy an eSIM
+            {t.buy}
           </Link>
           <AvatarMenu name={name} email={email} initials={initials} image={image} />
         </div>
@@ -56,6 +60,7 @@ export function AccountNav({ name, email, initials, image }: Props) {
 }
 
 function AvatarMenu({ name, email, initials, image }: Props) {
+  const t = useNamespace("accountNav");
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
 
@@ -80,7 +85,7 @@ function AvatarMenu({ name, email, initials, image }: Props) {
         className={styles.avatar}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label="Account menu"
+        aria-label={t.menu}
         onClick={() => setOpen((v) => !v)}
       >
         <span className={styles.avatarImage}><ProfileAvatar image={image} initials={initials} size={40} /></span>
@@ -93,9 +98,9 @@ function AvatarMenu({ name, email, initials, image }: Props) {
             <span>{email}</span>
           </div>
           <Link href="/account/settings" className={styles.menuItem} role="menuitem" onClick={() => setOpen(false)}>
-            Account settings
+            {t.accountSettings}
           </Link>
-          <SignOutButton className={styles.menuItem}>Sign out</SignOutButton>
+          <SignOutButton className={styles.menuItem}>{t.signOut}</SignOutButton>
         </div>
       )}
     </div>

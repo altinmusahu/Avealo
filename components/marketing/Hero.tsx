@@ -56,7 +56,7 @@ export function Hero({
         <h1 id="hero-title" className={styles.title}>
           {t.titleLine1}
           <br />
-          <span>{t.titleAccent} {t.titleLastWord}.</span>
+          <span>{t.titleAccent} {t.titleLastWord}</span>
         </h1>
         <p className={styles.lede}>
           {t.lede}
@@ -84,7 +84,9 @@ export function Hero({
           <div id="hero-search" role="tabpanel" className={styles.panel}>
             {kind === "global" ? (
               <Link href={ROUTES.global} className="btn btn--primary">{t.findGlobal} <ArrowRight /></Link>
-            ) : <DestinationSearch key={kind} kind={kind} entries={entries} />}
+            ) : (
+              <DestinationSearch key={kind} kind={kind} entries={entries} />
+            )}
           </div>
         </div>
       </div>

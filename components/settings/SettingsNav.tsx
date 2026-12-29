@@ -1,24 +1,26 @@
 import { Link } from "@/lib/i18n/navigation";
+import { getMessages } from "@/lib/i18n/server";
 import { Bell, CreditCard, Layers, User } from "@/components/ui/icons";
 import styles from "@/styles/settings/settings.module.css";
 
 const sections = [
-  { id: "account", label: "Account", icon: User, href: "/account/settings/" },
-  { id: "plans", label: "Plans & Usage", icon: Layers, href: "/account/esims/?all=1#esim-list-title" },
-  { id: "payments", label: "Payment Methods", icon: CreditCard, href: "/account/settings/?section=payments" },
-  { id: "notifications", label: "Notifications", icon: Bell, href: "/account/settings/?section=notifications" },
-  { id: "preferences", label: "Preferences", icon: Sliders, href: "/account/settings/?section=preferences" },
-];
+  { id: "account", icon: User, href: "/account/settings/" },
+  { id: "plans", icon: Layers, href: "/account/esims/?all=1#esim-list-title" },
+  { id: "payments", icon: CreditCard, href: "/account/settings/?section=payments" },
+  { id: "notifications", icon: Bell, href: "/account/settings/?section=notifications" },
+  { id: "preferences", icon: Sliders, href: "/account/settings/?section=preferences" },
+] as const;
 
-export function SettingsNav({ active }: { active: string }) {
+export async function SettingsNav({ active }: { active: string }) {
+  const t = (await getMessages()).settingsPage;
   return (
-    <nav className={styles.nav} aria-label="Settings sections">
+    <nav className={styles.nav} aria-label={t.navLabel}>
       <ul>
-        {sections.map(({ id, label, icon: Icon, href }) => (
+        {sections.map(({ id, icon: Icon, href }) => (
           <li key={id}>
             <Link href={href} scroll={id === "plans"} className={styles.navLink} aria-current={active === id ? "page" : undefined}>
               <Icon width={26} height={26} aria-hidden="true" />
-              {label}
+              {t.nav[id]}
             </Link>
           </li>
         ))}

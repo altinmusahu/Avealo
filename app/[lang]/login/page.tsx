@@ -6,18 +6,15 @@ import { safeNextPath } from "@/lib/api";
 import { getOptionalSession } from "@/server/modules/auth/auth.guard";
 import { ROUTES } from "@/lib/routes";
 import { googleSignInNotice } from "@/server/modules/auth/google";
-import { localizeHref } from "@/lib/i18n/server";
+import { getMessages, localizeHref } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Log in",
-  alternates: {
-    canonical: "/login",
-  },
-  robots: {
-    index: false,
-    follow: true,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: (await getMessages()).auth.logIn,
+    alternates: { canonical: "/login" },
+    robots: { index: false, follow: true },
+  };
+}
 
 export default async function LoginPage({ searchParams }: PageProps<"/[lang]/login">) {
   const { next, staff, reset, google } = await searchParams;
@@ -43,9 +40,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/[lang]/log
         next={nextPath}
         googleNotice={googleSignInNotice(google)}
         staff={staff === "1"}
-        initialNotice={
-          reset === "done" ? "Your password was changed — log in with the new one." : undefined
-        }
+        passwordChanged={reset === "done"}
       />
     </AuthSplit>
   );

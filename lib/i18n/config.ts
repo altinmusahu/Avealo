@@ -5,7 +5,7 @@
  *
  * Safe to import anywhere: proxy, server, client.
  */
-export const LOCALES = ["en", "de", "fr", "it", "es"] as const;
+export const LOCALES = ["en", "de", "fr", "it", "es", "pt", "ru", "ja", "zh", "ar"] as const;
 
 export type Locale = (typeof LOCALES)[number];
 
@@ -25,14 +25,22 @@ export type LocaleMeta = {
   intl: string;
   /** Open Graph locale, e.g. "de_DE". */
   og: string;
+  /** Reading direction, set on <html>. */
+  dir: "ltr" | "rtl";
 };
 
 export const LOCALE_META: Record<Locale, LocaleMeta> = {
-  en: { nativeName: "English", englishName: "English", intl: "en-GB", og: "en_GB" },
-  de: { nativeName: "Deutsch", englishName: "German", intl: "de-DE", og: "de_DE" },
-  fr: { nativeName: "Français", englishName: "French", intl: "fr-FR", og: "fr_FR" },
-  it: { nativeName: "Italiano", englishName: "Italian", intl: "it-IT", og: "it_IT" },
-  es: { nativeName: "Español", englishName: "Spanish", intl: "es-ES", og: "es_ES" },
+  en: { nativeName: "English", englishName: "English", intl: "en-GB", og: "en_GB", dir: "ltr" },
+  de: { nativeName: "Deutsch", englishName: "German", intl: "de-DE", og: "de_DE", dir: "ltr" },
+  fr: { nativeName: "Français", englishName: "French", intl: "fr-FR", og: "fr_FR", dir: "ltr" },
+  it: { nativeName: "Italiano", englishName: "Italian", intl: "it-IT", og: "it_IT", dir: "ltr" },
+  es: { nativeName: "Español", englishName: "Spanish", intl: "es-ES", og: "es_ES", dir: "ltr" },
+  pt: { nativeName: "Português", englishName: "Portuguese", intl: "pt-PT", og: "pt_PT", dir: "ltr" },
+  ru: { nativeName: "Русский", englishName: "Russian", intl: "ru-RU", og: "ru_RU", dir: "ltr" },
+  ja: { nativeName: "日本語", englishName: "Japanese", intl: "ja-JP", og: "ja_JP", dir: "ltr" },
+  zh: { nativeName: "简体中文", englishName: "Chinese (Simplified)", intl: "zh-CN", og: "zh_CN", dir: "ltr" },
+  // The Emirates, because prices beside the text use 0-9 too; ar-EG and ar-SA would mix in ٠-٩.
+  ar: { nativeName: "العربية", englishName: "Arabic", intl: "ar-AE", og: "ar_AR", dir: "rtl" },
 };
 
 /**

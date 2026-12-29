@@ -5,30 +5,35 @@ import { AutoRefresh } from "@/components/checkout/AutoRefresh";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { ToastProvider } from "@/components/ui/Toast";
 import { ArrowRight, Check } from "@/components/ui/icons";
-import { dataLabel, planLabel } from "@/lib/admin/labels";
 import { db } from "@/lib/db";
 import { FulfilmentStatus, OrderItemType, OrderStatus } from "@/lib/generated/prisma/enums";
-import { formatMoney } from "@/lib/format";
+import { rich } from "@/lib/i18n/format";
+import { getMessages, getUnits } from "@/lib/i18n/server";
 import { ROUTES } from "@/lib/routes";
 import { checkoutService } from "@/server/container";
 import { planSummarySelect } from "@/server/modules/admin/admin.shared";
 import { getOptionalSession, requireAccountUser } from "@/server/modules/auth/auth.guard";
+import { getPlanNames } from "@/server/modules/catalogue/localized";
 import styles from "@/styles/checkout/success.module.css";
 
-export const metadata: Metadata = { title: "Order confirmation", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getMessages()).order.metaTitle, robots: { index: false } };
+}
+
+const strong = { strong: (text: string) => <strong>{text}</strong> };
 
 /** How long the page keeps checking for a slowly allocated eSIM before suggesting My eSIMs. */
 const MAX_WAIT_MS = 10 * 60 * 1000;
 
 export default async function CheckoutSuccessPage({ searchParams }: PageProps<"/[lang]/checkout/success">) {
-  const { order: orderParam, key: keyParam } = await searchParams;
+  const [{ order: orderParam, key: keyParam }, { order: t }, u] = await Promise.all([searchParams, getMessages(), getUnits()]);
   const orderId = typeof orderParam === "string" && /^[a-z0-9]{10,40}$/.test(orderParam) ? orderParam : null;
   const key = typeof keyParam === "string" && /^[A-Za-z0-9_-]{20,100}$/.test(keyParam) ? keyParam : null;
-  if (!orderId) return <Problem title="We couldn’t find that order" />;
+  if (!orderId) return <Problem title={t.notFound} />;
   const returnPath = `/checkout/success/?${new URLSearchParams(key ? { order: orderId, key } : { order: orderId })}`;
 
   const owner = await db.order.findUnique({ where: { id: orderId }, select: { userId: true } });
-  if (!owner) return <Problem title="We couldn’t find that order" />;
+  if (!owner) return <Problem title={t.notFound} />;
 
   // Who may see the order: its account's owner once signed in, and the buyer coming back from Paysera,
   // whose return link carries a key only our server can make.
@@ -40,17 +45,17 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps<"/
     if (!(await getOptionalSession()) && openLink) savedToAccount = true;
     else {
       const user = await requireAccountUser(returnPath);
-      if (user.id !== owner.userId) return <Problem title="We couldn’t find that order" />;
+      if (user.id !== owner.userId) return <Problem title={t.notFound} />;
     }
   } else if (!openLink) {
-    return <Problem title="We couldn’t find that order" />;
+    return <Problem title={t.notFound} />;
   }
 
   // Asks Paysera directly, so this works even before (or without) its webhook.
   const result = await checkoutService.confirmPayment(orderId).catch((error: Error) => error);
   if (result instanceof Error) {
     console.error(result);
-    return <Problem title="We couldn’t confirm your payment yet" retry />;
+    return <Problem title={t.notConfirmed} retry />;
   }
   const guest = !owner.userId;
 
@@ -74,13 +79,13 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps<"/
       },
     },
   });
-  if (!order) return <Problem title="We couldn’t find that order" />;
+  if (!order) return <Problem title={t.notFound} />;
 
   if (result.state === "unpaid") {
     return (
       <Problem
-        title="Your payment hasn’t gone through"
-        body="This order was cancelled and you haven’t been charged. You can go back and try again."
+        title={t.unpaidTitle}
+        body={t.unpaidBody}
       />
     );
   }
@@ -91,27 +96,25 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps<"/
       <main className={`container ${styles.page}`}>
         <div className={styles.card}>
           <span className={styles.spinner} aria-hidden="true" />
-          <h1>Confirming your payment…</h1>
+          <h1>{t.pendingTitle}</h1>
           <p className={styles.lead} role="status">
-            We’re waiting for Paysera to confirm your payment. Card payments usually take a few seconds; bank
-            payments can take longer. This page updates by itself.
+            {t.pendingBody}
           </p>
           {waitedTooLong ? (
             <p className={styles.lead}>
-              Still waiting. You can close this page: as soon as the payment is confirmed, we’ll email your eSIM and
-              invoice to <strong>{order.email}</strong>.
+              {rich(t.pendingSlow, strong, { email: order.email })}
             </p>
           ) : (
             <AutoRefresh everyMs={4000} />
           )}
           <dl className={styles.meta}>
             <div>
-              <dt>Order</dt>
+              <dt>{t.number}</dt>
               <dd>{order.orderNumber}</dd>
             </div>
             <div>
-              <dt>Total</dt>
-              <dd>{formatMoney(order.totalMinor, order.currency)}</dd>
+              <dt>{t.total}</dt>
+              <dd>{u.money(order.totalMinor, order.currency)}</dd>
             </div>
           </dl>
         </div>
@@ -120,7 +123,7 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps<"/
   }
 
   const item = order.items[0];
-  const label = item ? planLabel(item.plan) : "eSIM";
+  const label = item ? (await getPlanNames()).label(item.plan) : "eSIM";
 
   if (savedToAccount) {
     return (
@@ -129,25 +132,24 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps<"/
           <span className={styles.badge} data-tone="ok">
             <Check width={28} height={28} />
           </span>
-          <h1>Payment received!</h1>
+          <h1>{t.savedTitle}</h1>
           <p className={styles.lead}>
-            Your <strong>{label}</strong> eSIM and your invoice are on their way to the email you entered. That email
-            already has an Avealo account, so we’ve saved this order there too.
+            {rich(t.savedBody, strong, { plan: label })}
           </p>
-          <p className={styles.lead}>Log in to see your QR code, install steps and usage in My eSIMs.</p>
+          <p className={styles.lead}>{t.savedLogin}</p>
           <div className={styles.actions}>
             <Link href={`/login/?next=${encodeURIComponent(returnPath)}`} className="btn btn--primary">
-              Log in to see your eSIM <ArrowRight />
+              {t.savedCta} <ArrowRight />
             </Link>
           </div>
           <dl className={styles.meta}>
             <div>
-              <dt>Order</dt>
+              <dt>{t.number}</dt>
               <dd>{order.orderNumber}</dd>
             </div>
             <div>
-              <dt>Paid</dt>
-              <dd>{formatMoney(order.totalMinor, order.currency)}</dd>
+              <dt>{t.paid}</dt>
+              <dd>{u.money(order.totalMinor, order.currency)}</dd>
             </div>
           </dl>
         </div>
@@ -167,13 +169,13 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps<"/
             <span className={styles.badge} data-tone="ok">
               <Check width={28} height={28} />
             </span>
-            <h1>Your data is ready!</h1>
+            <h1>{t.topUpTitle}</h1>
             <p className={styles.lead}>
-              Payment received and <strong>{dataLabel(item.plan.dataMb)}</strong> added to your eSIM. There’s nothing to install.
+              {rich(t.topUpBody, strong, { data: u.megabytes(item.plan.dataMb) })}
             </p>
             <div className={styles.actions}>
               <Link href={`/account/esims/${item.targetEsimId}`} className="btn btn--primary">
-                See your eSIM <ArrowRight />
+                {t.seeEsim} <ArrowRight />
               </Link>
             </div>
           </>
@@ -182,56 +184,52 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps<"/
             <span className={styles.badge} data-tone="ok">
               <Check width={28} height={28} />
             </span>
-            <h1>You’re all set!</h1>
+            <h1>{t.readyTitle}</h1>
             <p className={styles.lead}>
-              Payment received and your <strong>{label}</strong> eSIM is ready. We’ve also emailed it to you
-              {guest && <>, with your invoice, at <strong>{order.email}</strong></>}.
+              {rich(guest ? t.readyBodyGuest : t.readyBody, strong, { plan: label, email: order.email })}
             </p>
             <InstallBlock lpa={esim.lpaString} />
             {guest && (
               <p className={styles.lead}>
-                Keep that email: it’s how you’ll find your QR code again. Want your eSIMs in one place?{" "}
-                <Link href="/sign-up/">Create a free account</Link> with the same email and they’ll appear in My eSIMs.
+                {rich(t.guestKeep, { link: (text) => <Link href="/sign-up/">{text}</Link> })}
               </p>
             )}
             <div className={styles.actions}>
               {!guest && (
                 <Link href={`/account/esims/${esim.id}`} className="btn btn--primary">
-                  Open in My eSIMs <ArrowRight />
+                  {t.openInEsims} <ArrowRight />
                 </Link>
               )}
               <Link href={`${ROUTES.faq}?article=qr-wont-scan`} className="btn btn--soft">
-                Installation help
+                {t.installHelp}
               </Link>
             </div>
           </>
         ) : failed ? (
           <>
             <span className={styles.badge} data-tone="error">!</span>
-            <h1>{topUp ? "We couldn’t add your data" : "We couldn’t issue your eSIM"}</h1>
+            <h1>{topUp ? t.failedTopUp : t.failedEsim}</h1>
             <p className={styles.lead}>
-              Your payment went through, but we couldn’t complete the order. Our team has been alerted and will
-              fix it or refund you in full. You don’t need to do anything.
+              {t.failedBody}
             </p>
             <div className={styles.actions}>
               <Link href={`${ROUTES.contact}?topic=billing`} className="btn btn--primary">
-                Contact support
+                {t.contact}
               </Link>
             </div>
           </>
         ) : (
           <>
             <span className={styles.spinner} aria-hidden="true" />
-            <h1>{topUp ? "Adding your data…" : "Preparing your eSIM…"}</h1>
+            <h1>{topUp ? t.addingTitle : t.preparingTitle}</h1>
             <p className={styles.lead} role="status">
-              Payment received.{" "}
-              {topUp ? "We’re adding the data to your eSIM" : <>We’re preparing your <strong>{label}</strong> eSIM</>}, which
-              usually takes less than a minute and at busy times longer. This page updates by itself.
+              {topUp ? t.addingBody : rich(t.preparingBody, strong, { plan: label })}
             </p>
             {waitedTooLong ? (
               <p className={styles.lead}>
-                It’s taking longer than usual. We’ll email you the moment it’s ready
-                {guest || topUp ? <> at <strong>{order.email}</strong>.</> : <>, and it will appear in <Link href="/account/esims">My eSIMs</Link>.</>}
+                {guest || topUp
+                  ? rich(t.slowEmail, strong, { email: order.email })
+                  : rich(t.slowAccount, { link: (text) => <Link href="/account/esims">{text}</Link> })}
               </p>
             ) : (
               <AutoRefresh everyMs={4000} />
@@ -241,15 +239,15 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps<"/
 
         <dl className={styles.meta}>
           <div>
-            <dt>Order</dt>
+            <dt>{t.number}</dt>
             <dd>{order.orderNumber}</dd>
           </div>
           <div>
-            <dt>Paid</dt>
-            <dd>{formatMoney(order.totalMinor, order.currency)}</dd>
+            <dt>{t.paid}</dt>
+            <dd>{u.money(order.totalMinor, order.currency)}</dd>
           </div>
           <div>
-            <dt>Email</dt>
+            <dt>{t.email}</dt>
             <dd>{order.email}</dd>
           </div>
         </dl>
@@ -260,6 +258,7 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps<"/
 
 /** QR code and manual code. The code is as good as the eSIM, so it never goes into a link. */
 async function InstallBlock({ lpa }: { lpa: string }) {
+  const { order: t } = await getMessages();
   const qrSvg = await QRCode.toString(lpa, {
     type: "svg",
     margin: 0,
@@ -269,21 +268,20 @@ async function InstallBlock({ lpa }: { lpa: string }) {
   return (
     <div className={styles.install}>
       {/* Markup generated by the qrcode library from the LPA string. */}
-      <div className={styles.qr} role="img" aria-label="eSIM QR code" dangerouslySetInnerHTML={{ __html: qrSvg }} />
+      <div className={styles.qr} role="img" aria-label={t.qrLabel} dangerouslySetInnerHTML={{ __html: qrSvg }} />
       <div className={styles.installText}>
         <p>
-          <strong>On another phone or a computer?</strong> Scan this QR code with the phone you’re travelling with.
+          {rich(t.otherDevice, strong)}
         </p>
         <p>
-          <strong>On your travel phone right now?</strong> Copy the code below and paste it under Settings › Add eSIM ›
-          Enter details manually.
+          {rich(t.thisPhone, strong)}
         </p>
         {/* A div, not a <p>: the toast provider renders its own <div>, which a <p> can't contain. */}
         <div className={styles.code}>
-          <span>Manual code</span>
+          <span>{t.manualCode}</span>
           <code>{lpa}</code>
           <ToastProvider>
-            <CopyButton value={lpa} label="Copy" />
+            <CopyButton value={lpa} label={t.manualCode} />
           </ToastProvider>
         </div>
       </div>
@@ -291,9 +289,9 @@ async function InstallBlock({ lpa }: { lpa: string }) {
   );
 }
 
-function Problem({
+async function Problem({
   title,
-  body = "If you were charged, your order is safe: we’ll email your eSIM as soon as it’s ready.",
+  body,
   retry = false,
   children,
 }: {
@@ -302,17 +300,18 @@ function Problem({
   retry?: boolean;
   children?: React.ReactNode;
 }) {
+  const { order: t } = await getMessages();
   return (
     <main className={`container ${styles.page}`}>
       <div className={styles.card}>
         <span className={styles.badge} data-tone="error">!</span>
         <h1>{title}</h1>
-        <p className={styles.lead}>{body}</p>
+        <p className={styles.lead}>{body ?? t.problemBody}</p>
         {retry && <AutoRefresh everyMs={5000} />}
         {children}
         <div className={styles.actions}>
           <Link href={`${ROUTES.contact}?topic=billing`} className="btn btn--primary">
-            Contact support
+            {t.contact}
           </Link>
         </div>
       </div>

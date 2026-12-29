@@ -1,0 +1,93 @@
+/* Navy to the top of the page, so the header reads well in both its styles. */
+.page {
+  display: grid;
+  align-items: center;
+  min-height: 74vh;
+  padding-block: 128px 88px;
+  background:
+    radial-gradient(60% 80% at 50% 110%, rgba(111, 227, 211, 0.2), transparent 70%),
+    var(--navy-gradient);
+  border-radius: 0 0 50% 50% / 0 0 14% 14%;
+  color: #fff;
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* A dashed route that stops short of its plane. */
+.route {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 22px;
+  color: var(--teal);
+}
+
+.route::before,
+.route::after {
+  content: "";
+  width: clamp(56px, 14vw, 132px);
+  border-top: 2px dashed currentColor;
+  opacity: 0.6;
+}
+
+.route::after {
+  opacity: 0.2;
+}
+
+.eyebrow {
+  margin: 0 0 14px;
+  color: var(--teal-soft);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.title {
+  max-width: 16ch;
+  margin: 0;
+  font-size: clamp(34px, 6vw, 60px);
+  text-wrap: balance;
+}
+
+.accent {
+  color: var(--teal);
+}
+
+.body {
+  max-width: 46ch;
+  margin: 18px 0 0;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.ghost {
+  --btn-bg: rgba(255, 255, 255, 0.14);
+  --btn-fg: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.help {
+  padding: 12px 14px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+[dir="rtl"] .plane {
+  transform: scaleX(-1);
+}

@@ -6,16 +6,15 @@ import { planPathFor } from "@/lib/catalogue";
 import { getOptionalSession } from "@/server/modules/auth/auth.guard";
 import { ROUTES } from "@/lib/routes";
 import { googleSignInNotice } from "@/server/modules/auth/google";
-import { localizeHref } from "@/lib/i18n/server";
+import { getMessages, localizeHref } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Create your account",
-  alternates: { canonical: "/sign-up" },
-  robots: {
-    index: false,
-    follow: true,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: (await getMessages()).auth.register.title,
+    alternates: { canonical: "/sign-up" },
+    robots: { index: false, follow: true },
+  };
+}
 
 export default async function SignUpPage({
   searchParams,

@@ -23,6 +23,13 @@
     linear-gradient(180deg, rgba(17, 26, 72, 0.55) 0%, rgba(17, 26, 72, 0) 30%);
 }
 
+/* The dark side of the photo is where the headline starts. */
+[dir="rtl"] .photo::after {
+  background:
+    linear-gradient(270deg, rgba(30, 42, 120, 0.85) 0%, rgba(30, 42, 120, 0.45) 45%, rgba(30, 42, 120, 0) 75%),
+    linear-gradient(180deg, rgba(17, 26, 72, 0.55) 0%, rgba(17, 26, 72, 0) 30%);
+}
+
 .image {
   object-fit: cover;
   object-position: 50% 60%;
@@ -72,6 +79,13 @@
 
 .title span {
   color: var(--teal);
+}
+
+/* Break the headline at its space, not in the middle of a word. */
+.title:lang(ja),
+.title:lang(zh) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 .lede {
@@ -172,7 +186,8 @@
     border-radius: 0 0 50% 50% / 0 0 6% 6%;
   }
 
-  .photo::after {
+  .photo::after,
+  [dir="rtl"] .photo::after {
     background: linear-gradient(180deg, rgba(30, 42, 120, 0.8) 0%, rgba(30, 42, 120, 0.55) 100%);
   }
 

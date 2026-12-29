@@ -327,6 +327,10 @@
   transform: rotate(-90deg);
 }
 
+[dir="rtl"] .chevron svg {
+  transform: rotate(90deg);
+}
+
 .esimRow:hover .chevron {
   background: var(--blue);
   color: #fff;
@@ -399,7 +403,7 @@
 /* A tilted phone rising from the bottom-right corner. */
 .phone {
   position: absolute;
-  right: 26px;
+  inset-inline-end: 26px;
   bottom: -40px;
   width: 122px;
   height: 245px;
@@ -473,9 +477,9 @@
 }
 
 .orderItem {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+  line-height: 1.35;
 }
 
 .orderDate {
@@ -487,7 +491,7 @@
   min-width: 72px;
   font-size: 14px;
   font-weight: 800;
-  text-align: right;
+  text-align: end;
   white-space: nowrap;
 }
 
@@ -625,6 +629,7 @@ a.orderInvoice:focus-visible {
 
 /* Smaller chips in the trip-search card, to match the denser page. */
 .rowEven > section:first-child :global(li) a {
-  padding: 4px 12px 4px 4px;
+  padding-block: 4px;
+  padding-inline: 4px 12px;
   font-size: 13px;
 }

@@ -3,15 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import { Accordion } from "@/components/ui/Accordion";
 import type { FaqItem } from "@/lib/catalogue";
+import { useNamespace } from "@/lib/i18n/client";
 import info from "@/styles/plans/plan-info.module.css";
 import styles from "@/styles/plans/plan-tabs.module.css";
 import { CoverageNetworks, InstallHelp, PlanDetails } from "./PlanInfo";
 import { usePlanSelection } from "./PlanSelection";
 
+/** `label` is the key of its name in plans.tabs. */
 const TABS = [
-  { id: "plan-details", label: "Plan details" },
-  { id: "installation", label: "Installation & help" },
-  { id: "faq", label: "FAQ" },
+  { id: "plan-details", label: "details" },
+  { id: "installation", label: "installation" },
+  { id: "faq", label: "faq" },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
 
@@ -22,6 +24,7 @@ const isTab = (value: string): value is TabId => TABS.some((tab) => tab.id === v
  * #installation or #faq (the hero's quick links) open the matching tab.
  */
 export function PlanTabs({ faqs }: { faqs: FaqItem[] }) {
+  const t = useNamespace("plans").tabs;
   const { entry, selected } = usePlanSelection();
   const [active, setActive] = useState<TabId>("plan-details");
   const sectionRef = useRef<HTMLElement>(null);
@@ -39,7 +42,9 @@ export function PlanTabs({ faqs }: { faqs: FaqItem[] }) {
   }, []);
 
   const onKeyDown = (event: React.KeyboardEvent) => {
-    const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+    // Right-to-left pages list the tabs from the right.
+    const forward = document.documentElement.dir === "rtl" ? "ArrowLeft" : "ArrowRight";
+    const step = event.key === forward ? 1 : event.key === "ArrowRight" || event.key === "ArrowLeft" ? -1 : 0;
     if (!step) return;
     const index = (TABS.findIndex((tab) => tab.id === active) + step + TABS.length) % TABS.length;
     setActive(TABS[index].id);
@@ -47,8 +52,8 @@ export function PlanTabs({ faqs }: { faqs: FaqItem[] }) {
   };
 
   return (
-    <section id="plan-details" ref={sectionRef} className={styles.section} aria-label="Plan information">
-      <div className={styles.tabs} role="tablist" aria-label="Plan information" onKeyDown={onKeyDown}>
+    <section id="plan-details" ref={sectionRef} className={styles.section} aria-label={t.label}>
+      <div className={styles.tabs} role="tablist" aria-label={t.label} onKeyDown={onKeyDown}>
         {TABS.map((tab) => (
           <button
             key={tab.id}
@@ -60,7 +65,7 @@ export function PlanTabs({ faqs }: { faqs: FaqItem[] }) {
             tabIndex={active === tab.id ? 0 : -1}
             onClick={() => setActive(tab.id)}
           >
-            <span id={tab.id === "plan-details" ? undefined : tab.id}>{tab.label}</span>
+            <span id={tab.id === "plan-details" ? undefined : tab.id}>{t[tab.label]}</span>
           </button>
         ))}
       </div>
@@ -75,13 +80,13 @@ export function PlanTabs({ faqs }: { faqs: FaqItem[] }) {
             {selected.details?.fairUse && <p className={styles.note}>{selected.details.fairUse}</p>}
             {selected.details && selected.details.terms.length > 0 && (
               <details className={styles.note}>
-                <summary>Plan terms</summary>
+                <summary>{t.terms}</summary>
                 <ul>{selected.details.terms.map((term, index) => <li key={index}>{term}</li>)}</ul>
               </details>
             )}
           </>
         ) : (
-          <p className={styles.note}>Plan details appear once plans are available.</p>
+          <p className={styles.note}>{t.pending}</p>
         )}
       </div>
 

@@ -1,5 +1,7 @@
-import { SITE_URL } from "@/lib/site";
+import type { Locale } from "@/lib/i18n/config";
+import { format } from "@/lib/i18n/format";
 import { detailsTable, escapeHtml, escapeMultiline, quoteBox, renderEmail } from "@/server/core/email-layout";
+import { emailTexts } from "@/server/core/email-texts";
 import type { MailMessage } from "@/server/core/mailer";
 
 /** Where the team reads chats. Set ADMIN_URL when the panel moves elsewhere. */
@@ -41,35 +43,25 @@ export function newChatEmail(chat: Customer, message: string, supportInbox: stri
 }
 
 /** To the customer when the team replied and the chat window isn't open. */
-export function chatReplyEmail(chat: Customer, reply: string, supportInbox: string): MailMessage {
-  const firstName = chat.name.trim().split(/\s+/)[0];
-  const from = "Avealo support";
-  const link = `${SITE_URL}/?chat=open`;
+export async function chatReplyEmail(chat: Customer, reply: string, supportInbox: string, locale: Locale): Promise<MailMessage> {
+  const { t: { chat: t, hi, team }, render, href } = await emailTexts(locale);
+  const name = chat.name.trim().split(/\s+/)[0];
+  const link = `${href("/")}?chat=open`;
 
   return {
     to: chat.email,
     replyTo: supportInbox,
-    subject: "You have a reply from Avealo support",
-    text: [
-      `Hi ${firstName},`,
-      "",
-      `${from} replied to your chat:`,
-      "",
-      reply,
-      "",
-      `Continue the chat on ${link}, or reply to this email.`,
-      "",
-      "— The Avealo team",
-    ].join("\n"),
-    html: renderEmail({
-      heading: `Hi ${firstName}, you have a reply`,
+    subject: t.subject,
+    text: [format(hi, { name }), "", t.replied, "", reply, "", t.button, link, "", t.footnote, "", team].join("\n"),
+    html: render({
+      heading: format(t.heading, { name }),
       preheader: reply.slice(0, 120),
-      intro: `${from} replied to your chat:`,
+      intro: t.replied,
       bodyHtml: [
         quoteBox(escapeMultiline(reply)),
-        `<p style="margin:24px 0 0"><a href="${escapeHtml(link)}" style="display:inline-block;padding:12px 20px;border-radius:999px;background:#1a6dff;color:#ffffff;font-weight:700;text-decoration:none">Continue the chat</a></p>`,
+        `<p style="margin:24px 0 0"><a href="${escapeHtml(link)}" style="display:inline-block;padding:12px 20px;border-radius:999px;background:#1a6dff;color:#ffffff;font-weight:700;text-decoration:none">${escapeHtml(t.button)}</a></p>`,
       ].join(""),
-      footnote: "You can also reply to this email. If you didn’t contact Avealo, you can ignore it.",
+      footnote: t.footnote,
     }),
   };
 }

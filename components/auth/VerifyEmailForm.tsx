@@ -2,7 +2,8 @@
 
 import { useRouter } from "@/lib/i18n/navigation";
 import { useEffect, useRef, useState } from "react";
-import { api } from "@/lib/api";
+import { useApi, useNamespace } from "@/lib/i18n/client";
+import { format } from "@/lib/i18n/format";
 import formStyles from "@/styles/auth/auth-form.module.css";
 import styles from "@/styles/auth/verify-email.module.css";
 
@@ -19,6 +20,8 @@ type Props = {
 type Notice = { tone: "error" | "info"; text: string };
 
 export function VerifyEmailForm({ email, resendAvailableAt, next }: Props) {
+  const t = useNamespace("auth").verify;
+  const api = useApi();
   const router = useRouter();
   const [digits, setDigits] = useState<string[]>(() => Array(LENGTH).fill(""));
   const [pending, setPending] = useState(false);
@@ -32,7 +35,7 @@ export function VerifyEmailForm({ email, resendAvailableAt, next }: Props) {
   async function submit(code: string) {
     if (pending) return;
     if (code.length !== LENGTH) {
-      setNotice({ tone: "error", text: "Enter all 6 digits of the code." });
+      setNotice({ tone: "error", text: t.incomplete });
       return;
     }
     setPending(true);
@@ -81,7 +84,7 @@ export function VerifyEmailForm({ email, resendAvailableAt, next }: Props) {
     });
     if (result.ok) {
       setResendAt(result.data.resendAvailableAt);
-      setNotice({ tone: "info", text: `We sent a new code to ${email}.` });
+      setNotice({ tone: "info", text: format(t.resent, { email }) });
     } else {
       setNotice({ tone: "error", text: result.error.message });
     }
@@ -96,8 +99,8 @@ export function VerifyEmailForm({ email, resendAvailableAt, next }: Props) {
       }}
       noValidate
     >
-      <fieldset className={styles.code} disabled={pending}>
-        <legend className="visually-hidden">Verification code</legend>
+      <fieldset className={styles.code} disabled={pending} dir="ltr">
+        <legend className="visually-hidden">{t.codeLabel}</legend>
         {digits.map((digit, index) => (
           <input
             key={index}
@@ -127,7 +130,7 @@ export function VerifyEmailForm({ email, resendAvailableAt, next }: Props) {
             autoComplete={index === 0 ? "one-time-code" : "off"}
             pattern="[0-9]*"
             maxLength={LENGTH}
-            aria-label={`Digit ${index + 1}`}
+            aria-label={format(t.digit, { number: index + 1 })}
             data-filled={digit ? "" : undefined}
             autoFocus={index === 0}
           />
@@ -145,19 +148,19 @@ export function VerifyEmailForm({ email, resendAvailableAt, next }: Props) {
       )}
 
       <button type="submit" className={`btn btn--primary ${formStyles.submit}`} disabled={pending}>
-        {pending ? "Verifying…" : "Verify and continue"}
+        {pending ? t.pending : t.submit}
       </button>
 
       <p className={styles.resend}>
-        Didn’t get it? Check spam, or
+        {t.notReceived}
         <br />
         <button type="button" className={styles.resendButton} onClick={resend} disabled={secondsLeft > 0}>
-          resend code
+          {t.resend}
         </button>
         {secondsLeft > 0 && (
           <span className={styles.timer} suppressHydrationWarning>
             {" "}
-            in {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}
+            {format(t.resendIn, { time: `${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, "0")}` })}
           </span>
         )}
       </p>

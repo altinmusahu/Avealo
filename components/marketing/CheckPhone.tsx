@@ -3,7 +3,9 @@
 import { Link } from "@/lib/i18n/navigation";
 import { useId, useState } from "react";
 import { ArrowRight, Check, Search, Smartphone } from "@/components/ui/icons";
-import { DEVICE_BRANDS } from "@/lib/devices";
+import { DEVICE_BRANDS, modelName, type BrandId } from "@/lib/devices";
+import { useMessages } from "@/lib/i18n/client";
+import { format, rich } from "@/lib/i18n/format";
 import { ROUTES } from "@/lib/routes";
 import panel from "@/styles/marketing/feature-panel.module.css";
 import styles from "@/styles/marketing/check-phone.module.css";
@@ -20,7 +22,7 @@ const tokens = (text: string) =>
     .filter((word) => word && !IGNORED.has(word));
 
 type Result =
-  | { kind: "found"; query: string; model: string; note: string }
+  | { kind: "found"; query: string; model: string; brand: BrandId }
   | { kind: "unknown"; query: string }
   | { kind: "vague"; query: string };
 
@@ -35,7 +37,7 @@ function checkDevice(query: string): Result {
       const allModels = /all models/i.test(model);
       const required = allModels ? words.filter((word) => !/\d/.test(word)) : words;
       if (required.length > 0 && required.every((word) => modelWords.has(word))) {
-        return { kind: "found", query: query.trim(), model, note: brand.note.replace(/ List to be confirmed.*$/, "") };
+        return { kind: "found", query: query.trim(), model, brand: brand.id };
       }
     }
   }
@@ -44,6 +46,7 @@ function checkDevice(query: string): Result {
 
 /** "Good to go? Check your phone." — a quick model lookup before anyone buys. */
 export function CheckPhone() {
+  const t = useMessages().home.checkPhone;
   const inputId = useId();
   const [query, setQuery] = useState("");
   const [result, setResult] = useState<Result | null>(null);
@@ -58,25 +61,23 @@ export function CheckPhone() {
     <section className={`container ${panel.section}`} id="check-phone" aria-labelledby="check-phone-title">
       <div className={panel.panel}>
         <div className={panel.copy}>
-          <p className="eyebrow">Before you travel</p>
+          <p className="eyebrow">{t.eyebrow}</p>
           <h2 id="check-phone-title">
-            Good to go? <span className={panel.accent}>Check your phone.</span>
+            {t.title} <span className={panel.accent}>{t.titleAccent}</span>
           </h2>
           <p className={panel.lead}>
-            Most eSIM-ready phones can be set up in minutes. Make sure your exact device supports eSIM before choosing
-            a plan.
+            {t.lead}
           </p>
           <ul className={panel.ticks}>
             <li>
-              <Check width={16} height={16} /> eSIM-capable device
+              <Check width={16} height={16} /> {t.tickCapable}
             </li>
             <li>
-              <Check width={16} height={16} /> Unlocked for other networks
+              <Check width={16} height={16} /> {t.tickUnlocked}
             </li>
           </ul>
           <p className={panel.footnote}>
-            Not sure? Dial <strong>*#06#</strong> and look for an <strong>EID</strong>. An EID is a useful indicator,
-            but your model, region and carrier restrictions still matter.
+            {rich(t.footnote, { strong: (text) => <strong>{text}</strong> })}
           </p>
         </div>
 
@@ -86,8 +87,8 @@ export function CheckPhone() {
               <Smartphone width={22} height={22} />
             </span>
             <span>
-              <strong>Device compatibility</strong>
-              <small>A quick guide before checkout</small>
+              <strong>{t.toolTitle}</strong>
+              <small>{t.toolSubtitle}</small>
             </span>
             <span className={styles.step} aria-hidden="true">
               {result ? "02" : "01"} / 02
@@ -102,14 +103,14 @@ export function CheckPhone() {
             }}
           >
             <label htmlFor={inputId} className={panel.label}>
-              Find your device
+              {t.inputLabel}
             </label>
             <div className={styles.search}>
               <Search width={20} height={20} />
               <input
                 id={inputId}
                 type="search"
-                placeholder="e.g. iPhone 16 Pro"
+                placeholder={t.placeholder}
                 autoComplete="off"
                 value={query}
                 onChange={(event) => {
@@ -118,7 +119,7 @@ export function CheckPhone() {
                 }}
               />
             </div>
-            <div className={styles.suggestions} role="group" aria-label="Popular models">
+            <div className={styles.suggestions} role="group" aria-label={t.suggestionsLabel}>
               {SUGGESTIONS.map((suggestion) => (
                 <button key={suggestion} type="button" onClick={() => check(suggestion)}>
                   {suggestion}
@@ -131,12 +132,12 @@ export function CheckPhone() {
             </div>
 
             <button type="submit" className={styles.submit} disabled={!query.trim()}>
-              Check this device <ArrowRight />
+              {t.submit} <ArrowRight />
             </button>
           </form>
 
           <p className={panel.disclaimer}>
-            Support differs by exact model and country of sale. The checker is a guide, not a device certification.
+            {t.disclaimer}
           </p>
         </div>
       </div>
@@ -145,17 +146,19 @@ export function CheckPhone() {
 }
 
 function ResultCard({ result }: { result: Result }) {
+  const { home, deviceLabels } = useMessages();
+  const t = home.checkPhone;
   if (result.kind === "found") {
     return (
       <div className={styles.result} data-kind="ok">
         <strong>
-          <Check width={16} height={16} /> {result.query} supports eSIM
+          <Check width={16} height={16} /> {format(t.found, { device: result.query })}
         </strong>
         <p>
-          Listed as “{result.model}”. {result.note} Make sure it’s carrier-unlocked.
+          {format(t.foundDetail, { model: modelName(result.model, deviceLabels), note: deviceLabels.notes[result.brand] })}
         </p>
         <Link href={ROUTES.destinations}>
-          Choose your plan <ArrowRight width={14} height={14} />
+          {t.choosePlan} <ArrowRight width={14} height={14} />
         </Link>
       </div>
     );
@@ -163,12 +166,11 @@ function ResultCard({ result }: { result: Result }) {
   return (
     <div className={styles.result} data-kind="unknown">
       <strong>
-        {result.kind === "vague" ? "Add your exact model, like “iPhone 15” or “Galaxy S24”." : `We couldn’t find “${result.query}” in our list yet.`}
+        {result.kind === "vague" ? t.vague : format(t.unknown, { device: result.query })}
       </strong>
       {result.kind === "unknown" && (
         <p>
-          It may still support eSIM. Check for an EID by dialling *#06#, or{" "}
-          <Link href={ROUTES.devices}>see every compatible model</Link>.
+          {rich(t.unknownDetail, { link: (text) => <Link href={ROUTES.devices}>{text}</Link> })}
         </p>
       )}
     </div>

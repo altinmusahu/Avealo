@@ -33,7 +33,7 @@
   font-size: 14px;
   font-weight: 700;
   line-height: 1.15;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   transition: background-color 0.2s, box-shadow 0.2s;
 }
@@ -97,8 +97,9 @@
 /* Long provider catalogues scroll inside the card so the buy button stays in view. */
 .options[data-scroll] {
   max-height: 330px;
-  margin-right: -6px;
-  padding: 2px 6px 2px 2px;
+  margin-inline-end: -6px;
+  padding-block: 2px;
+  padding-inline: 2px 6px;
   overflow-y: auto;
   scrollbar-width: thin;
   mask-image: linear-gradient(180deg, #000 calc(100% - 24px), transparent);
@@ -246,8 +247,8 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding-left: 16px;
-  border-left: 1px solid var(--line-strong);
+  padding-inline-start: 16px;
+  border-inline-start: 1px solid var(--line-strong);
 }
 
 .total span {
@@ -321,6 +322,10 @@
     padding-block: 8px;
   }
 
+  .validity {
+    white-space: normal;
+  }
+
   .badge {
     grid-column: 2 / 4;
     grid-row: 2;
@@ -342,7 +347,7 @@
 
   .total {
     padding: 10px 0 0;
-    border-left: 0;
+    border-inline-start: 0;
     border-top: 1px solid var(--line-strong);
     flex-basis: 100%;
   }

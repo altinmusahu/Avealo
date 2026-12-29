@@ -1,6 +1,10 @@
+import { format } from "@/lib/i18n/format";
+import type { Messages } from "@/lib/i18n/types";
+
 /**
- * eSIM-compatible phones shown on /devices. The lists are a starting point —
- * confirm them with the eSIM provider before launch ([PROVIDER] below).
+ * eSIM-compatible phones shown on /compatible-devices/. The lists are a
+ * starting point: confirm them with the eSIM provider. Notes per brand are
+ * translated, in deviceLabels.notes of the language files.
  */
 
 export type BrandId = "apple" | "samsung" | "google" | "other";
@@ -8,8 +12,8 @@ export type BrandId = "apple" | "samsung" | "google" | "other";
 export type DeviceBrand = {
   id: BrandId;
   label: string;
+  /** In English, which is what searches match against; modelName() is what people read. */
   models: string[];
-  note: string;
 };
 
 export const DEVICE_BRANDS: DeviceBrand[] = [
@@ -29,9 +33,8 @@ export const DEVICE_BRANDS: DeviceBrand[] = [
       "iPhone 11 series",
       "iPhone SE (2nd gen and later)",
       "iPhone XS / XS Max / XR",
-      "iPad with Wi‑Fi + Cellular (recent models)",
+      "iPad Wi‑Fi + Cellular (recent models)",
     ],
-    note: "iPhone XS and later support eSIM. Some models sold in certain countries (for example, mainland China or Hong Kong) may not include eSIM. List to be confirmed with [PROVIDER] before launch.",
   },
   {
     id: "samsung",
@@ -49,7 +52,6 @@ export const DEVICE_BRANDS: DeviceBrand[] = [
       "Galaxy A55 / A54",
       "Galaxy A35",
     ],
-    note: "Some Galaxy models sold in the US, South Korea or mainland China may not include eSIM. List to be confirmed with [PROVIDER] before launch.",
   },
   {
     id: "google",
@@ -68,7 +70,6 @@ export const DEVICE_BRANDS: DeviceBrand[] = [
       "Pixel 4 series",
       "Pixel 3 / 3a",
     ],
-    note: "Pixel 3 models bought in Australia, Japan or Taiwan may not support eSIM. List to be confirmed with [PROVIDER] before launch.",
   },
   {
     id: "other",
@@ -85,6 +86,27 @@ export const DEVICE_BRANDS: DeviceBrand[] = [
       "Fairphone 4 / 5",
       "Honor Magic 5 Pro and later",
     ],
-    note: "eSIM support on these brands varies by model and region. Use the *#06# check above, or ask us before you buy. List to be confirmed with [PROVIDER] before launch.",
   },
 ];
+
+type DeviceLabels = Messages["deviceLabels"];
+
+export const brandName = (brand: DeviceBrand, t: DeviceLabels) => (brand.id === "other" ? t.otherBrands : brand.label);
+
+const WORDING: [RegExp, keyof Omit<DeviceLabels, "notes" | "otherBrands">][] = [
+  [/^(?<model>.+) series$/, "series"],
+  [/^(?<model>.+) \(all models\)$/, "allModels"],
+  [/^(?<model>.+) \(recent models\)$/, "recentModels"],
+  [/^(?<model>.+) \(2nd gen and later\)$/, "secondGen"],
+  [/^(?<model>.+) \((?<year>\d{4}) and later\)$/, "fromYear"],
+  [/^(?<model>.+) and later$/, "andLater"],
+];
+
+/** "Galaxy S25 series" → "Galaxy S25-Serie": the model stays, the words around it are translated. */
+export function modelName(model: string, t: DeviceLabels) {
+  for (const [pattern, key] of WORDING) {
+    const parts = pattern.exec(model)?.groups;
+    if (parts) return format(t[key], parts);
+  }
+  return model;
+}

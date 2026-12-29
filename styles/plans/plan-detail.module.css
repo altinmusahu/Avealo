@@ -178,7 +178,7 @@
 .mapCaption {
   position: absolute;
   bottom: 12px;
-  left: 12px;
+  inset-inline-start: 12px;
   padding: 6px 10px;
   border-radius: 10px;
   background: var(--surface);
@@ -201,7 +201,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  padding-left: 40px;
+  padding-inline-start: 40px;
   counter-increment: step;
   font-size: 12px;
 }

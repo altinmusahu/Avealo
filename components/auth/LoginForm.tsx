@@ -3,10 +3,12 @@
 import { Link, useRouter } from "@/lib/i18n/navigation";
 import { useState } from "react";
 import { ArrowRight, Shield } from "@/components/ui/icons";
-import { api, safeNextPath } from "@/lib/api";
+import { safeNextPath } from "@/lib/api";
+import { useApi, useNamespace } from "@/lib/i18n/client";
+import { rich } from "@/lib/i18n/format";
 import type { PublicUser } from "@/server/modules/users/user.types";
 import styles from "@/styles/auth/auth-form.module.css";
-import { Field, SocialButtons, firstErrors } from "./fields";
+import { Field, SocialButtons, firstErrors, type GoogleNotice } from "./fields";
 import { ROUTES } from "@/lib/routes";
 
 type Notice = { tone: "error" | "info"; text: string };
@@ -14,19 +16,21 @@ type Notice = { tone: "error" | "info"; text: string };
 export function LoginForm({
   next,
   staff,
-  initialNotice,
+  passwordChanged,
   googleNotice,
 }: {
   next?: string;
   staff: boolean;
-  initialNotice?: string;
-  googleNotice?: string;
+  passwordChanged: boolean;
+  googleNotice?: GoogleNotice;
 }) {
+  const t = useNamespace("auth");
+  const api = useApi();
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(
-    googleNotice ? { tone: "error", text: googleNotice } :
-      initialNotice ? { tone: "info", text: initialNotice } : null,
+    googleNotice ? { tone: "error", text: t.googleNotice[googleNotice] } :
+      passwordChanged ? { tone: "info", text: t.login.passwordChanged } : null,
   );
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
 
@@ -60,7 +64,7 @@ export function LoginForm({
       setPending(false);
       setNotice({
         tone: "error",
-        text: "This account doesn’t have staff access.",
+        text: t.login.noStaffAccess,
       });
       return;
     }
@@ -78,12 +82,10 @@ export function LoginForm({
   return (
     <>
       <h1 className={styles.title}>
-        {staff ? "Staff sign-in" : "Welcome back"}
+        {staff ? t.login.staff : t.login.title}
       </h1>
       <p className={styles.subtitle}>
-        {staff
-          ? "Log in with your Avealo team account."
-          : "Log in to your Avealo account and manage your eSIMs, orders, and profile."}
+        {staff ? t.login.staffSubtitle : t.login.subtitle}
       </p>
 
       <form className={styles.form} onSubmit={onSubmit} noValidate>
@@ -98,20 +100,20 @@ export function LoginForm({
         )}
 
         <Field
-          label="Email"
+          label={t.email}
           name="email"
           type="email"
           autoComplete="email"
-          placeholder="Enter your email"
+          placeholder={t.emailPlaceholder}
           required
           error={errors.email}
         />
         <Field
-          label="Password"
+          label={t.password}
           name="password"
           type="password"
           autoComplete="current-password"
-          placeholder="Enter your password"
+          placeholder={t.login.passwordPlaceholder}
           required
           error={errors.password}
         />
@@ -119,10 +121,10 @@ export function LoginForm({
         <div className={styles.loginOptions}>
           <label className={styles.check}>
             <input type="checkbox" name="rememberMe" />
-            Remember me
+            {t.login.remember}
           </label>
           <Link href="/forgot-password/" className={styles.forgot}>
-            Forgot password?
+            {t.login.forgot}
           </Link>
         </div>
 
@@ -131,18 +133,19 @@ export function LoginForm({
           className={`btn btn--primary ${styles.submit}`}
           disabled={pending}
         >
-          {pending ? "Logging in…" : "Log in"}
+          {pending ? t.login.pending : t.logIn}
           {!pending && <ArrowRight width={21} height={21} />}
         </button>
 
         {!staff && (
           <>
-            <p className={styles.divider}>or continue with</p>
+            <p className={styles.divider}>{t.orContinue}</p>
             <SocialButtons layout="row" next={safeNextPath(next)} onUnavailable={info} />
             <p className={styles.googleTerms}>
-              By creating an account with Google, you agree to our{" "}
-              <Link href={ROUTES.terms}>Terms of Service</Link> and{" "}
-              <Link href={ROUTES.privacy}>Privacy Policy</Link>.
+              {rich(t.login.googleTerms, {
+                terms: (text) => <Link href={ROUTES.terms}>{text}</Link>,
+                privacy: (text) => <Link href={ROUTES.privacy}>{text}</Link>,
+              })}
             </p>
           </>
         )}
@@ -150,7 +153,7 @@ export function LoginForm({
         {!staff && (
           <Link href="/login?staff=1" className={styles.staff}>
             <Shield />
-            Staff sign-in
+            {t.login.staff}
           </Link>
         )}
       </form>

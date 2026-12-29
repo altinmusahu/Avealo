@@ -32,6 +32,57 @@ h4 {
   letter-spacing: -0.025em;
 }
 
+/* The headline face has no Russian letters; the body face does. */
+:root:lang(ru) {
+  --font-display: var(--font-sans);
+}
+
+/*
+ * Japanese and Chinese have no spaces to break lines at. Headlines keep their
+ * highlighted phrase in one piece, and Japanese breaks between phrases instead
+ * of inside words in browsers that know how. No specificity: components can differ.
+ */
+:where(h1, h2):where(:lang(ja), :lang(zh)) > :where(span) {
+  display: inline-block;
+}
+
+:where(h1, h2, h3, h4, p, li, strong):where(:lang(ja)) {
+  word-break: auto-phrase;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * Right-to-left parts are matched by their dir attribute. Not with :dir(rtl): the
+ * build turns that into "the page is in Arabic", which catches the English parts too.
+ */
+
+/* Arabic letters join up: any letter spacing would pull words apart. */
+[dir="rtl"],
+[dir="rtl"] * {
+  letter-spacing: 0 !important;
+}
+
+/* Arrows point the way the text reads. `scale` leaves `transform` to hover effects. */
+[dir="rtl"] svg[data-directional] {
+  scale: -1 1;
+}
+
+/* Addresses, passwords and phone numbers are typed left to right in every language. */
+[dir="rtl"] input:is([type="email"], [type="password"], [type="tel"]) {
+  unicode-bidi: plaintext;
+  text-align: right;
+}
+
+[dir="rtl"] code {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* An English part inside a right-to-left one. */
+[dir="ltr"] svg[data-directional] {
+  scale: none;
+}
+
 p {
   margin: 0;
 }

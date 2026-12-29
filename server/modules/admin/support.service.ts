@@ -5,6 +5,7 @@ import { NotFoundError } from "@/server/core/errors";
 import type { Mailer } from "@/server/core/mailer";
 import { chatReplyEmail } from "@/server/modules/support/chat.emails";
 import { chatMessageSelect, toChatMessage } from "@/server/modules/support/chat.service";
+import { languageFor } from "@/server/modules/users/language";
 import type { PublicUser } from "@/server/modules/users/user.types";
 import { ADMIN_PAGE_SIZE, pageArgs } from "./admin.shared";
 import type { SupportQuery } from "./admin.schema";
@@ -114,7 +115,7 @@ export class AdminSupportService {
    * email too — once per run of replies, not once per message.
    */
   async reply(id: string, admin: PublicUser, body: string) {
-    const chat = await this.db.supportConversation.findUnique({ where: { id } });
+    const chat = await this.db.supportConversation.findUnique({ where: { id }, include: { user: { select: { locale: true } } } });
     if (!chat) throw new NotFoundError("Conversation");
 
     const now = new Date();
@@ -134,7 +135,8 @@ export class AdminSupportService {
       chat.customerNotifiedAt !== null && (!chat.customerReadAt || chat.customerNotifiedAt > chat.customerReadAt);
     if (away && !alreadyEmailed) {
       try {
-        await this.mailer.send(chatReplyEmail(chat, body, this.supportInbox));
+        const locale = await languageFor(this.db, chat.id, chat.user);
+        await this.mailer.send(await chatReplyEmail(chat, body, this.supportInbox, locale));
         await this.db.supportConversation.update({ where: { id }, data: { customerNotifiedAt: now } });
       } catch (err) {
         console.error("Chat reply email failed:", (err as Error).message);

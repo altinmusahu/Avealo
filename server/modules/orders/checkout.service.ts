@@ -1,6 +1,7 @@
 import "server-only";
 import type { PrismaClient } from "@/lib/generated/prisma/client";
 import { OrderItemType, OrderSource, OrderStatus, PaymentStatus } from "@/lib/generated/prisma/enums";
+import type { Locale } from "@/lib/i18n/config";
 import { AppError, ConflictError, NotFoundError } from "@/server/core/errors";
 import {
   CARD_METHOD_KEY,
@@ -15,6 +16,7 @@ import { findPlan, onSaleWhere } from "@/server/modules/catalogue/catalogue";
 import { SHOP_CURRENCY as CURRENCY } from "@/server/modules/catalogue/import";
 import { enqueuePaidOrder } from "@/server/modules/fulfilment/queue";
 import type { KeepgoClient } from "@/server/modules/keepgo/client";
+import { rememberLanguage } from "@/server/modules/users/language";
 import { createWithOrderNumber } from "./order-number";
 
 /** What is being bought, priced by the server: a new eSIM, or more data for one the customer has. */
@@ -147,7 +149,7 @@ export class CheckoutService {
     origin: string,
     /** The payment page's language: an ISO 639-1 code such as "en" or "de". */
     language = "en",
-    payment: { method: PayMethod; country: string | null; shownPriceMinor?: number } = { method: "other", country: null },
+    payment: { method: PayMethod; country: string | null; shownPriceMinor?: number; locale?: Locale | null } = { method: "other", country: null },
   ): Promise<CheckoutStart> {
     if (!(await this.available())) throw new AppError(503, "CHECKOUT_UNAVAILABLE", "Checkout isn’t available right now");
     if (payment.shownPriceMinor !== undefined && payment.shownPriceMinor !== product.priceMinor) {
@@ -188,6 +190,8 @@ export class CheckoutService {
         select: { id: true, orderNumber: true },
       }),
     );
+
+    await rememberLanguage(this.db, order.id, payment.locale);
 
     const successUrl = `${origin}/checkout/success/?${new URLSearchParams({ order: order.id, key: this.returnKey(order.id) })}`;
     const retryUrl = `${origin}${product.cancelPath}`;

@@ -50,16 +50,12 @@ export const googleFlowSchema = z.union([
   googleFlowBase.extend({ client: z.literal("app"), returnUrl: googleAppReturnUrl, codeChallenge: pkceChallenge }),
 ]);
 
+/**
+ * The result the callback adds to the log-in page's URL, as a key of auth.googleNotice in the language files.
+ * "existing": the account is already linked to a different Google login.
+ */
 export function googleSignInNotice(status: unknown) {
-  switch (status) {
-    case "existing":
-      // Only reached now when the account is already linked to a different Google login.
-      return "This email’s Avealo account is connected to a different Google account. Log in with that Google account or with your password.";
-    case "cancelled":
-      return "Google sign-in was cancelled.";
-    case "failed":
-      return "Google sign-in could not be completed. Please try again.";
-  }
+  return status === "existing" || status === "cancelled" || status === "failed" ? status : undefined;
 }
 
 export function googleConfig() {

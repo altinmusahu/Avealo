@@ -5,6 +5,7 @@ import { EsimStatus, OrderItemType } from "@/lib/generated/prisma/enums";
 import { dataLabel, planDestination } from "@/lib/admin/labels";
 import { NotFoundError } from "@/server/core/errors";
 import { planSummarySelect } from "@/server/modules/admin/admin.shared";
+import { UNSOLD_DAYS } from "@/server/modules/catalogue/catalogue";
 import { KEEPGO_PROVIDER, optionCode, SHOP_CURRENCY, tierFor, type SupplierOption } from "@/server/modules/catalogue/import";
 import { planSlug } from "@/server/modules/catalogue/plan-id";
 import { pricePlan } from "@/server/modules/catalogue/pricing";
@@ -63,7 +64,8 @@ export class TopUpService {
         // Keepgo identifies a refill by its amount, so one without an amount can't be ordered.
         options: refills
           .filter((refill) => refill.price_usd > 0 && refill.amount_mb !== null && (bundle.isUnlimited || refill.amount_mb > 0))
-          .map((refill) => toOption(refill, bundle.isUnlimited)),
+          .map((refill) => toOption(refill, bundle.isUnlimited))
+          .filter((option) => option.validityDays !== UNSOLD_DAYS),
       };
       if (this.cache.size >= MAX_CACHED) this.cache.clear();
       this.cache.set(esim.iccid, known);

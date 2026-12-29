@@ -1,10 +1,14 @@
+"use client";
+
 import { AppleLogo, PlayLogo } from "@/components/ui/icons";
 import type { AppStoreLinks } from "@/lib/app-stores";
+import { useMessages } from "@/lib/i18n/client";
+import { format } from "@/lib/i18n/format";
 import styles from "@/styles/marketing/store-badges.module.css";
 
 const STORES = [
-  { key: "appStore", name: "App Store", caption: "Download on the", icon: AppleLogo },
-  { key: "googlePlay", name: "Google Play", caption: "Get it on", icon: PlayLogo },
+  { key: "appStore", name: "App Store", caption: "appStoreCaption", icon: AppleLogo },
+  { key: "googlePlay", name: "Google Play", caption: "googlePlayCaption", icon: PlayLogo },
 ] as const;
 
 /**
@@ -21,15 +25,17 @@ export function StoreBadges({
   tone?: "light" | "glass";
   className?: string;
 }) {
+  const { common, home } = useMessages();
+  const t = home.stores;
   return (
-    <ul className={`${styles.stores} ${className}`} data-tone={tone} aria-label="Avealo mobile app">
+    <ul className={`${styles.stores} ${className}`} data-tone={tone} aria-label={t.ariaLabel}>
       {STORES.map(({ key, name, caption, icon: Icon }) => {
         const href = links[key];
         const content = (
           <>
             <Icon width={22} height={22} />
             <span>
-              <small>{href ? caption : "Coming soon"}</small>
+              <small>{href ? t[caption] : common.comingSoon}</small>
               <strong>{name}</strong>
             </span>
           </>
@@ -41,7 +47,7 @@ export function StoreBadges({
                 {content}
               </a>
             ) : (
-              <span className={styles.store} data-soon aria-label={`${name}: coming soon`}>
+              <span className={styles.store} data-soon aria-label={format(t.comingSoonLabel, { store: name })}>
                 {content}
               </span>
             )}

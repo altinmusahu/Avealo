@@ -88,6 +88,15 @@ describe("catalogue", () => {
     expect(await prices()).toEqual(["10.80"]);
   });
 
+  it("never sells 14-day plans, and keeps those without expiry", async () => {
+    const base = bundle(7, 1000);
+    const options = [7, 14, 30, null].map((validityDays) => ({ ...base.options[0], validityDays }));
+    await importBundles(db, [{ ...base, options }, { ...bundle(8, 1000, ["DE"]), options: [options[1]] }], { complete: true });
+    const destinations = await loadDestinations(db);
+    expect(destinations.map(({ entry }) => entry.slug)).toEqual(["france"]);
+    expect(destinations[0].plans.map((plan) => plan.validityDays)).toEqual([7, 30, null]);
+  });
+
   it("gives each plan its own bundle's networks, not those of other plans for the country", async () => {
     const other = { ...bundle(8, 2000), networks: { FR: ["SFR", "Bouygues"] } };
     other.options = [{ ...other.options[0], dataMb: 10240 }];
@@ -202,6 +211,17 @@ describe("customers", () => {
     const product = await topUps.product(user.id, esim.id, option.id);
     expect(product).toMatchObject({ priceMinor: 300, costMinor: 250, type: "TOP_UP", targetEsimId: esim.id });
     expect(JSON.stringify(await loadDestinations(db))).not.toContain(option.id);
+  });
+
+  it("can't top up with 14 days, but can without expiry", async () => {
+    const { user, esim } = await esimOf("a@avealo.test");
+    const refill = { title: "3 GB", amount_mb: 3072, price_usd: 2.5, voice_minutes: null, sms_count: null };
+    shop.keepgo.refills = [7, 14, 0].map((amount_days, index) => ({ ...refill, amount_days, price_usd: 2.5 + index }));
+    const topUps = new TopUpService(db, shop.keepgo.client);
+    const options = await topUps.options(user.id, esim.id);
+    expect(options.map((option) => option.extraDays)).toEqual([7, null]);
+    const unsold = options[0].id.replace("-7d", "-14d");
+    await expect(topUps.product(user.id, esim.id, unsold)).rejects.toThrow(/not found/i);
   });
 });
 

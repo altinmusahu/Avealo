@@ -202,12 +202,12 @@ const orderSummarySelect = {
   items: { orderBy: { createdAt: "asc" }, select: { type: true, plan: { select: planSummarySelect } } },
 } satisfies Prisma.OrderSelect;
 
-function orderSummary(order: Prisma.OrderGetPayload<{ select: typeof orderSummarySelect }>): OrderSummary {
+function orderSummary(order: Prisma.OrderGetPayload<{ select: typeof orderSummarySelect }>, label = planLabel): OrderSummary {
   return {
     id: order.id,
     orderNumber: order.orderNumber,
     createdAt: order.createdAt,
-    item: order.items[0] ? planLabel(order.items[0].plan) : "—",
+    item: order.items[0] ? label(order.items[0].plan) : "—",
     status: order.status,
     totalMinor: order.totalMinor,
     currency: order.currency,
@@ -215,15 +215,15 @@ function orderSummary(order: Prisma.OrderGetPayload<{ select: typeof orderSummar
   };
 }
 
-/** The customer's latest orders, newest first. */
-export async function getRecentOrders(userId: string, take = 5): Promise<OrderSummary[]> {
+/** The customer's latest orders, newest first. `label` names their plans: in English, unless a page passes its own. */
+export async function getRecentOrders(userId: string, take = 5, label = planLabel): Promise<OrderSummary[]> {
   const orders = await db.order.findMany({
     where: customerOrdersWhere(userId),
     orderBy: { createdAt: "desc" },
     take,
     select: orderSummarySelect,
   });
-  return orders.map(orderSummary);
+  return orders.map((order) => orderSummary(order, label));
 }
 
 /** All the customer's orders, newest first, a page at a time. */
@@ -233,7 +233,7 @@ export async function listOrders(userId: string, page: PaginationQuery): Promise
     db.order.findMany({ where, orderBy: { createdAt: "desc" }, select: orderSummarySelect, ...toSkipTake(page) }),
     db.order.count({ where }),
   ]);
-  return { items: orders.map(orderSummary), total, ...page };
+  return { items: orders.map((order) => orderSummary(order)), total, ...page };
 }
 
 /** One of the customer's orders with its eSIMs; someone else's order reads as null. */

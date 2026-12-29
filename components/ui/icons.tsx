@@ -2,7 +2,7 @@ type IconProps = React.SVGProps<SVGSVGElement>;
 
 export function ArrowRight(props: IconProps) {
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" {...props}>
+    <svg data-directional width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" {...props}>
       <path
         d="M3 8h10m0 0L8.5 3.5M13 8l-4.5 4.5"
         stroke="currentColor"
@@ -350,7 +350,7 @@ export function ShieldCheck(props: IconProps) {
 
 export function ArrowLeft(props: IconProps) {
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" {...props}>
+    <svg data-directional width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" {...props}>
       <path d="M13 8H3m0 0 4.5-4.5M3 8l4.5 4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );

@@ -1,6 +1,10 @@
 /**
  * Browser-side client for the `/api` routes. Same-origin `fetch` sends the
  * httpOnly session cookie automatically — no token handling in JS.
+ *
+ * Customer pages call it through useApi() (lib/i18n/client.tsx), so the
+ * messages for a lost connection are in the visitor's language. The server
+ * translates its own error messages (server/core/http.ts).
  */
 
 export type ApiError = {
@@ -10,11 +14,13 @@ export type ApiError = {
   fieldErrors: Record<string, string[] | undefined>;
 };
 
+export type ApiRequest = { method?: string; body?: unknown };
+
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: ApiError };
 
 export async function api<T = unknown>(
   path: string,
-  { method, body }: { method?: string; body?: unknown } = {},
+  { method, body, fallback }: ApiRequest & { fallback?: { network: string; generic: string } } = {},
 ): Promise<ApiResult<T>> {
   let res: Response;
   try {
@@ -25,7 +31,7 @@ export async function api<T = unknown>(
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    return failure("NETWORK_ERROR", "Can’t reach Avealo — check your connection and try again");
+    return failure("NETWORK_ERROR", fallback?.network ?? "Can’t reach Avealo — check your connection and try again");
   }
 
   if (res.status === 204) return { ok: true, data: undefined as T };
@@ -35,7 +41,7 @@ export async function api<T = unknown>(
   const error = json?.error;
   return failure(
     error?.code ?? "INTERNAL_ERROR",
-    error?.message ?? "Something went wrong — please try again",
+    error?.message ?? fallback?.generic ?? "Something went wrong — please try again",
     error?.details?.fieldErrors,
   );
 }

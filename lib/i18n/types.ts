@@ -9,12 +9,11 @@ export type Messages = typeof en;
 export type Namespace = keyof Messages;
 
 /**
- * Namespaces sent to the browser for client components (useMessages()).
- * Everything else stays on the server and never enlarges the page payload.
- * Add a namespace here when a client component needs it; TypeScript rejects
- * useMessages().foo until you do.
+ * Namespaces sent to the browser with every page, for useMessages(). Text only
+ * some pages need goes through <PageMessages> and useNamespace() instead, and
+ * everything else stays on the server.
  */
-export const CLIENT_NAMESPACES = ["common", "nav", "home", "search", "settings", "cookies", "support"] as const satisfies readonly Namespace[];
+export const CLIENT_NAMESPACES = ["common", "units", "ui", "nav", "home", "search", "deviceLabels", "settings", "cookies", "support"] as const satisfies readonly Namespace[];
 
 export type ClientNamespace = (typeof CLIENT_NAMESPACES)[number];
 export type ClientMessages = Pick<Messages, ClientNamespace>;

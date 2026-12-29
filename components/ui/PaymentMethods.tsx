@@ -1,4 +1,7 @@
+"use client";
+
 import { Lock } from "@/components/ui/icons";
+import { useMessages } from "@/lib/i18n/client";
 import styles from "@/styles/ui/payment-methods.module.css";
 
 /** Card-sized payment marks (38 × 24), drawn inline so they never load from a third party. */
@@ -94,12 +97,13 @@ export function PaymentMarks({ labels, className = "" }: { labels: string[]; cla
 
 /** "Secure payment" line with the accepted cards and wallets. */
 export function PaymentMethods({ className = "" }: { className?: string }) {
+  const { ui } = useMessages();
   return (
     <div className={`${styles.wrap} ${className}`}>
       <span className={styles.label}>
-        <Lock width={13} height={13} /> Secure payment
+        <Lock width={13} height={13} /> {ui.securePayment}
       </span>
-      <ul className={styles.marks} aria-label="Accepted payment methods">
+      <ul className={styles.marks} aria-label={ui.paymentMethods}>
         {MARKS.map(({ label, svg }) => (
           <li key={label} title={label}>
             <span className="visually-hidden">{label}</span>

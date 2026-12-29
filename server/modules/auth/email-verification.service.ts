@@ -1,5 +1,7 @@
+import type { Locale } from "@/lib/i18n/config";
 import type { Mailer } from "@/server/core/mailer";
 import { AppError, TooManyRequestsError, ValidationError } from "@/server/core/errors";
+import { accountLocale } from "@/server/modules/users/language";
 import type { UserRepository } from "@/server/modules/users/user.repository";
 import type { PublicUser } from "@/server/modules/users/user.types";
 import { digestsEqual, generateVerificationCode, sha256 } from "./auth.crypto";
@@ -29,7 +31,8 @@ export class EmailVerificationService {
     };
   }
 
-  async sendCode(user: PublicUser): Promise<VerificationStatus> {
+  /** `locale` is the language of the page asking, null when unknown. */
+  async sendCode(user: PublicUser, locale: Locale | null = null): Promise<VerificationStatus> {
     if (user.emailVerified) throw new ValidationError("Your email is already verified");
 
     const { resendAvailableAt } = await this.getStatus(user);
@@ -45,7 +48,7 @@ export class EmailVerificationService {
       new Date(Date.now() + CODE_TTL_MS),
     );
     try {
-      await this.mailer.send(verificationCodeEmail(user.email, code));
+      await this.mailer.send(await verificationCodeEmail(user.email, code, locale ?? accountLocale(user)));
     } catch (err) {
       // Drop the unsent code so the resend cooldown doesn't block a retry.
       await this.verifications.deleteAll(identifierFor(user.id));

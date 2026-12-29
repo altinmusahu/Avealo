@@ -2,8 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Chat, Close, Send, WhatsApp } from "@/components/ui/icons";
-import { api } from "@/lib/api";
-import { useLocale, useMessages } from "@/lib/i18n/client";
+import { useApi, useLocale, useMessages } from "@/lib/i18n/client";
 import { LOCALE_META } from "@/lib/i18n/config";
 import { plural, rich } from "@/lib/i18n/format";
 import { Link } from "@/lib/i18n/navigation";
@@ -46,6 +45,7 @@ function merge(current: Message[], incoming: Message[]) {
  * every few seconds while it's open.
  */
 export function SupportWidget({ whatsapp, signedIn }: { whatsapp: string | null; signedIn: boolean }) {
+  const api = useApi();
   const { support: t } = useMessages();
   const locale = useLocale();
   const [view, setView] = useState<View>("closed");
@@ -80,7 +80,7 @@ export function SupportWidget({ whatsapp, signedIn }: { whatsapp: string | null;
         return merge(current, result.data.messages);
       });
     },
-    [chatOpen, lastAt, poll?.conversation?.id],
+    [api, chatOpen, lastAt, poll?.conversation?.id],
   );
   // The polling loop below outlives renders; it always calls the latest refresh.
   const refreshRef = useRef(refresh);
@@ -230,6 +230,7 @@ export function SupportWidget({ whatsapp, signedIn }: { whatsapp: string | null;
 }
 
 function StartForm({ signedIn, onStarted }: { signedIn: boolean; onStarted: () => Promise<void> }) {
+  const api = useApi();
   const { support: t } = useMessages();
   const [pending, setPending] = useState(false);
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
@@ -319,6 +320,7 @@ function Conversation({
   onSent: (message: Message) => void;
   onNewChat: () => void;
 }) {
+  const api = useApi();
   const { support: t } = useMessages();
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState(false);

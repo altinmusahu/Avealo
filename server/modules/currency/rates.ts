@@ -44,7 +44,8 @@ export function createRates(fetcher: typeof fetch = fetch, now: () => number = D
   };
 }
 
-const getRates = createRates();
+/** Today's rates, shared by the website's pages and GET /api/currency/rates/. */
+export const getRates = createRates();
 
 /** For <CurrencyProvider>: the visitor's own choice, else their account's, else euros. */
 export async function getCurrencySettings(preferred?: string): Promise<{ initial: DisplayCurrency; rates: Rates }> {

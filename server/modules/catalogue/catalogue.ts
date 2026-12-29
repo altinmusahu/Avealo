@@ -11,6 +11,9 @@ import { SHOP_CURRENCY } from "./import";
 /** Prices and coverage come from the database; the worker keeps it in step with Keepgo. */
 const TTL_MS = 60_000;
 
+/** A length we choose not to sell, as a plan or a top-up, whatever Keepgo offers. */
+export const UNSOLD_DAYS = 14;
+
 /** Plans customers can see. Nothing outside this filter can be opened or bought. */
 export const onSaleWhere = {
   archivedAt: null,
@@ -18,6 +21,8 @@ export const onSaleWhere = {
   saleBlocked: false,
   bundle: { isActive: true, isEsim: true, kycRequired: false },
   prices: { some: { currency: SHOP_CURRENCY } },
+  // null (no expiry) is named because SQL's "not 14" alone would leave it out.
+  OR: [{ validityDays: null }, { validityDays: { not: UNSOLD_DAYS } }],
 } satisfies Prisma.PlanWhereInput;
 
 /** What a customer may know about a plan. No cost, supplier or bundle id: keep it that way. */
@@ -137,7 +142,6 @@ function toEntry(destination: Destination, codes: string[], networks: Prisma.Jso
     kind,
     heroCode: sample?.heroCode,
     pins: sample?.pins,
-    intro: sample?.intro,
     tagline,
     rank: kind === "country" ? (sample?.rank ?? 100) : order === 0 ? 0.5 : 50 + order,
     priceFrom: Math.min(...plans.map((plan) => Number(plan.price))).toFixed(2),

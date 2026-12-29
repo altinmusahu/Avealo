@@ -1,4 +1,5 @@
 import { CurrencyProvider } from "@/components/currency/Currency";
+import { PageMessages } from "@/components/i18n/PageMessages";
 import { AccountNav } from "@/components/layout/AccountNav";
 import { SupportWidget } from "@/components/support/SupportWidget";
 import { ToastProvider } from "@/components/ui/Toast";
@@ -19,7 +20,9 @@ export default async function AccountLayout({ children }: LayoutProps<"/[lang]/a
   const currency = await getCurrencySettings(preferredCurrency);
   return (
     <ToastProvider>
-      <AccountNav name={name} email={email} initials={initials(name, email)} image={image} />
+      <PageMessages namespaces={["accountNav"]}>
+        <AccountNav name={name} email={email} initials={initials(name, email)} image={image} />
+      </PageMessages>
       <CurrencyProvider {...currency}>{children}</CurrencyProvider>
       <SupportWidget whatsapp={whatsappNumber()} signedIn />
     </ToastProvider>

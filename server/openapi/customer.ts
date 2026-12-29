@@ -1,3 +1,4 @@
+import { CURRENCIES } from "@/lib/currency";
 import { PROFILE_PHOTO_MAX_BYTES, PROFILE_PHOTO_TYPES } from "@/lib/profile-photo";
 import {
   changePasswordSchema,
@@ -513,6 +514,31 @@ export const customerPaths: Paths = {
           "The destination.",
         ),
         ...errors(400, 404, 429, 500, 503),
+      },
+    },
+  },
+  "/api/currency/rates/": {
+    get: {
+      operationId: "getExchangeRates",
+      summary: "Get the exchange rates for showing prices",
+      description:
+        "What one US dollar is worth, refreshed about every 10 minutes. For display only: customers are always charged in US dollars. " +
+        "A currency without a usable rate is left out; show its prices in US dollars then.",
+      tags: catalogue,
+      responses: {
+        200: data(
+          object({
+            base: { ...string, const: "USD" },
+            rates: {
+              type: "object",
+              properties: Object.fromEntries(CURRENCIES.map((code) => [code, { type: "number", exclusiveMinimum: 0 }])),
+              required: ["USD"],
+              examples: [{ USD: 1, EUR: 0.93, CHF: 0.86 }],
+            },
+          }),
+          "The rates.",
+        ),
+        ...errors(429, 500),
       },
     },
   },

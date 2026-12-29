@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { PageMessages } from "@/components/i18n/PageMessages";
 import { Logo } from "@/components/ui/Logo";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { VerifyEmailForm } from "@/components/auth/VerifyEmailForm";
@@ -8,9 +9,12 @@ import { safeNextPath } from "@/lib/api";
 import { emailVerificationService } from "@/server/container";
 import { getCurrentSession } from "@/server/modules/auth/auth.guard";
 import { ROUTES } from "@/lib/routes";
-import { localizeHref } from "@/lib/i18n/server";
+import { rich } from "@/lib/i18n/format";
+import { getMessages, localizeHref } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Verify your email" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getMessages()).auth.verify.metaTitle };
+}
 
 export default async function VerifyEmailPage({
   searchParams,
@@ -23,34 +27,37 @@ export default async function VerifyEmailPage({
   const { email, resendAvailableAt } = await emailVerificationService.getStatus(
     session.user,
   );
+  const { auth, ui } = await getMessages();
+  const t = auth.verify;
 
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <Logo href="/" />
+        <Logo href={await localizeHref("/")} label={ui.logoHome} />
         {/* Signs out so "log in" can be used with another account. */}
-        <SignOutButton className={styles.back}>Back to log in</SignOutButton>
+        <SignOutButton className={styles.back}>{auth.forgot.back}</SignOutButton>
       </header>
 
       <main>
         <div className={styles.card}>
           <Envelope />
           <h1 className={styles.title}>
-            <span className="display">Check your</span>{" "}
-            <span className="accent">inbox</span>
+            <span className="display">{rich(t.title, { accent: (text) => <span className="accent">{text}</span> })}</span>
           </h1>
           <p className={styles.lede}>
-            We sent a 6-digit code to <strong>{email}</strong>.
+            {rich(t.sent, { strong: (text) => <strong>{text}</strong> }, { email })}
             <br />
-            Enter it below to verify your email.
+            {t.enter}
           </p>
-          <VerifyEmailForm
-            email={email}
-            resendAvailableAt={resendAvailableAt?.toISOString() ?? null}
-            next={next}
-          />
+          <PageMessages namespaces={["auth"]}>
+            <VerifyEmailForm
+              email={email}
+              resendAvailableAt={resendAvailableAt?.toISOString() ?? null}
+              next={next}
+            />
+          </PageMessages>
         </div>
-        <p className={styles.footnote}>The code expires in 10 minutes.</p>
+        <p className={styles.footnote}>{t.expires}</p>
       </main>
     </div>
   );

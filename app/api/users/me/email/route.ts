@@ -1,3 +1,4 @@
+import { requestLocale } from "@/lib/i18n/request";
 import { emailChangeLimiter, emailChangeService } from "@/server/container";
 import { TooManyRequestsError } from "@/server/core/errors";
 import { noContent, ok, parseBody, route } from "@/server/core/http";
@@ -13,7 +14,7 @@ export const POST = route(async (req) => {
   const limit = emailChangeLimiter.hit(user.id);
   if (!limit.allowed) throw new TooManyRequestsError(undefined, limit.retryAfterSeconds);
   const { email } = await parseBody(req, changeEmailSchema);
-  return ok(await emailChangeService.request(user, email));
+  return ok(await emailChangeService.request(user, email, requestLocale(req)));
 });
 
 /** Cancels a pending email change. */

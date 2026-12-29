@@ -1,9 +1,12 @@
 import { Link } from "@/lib/i18n/navigation";
 import { DeviceChecker } from "@/components/devices/DeviceChecker";
+import { PageMessages } from "@/components/i18n/PageMessages";
 import { DialerPhone } from "@/components/devices/DialerPhone";
 import { CtaBanner } from "@/components/marketing/CtaBanner";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { Lock } from "@/components/ui/icons";
+import { rich } from "@/lib/i18n/format";
+import { getMessages } from "@/lib/i18n/server";
 import { ROUTES } from "@/lib/routes";
 import { pageMetadata } from "@/lib/seo";
 import styles from "@/styles/devices/devices.module.css";
@@ -15,7 +18,7 @@ export const generateMetadata = () => pageMetadata("devices");
 const PLAN_PATH = /^\/esim\/[a-z0-9-]+\/(?:\?plan=[A-Za-z0-9-]+)?$/;
 
 export default async function CompatibleDevicesPage({ searchParams }: PageProps<"/[lang]/compatible-devices">) {
-  const { back } = await searchParams;
+  const [{ back }, { devices: t, ui }] = await Promise.all([searchParams, getMessages()]);
   const backToPlan = typeof back === "string" && PLAN_PATH.test(back) ? back : null;
 
   return (
@@ -24,24 +27,23 @@ export default async function CompatibleDevicesPage({ searchParams }: PageProps<
         <div>
           <Breadcrumb
             items={[
-              { label: "Home", href: ROUTES.home },
-              { label: "Compatible devices", href: ROUTES.devices },
+              { label: ui.home, href: ROUTES.home },
+              { label: t.title, href: ROUTES.devices },
             ]}
           />
-          <p className="eyebrow">Compatible devices</p>
+          <p className="eyebrow">{t.title}</p>
           <h1 className={`display ${styles.title}`}>
-            Is your phone
+            {t.heading}
             <br />
-            <span className="accent">eSIM-ready?</span>
+            <span className="accent">{t.headingAccent}</span>
           </h1>
           <p className={styles.lede}>
-            The 5-second check: open your phone’s dialler and type <strong>*#06#</strong>. If you see an{" "}
-            <strong>EID</strong> number, your phone supports eSIM.
+            {rich(t.lede, { strong: (text) => <strong>{text}</strong> })}
           </p>
 
           {backToPlan && (
             <Link href={backToPlan} className={`btn btn--navy ${styles.backToPlan}`}>
-              Back to your plan
+              {t.backToPlan}
             </Link>
           )}
 
@@ -50,10 +52,9 @@ export default async function CompatibleDevicesPage({ searchParams }: PageProps<
               <Lock />
             </span>
             <span>
-              <strong>It must be carrier-unlocked</strong>
+              <strong>{t.unlockedTitle}</strong>
               <span>
-                Phones bought on contract may be locked to one network. Ask your carrier to unlock it before you
-                travel.
+                {t.unlockedBody}
               </span>
             </span>
           </div>
@@ -64,12 +65,14 @@ export default async function CompatibleDevicesPage({ searchParams }: PageProps<
         </div>
       </div>
 
-      <DeviceChecker />
+      <PageMessages namespaces={["devices"]}>
+        <DeviceChecker />
+      </PageMessages>
 
       <div className={page.after}>
-        <CtaBanner title="Your phone is ready?" body="Pick your destination and be online before you land.">
+        <CtaBanner title={t.readyTitle} body={t.readyBody}>
           <Link href={backToPlan ?? ROUTES.destinations} className={CtaBanner.primary}>
-            {backToPlan ? "Back to your plan" : "Browse destinations"}
+            {backToPlan ? t.backToPlan : t.browse}
           </Link>
         </CtaBanner>
       </div>

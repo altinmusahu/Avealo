@@ -27,7 +27,7 @@ const PLAN_MENU = [
 ] as const;
 
 export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
-  const t = useMessages().nav;
+  const { nav: t, ui } = useMessages();
   const locale = useLocale();
   const pathname = usePathname();
   const path = stripSlash(pathname);
@@ -94,7 +94,7 @@ export function SiteHeader({ account }: { account?: HeaderAccount | null }) {
       data-open={open || undefined}
     >
       <nav className={styles.bar} aria-label={t.ariaLabel}>
-        <Logo href={localizePath(ROUTES.home, locale)} tone={overlay && !open ? "light" : "dark"} animated />
+        <Logo href={localizePath(ROUTES.home, locale)} label={ui.logoHome} tone={overlay && !open ? "light" : "dark"} animated />
 
         <ul className={styles.links}>
           {navLinks.map((link) => (

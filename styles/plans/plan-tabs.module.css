@@ -25,6 +25,29 @@
   cursor: pointer;
 }
 
+/* Longer translations take two lines on a phone, so every tab stays in view. */
+@media (max-width: 480px) {
+  .tabs {
+    align-items: flex-end;
+  }
+
+  .tabs button {
+    line-height: 1.2;
+    text-wrap: balance;
+    white-space: normal;
+  }
+
+  .tabs:lang(ja) {
+    gap: 6px;
+  }
+
+  .tabs:lang(ja) button {
+    padding-inline: 6px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+}
+
 .tabs button[aria-selected="true"] {
   color: var(--ink);
   font-weight: 800;

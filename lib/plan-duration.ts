@@ -14,8 +14,10 @@ export function planDurationKey(option: PlanOption): PlanDurationKey {
   return option.validityDays === null ? "no-expiry" : `days-${option.validityDays}`;
 }
 
+const englishLabel = (option: PlanOption) => (option.dataGb === null ? "Unlimited data" : daysLabel(option.validityDays));
+
 /** Only show actual durations offered for this destination; never synthesize prices. */
-export function groupPlansByDuration(options: readonly PlanOption[]): PlanDurationGroup[] {
+export function groupPlansByDuration(options: readonly PlanOption[], label = englishLabel): PlanDurationGroup[] {
   const groups = new Map<PlanDurationKey, PlanDurationGroup>();
   for (const option of options) {
     const key = planDurationKey(option);
@@ -25,7 +27,7 @@ export function groupPlansByDuration(options: readonly PlanOption[]): PlanDurati
     } else {
       groups.set(key, {
         key,
-        label: key === "unlimited" ? "Unlimited data" : daysLabel(option.validityDays),
+        label: label(option),
         options: [option],
       });
     }

@@ -4,16 +4,14 @@ import { Price } from "@/components/currency/Currency";
 import { DestinationFlag } from "@/components/plans/DestinationFlag";
 import { Carousel } from "@/components/ui/Carousel";
 import { ArrowRight, Chip, Star } from "@/components/ui/icons";
-import { daysLabel, findEntry, planSizeLabel, usdMinor, type CatalogueEntry, type PlanOption } from "@/lib/catalogue";
-import { format, plural } from "@/lib/i18n/format";
-import { getLocale, getMessages } from "@/lib/i18n/server";
+import { findEntry, usdMinor, type CatalogueEntry, type PlanOption } from "@/lib/catalogue";
+import { getMessages, getUnits } from "@/lib/i18n/server";
 import { ROUTES, esimPath } from "@/lib/routes";
 import styles from "@/styles/marketing/popular-plans.module.css";
 
 /**
  * The featured plans in the slider: which destination, which data size, which
- * photo. Photo descriptions (home.popular.photoAlt) and display names
- * (home.popular.names) are translated, keyed by slug.
+ * photo. Photo descriptions (home.popular.photoAlt) are translated, keyed by slug.
  */
 const FEATURED = [
   { slug: "switzerland", gb: 10, photo: "/images/switzerland.jpg", popular: true },
@@ -43,9 +41,8 @@ export async function popularPlans(
 }
 
 export async function PopularPlans({ items: featured }: { items: PopularItem[] }) {
-  const [locale, { home }] = await Promise.all([getLocale(), getMessages()]);
+  const [u, { home }] = await Promise.all([getUnits(), getMessages()]);
   const t = home.popular;
-  const names: Record<string, string | undefined> = t.names;
   if (featured.length === 0) return null;
 
   return (
@@ -60,7 +57,6 @@ export async function PopularPlans({ items: featured }: { items: PopularItem[] }
       <Carousel label={t.carouselLabel}>
       <ul className={styles.grid}>
         {featured.map(({ item, entry, plan }) => {
-          const name = names[item.slug] ?? entry.name;
           const popular = "popular" in item && item.popular;
           const path = esimPath(entry.slug);
           return (
@@ -75,21 +71,21 @@ export async function PopularPlans({ items: featured }: { items: PopularItem[] }
                   )}
                   <span className={styles.place}>
                     <DestinationFlag entry={entry} size={30} />
-                    <h3>{name}</h3>
+                    <h3>{entry.name}</h3>
                   </span>
                 </div>
                 <div className={styles.body}>
                   {plan && <ul className={styles.chips}>
                     <li>
                       <Chip width={12} height={12} />
-                      {entry.countryCount ? format(t.countries, { count: entry.countryCount }) : t.instant}
+                      {entry.countryCount ? u.countries(Number(entry.countryCount)) : t.instant}
                     </li>
                   </ul>}
                   <div className={styles.foot}>
                     {plan && <>
                       <div>
-                        <strong className={styles.data}>{planSizeLabel(plan.dataGb)}</strong>
-                        <small>{plan.validityDays === null ? daysLabel(null) : plural(locale, plan.validityDays, t.days)}</small>
+                        <strong className={styles.data}>{u.size(plan.dataGb)}</strong>
+                        <small>{u.validity(plan.validityDays)}</small>
                       </div>
                       <span className={styles.price}><Price usdMinor={usdMinor(plan.price)} /></span>
                     </>}

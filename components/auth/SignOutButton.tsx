@@ -2,7 +2,7 @@
 
 import { useRouter } from "@/lib/i18n/navigation";
 import { useState } from "react";
-import { api } from "@/lib/api";
+import { useApi } from "@/lib/i18n/client";
 
 /** Ends the session server-side, then navigates (defaults to the log-in page). */
 export function SignOutButton({
@@ -14,6 +14,7 @@ export function SignOutButton({
   children: React.ReactNode;
   to?: string;
 }) {
+  const api = useApi();
   const router = useRouter();
   const [pending, setPending] = useState(false);
 

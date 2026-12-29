@@ -1,0 +1,1589 @@
+{
+  "common": {
+    "language": {
+      "label": "言語",
+      "menuLabel": "言語を選択",
+      "current": "言語：{language}、通貨：{currency}",
+      "currencyMenuLabel": "通貨を選択"
+    },
+    "comingSoon": "近日公開",
+    "soon": "まもなく"
+  },
+  "nav": {
+    "ariaLabel": "メインメニュー",
+    "links": {
+      "plans": "eSIMプラン",
+      "destinations": "渡航先",
+      "devices": "対応機種",
+      "guide": "ガイド",
+      "faq": "よくある質問",
+      "contact": "お問い合わせ"
+    },
+    "planMenu": {
+      "all": { "label": "すべてのeSIM", "hint": "すべての渡航先を見る" },
+      "countries": { "label": "国別eSIM", "hint": "1か国で使えるデータ" },
+      "regions": { "label": "地域eSIM", "hint": "複数の国で使える1枚のeSIM" },
+      "global": { "label": "グローバルeSIM", "hint": "世界各国で使える1枚のeSIM" }
+    },
+    "logIn": "ログイン",
+    "signUp": "新規登録",
+    "myAccount": "マイアカウント",
+    "findEsim": "eSIMを探す",
+    "getEsim": "eSIMを購入",
+    "openMenu": "メニューを開く",
+    "closeMenu": "メニューを閉じる"
+  },
+  "footer": {
+    "tagline": "世界は広い。SIMはそのままで。",
+    "blurb": "世界の国と地域で使える旅行用eSIM。渡航先とデータプランを選んだら、あとは楽しい旅の計画に戻りましょう。",
+    "cta": "渡航先を見る",
+    "columns": {
+      "explore": {
+        "title": "探す",
+        "links": {
+          "countries": "国別eSIM",
+          "regions": "地域eSIM",
+          "global": "グローバルeSIM",
+          "all": "すべての渡航先"
+        }
+      },
+      "support": {
+        "title": "サポート",
+        "links": {
+          "guide": "旅行用eSIMガイド",
+          "faq": "ヘルプセンター",
+          "howItWorks": "ご利用の流れ",
+          "devices": "対応機種",
+          "contact": "お問い合わせ"
+        }
+      },
+      "legal": {
+        "title": "規約・ポリシー",
+        "links": {
+          "terms": "利用規約",
+          "privacy": "プライバシーポリシー",
+          "cookies": "Cookie"
+        }
+      }
+    },
+    "copyright": "© {year} Avealo. All rights reserved.",
+    "imageCredits": "画像クレジット",
+    "checkoutCurrency": "お支払い通貨：{currency}"
+  },
+  "seo": {
+    "pages": {
+      "home": {
+        "title": "Avealo — 海外旅行用eSIMデータプラン",
+        "description": "渡航先に合った旅行用eSIMデータプランが見つかります。国別・地域・グローバルのプランから選び、出発前にeSIMをインストールできます。"
+      },
+      "howItWorks": {
+        "title": "旅行用eSIMの仕組み",
+        "description": "渡航先を選び、自宅でQRコードを読み取り、到着したらオンにするだけ。Avealoの旅行用eSIMの使い方を順を追ってご紹介します。"
+      },
+      "about": {
+        "title": "Avealoについて",
+        "description": "Avealoは旅先のデータ通信をシンプルにします。出発前に入れておけるeSIM、適正な価格、そして人が対応するサポート。"
+      },
+      "contact": {
+        "title": "お問い合わせ",
+        "description": "購入前のご質問、インストールのお困りごと、返金のご依頼はAvealoまで。2～3時間以内に返信します。"
+      },
+      "faq": {
+        "title": "eSIMのよくある質問",
+        "description": "Avealoの旅行用eSIMの購入、インストール、利用、データ追加についての回答。電話番号の継続利用、テザリング、返金についてもご案内します。"
+      },
+      "devices": {
+        "title": "eSIM対応のスマートフォンと端末",
+        "description": "iPhone、Samsung、Google Pixelなど、お使いのスマートフォンがeSIMに対応しているか5秒で確認。対応機種の一覧もご覧いただけます。"
+      },
+      "installation": {
+        "title": "iPhone・AndroidにeSIMをインストールする方法",
+        "description": "iPhoneとAndroidで旅行用eSIMをインストールして有効にする手順を、QRコードと手動入力の両方で解説。よくある問題の対処法も紹介します。"
+      },
+      "destinations": {
+        "title": "国と地域の旅行用eSIMプラン | Avealo",
+        "description": "国別、地域、世界周遊に使える旅行用eSIMデータプランを比較し、旅程に合ったエリアのプランを選べます。"
+      },
+      "countries": {
+        "title": "海外旅行用の国別eSIMプラン | Avealo",
+        "description": "国ごとのeSIMデータプラン一覧。渡航先を探し、データ容量と利用日数を比べて、海外での接続に備えましょう。"
+      },
+      "regions": {
+        "title": "複数の国を巡る旅の地域eSIMプラン | Avealo",
+        "description": "複数の国を訪れるご予定ですか？地域eSIMプランの対応エリア、データ容量、有効期間を確認してからお選びください。"
+      },
+      "guide": {
+        "title": "旅行用eSIMガイド",
+        "description": "旅行中のデータ量の目安、スマートフォンの対応確認、インストールから到着後までのチェックリストをAvealoがご案内します。"
+      },
+      "terms": {
+        "title": "利用規約",
+        "description": "Avealoの旅行用eSIMの購入と利用に適用される規約です。"
+      },
+      "privacy": {
+        "title": "プライバシーポリシー",
+        "description": "Avealoがお客様の個人データをどのように収集、利用、保護するかについて。"
+      },
+      "refund": {
+        "title": "返金ポリシー",
+        "description": "Avealoの旅行用eSIMの返金を受けられる条件と方法について。"
+      },
+      "cookies": {
+        "title": "Cookieポリシー",
+        "description": "Avealoが使用するCookieの種類、目的、管理方法について。"
+      }
+    }
+  },
+  "home": {
+    "hero": {
+      "titleLine1": "旅行用eSIMで",
+      "titleAccent": "世界のどこでも",
+      "titleLastWord": "つながる。",
+      "lede": "海外でもすぐにインターネット。SIMカードを差し替えずに、旅に合ったデータプランを選べます。",
+      "tabsLabel": "eSIMの種類",
+      "tabs": { "country": "国別eSIM", "super": "地域eSIM", "global": "グローバルeSIM" },
+      "findGlobal": "グローバルプランを探す"
+    },
+    "unlimited": {
+      "pill": "データ無制限 {price}から",
+      "eyebrow": "データ無制限",
+      "title": "ギガの残りはもう気にしない。",
+      "titleAccent": "無制限で行こう。",
+      "lead": "地図もビデオ通話もストーリーズも動画も、旅の間ずっと。日数を選んで一度支払うだけで、残りのGB数を気にする必要はありません。",
+      "benefits": ["使い切る心配のないデータ容量", "全日程込みのひとつの料金", "いつもの番号は普段のSIMでそのまま"],
+      "tripLength": "旅行の期間は？",
+      "days": {"one": "{count}日間", "other": "{count}日間"},
+      "dataOnly": "∞ GB",
+      "withCalls": "∞ GB + 通話・SMS",
+      "seeAll": "すべての渡航先を見る",
+      "note": "一部の渡航先でご利用いただけます。通信速度は現地のネットワークにより異なり、公正利用に関する規定が適用される場合があります。"
+    },
+    "popular": {
+      "title": "人気のeSIMプラン",
+      "titlePreview": "人気の渡航先",
+      "carouselLabel": "人気の渡航先",
+      "seeAll": "すべての渡航先を見る",
+      "mostPopular": "一番人気",
+      "countries": "{count}か国",
+      "instant": "すぐに届くeSIM",
+      "days": { "one": "{count}日間", "other": "{count}日間" },
+      "viewPlan": "プランを見る",
+      "viewPlans": "プランを見る",
+      "photoAlt": {
+        "switzerland": "雪をかぶったスイスアルプスの山々",
+        "germany": "ドイツの名所",
+        "turkey": "カッパドキアの空に浮かぶ熱気球",
+        "europe-plus": "ローマのコロッセオ",
+        "italy": "イタリアの名所",
+        "france": "フランスの名所",
+        "spain": "スペインの名所",
+        "greece": "ギリシャの名所"
+      }
+    },
+    "howItWorks": {
+      "eyebrow": "ご利用の流れ",
+      "title": "3ステップで接続",
+      "steps": [
+        {
+          "title": "渡航先を選ぶ",
+          "body": "渡航先を探し、旅に合ったデータプランを選びます。"
+        },
+        {
+          "title": "eSIMをインストール",
+          "body": "手順に沿って、出発前にeSIMを設定します。"
+        },
+        {
+          "title": "到着したら接続",
+          "body": "必要なときにeSIMをオンにし、対応する現地ネットワークに接続します。"
+        }
+      ],
+      "cta": "eSIMプランを見る"
+    },
+    "checkPhone": {
+      "eyebrow": "ご出発の前に",
+      "title": "準備はできましたか？",
+      "titleAccent": "スマートフォンを確認しましょう。",
+      "lead": "eSIM対応のスマートフォンなら、ほとんどの場合数分で設定できます。プランを選ぶ前に、お使いの機種がeSIMに対応しているかご確認ください。",
+      "tickCapable": "eSIM対応の端末",
+      "tickUnlocked": "SIMロック解除済み",
+      "footnote": "わからない場合は、<strong>*#06#</strong>に発信して<strong>EID</strong>が表示されるかご確認ください。EIDは目安になりますが、機種、販売地域、通信会社の制限にもよります。",
+      "toolTitle": "端末の対応確認",
+      "toolSubtitle": "購入前のクイックチェック",
+      "inputLabel": "お使いの端末を探す",
+      "placeholder": "例：iPhone 16 Pro",
+      "suggestionsLabel": "人気の機種",
+      "submit": "この端末を確認",
+      "disclaimer": "対応状況は機種と販売国によって異なります。この確認結果は目安であり、端末の動作を保証するものではありません。",
+      "found": "{device}はeSIMに対応しています",
+      "foundDetail": "登録名：「{model}」。{note} SIMロックが解除されていることをご確認ください。",
+      "choosePlan": "プランを選ぶ",
+      "vague": "「iPhone 15」や「Galaxy S24」のように、正確な機種名を入力してください。",
+      "unknown": "「{device}」はまだリストにありません。",
+      "unknownDetail": "それでもeSIMに対応している場合があります。*#06#に発信してEIDを確認するか、<link>対応機種の一覧をご覧ください</link>。"
+    },
+    "dataEstimator": {
+      "eyebrow": "ぴったりのデータ量を",
+      "title": "旅のスタイルに合ったデータ量を。",
+      "lead": "週末の街歩き、それとも1か月の旅？普段のスマートフォンの使い方をもとに、プランを選ぶ前にデータ量の目安を確認できます。",
+      "cta": "合うプランを見る",
+      "tripLength": "旅行の期間",
+      "days": { "one": "{count}日間", "other": "{count}日間" },
+      "habitsLabel": "データの使い方",
+      "habits": {
+        "light": { "label": "少なめ — 地図とチャット", "short": "少なめ" },
+        "everyday": { "label": "ふつう — SNSとウェブ", "short": "ふつう" },
+        "heavy": { "label": "多め — 動画とストリーミング", "short": "多め" }
+      },
+      "hotspot": "テザリングも使う",
+      "resultLabel": "データ量の目安",
+      "unlimited": "無制限",
+      "resultBody": "{days}日間、使い方：{habit}",
+      "resultBodyHotspot": "{days}日間、使い方：{habit}、テザリングあり",
+      "disclaimer": "計画のための目安であり、使用量を保証するものではありません。動画、ナビ、バックグラウンドのアプリ、テザリングによって必要なデータ量が増えることがあります。"
+    },
+    "explore": {
+      "eyebrow": "次はどこへ？",
+      "title": "訪れたい場所で使える旅行用eSIM。",
+      "lead": "ヨーロッパでの数日間から、アジアや北米を巡る長旅まで、まずは渡航先から。ご利用いただけるプランは最新のカタログによります。",
+      "cta": "旅行用eSIMを探す",
+      "explorePlans": "プランを見る",
+      "eyebrows": {
+        "japan": "アジア · 国別eSIM",
+        "usa": "北米",
+        "italy": "ヨーロッパ · 国別eSIM",
+        "united-kingdom": "ヨーロッパ · 国別eSIM"
+      },
+      "moreTitle": "その他の渡航先",
+      "moreHint": "国名で検索、または地域を選択",
+      "labels": { "europe-plus": "ヨーロッパ地域", "global": "グローバルプラン" }
+    },
+    "faq": {
+      "title": "よくある質問",
+      "seeAll": "すべての質問を見る →",
+      "items": [
+        {
+          "question": "私のスマートフォンはeSIMに対応していますか？",
+          "answer": "eSIMに対応し、SIMロックが解除されている必要があります。対応状況は機種や地域によって異なります。購入前に<link>対応機種リスト</link>をご確認ください。"
+        },
+        {
+          "question": "eSIMはいつインストールして有効にすればよいですか？",
+          "answer": "ご旅行の前に、Wi-Fiに接続した状態でインストールしてください。有効化と有効期間のルールはプランによって異なるため、出発前にプランの詳細をご確認ください。"
+        },
+        {
+          "question": "eSIMを使っても今の電話番号を使えますか？",
+          "answer": "はい。対応するデュアルSIM端末なら、通話とSMSはいつもの番号、データ通信はAvealoのeSIMと使い分けられます。海外での通話やSMSには、ご契約の通信会社のローミング料金がかかる場合があります。"
+        },
+        {
+          "question": "eSIMのデータを使い切ったらどうなりますか？",
+          "answer": "対象のeSIMプランならデータを追加できます。または新しいプランをご購入ください。"
+        }
+      ]
+    },
+    "why": {
+      "title": "<accent>Avealo</accent>が選ばれる理由",
+      "lead": "普段のSIMはそのままで、旅行中のデータ通信にeSIMを使えます。",
+      "stats": [
+        { "value": "世界各地", "label": "対応エリアはプランにより異なります" },
+        { "value": "4G/5G", "label": "対応ネットワークで利用可能" },
+        { "value": "SIM交換不要", "label": "普段のSIMはそのまま" },
+        { "value": "24時間365日", "label": "英語でのサポート" }
+      ]
+    },
+    "appPromo": {
+      "title": "eSIMをポケットに。",
+      "body": "数回タップするだけで購入、インストール、データ追加。データ残量をリアルタイムで確認でき、なくなる前にお知らせします。"
+    },
+    "stores": {
+      "ariaLabel": "Avealoモバイルアプリ",
+      "appStoreCaption": "ダウンロードは",
+      "googlePlayCaption": "手に入れよう",
+      "comingSoonLabel": "{store}：近日公開"
+    }
+  },
+  "search": {
+    "label": "渡航先を検索",
+    "placeholder": {
+      "default": "どこへ旅行しますか？",
+      "country": "どこへ旅行しますか？",
+      "super": "どの地域を訪れますか？",
+      "global": "グローバルeSIMを検索"
+    },
+    "clear": "検索をクリア",
+    "submit": "プランを探す",
+    "suggestionsLabel": "渡航先の候補",
+    "countryPlans": "国別eSIMプラン",
+    "countryPlansFrom": "eSIMプラン {price}から",
+    "global": "世界中で使える1枚のeSIM",
+    "regional": "地域eSIM · 複数の国",
+    "empty": "「{query}」に一致する渡航先はありません。",
+    "browseCountries": "国別プランを見る",
+    "browseRegions": "地域プランを見る",
+    "viewAll": "すべての渡航先を見る"
+  },
+  "settings": {
+    "preferences": {
+      "title": "旅行の設定",
+      "lede": "Avealoを自分好みに設定できます。",
+      "language": "使用する言語",
+      "currency": "表示通貨",
+      "saved": "{label}を保存しました",
+      "currencies": {
+        "EUR": "EUR（ユーロ）",
+        "USD": "USD（米ドル）",
+        "CHF": "CHF（スイスフラン）"
+      }
+    }
+  },
+  "cookies": {
+    "title": "AvealoのCookieについて",
+    "body": "ログイン状態の維持と購入手続きのために、必要なCookieを使用しています。ご同意いただける場合は、サイトの利用状況を把握して改善するために、Google AnalyticsのCookieも使用します。",
+    "policy": "詳しく見る",
+    "accept": "分析を許可",
+    "reject": "必要なもののみ",
+    "current": {
+      "granted": "分析用Cookieは現在オンです。",
+      "denied": "分析用Cookieは現在オフです。"
+    },
+    "settings": "Cookieの設定"
+  },
+  "support": {
+    "launcher": "サポートに問い合わせる",
+    "close": "閉じる",
+    "whatsappHint": "WhatsAppで問い合わせる",
+    "whatsappText": "こんにちは。Avealoについて相談があります： ",
+    "title": "Avealoサポート",
+    "subtitle": "通常、数分以内に返信します",
+    "intro": "こんにちは！eSIMについて何でもお尋ねください。ここで回答し、ページを離れた場合はメールでもお知らせします。",
+    "name": "お名前",
+    "email": "メールアドレス",
+    "message": "メッセージ",
+    "messagePlaceholder": "どのようなご用件ですか？",
+    "start": "チャットを開始",
+    "starting": "開始しています…",
+    "placeholder": "メッセージを入力…",
+    "send": "送信",
+    "team": "Avealo",
+    "closed": "このチャットは終了しました。お問い合わせありがとうございました。",
+    "newChat": "新しいチャットを開始",
+    "offline": "Avealoに接続できません。再試行しています…",
+    "required": "この項目を入力してください",
+    "unread": {
+      "one": "新着メッセージ{count}件",
+      "other": "新着メッセージ{count}件"
+    },
+    "privacy": "チャットを利用すると、<link>プライバシーポリシー</link>に記載のとおり、回答のためにお客様の情報を使用することに同意したものとみなされます。"
+  },
+  "units": {
+    "gb": "{count} GB",
+    "mb": "{count} MB",
+    "unlimited": "無制限",
+    "unlimitedData": "データ無制限",
+    "noExpiry": "有効期限なし",
+    "noExpiryInline": "有効期限なし",
+    "planName": "{data}、{validity}",
+    "planNameCalls": "{data}、{validity}、通話・SMS",
+    "days": { "one": "{count}日間", "other": "{count}日間" },
+    "countries": { "one": "{count}か国", "other": "{count}か国" },
+    "tiers": { "WEEKEND": "ウィークエンド", "EXPLORER": "エクスプローラー", "NOMAD": "ノマド" },
+    "justNow": "たった今"
+  },
+  "ui": {
+    "home": "ホーム",
+    "breadcrumb": "パンくずリスト",
+    "carousel": { "role": "カルーセル", "previous": "前の渡航先", "next": "次の渡航先", "page": "{pages}ページ中{page}ページ目を表示" },
+    "copy": { "action": "{label}をコピー", "copied": "{label}をコピーしました", "failed": "コピーできませんでした。テキストを選択してください" },
+    "securePayment": "安全なお支払い",
+    "paymentMethods": "ご利用いただけるお支払い方法",
+    "chargedInDollars": "ご請求額は{price}（米ドル）です。本日のレートで換算しています",
+    "tryAgain": "もう一度お試しください。",
+    "cancel": "キャンセル",
+    "close": "閉じる",
+    "networkError": "Avealoに接続できません。接続を確認して、もう一度お試しください。",
+    "genericError": "問題が発生しました。もう一度お試しください",
+    "logoHome": "Avealo — トップページ"
+  },
+  "catalogue": {
+    "names": {
+      "europe-plus": "ヨーロッパ",
+      "asia-pacific": "アジア",
+      "north-america": "北米",
+      "global": "グローバル",
+      "middle-east": "中東",
+      "latin-america": "中南米",
+      "africa": "アフリカ",
+      "global-lite": "グローバル Lite",
+      "europe-no-expiry": "ヨーロッパ（有効期限なし）",
+      "europe-calls": "ヨーロッパ 通話＋データ",
+      "europe-24": "ヨーロッパ 24",
+      "asia-australia": "アジア・オーストラリア",
+      "usa-canada": "アメリカ・カナダ",
+      "asia-australia-no-expiry": "アジア・オーストラリア（有効期限なし）",
+      "asia-oceania-no-expiry": "アジア・オセアニア（有効期限なし）",
+      "asia-plus-no-expiry": "アジア Plus（有効期限なし）",
+      "europe-uk-no-expiry": "ヨーロッパ・イギリス（有効期限なし）",
+      "europe-uae-no-expiry": "ヨーロッパ・UAE（有効期限なし）",
+      "europe-usa-no-expiry": "ヨーロッパ・アメリカ（有効期限なし）",
+      "latin-america-caribbean-no-expiry": "中南米・カリブ（有効期限なし）",
+      "latin-america-no-expiry": "中南米（有効期限なし）",
+      "russia-ukraine": "ロシア・ウクライナ",
+      "france-martinique": "フランス・マルティニーク",
+      "south-pacific-no-expiry": "南太平洋（有効期限なし）"
+    },
+    "taglines": {
+      "mostCountries": "対象国が最多",
+      "backpacker": "バックパッカー向け",
+      "usaCanadaMexico": "アメリカ・カナダ・メキシコ",
+      "worldwide": "世界中",
+      "business": "ビジネス",
+      "centralSouth": "中米・南米",
+      "safari": "サファリ",
+      "neverExpires": "有効期限のないデータ",
+      "withNumber": "電話番号付き",
+      "longStays": "長期滞在",
+      "longHaul": "長距離の旅",
+      "roadTrip": "ロードトリップ",
+      "twoCountries": "2か国"
+    },
+    "andMore": "{names}＋{count}か国",
+    "across": {
+      "europe": "ヨーロッパの",
+      "balkans": "バルカン諸国の",
+      "asia-pacific": "アジアの",
+      "americas": "南北アメリカの",
+      "africa": "アフリカの",
+      "middle-east": "中東の",
+      "oceania": "オセアニアの",
+      "worldwide": "世界"
+    },
+    "introCountry": "{name}に着いたらすぐオンライン。ご自宅でインストールし、到着したらオンにするだけ。通話とSMSはいつもの番号のまま使えます。",
+    "introMulti": "{where}{countries}で使える1枚のeSIM。国境を越えてもプランの切り替えは不要です。",
+    "intros": {
+      "switzerland": "チューリッヒの路面電車からアルプスまで、いつでもオンライン。ご自宅でインストールし、チューリッヒやジュネーブに着いたらオンにするだけです。",
+      "japan": "東京の地下鉄から京都のお寺まで、着いたらすぐオンライン。ご自宅でインストールし、羽田や成田に到着したらオンにするだけです。"
+    }
+  },
+  "plans": {
+    "catalogue": {
+      "metaDestinations": "国別・地域・グローバルプラン",
+      "metaCountries": "1か国をカバー",
+      "metaRegions": "国境を越えたエリアを比較",
+      "metaFrom": "{price}から",
+      "search": "渡航先を検索",
+      "searchRegions": "地域または国をカンマ区切りで検索",
+      "regionFilter": "地域",
+      "allDestinations": "すべての渡航先",
+      "regions": {
+        "europe": "ヨーロッパ",
+        "asia-pacific": "アジア",
+        "americas": "南北アメリカ",
+        "africa": "アフリカ",
+        "middle-east": "中東",
+        "oceania": "オセアニア"
+      },
+      "kindsLabel": "プランの種類",
+      "kinds": { "all": "すべて", "country": "国別", "regional": "地域", "global": "グローバル" },
+      "sort": { "label": "並べ替え", "popular": "人気順", "price": "価格の安い順", "name": "名前順" },
+      "featured": "注目の渡航先",
+      "pricesIn": "プランごとの料金（{currency}）",
+      "compareRegional": "地域プランの対象エリアを比較",
+      "regionalGlobal": "地域・グローバルeSIM",
+      "regionalLead": "1枚のeSIMで多くの国に対応。周遊旅行やロードトリップに最適です。",
+      "worldwide": "世界中",
+      "multiCountry": "複数の国",
+      "globalEsim": "グローバルeSIM",
+      "regionalEsim": "地域eSIM",
+      "includes": "{countries}などが対象",
+      "explorePlans": "プランを見る",
+      "from": "<price>{price}</price>から",
+      "findCountry": "国を探す",
+      "destinationCount": { "one": "{count}件の渡航先", "other": "{count}件の渡航先" },
+      "unavailable": { "title": "eSIMカタログは一時的にご利用いただけません", "body": "ページを再読み込みして、もう一度お試しください。", "browse": "渡航先を見る" },
+      "empty": { "title": "渡航先が見つかりません", "body": "別の渡航先を試すか、絞り込みを解除してください。", "clear": "絞り込みを解除" }
+    },
+    "photoAlt": "渡航先：{name}",
+    "strip": {
+      "title": "ご利用の流れ",
+      "lead": "簡単3ステップでオンライン。",
+      "steps": ["1. プランを選ぶ", "2. eSIMをインストール", "3. ずっとつながる"]
+    },
+    "picker": {
+      "title": "プランを選択",
+      "unavailable": "プランは一時的にご利用いただけません。ページを再読み込みして、もう一度お試しください。",
+      "none": "この渡航先でご利用いただけるプランはありません。",
+      "duration": "期間またはデータ無制限",
+      "choose": "{name}のデータプランを選択",
+      "calls": "通話",
+      "yourPlan": "選択中のプラン",
+      "withNumber": "電話番号・通話・SMS付き",
+      "dataOnly": "データ通信のみ（通話・SMSなし）",
+      "hotspot": "テザリング可",
+      "networksMany": "{count}のネットワークに対応（プランの詳細に一覧があります）",
+      "networks": "対応ネットワーク：{networks}",
+      "total": "合計",
+      "buy": "eSIMを購入する"
+    },
+    "checkPhone": "自分の端末を確認",
+    "tabs": {
+      "label": "プラン情報",
+      "details": "プランの詳細",
+      "installation": "設定とヘルプ",
+      "faq": "よくある質問",
+      "terms": "プランの条件",
+      "pending": "プランが利用可能になると詳細が表示されます。"
+    },
+    "info": {
+      "notConfirmed": "未確認",
+      "askFirst": "ご購入前にお問い合わせください",
+      "worksOn": "対応ネットワーク",
+      "seeAllNetworks": "{count}のネットワークをすべて見る",
+      "partnerNetworks": "{name}の提携ネットワーク",
+      "coverage": "対象エリアとネットワーク",
+      "networksIn": "{name}のネットワーク",
+      "speed": "通信速度",
+      "confirming": "対象の国とネットワークの全リストを提携先に確認中です。ルートを計画中の方は、ご購入前に<link>特定の国についてお問い合わせください</link>。",
+      "checkLabel": "「{name}」プランの対象国を確認",
+      "checkPlaceholder": "旅程に含まれる国を確認",
+      "listed": "表示中の国：{count}",
+      "notOnPlan": "「{query}」は「{name}」プランの対象外です。より広い地域プランを試すか、<link>対象プランをお問い合わせください</link>。",
+      "pendingNote": "「確認中」と表示された国は、提携先に確認しているところです。ご旅行に関わる場合は<link>お問い合わせください</link>。",
+      "status": { "covered": "対象", "excluded": "対象外", "pending": "確認中" }
+    },
+    "facts": {
+      "starts": "開始のタイミング",
+      "startsCountry": "{name}で初めてネットワークに接続したとき（購入時やインストール時ではありません）",
+      "startsMulti": "対象国で初めてネットワークに接続したとき（購入時やインストール時ではありません）",
+      "validity": "有効期間",
+      "neverExpires": "データに有効期限はありません",
+      "fromActivation": "有効化から{days}",
+      "calls": "通話とSMS",
+      "callsIncluded": "電話番号・通話・SMS付き",
+      "dataOnly": "データ通信のみ。電話番号は普段のSIMのままです",
+      "hotspot": "テザリング",
+      "allowed": "可",
+      "notAllowed": "不可",
+      "topUps": "データ追加",
+      "topUpsBody": "プランが対応していれば、「マイeSIM」から同じeSIMにデータを追加できます",
+      "fairUse": "公正利用"
+    },
+    "install": {
+      "phone": "お使いの端末",
+      "samePhone": "この端末にインストールする",
+      "samePhoneHint": "表示中の画面のQRコードは同じ端末では読み取れないため、手動インストール用のコードをご利用ください。",
+      "land": "到着したら、モバイルデータ通信にAvealoの回線を選び、その回線のデータローミングをオンにします。",
+      "iphone": {
+        "qr": [
+          "ご旅行の前にWi‑Fiに接続し、「設定」›「モバイル通信」›「eSIMを追加」を開きます。",
+          "「QRコードを使用」を選び、別の画面に表示した注文メールまたは「マイeSIM」のコードを読み取ります。",
+          "新しい回線に「Avealo」という名前を付け、通話とSMSは普段の回線をデフォルトのままにします。"
+        ],
+        "samePhone": [
+          "Wi‑Fiに接続したこのiPhoneで、注文メールまたは「マイeSIM」を開きます。",
+          "QRコードを長押しし、「eSIMを追加」をタップします（iOS 17.4以降）。",
+          "または、「設定」›「モバイル通信」›「eSIMを追加」›「QRコードを使用」›「詳細情報を手動で入力」に進み、ご注文の手動アクティベーションコードを入力します。"
+        ]
+      },
+      "android": {
+        "qr": [
+          "ご旅行の前にWi‑Fiに接続し、「設定」›「ネットワークとインターネット」›「SIM」›「eSIMを追加」を開きます。Samsungの場合：「設定」›「接続」›「SIMマネージャー」›「eSIMを追加」。",
+          "QRコードのスキャンを選び、別の画面に表示した注文メールまたは「マイeSIM」のコードを読み取ります。",
+          "新しい回線に「Avealo」などの名前を付け、通話とSMS用に普段のSIMはオンのままにします。"
+        ],
+        "samePhone": [
+          "この端末で注文メールまたは「マイeSIM」を開き、手動アクティベーションコードをコピーします。",
+          "「設定」›「ネットワークとインターネット」›「SIM」›「eSIMを追加」に進みます（Samsung：「設定」›「接続」›「SIMマネージャー」›「eSIMを追加」）。",
+          "「アクティベーションコードを入力」（端末によっては「お困りですか？」や「コードを手動で入力」）を選び、コードを貼り付けます。"
+        ]
+      },
+      "links": { "noInternet": "インターネットにつながらない", "qrWontScan": "QRコードが読み取れない", "refund": "返金条件", "contact": "サポートに問い合わせる" }
+    }
+  },
+  "destination": {
+    "metaTitle": "{name}のeSIM — 旅行用データプラン",
+    "heading": "{name}のeSIM",
+    "countryEsims": "国別eSIM",
+    "regionalEsims": "地域eSIM",
+    "esims": "eSIM",
+    "lead": "{name}で数分後にはオンライン。安定した4G/5G、すぐに終わる設定、ローミング料金の心配もありません。",
+    "glance": "{name}プランの概要",
+    "viewDetails": "対象エリアとプランの詳細を見る",
+    "facts": {
+      "starts": "開始",
+      "startsCountry": "{name}で初めて接続したとき",
+      "startsMulti": "対象国で初めて接続したとき",
+      "validity": "有効期間",
+      "range": "{min}～{max}日間",
+      "orNoExpiry": "{validity}、または有効期限なし",
+      "neverExpires": "データに有効期限はありません",
+      "depends": "プランによって異なります",
+      "calls": "通話とSMS",
+      "dataOnly": "データ通信のみ。電話番号はそのまま",
+      "seePlan": "選択中のプランをご確認ください",
+      "checkPlan": "プランの有無をご確認ください",
+      "hotspot": "テザリング",
+      "allowed": "可"
+    },
+    "links": { "installation": "インストールガイド", "support": "サポート" },
+    "steps": [
+      { "title": "プランを選ぶ", "body": "旅行に合ったデータ容量と期間を選びます。" },
+      { "title": "eSIMをインストール", "body": "インストールガイドの簡単な手順に沿って進めます。" },
+      { "title": "到着したらすぐ接続", "body": "対象国に着いたら、モバイルデータ通信に旅行用eSIMを選びます。" }
+    ],
+    "landCountry": "{name}に着いたら、モバイルデータ通信に旅行用eSIMを選びます。",
+    "faq": {
+      "whereQuestion": "このプランはどこで使えますか？",
+      "whereCountry": "このプランは{name}でご利用いただけます。ご購入前に、選択したプランのネットワークをご確認ください。",
+      "whereMulti": "旅程の立ち寄り先が含まれているか、「対象エリアとネットワーク」の国リストでご確認ください。現地の電波状況は提携ネットワークによって異なります。",
+      "whichQuestion": "データ容量と有効期間はどうなりますか？",
+      "whichAnswer": "プラン選択欄からお選びください。選択中のプランに容量・期間・料金が表示されます。",
+      "includesQuestion": "プランに通話やテザリングは含まれますか？",
+      "includesAnswer": "選択したプランの「プランの詳細」で、通話・SMS・テザリングへの対応をご確認ください。"
+    },
+    "beyond": {
+      "title": "{name}の先へも旅しますか？",
+      "lead": "{name}eSIMをご覧ください。",
+      "body": "1枚のeSIMで{countries}に対応。設定は同じく簡単で、通信も安定しています。",
+      "link": "{name}eSIMを見る"
+    }
+  },
+  "directory": {
+    "destinations": { "title": "すべての渡航先の旅行用eSIMプラン", "intro": "次の旅行に合うデータプランを見つけましょう。" },
+    "countries": {
+      "title": "海外旅行向けの国別eSIMプラン",
+      "intro": "渡航先を選んで、データ容量と旅行日数で現地プランを比較できます。",
+      "heading": "1つの渡航先に、1つのデータプラン",
+      "guidance": "1か国に滞在するなら、まずその国のプランから。有効期間を到着日と出発日に合わせ、地図・メッセージ・移動中に使うアプリに必要なデータ容量を選びましょう。",
+      "faqTitle": "国別eSIMのよくある質問",
+      "faq": [
+        { "question": "どの国を選べばよいですか？", "answer": "モバイルデータを使う国を選んでください。プランを開くと、容量・有効期間・ネットワークを比較できます。" },
+        {
+          "question": "国別eSIMは次の立ち寄り先でも使えますか？",
+          "answer": "国別プランの対象は、商品ページに記載の渡航先です。国境を越える場合は、乗り継ぎの宿泊地も含め、すべての立ち寄り先が地域プランに入っているかご確認ください。"
+        },
+        {
+          "question": "今の電話番号はそのまま使えますか？",
+          "answer": "対応するデュアルSIM端末なら、通話とSMSは普段の回線、データ通信は旅行用eSIMと使い分けられます。普段の回線には、ご契約の通信会社のローミング料金がかかる場合があります。"
+        }
+      ]
+    },
+    "regions": {
+      "title": "複数の国をめぐる旅行向けの地域eSIMプラン",
+      "intro": "旅程の立ち寄り先をすべて確認し、旅全体を1つのプランでカバーしましょう。",
+      "heading": "国境越えに備える",
+      "guidance": "寄り道も含めて、立ち寄り先をリストにしましょう。地域名はあくまで目安です。同じeSIMを使える場所は対象国リストでご確認ください。ネットワークの状況は国の中でも異なります。",
+      "faqTitle": "地域eSIMのよくある質問",
+      "faq": [
+        {
+          "question": "対象エリアが重なる地域プランはどう比べればよいですか？",
+          "answer": "立ち寄り先をカンマ区切りで入力すると、すべてを含む地域が見つかります。候補を開き、対象国リストを残りの旅程と照らし合わせてください。最後に、旅全体のデータ容量と有効期間を比べましょう。"
+        },
+        {
+          "question": "地域eSIMには、その地域のすべての国が含まれますか？",
+          "answer": "対象は商品に記載された国のみです。隣国・島・海外領土では対象が異なる場合があります。ご購入前にすべての立ち寄り先をご確認ください。"
+        },
+        {
+          "question": "グローバルプランが向いているのはどんなときですか？",
+          "answer": "複数の地域をまたぐ旅行なら、グローバルeSIMの対象国を旅程と比べてみてください。短い区間には、国別または地域プランのほうが合うこともあります。"
+        }
+      ]
+    },
+    "compareLabel": "プランの種類を比較",
+    "compareCountry": "国別eSIMを比較",
+    "exploreRegional": "地域eSIMを見る",
+    "checkGlobal": "グローバルの対象国を確認",
+    "readGuide": "旅行用eSIMガイドを読む"
+  },
+  "deviceLabels": {
+    "otherBrands": "その他のメーカー",
+    "series": "{model}シリーズ",
+    "allModels": "{model}（全モデル）",
+    "andLater": "{model}以降",
+    "fromYear": "{model}（{year}年以降）",
+    "secondGen": "{model}（第2世代以降）",
+    "recentModels": "{model}（最近のモデル）",
+    "notes": {
+      "apple": "iPhone XS以降はeSIMに対応しています。一部の国や地域（中国本土や香港など）で販売されたモデルは、eSIMを搭載していない場合があります。",
+      "samsung": "アメリカ、韓国、中国本土で販売された一部のGalaxyは、eSIMを搭載していない場合があります。",
+      "google": "オーストラリア、日本、台湾で購入されたPixel 3は、eSIMに対応していない場合があります。",
+      "other": "これらのメーカーでは、eSIM対応は機種と地域によって異なります。*#06#でEIDを確認するか、ご購入前にお問い合わせください。"
+    }
+  },
+  "devices": {
+    "title": "対応機種",
+    "heading": "お使いの端末は",
+    "headingAccent": "eSIMに対応？",
+    "lede": "5秒でチェック：電話アプリのキーパッドで<strong>*#06#</strong>と入力します。<strong>EID</strong>番号が表示されれば、eSIMに対応しています。",
+    "backToPlan": "プランに戻る",
+    "unlockedTitle": "SIMロックの解除が必要です",
+    "unlockedBody": "契約とセットで購入した端末は、特定の回線にロックされている場合があります。ご旅行の前に通信会社で解除してください。",
+    "models": "対応モデル",
+    "brand": "メーカー",
+    "search": "機種を検索",
+    "listed": "{count}機種を表示中",
+    "empty": "「{query}」はリストに見つかりません。上の*#06#チェックをお試しください。EIDが表示されれば、eSIMに対応しています。",
+    "supported": "eSIM対応",
+    "readyTitle": "端末の準備はできましたか？",
+    "readyBody": "渡航先を選んで、到着前にオンラインの準備を整えましょう。",
+    "browse": "渡航先を見る"
+  },
+  "checkout": {
+    "title": "ご購入手続き",
+    "cancelled": "お支払いはキャンセルされました。請求は発生していません。いつでも再度お試しいただけます。",
+    "stepPlan": "1 · 選択したeSIM",
+    "change": "プランを変更",
+    "neverExpires": "有効期限なし",
+    "onceActivated": "有効化から{days}",
+    "withNumber": "電話番号・通話・SMS付き",
+    "dataOnly": "データ通信のみ。電話番号はそのまま",
+    "networksMany": "{countries}・{count}ネットワークに対応",
+    "networks": "対応ネットワーク：{networks}",
+    "stepDelivery": "2 · お届け",
+    "deliveryTitle": "QRコードは数分で届きます",
+    "emailedTo": "<strong>{email}</strong>宛にメールでお届けします",
+    "savedIn": "<link>マイeSIM</link>に手順付きで保存されます",
+    "guestEmail": "請求書と一緒にメールでお届けします。アカウントは不要です",
+    "guestLogin": "アカウントをお持ちですか？<link>ログイン</link>すると「マイeSIM」に保存されます",
+    "stepReady": "3 · お支払いの前に",
+    "readyTitle": "お使いの端末をご確認ください",
+    "supports": "端末がeSIMに対応し、SIMロックが解除されていること。<link>自分の端末を確認</link>",
+    "noEndDate": "このプランには終了日がないため、いつでもインストールできます。",
+    "installBefore": "eSIMは出発前にインストールできます。データ通信は到着してからオンにしてください。",
+    "summary": "ご注文内容",
+    "total": "合計",
+    "agree": "お支払いは米ドルで行われます。ご注文により、<terms>利用規約</terms>および<refund>返金ポリシー</refund>に同意したものとみなされます。"
+  },
+  "payment": {
+    "accept": "自分の端末はeSIMに対応しており、SIMロックもかかっていません。",
+    "payWith": "お支払い方法",
+    "card": "カード",
+    "cardWindowHint": "Visa、Mastercard。このページのPayseraの安全な入力画面にご入力ください。",
+    "cardHint": "Visa、Mastercard。Payseraの安全なフォームでご入力ください。",
+    "other": "その他のお支払い方法",
+    "otherHint": "Apple Pay、Google Pay、銀行口座、Payseraアカウント",
+    "opening": "安全なお支払い画面を開いています…",
+    "pay": "{price}を支払う",
+    "notAvailable": "オンライン決済はまだご利用いただけません。しばらくしてからもう一度ご確認ください。",
+    "secure": "Payseraによる安全なお支払い。カード情報が当社に伝わることはありません。",
+    "whoTitle": "ご購入方法をお選びください",
+    "accountTitle": "Avealoアカウントをお持ちですか？",
+    "accountBody": "ログインすると、eSIMが「マイeSIM」にも保存され、インストール手順や使用量を確認できます。",
+    "logIn": "ログイン",
+    "newHere": "はじめての方は<link>アカウントを作成</link>",
+    "or": "または",
+    "guestTitle": "アカウントなしで購入",
+    "guestBody": "メールアドレスをご入力ください。eSIMのQRコードと請求書をお送りします。",
+    "email": "メールアドレス",
+    "emailPlaceholder": "you@example.com",
+    "emailInvalid": "有効なメールアドレスを入力してください",
+    "emailHint": "QRコードの送付先です。間違いがないかご確認ください。",
+    "continue": "お支払いに進む",
+    "errors": {
+      "notLoaded": "カード入力画面を読み込めませんでした。接続を確認するか、「その他のお支払い方法」をお選びください。",
+      "startFailed": "お支払いを開始できませんでした。もう一度お試しください。",
+      "cancelled": "お支払いはキャンセルされました。請求は発生していません。",
+      "declined": "カードが承認されませんでした。入力内容を確認するか、別のカードをお試しください。",
+      "secureCheck": "カード会社の本人認証（3Dセキュア）が完了しませんでした。もう一度お試しください。",
+      "failed": "カードでのお支払いを完了できませんでした。請求は発生していません。もう一度お試しください。"
+    },
+    "intro": {
+      "holder": "カード名義人",
+      "name": "YOUR NAME",
+      "expires": "有効期限",
+      "month": "MM/YY",
+      "opening": "Payseraの安全なカード入力画面を開いています（<strong>{price}</strong>）…",
+      "note": "カード情報はPayseraに直接送信されます。Avealoが見たり保存したりすることはありません。"
+    }
+  },
+  "order": {
+    "metaTitle": "ご注文の確認",
+    "notFound": "ご注文が見つかりませんでした",
+    "problemBody": "請求が発生している場合もご注文は有効です。準備ができ次第、eSIMをメールでお送りします。",
+    "contact": "サポートに問い合わせる",
+    "notConfirmed": "お支払いをまだ確認できていません",
+    "unpaidTitle": "お支払いが完了していません",
+    "unpaidBody": "このご注文はキャンセルされ、請求は発生していません。前の画面に戻って、もう一度お試しください。",
+    "pendingTitle": "お支払いを確認しています…",
+    "pendingBody": "Payseraからのお支払い確認を待っています。カード払いは通常数秒、銀行払いはそれ以上かかることがあります。このページは自動的に更新されます。",
+    "pendingSlow": "まだ確認中です。このページは閉じても構いません。お支払いが確認でき次第、<strong>{email}</strong>宛にeSIMと請求書をお送りします。",
+    "number": "注文番号",
+    "total": "合計",
+    "paid": "お支払い額",
+    "email": "メールアドレス",
+    "savedTitle": "お支払いを確認しました！",
+    "savedBody": "eSIM（<strong>{plan}</strong>）と請求書を、ご入力のメールアドレスにお送りしています。このアドレスには既にAvealoアカウントがあるため、ご注文はそちらにも保存しました。",
+    "savedLogin": "ログインすると、「マイeSIM」でQRコード、インストール手順、使用量を確認できます。",
+    "savedCta": "ログインしてeSIMを見る",
+    "topUpTitle": "データを追加しました！",
+    "topUpBody": "お支払いを確認し、eSIMに<strong>{data}</strong>を追加しました。インストールは不要です。",
+    "seeEsim": "eSIMを見る",
+    "readyTitle": "準備が整いました！",
+    "readyBody": "お支払いを確認しました。eSIM（<strong>{plan}</strong>）の準備ができました。メールでもお送りしています。",
+    "readyBodyGuest": "お支払いを確認しました。eSIM（<strong>{plan}</strong>）の準備ができました。請求書と一緒に<strong>{email}</strong>宛にもお送りしています。",
+    "guestKeep": "このメールは大切に保管してください。QRコードを後から確認できます。eSIMをまとめて管理したい方は、同じメールアドレスで<link>無料アカウントを作成</link>すると「マイeSIM」に表示されます。",
+    "openInEsims": "「マイeSIM」で開く",
+    "installHelp": "インストールのヘルプ",
+    "failedTopUp": "データを追加できませんでした",
+    "failedEsim": "eSIMを発行できませんでした",
+    "failedBody": "お支払いは完了しましたが、ご注文を処理できませんでした。担当チームに通知済みで、修正または全額返金いたします。お客様側での操作は不要です。",
+    "addingTitle": "データを追加しています…",
+    "preparingTitle": "eSIMを準備しています…",
+    "addingBody": "お支払いを確認しました。eSIMにデータを追加しています。通常は1分以内、混雑時はそれ以上かかることがあります。このページは自動的に更新されます。",
+    "preparingBody": "お支払いを確認しました。eSIM（<strong>{plan}</strong>）を準備しています。通常は1分以内、混雑時はそれ以上かかることがあります。このページは自動的に更新されます。",
+    "slowEmail": "通常より時間がかかっています。準備ができ次第、<strong>{email}</strong>宛にメールでお知らせします。",
+    "slowAccount": "通常より時間がかかっています。準備ができ次第メールでお知らせし、<link>マイeSIM</link>にも表示されます。",
+    "qrLabel": "eSIMのQRコード",
+    "otherDevice": "<strong>別の端末やパソコンでご覧の場合：</strong>旅行に持っていく端末でこのQRコードを読み取ってください。",
+    "thisPhone": "<strong>旅行に使う端末でご覧の場合：</strong>下のコードをコピーし、「設定」›「eSIMを追加」›「詳細情報を手動で入力」に貼り付けてください。",
+    "manualCode": "手動入力用コード"
+  },
+  "accountNav": {
+    "label": "アカウント",
+    "destinations": "渡航先",
+    "esims": "マイeSIM",
+    "settings": "設定",
+    "buy": "eSIMを購入",
+    "menu": "アカウントメニュー",
+    "accountSettings": "アカウント設定",
+    "signOut": "ログアウト"
+  },
+  "esims": {
+    "eyebrow": "Avealoアカウント",
+    "title": "次は<accent>どこへ？</accent>",
+    "lead": "eSIMの管理や使用量の確認ができます。次の旅でもつながりましょう。",
+    "stats": { "total": "eSIMの合計", "active": "利用中のプラン", "expired": "期限切れ" },
+    "listTitle": "お客様のeSIM",
+    "showLess": "表示を減らす",
+    "viewAll": "すべて見る",
+    "empty": "eSIMはまだありません。渡航先を選ぶと、1分以内にeSIMが届きます。",
+    "promoTitle": "どこへ行ってもつながる。",
+    "promoBody": "新しいeSIMを数分で手に入れて、自由に旅をしましょう。",
+    "status": {
+      "ACTIVE": "利用中",
+      "READY": "インストール可能",
+      "PROVISIONING": "準備中",
+      "DEPLETED": "使い切り",
+      "EXPIRED": "期限切れ",
+      "CANCELLED": "キャンセル済み"
+    },
+    "preparing": "eSIMを準備しています…",
+    "notInstalled": "未インストール",
+    "dataUsed": "{name}のデータ使用量",
+    "ordersTitle": "最近のご注文",
+    "ordersEmpty": "ご注文はまだありません。最初のeSIMがここに表示されます。",
+    "invoice": "請求書をダウンロード（PDF）",
+    "invoiceFor": "注文{order}の請求書をダウンロード",
+    "trip": { "title": "次の旅行をお考えですか？", "search": "国・地域を検索", "submit": "検索", "popular": "人気の渡航先" },
+    "detail": {
+      "title": "{name} eSIM",
+      "installHelp": "インストールのヘルプ",
+      "topUp": "データを追加",
+      "cancelled": "お支払いはキャンセルされました。請求は発生していません。",
+      "usageLabel": "データ量と有効期間",
+      "left": "{unit}残り（全{total}）",
+      "validity": "有効期間",
+      "neverExpires": "有効期限なし",
+      "startsOnConnect": "{validity}・初回接続時に開始",
+      "daysUsed": "{total}日中{used}日使用",
+      "timeLeft": "残り{validity}",
+      "used": "使用済み",
+      "expires": "有効期限",
+      "ended": "終了日",
+      "never": "なし",
+      "afterActivation": "有効化後",
+      "updated": "使用量の更新：{ago}",
+      "details": "詳細",
+      "assigning": "割り当て中…",
+      "phoneNumber": "電話番号",
+      "plan": "プラン",
+      "order": "注文番号",
+      "purchased": "購入日",
+      "topUpItem": "{data}追加",
+      "history": "データ追加の履歴",
+      "historyTopUp": "+{data}追加",
+      "beingAdded": "追加中",
+      "historyPurchase": "eSIM購入・{data}",
+      "preparingBody": "通常は1分以内ですが、混雑時はそれ以上かかることがあります。準備ができ次第、QRコードをメールでお送りします。"
+    }
+  },
+  "install": {
+    "title": "インストール",
+    "phoneType": "端末の種類",
+    "qrLabel": "このeSIMのインストール用QRコード",
+    "scan": "別の画面に表示して読み取る",
+    "byHand": "または、この端末で下のコードを手動で入力してください。",
+    "steps": {
+      "iphone": [
+        "「設定」›「モバイル通信」›「eSIMを追加」を開きます。",
+        "「QRコードを使用」を選んで読み取るか、下のアクティベーションコードを手動で入力します。",
+        "「Avealo」と名前を付け、到着したらデータローミングをオンにします。"
+      ],
+      "android": [
+        "「設定」›「ネットワークとインターネット」›「SIM」›「eSIMを追加」を開きます。",
+        "「QRコードをスキャン」を選ぶか、下のアクティベーションコードを手動で入力します。",
+        "「Avealo」と名前を付け、到着したらローミングをオンにします。"
+      ]
+    },
+    "manualLabel": "手動入力用アクティベーションコード",
+    "code": "アクティベーションコード"
+  },
+  "topUp": {
+    "title": "データを追加",
+    "size": "追加するデータ量",
+    "pay": "{data}を追加・{price}",
+    "note": "データはこのeSIMに追加されます。再インストールは不要です。Payseraによる安全なお支払い。"
+  },
+  "settingsPage": {
+    "navLabel": "設定の項目",
+    "nav": {
+      "account": "アカウント",
+      "plans": "プランと使用量",
+      "payments": "お支払い方法",
+      "notifications": "お知らせ",
+      "preferences": "環境設定"
+    },
+    "paymentsLede": "お支払い方法はご購入手続きの際に選べます。",
+    "invoices": "最近のご注文と請求書を見る",
+    "notificationsLede": "eSIMのインストール情報と領収書はメールでお送りします。",
+    "accountEmail": "アカウントのメールアドレス"
+  },
+  "profile": {
+    "title": "アカウント情報",
+    "lede": "個人情報とアカウント設定を更新できます。",
+    "photo": {
+      "invalid": "5MB以下のJPEG、PNG、WebP画像を選択してください。",
+      "updated": "プロフィール写真を更新しました",
+      "removed": "プロフィール写真を削除しました",
+      "updating": "プロフィール写真を更新中",
+      "upload": "プロフィール写真をアップロード",
+      "remove": "写真を削除"
+    },
+    "saved": "プロフィールを保存しました",
+    "yourProfile": "プロフィール",
+    "edit": "プロフィールを編集",
+    "firstName": "名",
+    "lastName": "姓",
+    "notSet": "未設定",
+    "emailField": "メールアドレス",
+    "verified": "確認済み",
+    "notVerified": "未確認",
+    "password": "パスワード",
+    "passwordGoogle": "未設定（Googleでログイン）",
+    "changeEmail": "メールアドレスを変更",
+    "changePassword": "パスワードを変更",
+    "setPassword": "パスワードを設定",
+    "cancel": "キャンセル",
+    "saving": "保存中…",
+    "save": "変更を保存",
+    "sending": "送信中…",
+    "email": {
+      "title": "メールアドレスの変更",
+      "checkInbox": "新しい受信トレイをご確認ください",
+      "intro": "新しいアドレスに6桁のコードをお送りします。確認が完了するまでは、現在のメールアドレスが使われます。",
+      "newEmail": "新しいメールアドレス",
+      "placeholder": "you@example.com",
+      "sent": "<b>{email}</b>宛に6桁のコードをお送りしました。有効期限は10分です。",
+      "useAnother": "別のメールアドレスを使う",
+      "code": "確認コード",
+      "resendIn": "{seconds}秒後にコードを再送信",
+      "resend": "コードを再送信",
+      "send": "コードを送信",
+      "verifying": "確認中…",
+      "verify": "メールアドレスを確認",
+      "changed": "メールアドレスを変更・確認しました"
+    },
+    "passwordForm": {
+      "title": "パスワードの変更",
+      "intro": "8文字以上で設定してください。他の端末ではログアウトされますが、この端末ではログインしたままです。",
+      "current": "現在のパスワード",
+      "new": "新しいパスワード",
+      "confirm": "新しいパスワード（確認）",
+      "forgot": "パスワードをお忘れですか？再設定リンクを送信",
+      "enterCurrent": "現在のパスワードを入力してください",
+      "tooShort": "パスワードは8文字以上で入力してください",
+      "mismatch": "パスワードが一致しません",
+      "changed": "パスワードを変更しました",
+      "changedOthers": "パスワードを変更しました。他の端末ではログアウトされました。",
+      "linkTitle": "受信トレイをご確認ください",
+      "linkSent": "<b>{email}</b>宛にリンクをお送りしました。リンクを開いて新しいパスワードを設定してください。有効期限は30分です。",
+      "linkSignOut": "設定すると、この端末を含むすべての端末でログアウトされます。新しいパスワードで再度ログインしてください。",
+      "done": "完了",
+      "googleIntro": "現在はGoogleでログインしています。<b>{email}</b>宛にリンクをお送りしますので、パスワードでもログインできるようになります。",
+      "emailLink": "リンクをメールで受け取る"
+    }
+  },
+  "auth": {
+    "haveAccount": "アカウントをお持ちの方は",
+    "remembered": "思い出しましたか？",
+    "noAccount": "アカウントをお持ちでない方は",
+    "signUp": "新規登録",
+    "logIn": "ログイン",
+    "email": "メールアドレス",
+    "emailPlaceholder": "メールアドレスを入力",
+    "password": "パスワード",
+    "showPassword": "パスワードを表示",
+    "hidePassword": "パスワードを非表示",
+    "orContinue": "または",
+    "google": "Googleで続ける",
+    "apple": "Appleで続ける",
+    "appleSoon": "Appleでのログインは近日対応予定です。現在はメールアドレスをご利用ください。",
+    "googleNotice": {
+      "existing": "このメールアドレスのAvealoアカウントは別のGoogleアカウントに連携されています。そのGoogleアカウントまたはパスワードでログインしてください。",
+      "cancelled": "Googleでのログインはキャンセルされました。",
+      "failed": "Googleでのログインを完了できませんでした。もう一度お試しください。"
+    },
+    "login": {
+      "title": "おかえりなさい",
+      "subtitle": "Avealoアカウントにログインして、eSIM・ご注文・プロフィールを管理しましょう。",
+      "passwordChanged": "パスワードを変更しました。新しいパスワードでログインしてください。",
+      "passwordPlaceholder": "パスワードを入力",
+      "remember": "ログイン状態を保持",
+      "forgot": "パスワードをお忘れですか？",
+      "pending": "ログイン中…",
+      "googleTerms": "Googleでアカウントを作成すると、<terms>利用規約</terms>と<privacy>プライバシーポリシー</privacy>に同意したものとみなされます。",
+      "staff": "スタッフ用ログイン",
+      "staffSubtitle": "Avealoチームのアカウントでログインしてください。",
+      "noStaffAccess": "このアカウントにはスタッフ権限がありません。"
+    },
+    "register": {
+      "title": "アカウントを作成",
+      "subtitle": "登録すると、eSIMの購入やご注文の確認ができ、お支払いもスムーズになります。",
+      "firstName": "名",
+      "firstNamePlaceholder": "名を入力",
+      "firstNameMissing": "名を入力してください",
+      "lastName": "姓",
+      "lastNamePlaceholder": "姓を入力",
+      "lastNameMissing": "姓を入力してください",
+      "passwordPlaceholder": "パスワードを作成",
+      "pending": "アカウントを作成中…",
+      "submit": "アカウントを作成",
+      "agree": "<terms>利用規約</terms>と<privacy>プライバシーポリシー</privacy>に同意します。",
+      "guidance": {
+        "label": "パスワードの条件：8文字以上（必須）、数字と英字を含めることを推奨",
+        "length": "8文字以上",
+        "number": "数字を1つ",
+        "letter": "英字を1つ",
+        "met": "（達成）",
+        "notMet": "（未達成）"
+      }
+    },
+    "forgot": {
+      "metaTitle": "パスワードの再設定",
+      "title": "パスワードをお忘れですか？",
+      "subtitle": "アカウントのメールアドレスを入力してください。新しいパスワードを設定するリンクをお送りします。",
+      "sending": "送信中…",
+      "submit": "再設定リンクを送信",
+      "sentTitle": "受信トレイをご確認ください",
+      "sentBody": "<strong>{email}</strong>宛に、新しいパスワードを設定するリンクをお送りしました。有効期限は30分です。届かない場合は迷惑メールフォルダをご確認ください。",
+      "back": "ログインに戻る",
+      "wrongAddress": "アドレスが違いますか？",
+      "tryAnother": "別のメールアドレスを試す"
+    },
+    "reset": {
+      "title": "新しいパスワードを設定",
+      "subtitle": "8文字以上で設定してください。すべての端末でログアウトされ、新しいパスワードでログインできるようになります。",
+      "newPassword": "新しいパスワード",
+      "newPlaceholder": "8文字以上",
+      "confirm": "新しいパスワード（確認）",
+      "confirmPlaceholder": "もう一度入力",
+      "mismatch": "パスワードが一致しません",
+      "saving": "保存中…",
+      "submit": "新しいパスワードを保存",
+      "requestNew": "新しいリンクをリクエスト",
+      "expiredTitle": "このリンクは有効期限が切れています",
+      "expiredBody": "再設定リンクは1回のみ有効で、30分で期限が切れます。新しいリンクをリクエストし、最新のメールをご利用ください。"
+    },
+    "verify": {
+      "metaTitle": "メールアドレスの確認",
+      "title": "<accent>受信トレイ</accent>をご確認ください",
+      "sent": "<strong>{email}</strong>宛に6桁のコードをお送りしました。",
+      "enter": "下に入力してメールアドレスを確認してください。",
+      "expires": "コードの有効期限は10分です。",
+      "codeLabel": "確認コード",
+      "digit": "{number}桁目",
+      "incomplete": "6桁のコードをすべて入力してください。",
+      "resent": "{email}宛に新しいコードをお送りしました。",
+      "pending": "確認中…",
+      "submit": "確認して続ける",
+      "notReceived": "届かない場合は迷惑メールをご確認いただくか、",
+      "resend": "コードを再送信",
+      "resendIn": "（あと{time}）"
+    }
+  },
+  "help": {
+    "eyebrow": "よくあるご質問",
+    "crumb": "よくあるご質問",
+    "title": "<accent>お困りですか？</accent>",
+    "stuck": { "title": "解決しませんか？", "body": "注文番号をお知らせください。担当者が対応し、数分以内にご返信します。", "contact": "サポートに問い合わせる" },
+    "phone": { "title": "まずは端末をご確認ください", "body": "インストールの問題の多くは、端末のSIMロックやeSIM非対応が原因です。", "link": "対応端末を見る" },
+    "contactAbout": "この件について問い合わせる",
+    "entries": {
+      "before": { "label": "ご購入の前に", "body": "対応エリア、対応端末、電話番号の継続利用について。" },
+      "install": { "label": "eSIMをインストールする", "body": "QRコード、手動コード、同じ端末でのインストール。" },
+      "noInternet": { "label": "到着したのにインターネットにつながらない", "body": "お問い合わせの前に確認したい3つの設定。" }
+    },
+    "searchLabel": "ヘルプ記事を検索",
+    "searchPlaceholder": "「インストール」「データ追加」「返金」などで検索",
+    "topicsLabel": "ヘルプのトピック",
+    "allTopics": "すべてのトピック",
+    "articles": { "one": "{count}件の記事", "other": "{count}件の記事" },
+    "results": { "one": "{count}件の結果", "other": "{count}件の結果" },
+    "empty": "「{query}」に一致する記事はありません。言葉を減らしてお試しいただくか、直接お問い合わせください。",
+    "topics": {
+      "getting-started": "はじめに",
+      "installing": "インストール",
+      "using-abroad": "海外での利用",
+      "billing": "データ追加とお支払い",
+      "account": "アカウント"
+    },
+    "items": {
+      "what-is-an-esim": { "question": "eSIMとは何ですか？", "answer": "eSIMは、端末に内蔵されたデジタルのSIMです。カードを差し込む代わりにQRコードを読み取ると、プランが端末にダウンロードされます。" },
+      "when-to-install": {
+        "question": "eSIMはいつインストールして有効にすればよいですか？",
+        "answer": "ご旅行の前に、Wi-Fiに接続した状態でインストールしてください。有効化と有効期間のルールはプランによって異なるため、出発前にプランの詳細をご確認ください。"
+      },
+      "keep-my-number": {
+        "question": "eSIMを使っても今の電話番号を使えますか？",
+        "answer": "はい。対応するデュアルSIM端末なら、通話とSMSはいつもの番号、データ通信はAvealoのeSIMと使い分けられます。海外での通話やSMSには、ご契約の通信会社のローミング料金がかかる場合があります。"
+      },
+      "data-runs-out": { "question": "eSIMのデータを使い切ったらどうなりますか？", "answer": "対象のeSIMプランならデータを追加できます。または新しいプランをご購入ください。" },
+      "qr-wont-scan": {
+        "question": "QRコードが読み取れません。どうすればよいですか？",
+        "answer": "画面を明るくするか、別の端末でQRコードを表示してください。QRコードを使わない方法もあります。アカウントのeSIMページで手動アクティベーションコードをコピーし、端末のeSIM設定に入力してください。"
+      },
+      "install-twice": {
+        "question": "同じeSIMを2回インストールできますか？",
+        "answer": "通常はできません。ほとんどのeSIMは1回しかインストールできないため、インストール後にAvealoを端末から削除しないでください。誤って削除した場合は、注文番号を添えてお問い合わせください。"
+      },
+      "no-internet": {
+        "question": "到着したのにインターネットにつながらない",
+        "answer": "Avealoの回線がオンになっていて、モバイルデータ通信に選択され、データローミングが有効になっているかご確認ください。それでもつながらない場合は、端末を再起動し、提携ネットワークが見つかるまで1分ほどお待ちください。"
+      },
+      "hotspot": {
+        "question": "テザリングは使えますか？",
+        "answer": "はい。現地のネットワークが許可していれば、ノートパソコンや同行者の端末とデータを共有できます。テザリングのデータも、通常のデータと同じようにプランから消費されます。"
+      },
+      "top-up": {
+        "question": "データを追加するにはどうすればよいですか？",
+        "answer": "対象のプランの場合は、「マイeSIM」でご利用中のeSIMを選び、「データを追加」から容量を選択してください。再インストールせずに、同じeSIMにデータが追加されます。"
+      },
+      "refund": {
+        "question": "返金してもらえますか？",
+        "answer": "一度もインストールしていないeSIMは、購入後5日以内であれば返金できます。インストールまたは有効化した後は、当社側の不具合でeSIMが使えない場合に限り返金いたします。詳しくは利用規約をご覧ください。"
+      },
+      "delete-account": {
+        "question": "アカウントを削除するにはどうすればよいですか？",
+        "answer": "「アカウント」›「設定」›「アカウントを削除」に進みます。インストール済みのeSIMは有効期限まで使え、領収書は法律で定められた期間保管されます。"
+      }
+    }
+  },
+  "contact": {
+    "crumb": "お問い合わせ",
+    "schemaName": "Avealoへのお問い合わせ",
+    "title": "旅先でも、",
+    "titleAccent": "私たちがそばに。",
+    "lead": "ご購入前のご質問、インストールのトラブル、返金のご依頼など、数分以内に担当者がお答えします。",
+    "email": "メール",
+    "liveChat": "ライブチャット",
+    "liveChatHint": "このページで担当者とチャット",
+    "appChat": "アプリでチャット",
+    "appChatHint": "ヘルプ › メッセージを送る",
+    "faq": "よくあるご質問",
+    "faqHint": "よくあるご質問にすぐお答え"
+  },
+  "contactForm": {
+    "title": "メッセージを送る",
+    "about": "お問い合わせの内容",
+    "topics": {
+      "before-buying": "ご購入前",
+      "installing": "インストール",
+      "no-connection": "つながらない",
+      "billing": "お支払い・返金",
+      "other": "その他"
+    },
+    "name": "お名前",
+    "namePlaceholder": "お名前",
+    "email": "メールアドレス",
+    "emailPlaceholder": "you@example.com",
+    "orderNumber": "注文番号",
+    "optional": "（任意）",
+    "message": "メッセージ",
+    "messagePlaceholder": "状況と渡航先をお知らせください",
+    "sending": "送信中…",
+    "send": "メッセージを送信",
+    "legal": "送信すると、<link>プライバシーポリシー</link>に記載のとおり、お問い合わせへの回答のために情報を利用することに同意したものとみなされます。",
+    "sentTitle": "送信しました",
+    "sentBody": "ありがとうございます。数分以内に<strong>{email}</strong>宛にご返信します。",
+    "again": "別のメッセージを送る"
+  },
+  "guide": {
+    "crumb": "ガイド",
+    "title": "トラベルeSIMガイド",
+    "lead": "ルートに合ったエリアを選び、eSIMをインストールして、到着後すぐにつながりましょう。",
+    "beforeTitle": "ご購入の前に",
+    "beforeBody": "お使いの機種がeSIMに対応し、SIMロックが解除されていることをご確認ください。滞在先が1か所なら国別プランがおすすめです。複数の国を巡る場合は、地域プランや世界プランの対応国リストですべての渡航先を確認してから、データ量と有効期間を比べましょう。",
+    "linksLabel": "旅の計画を立てる",
+    "links": { "phone": "自分の端末を確認", "country": "国別プラン", "regional": "地域プランの対応エリア", "global": "世界プランの対応エリア" },
+    "setupTitle": "旅行用の回線を設定する",
+    "setupBody": "Wi-Fiに接続した状態で、注文メールまたは「マイeSIM」からインストール情報を開きます。端末に追加する前に、購入したプランの有効化条件をご確認ください。",
+    "ctaTitle": "到着後にお困りですか？",
+    "ctaBody": "QRコード、データ通信に使う回線の選び方、提携ネットワークへの接続についてご案内します。",
+    "ctaHelp": "ヘルプセンターを開く"
+  },
+  "imageCredits": {
+    "metaTitle": "画像クレジット",
+    "metaDescription": "Avealoの渡航先写真の撮影者とライセンス。",
+    "back": "渡航先一覧に戻る",
+    "intro": "これらの渡航先を魅力的に伝えてくださる撮影者の皆さまに感謝いたします。画像はトリミングして表示しており、元の写真は出典リンクからご覧いただけます。",
+    "original": "元の写真",
+    "more": "その他の渡航先・フライトの写真：<unsplash>Unsplash</unsplash>（<license>Unsplashライセンス</license>）。国旗：<flags>FlagCDN</flags>。"
+  },
+  "legal": { "eyebrow": "法的情報", "onThisPage": "このページの内容" },
+  "privacy": {
+    "name": "プライバシーポリシー",
+    "title": "プライバシー<accent>ポリシー</accent>",
+    "meta": "最終更新日：{date} · avealo.com、Avealoアプリ、サポート窓口に適用されます。",
+    "highlights": [
+      { "title": "必要な情報だけを収集します", "body": "アカウント、ご注文、およびeSIMの提供と動作に必要な技術データです。" },
+      { "title": "データを販売することはありません", "body": "決済やネットワークなど、サービス提供を支えるパートナーにのみ共有します。" },
+      { "title": "ご自身で管理できます", "body": "アカウントから、またはご連絡いただくことで、いつでもデータの確認・訂正・エクスポート・削除ができます。" }
+    ],
+    "who": {
+      "title": "運営者",
+      "operator": "Avealoは<strong>Avealo</strong>（{address}。以下「Avealo」「当社」）が運営しています。当社は、本ポリシーに記載する個人データの管理者です。お問い合わせは<strong>{email}</strong>までお願いいたします。",
+      "law": "本ポリシーは、EU一般データ保護規則（GDPR）、スイス連邦データ保護法（FADP）、およびAvealoのご利用地域で適用されるその他の法律に基づく個人データの取り扱いについて説明するものです。"
+    },
+    "collect": {
+      "title": "収集する情報",
+      "category": "区分",
+      "examples": "例",
+      "rows": [
+        { "category": "アカウント", "examples": "メールアドレス、氏名、プロフィール写真（GoogleまたはAppleでログインした場合）、言語と希望通貨、メールアドレスの確認状況。" },
+        {
+          "category": "ログインとセキュリティ",
+          "examples": "ハッシュ化されたパスワード（設定している場合）、GoogleまたはAppleのログインIDとトークン、IPアドレスと端末・ブラウザの種類を含む有効なセッション、ワンタイム確認コード。"
+        },
+        {
+          "category": "ご注文とお支払い",
+          "examples": "注文番号、購入したプラン、価格、通貨、使用したクーポン、支払い状況、返金。カードおよび銀行の情報は決済事業者のPayseraに直接入力され、当社がカード番号を見たり保存したりすることはありません。"
+        },
+        {
+          "category": "eSIMと使用状況",
+          "examples": "eSIMの識別番号（ICCID）、アクティベーションコード、状態、使用済みおよび残りのデータ量、有効期限、サービスを提供する提携ネットワーク。"
+        },
+        { "category": "アプリと通知", "examples": "データ残量や有効期限のお知らせを送るための、プッシュ通知トークンと端末のプラットフォーム（iOSまたはAndroid）。" },
+        { "category": "サポート", "examples": "お送りいただいたメッセージ、注文番号、および任意で共有いただいた情報。" }
+      ],
+      "notCollected": "閲覧内容、通話、メッセージの内容は収集しません。モバイルデータはAvealoではなく提携ネットワークを経由します。"
+    },
+    "use": {
+      "title": "利用目的",
+      "items": [
+        "アカウントの作成・保護とログイン状態の維持のため。",
+        "eSIMの販売・提供・インストール・データ追加、および使用量の表示のため。",
+        "お支払いの受領、領収書の発行、返金処理、不正防止のため。",
+        "注文確認、QRコード、データ残量や有効期限のお知らせなど、サービスに関する連絡のため。",
+        "お問い合わせへの対応のため。",
+        "同意いただいた場合のみ：製品のお知らせやご案内。いつでも配信を停止できます。"
+      ]
+    },
+    "bases": {
+      "title": "法的根拠",
+      "body": "当社は、お客様との<strong>契約の履行に必要</strong>であるため（アカウント、ご注文、eSIMの提供）、<strong>法的義務</strong>を果たすため（会計・税務記録）、当社の<strong>正当な利益</strong>のため（セキュリティ、不正防止、サービス改善）、およびお客様の<strong>同意</strong>（マーケティングメール、任意の分析）に基づいてデータを処理します。同意はいつでも撤回できます。"
+    },
+    "share": {
+      "title": "共有先",
+      "intro": "各パートナーの業務に必要な情報だけを共有します。",
+      "items": [
+        "<strong>Paysera</strong>：決済処理と不正チェック。",
+        "<strong>Google / Apple</strong>：これらでログインする場合のみ。",
+        "<strong>Google Analytics</strong>：匿名の利用統計。分析Cookieに同意いただいた場合のみ。",
+        "法律上の義務がある場合の公的機関。"
+      ],
+      "never": "個人データを販売することも、第三者の広告のために共有することもありません。"
+    },
+    "transfers": {
+      "title": "国外へのデータ移転",
+      "body": "一部のパートナーは、スイスおよびEEAの域外でデータを処理します。その場合は、十分性認定または欧州委員会の標準契約条項（およびスイスの同等の条項）に基づき、必要に応じて追加の保護措置を講じます。"
+    },
+    "keep": {
+      "title": "保存期間",
+      "items": [
+        "<strong>アカウント情報</strong>：アカウントが有効な間。プロフィール設定で<strong>アカウントを削除</strong>を押すと、プロフィール、氏名、メールアドレス、電話番号、プロフィール写真、パスワードとログイン情報、セッション、設定を直ちに削除します。カード情報は一切保存しません。カード決済はすべて決済事業者が処理し、当社はカードを保存しないため、カード情報が当社に残ることはありません。法律で保管が義務付けられている注文・請求書の記録（下記参照）のみを保管し、アカウントとの関連付けは解除されます。",
+        "<strong>セッションと確認コード</strong>：有効期限が切れるか、ログアウトするまで。",
+        "<strong>サポートのメッセージ</strong>：問題が解決するまで。その後、お問い合わせを終了し、会話を削除します。"
+      ]
+    },
+    "rights": {
+      "title": "お客様の権利",
+      "body": "お客様は、ご自身のデータの<strong>開示</strong>・<strong>訂正</strong>・<strong>削除</strong>・<strong>エクスポート</strong>、特定の処理の<strong>制限</strong>や<strong>異議申立て</strong>、<strong>同意の撤回</strong>を求めることができます。多くは<link>アカウント設定</link>でご自身で行えます。その他は{email}までご連絡ください。2時間以内にご返信します。"
+    },
+    "cookies": {
+      "title": "Cookie",
+      "necessary": "<strong>必須Cookie</strong>は、ログイン状態の維持、言語と通貨の記憶、お支払いの安全確保に使われ、同意は不要です。<code>__Host-avealo.session</code>（ログイン、最長30日）、<code>avealo_locale</code>（言語、1年）、<code>avealo_currency</code>（通貨、1年）、<code>avealo_consent</code>（Cookieの選択、6か月）、<code>__Host-avealo_google_flow</code>（Googleでのログイン中のみ、10分）。",
+      "analytics": "<strong>分析Cookie</strong>は、「{accept}」をクリックした場合にのみ設定されます。その場合、<strong>Google Analytics</strong>（Google Ireland Ltd.）を使用して、閲覧されたページ、訪問者のおおよその国、端末の種類を把握し、サイトの改善に役立てます。設定されるCookieは<code>_ga</code>と<code>_ga_*</code>で、最長13か月保存されます。Google Analyticsを広告には使用せず、Googleシグナルと広告のパーソナライズはオフにしています。",
+      "change": "選択はいつでも変更できます：{button}。分析をオフにすると、そのCookieは削除されます。"
+    },
+    "security": {
+      "title": "セキュリティ",
+      "body": "通信中のデータを暗号化し、パスワードはハッシュ化して保存し、スタッフのアクセスを必要な範囲に限定しています。ログイン中のセッションはアカウントからいつでも確認・終了できます。"
+    },
+    "children": {
+      "title": "お子さまについて",
+      "body": "Avealoは16歳未満のお子さまを対象としていません。意図的にお子さまのデータを収集することはありません。収集されたと思われる場合はご連絡ください。削除いたします。"
+    },
+    "changes": {
+      "title": "変更とお問い合わせ",
+      "body": "本ポリシーは更新される場合があります。重要な変更の場合は、適用前にメールまたはアプリでお知らせします。",
+      "questions": "ご質問は<strong>{email}</strong>まで · Avealo, {address}"
+    }
+  },
+  "terms": {
+    "name": "利用規約",
+    "title": "利用<accent>規約</accent>",
+    "meta": "最終更新日：{date} · eSIMのご購入前に本規約をお読みください。",
+    "highlights": [
+      { "title": "まずは端末をご確認ください", "body": "eSIMに対応し、SIMロックが解除されている必要があります。" },
+      { "title": "有効期間は到着時に開始", "body": "渡航先でeSIMが初めて接続した時点からカウントされます。" },
+      { "title": "未使用なら返金可能", "body": "一度もインストールしていないeSIMは、5日以内であれば返金できます。" }
+    ],
+    "about": {
+      "title": "本規約について",
+      "body": "本規約は、お客様と<strong>Avealo</strong>（{address}。以下「Avealo」「当社」）との間の契約です。当社のウェブサイトやアプリのご利用、eSIMやデータ追加のご購入に適用されます。ご注文により、本規約に同意したものとみなされます。個人データの取り扱いは<link>プライバシーポリシー</link>をご覧ください。"
+    },
+    "account": {
+      "title": "アカウント",
+      "body": "メールアドレスのみでゲストとして購入することも、メールアドレスとパスワード、Google、Appleのいずれかでアカウントを作成することもできます。ログイン情報は安全に管理してください。アカウントでの行為についてはお客様が責任を負います。ご利用は16歳以上、または保護者の許可がある方に限ります。"
+    },
+    "devices": {
+      "title": "対応端末",
+      "body": "AvealoのeSIMは、eSIMに対応し、<strong>SIMロックがかかっていない</strong>端末でのみ動作します。ご購入前に<link>対応端末</link>のページをご確認ください。端末が非対応またはロックされていたことを理由とする返金は、一度もインストールしていない場合を除きお受けできません（第08項参照）。"
+    },
+    "buying": {
+      "title": "プランの購入",
+      "items": [
+        "各プランには、データ量（提供がある場合は「無制限」）、有効期間、対応国、価格がお支払い前に表示されます。",
+        "価格は米ドルで設定・請求され、該当する場合は付加価値税を含みます。EUR、USD、CHFで表示でき、EURとCHFの金額は現在の為替レートで換算されます。正確な米ドルの金額はお支払い前に表示されます。",
+        "クーポンは1回のご注文につき1回利用でき、現金との交換はできません。有効期限や利用回数の制限がある場合があります。",
+        "お支払いはPayseraが処理します。お支払いの完了をもってご注文が確定します。"
+      ]
+    },
+    "delivery": {
+      "title": "提供と有効化",
+      "sent": "お支払い後、eSIMのQRコードと手動アクティベーションコードをメールでお送りし、アカウントにも表示します。通常は数秒ですが、提携ネットワークがeSIMを準備する間、時間がかかることがあります。",
+      "once": "<strong>重要：</strong>ほとんどのeSIMは1回しかインストールできません。インストール済みのeSIMを端末から削除すると、通常は再インストールできません。",
+      "validity": "プランの有効期間は、プランに別段の記載がない限り、渡航先でeSIMが<strong>対応ネットワークに初めて接続した</strong>時点から始まります。有効期間の終了またはデータの使い切りのいずれか早い時点でプランは終了します。未使用のデータは繰り越されません。"
+    },
+    "coverage": {
+      "title": "対応エリアとデータ",
+      "body": "サービスは各国の提携ネットワークが提供します。速度とカバー範囲は、現地のネットワーク、場所、端末、混雑状況によって異なるため、特定の速度や中断のないサービスは保証できません。プランに記載がない限り、プランはデータ通信専用で、電話番号・通話・SMSは含まれません。テザリングは現地のネットワークが許可する場合に利用できます。"
+    },
+    "topUps": {
+      "title": "データ追加",
+      "body": "プランがデータ追加に対応している場合、アカウントまたはアプリから有効なeSIMにデータを追加できます。データ追加には元のプランと同じ規約が適用され、有効期間はお支払い前に表示されます。"
+    },
+    "refunds": {
+      "title": "キャンセルと返金",
+      "items": [
+        "<strong>未インストール：</strong>eSIMをインストールも有効化もしていない場合、購入後5日以内であればキャンセルして全額返金を受けられます。",
+        "<strong>インストール済みまたは有効化済み：</strong>サービスが開始しているため返金できません。ただし、当社または提携先の不具合で利用できず、修正できない場合を除きます。",
+        "<strong>不具合：</strong>5日以内に注文番号を添えてご連絡ください。不具合を確認できた場合、交換または元のお支払い方法への返金をご案内します。"
+      ],
+      "withdrawal": "EUまたはスイスの消費者の方へ：購入直後のeSIM提供を依頼することで、サービスが直ちに開始されることに同意したものとみなされます。法定の撤回権は、eSIMをインストールまたは有効化した時点で終了します。上記の返金の選択肢は、法律上の権利に加えて適用されます。"
+    },
+    "use": {
+      "title": "禁止事項",
+      "body": "違法行為、スパムの送信、当社の書面による同意のないeSIMの転売、プランで認められていないルーターやIoT機器などでの使用はお控えください。これらの規則に違反していると合理的に判断した場合、サービスを停止することがあります。"
+    },
+    "liability": {
+      "title": "責任",
+      "body": "当社は合理的な注意をもってサービスを提供する責任を負います。法律で認められる範囲で、予約の逸失や事業上の損失などの間接的な損害、またはお客様の端末やその設定、当社の管理が及ばない現地ネットワークに起因する問題については責任を負いません。各ご注文に関する当社の責任総額は、お支払いいただいた金額を上限とします。本規約は、法律上制限できない責任を制限するものではありません。"
+    },
+    "changes": { "title": "変更", "body": "機能の追加や法改正などに伴い、本規約を更新する場合があります。プランには、購入時に有効だった版が適用されます。重要な変更はメールまたはアプリでお知らせします。" },
+    "law": {
+      "title": "準拠法とお問い合わせ",
+      "body": "本規約は<strong>コソボ共和国の法律</strong>に準拠します。管轄は<strong>コソボ共和国の管轄裁判所</strong>とします。ただし、お客様の居住国における強行的な消費者保護規定に影響を与えるものではありません。",
+      "questions": "ご質問・苦情は<link>お問い合わせ</link>または<strong>{email}</strong>まで · Avealo, {address} · NUI（事業者番号）{number}"
+    }
+  },
+  "notFound": {
+    "eyebrow": "エラー 404",
+    "metaTitle": "ページが見つかりません",
+    "title": "このページは<accent>先に出発してしまいました。</accent>",
+    "body": "リンクが古いか、アドレスに誤りがある可能性があります。こちらからお進みください。",
+    "home": "トップページへ",
+    "destinations": "渡航先を見る",
+    "help": "ヘルプを見る"
+  },
+  "errors": {
+    "invalidRequest": "リクエストが正しくありません",
+    "internal": "問題が発生しました",
+    "emailNotSent": "現在メールを送信できません。しばらくしてからもう一度お試しください",
+    "duplicateRecord": "同じ内容のデータがすでに存在します",
+    "relatedRecord": "関連するデータと競合しています",
+    "exists": "すでに存在します",
+    "tooManyRequests": "リクエストが多すぎます。時間をおいてお試しください",
+    "signInFirst": "ログインが必要です",
+    "noAccess": "アクセス権がありません",
+    "tooLong": "{max}文字以内で入力してください",
+    "notFound": {
+      "resource": "見つかりません",
+      "plan": "プランが見つかりません",
+      "order": "ご注文が見つかりません",
+      "esim": "eSIMが見つかりません",
+      "topUp": "チャージが見つかりません",
+      "chat": "チャットが見つかりません",
+      "user": "アカウントが見つかりません",
+      "photo": "プロフィール写真が見つかりません",
+      "invoice": "請求書が見つかりません",
+      "destination": "渡航先が見つかりません"
+    },
+    "auth": {
+      "accountExists": "このメールアドレスのアカウントはすでに存在します",
+      "invalidLogin": "メールアドレスまたはパスワードが正しくありません",
+      "noPassword": "アカウントにまだパスワードが設定されていません",
+      "wrongPassword": "パスワードが正しくありません",
+      "samePassword": "現在とは異なるパスワードを設定してください",
+      "verifyCurrentEmail": "先に現在のメールアドレスを確認してください",
+      "sameEmail": "すでに現在のメールアドレスです",
+      "emailTaken": "このメールアドレスは別のアカウントで使用されています",
+      "newCodeIn": "{seconds}秒後に新しいコードをリクエストできます",
+      "codeNotSent": "現在コードを送信できません。しばらくしてからもう一度お試しください",
+      "verificationNotSent": "現在確認メールを送信できません。しばらくしてからもう一度お試しください",
+      "codeExpired": "コードの有効期限が切れています。新しいコードをリクエストしてください",
+      "tooManyCodes": "入力の誤りが続いたため、新しいコードをリクエストしてください",
+      "wrongCode": "コードが正しくありません。確認してもう一度お試しください",
+      "unknownEmail": "このメールアドレスのアカウントはありません。確認するか、新規登録してください",
+      "linkJustSent": "リンクを送信したばかりです。受信トレイを確認するか、1分後にもう一度お試しください",
+      "invalidLink": "このリンクは無効か、有効期限が切れています。新しいリンクをリクエストしてください",
+      "alreadyVerified": "メールアドレスはすでに確認済みです",
+      "tooManyResets": "リセットのリクエストが多すぎます。時間をおいてお試しください",
+      "tooManyAttempts": "試行回数が多すぎます。時間をおいてお試しください"
+    },
+    "fields": {
+      "email": "有効なメールアドレスを入力してください",
+      "passwordShort": "パスワードは8文字以上で入力してください",
+      "passwordLong": "パスワードは128文字以内で入力してください",
+      "name": "お名前を入力してください",
+      "terms": "利用規約とプライバシーポリシーへの同意が必要です",
+      "password": "パスワードを入力してください",
+      "code": "6桁のコードを入力してください",
+      "currentPassword": "現在のパスワードを入力してください",
+      "resetToken": "このリンクは不完全です",
+      "message": "メッセージを入力してください",
+      "messageLong2000": "2,000文字以内で入力してください",
+      "messageLong5000": "5,000文字以内で入力してください",
+      "messageShort": "もう少し詳しくお書きください（10文字以上）",
+      "topic": "お問い合わせの内容を選択してください",
+      "orderNumber": "注文番号の形式：AV-10482",
+      "fullName": "氏名は100文字以内で入力してください。",
+      "phone": "有効な電話番号を入力してください。",
+      "phoneDigits": "4～15桁の番号を入力してください。"
+    },
+    "support": {
+      "chatsStarted": "すでに複数のチャットを開始しています。しばらくお待ちください",
+      "chatClosed": "このチャットは終了しました。続けるには新しいチャットを開始してください",
+      "tooFast": "メッセージの送信間隔が短すぎます。少しお待ちください",
+      "contactLimit": "すでに複数のメッセージを送信しています。しばらくしてからお送りください"
+    },
+    "photo": {
+      "changed": "プロフィール写真が変更されています。ページを再読み込みしてもう一度お試しください。",
+      "unavailable": "現在、プロフィール写真を利用できません。",
+      "type": "JPEG、PNG、WebPの画像を選択してください。",
+      "size": "5 MB以下の画像を選択してください。",
+      "invalid": "2,500万画素以下の有効なJPEG、PNG、WebP画像を選択してください。"
+    },
+    "orders": {
+      "checkoutUnavailable": "現在、ご購入手続きをご利用いただけません",
+      "priceChanged": "価格が変更されました。ページを再読み込みして新しい価格をご確認ください。",
+      "noPaymentPage": "Payseraからお支払いページを取得できませんでした",
+      "paymentMismatch": "お支払いがこのご注文と一致しません。担当チームに通知しました。",
+      "noOrderNumber": "注文番号を発行できませんでした。もう一度お試しください",
+      "signInOrEmail": "購入するにはログインするか、メールアドレスを入力してください",
+      "verifyForEsims": "eSIMを表示するには、メールアドレスを確認してください",
+      "verifyForOrders": "ご注文を表示するには、メールアドレスを確認してください",
+      "verifyForTopUp": "チャージするには、メールアドレスを確認してください",
+      "topUpUnavailable": "現在チャージをご利用いただけません。しばらくしてからもう一度お試しください。",
+      "catalogueUnavailable": "現在、カタログをご利用いただけません"
+    }
+  },
+  "emails": {
+    "tagline": "出発前にインストールできる旅行用eSIM。",
+    "hi": "{name} 様",
+    "team": "Avealoチーム",
+    "code": { "line": "Avealoの確認コードは {code} です。", "expires": "有効期限は10分です。", "label": "確認コード" },
+    "verify": {
+      "subject": "{code} はAvealoの確認コードです",
+      "heading": "メールアドレスの確認",
+      "enter": "確認画面でこのコードを入力すると、アカウントの作成が完了します。",
+      "footnote": "コードの有効期限は10分です。Avealoのアカウントを作成していない場合は、このメールを無視してください。"
+    },
+    "emailChange": {
+      "subject": "{code} はAvealoのメールアドレス変更コードです",
+      "heading": "新しいメールアドレスの確認",
+      "enter": "アカウント設定でこのコードを入力すると、このアドレスをAvealoアカウントで使用できます。",
+      "footnote": "コードの有効期限は10分です。お心当たりがない場合は、このメールを無視してください。何も変更されません。"
+    },
+    "emailChanged": {
+      "subject": "Avealoのメールアドレスが変更されました",
+      "heading": "メールアドレスが変更されました",
+      "line": "Avealoアカウントのメールアドレスが {email} に変更されました。",
+      "next": "今後は新しいアドレスでログインしてください。eSIMや領収書も新しいアドレスにお送りします。",
+      "footnote": "お心当たりがない場合は、すぐに {support} までご連絡ください。"
+    },
+    "reset": {
+      "subject": "Avealoのパスワードの再設定",
+      "heading": "パスワードの再設定",
+      "asked": "このAvealoアカウントのパスワード再設定がリクエストされました。",
+      "bySupport": "新しいパスワードを設定できるよう、Avealoサポートがこのリンクをお送りしました。",
+      "button": "新しいパスワードを設定",
+      "paste": "または、このリンクをブラウザに貼り付けてください：",
+      "footnote": "リンクは1回のみ有効で、{minutes}分後に期限が切れます。お心当たりがない場合は、このメールを無視してください。パスワードは変更されません。"
+    },
+    "esim": {
+      "subject": "eSIMのご案内 · {order}",
+      "heading": "eSIMのご案内",
+      "scan": "ご旅行に持っていくスマートフォンでQRコードを読み取るか、情報を手動で入力してください。ご注文 {order}。",
+      "textIntro": "Avealoのご注文 {order} のeSIM情報をお送りします。",
+      "attached": "QRコードは画像として添付しています。",
+      "once": "eSIMはご出発前にインストールしてください。各eSIMのインストールは1回のみです。",
+      "qrAlt": "eSIMインストール用のQRコード",
+      "phone": "電話番号",
+      "activationCode": "アクティベーションコード（LPA）",
+      "smdp": "SM-DP+アドレス",
+      "matchingId": "マッチングID",
+      "lpa": "LPAコード"
+    },
+    "invoiceAttached": "ご注文 {order} の請求書をPDFで添付しています。",
+    "topUp": { "subject": "データを追加しました · {order}", "heading": "チャージが完了しました", "body": "お使いのeSIMに {data} を追加しました。再インストールは不要です。" },
+    "delay": {
+      "subject": "eSIMの準備に通常より時間がかかっています · {order}",
+      "heading": "eSIMを準備しています",
+      "received": "ご注文 {order} のお支払いを確認しましたが、eSIMの準備に通常より時間がかかっています。",
+      "wait": "お客様側での操作は不要です。再度のご注文はお控えください。準備ができ次第、メールでお送りします。お届けできない場合は全額返金いたします。",
+      "questions": "ご不明な点がある場合やご出発が近い場合は、こちらからご連絡ください：{url}"
+    },
+    "lowData": {
+      "subject": "eSIMのデータ残量が少なくなっています",
+      "heading": "データ残量わずか",
+      "left": "お使いのeSIM（{label}）のデータ残量は約 {data} です。",
+      "topUp": "プランが対応している場合、同じeSIMにこちらからデータを追加できます：{url}",
+      "wifi": "大きなダウンロードにはWi‑Fiを使うと長持ちします。"
+    },
+    "contact": {
+      "subject": "お問い合わせを受け付けました — Avealoサポート",
+      "heading": "{name} 様、お問い合わせありがとうございます",
+      "body": "「{topic}」に関するお問い合わせを受け付けました。担当チームができるだけ早くこのアドレス宛てにご返信します。",
+      "bodyOrder": "ご注文 {order} について、「{topic}」に関するお問い合わせを受け付けました。担当チームができるだけ早くこのアドレス宛てにご返信します。",
+      "yourMessage": "お問い合わせ内容",
+      "faq": "多くのご質問には<link>よくあるご質問</link>でお答えしています。",
+      "more": "追記がある場合は、このメールにご返信ください。",
+      "ignore": "Avealoにお問い合わせいただいていない場合は、無視してください。"
+    },
+    "chat": {
+      "subject": "Avealoサポートからの返信があります",
+      "heading": "{name} 様、返信があります",
+      "replied": "Avealoサポートがチャットに返信しました：",
+      "button": "チャットを続ける",
+      "footnote": "このメールに直接ご返信いただくこともできます。Avealoにお問い合わせいただいていない場合は、無視してください。"
+    }
+  }
+}

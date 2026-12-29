@@ -2,6 +2,9 @@ import "server-only";
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { Prisma } from "@/lib/generated/prisma/client";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/config";
+import { requestLocale } from "@/lib/i18n/request";
+import { translateError } from "./error-messages";
 import { AppError, ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import { MailDeliveryError } from "./mailer";
 import type { Paginated } from "./pagination";
@@ -62,7 +65,8 @@ const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
 /**
  * Wraps a Route Handler: rejects cross-site writes (CSRF defence on top of
- * SameSite cookies) and maps thrown errors to the JSON error envelope.
+ * SameSite cookies) and maps thrown errors to the JSON error envelope, in the
+ * visitor's language.
  */
 export function route<Ctx>(handler: Handler<Ctx>): Handler<Ctx> {
   return async (req, ctx) => {
@@ -70,7 +74,7 @@ export function route<Ctx>(handler: Handler<Ctx>): Handler<Ctx> {
       if (!SAFE_METHODS.has(req.method)) assertSameOrigin(req);
       return await handler(req, ctx);
     } catch (err) {
-      return toErrorResponse(err);
+      return toErrorResponse(err, requestLocale(req) ?? DEFAULT_LOCALE);
     }
   };
 }
@@ -83,17 +87,16 @@ function assertSameOrigin(req: NextRequest) {
   if (new URL(origin).host !== host) throw new ForbiddenError("Cross-origin request rejected");
 }
 
-function toErrorResponse(err: unknown) {
+async function toErrorResponse(err: unknown, locale: Locale) {
   const appError = toAppError(err);
-  if (!appError) {
-    console.error(err);
-    return Response.json(
-      { error: { code: "INTERNAL_ERROR", message: "Something went wrong" } },
-      { status: 500 },
-    );
-  }
-  const { status, code, message, details } = appError;
-  return Response.json({ error: { code, message, details } }, { status });
+  if (!appError) console.error(err);
+  const { status, code, message, details } = appError ?? {
+    status: 500,
+    code: "INTERNAL_ERROR",
+    message: "Something went wrong",
+    details: undefined,
+  };
+  return Response.json({ error: await translateError({ code, message, details }, locale) }, { status });
 }
 
 function toAppError(err: unknown): AppError | null {

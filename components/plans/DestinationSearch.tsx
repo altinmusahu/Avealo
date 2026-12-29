@@ -4,19 +4,12 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useCurrency } from "@/components/currency/Currency";
 import { ArrowRight, Search } from "@/components/ui/icons";
 import { DestinationFlag } from "./DestinationFlag";
-import {
-  destinationSuggestions,
-} from "@/lib/destination-presentation";
+import { destinationSuggestions } from "@/lib/destination-presentation";
+import { useMessages } from "@/lib/i18n/client";
+import { format } from "@/lib/i18n/format";
 import { usdMinor, type CatalogueEntry, type PlanKind } from "@/lib/catalogue";
 import { categoryPath, esimPath } from "@/lib/routes";
 import styles from "@/styles/plans/destination-search.module.css";
-
-/** Placeholder per tab of the hero search card. */
-const PLACEHOLDER: Record<PlanKind, string> = {
-  country: "Where are you travelling?",
-  super: "Which region are you visiting?",
-  global: "Search the global eSIM",
-};
 
 /** Top suggestions for one plan type, or every type when `kind` is unset. */
 function suggestionsFor(query: string, entries: CatalogueEntry[], kind?: PlanKind) {
@@ -30,6 +23,7 @@ function suggestionsFor(query: string, entries: CatalogueEntry[], kind?: PlanKin
 
 export function DestinationSearch({ entries, kind }: { entries: CatalogueEntry[]; kind?: PlanKind }) {
   const { price } = useCurrency();
+  const t = useMessages().search;
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -64,7 +58,7 @@ export function DestinationSearch({ entries, kind }: { entries: CatalogueEntry[]
         onSubmit={(event) => {
           event.preventDefault();
           const selected = open && active >= 0 ? suggestions[active] : suggestions.find((entry) =>
-            query.trim() && [entry.name, entry.slug, entry.code].some((value) => value.toLowerCase() === query.trim().toLowerCase()));
+            query.trim() && [entry.name, entry.englishName, entry.slug, entry.code].some((value) => value?.toLowerCase() === query.trim().toLowerCase()));
           setOpen(false);
           const search = query.trim() ? `?${new URLSearchParams({ q: query.trim() })}` : "";
           router.push(selected ? esimPath(selected.slug) : destination + search);
@@ -72,7 +66,7 @@ export function DestinationSearch({ entries, kind }: { entries: CatalogueEntry[]
       >
         <Search className={styles.searchIcon} />
         <label htmlFor={id} className="visually-hidden">
-          Search a destination
+          {t.label}
         </label>
         <input
           ref={input}
@@ -87,7 +81,7 @@ export function DestinationSearch({ entries, kind }: { entries: CatalogueEntry[]
             open && active >= 0 ? `${id}-option-${active}` : undefined
           }
           autoComplete="off"
-          placeholder={kind ? PLACEHOLDER[kind] : "Where are you travelling?"}
+          placeholder={t.placeholder[kind ?? "default"]}
           value={query}
           onFocus={() => setOpen(true)}
           onChange={(event) => {
@@ -122,7 +116,7 @@ export function DestinationSearch({ entries, kind }: { entries: CatalogueEntry[]
           <button
             className={styles.clear}
             type="button"
-            aria-label="Clear destination search"
+            aria-label={t.clear}
             onClick={() => {
               setQuery("");
               setActive(-1);
@@ -140,7 +134,7 @@ export function DestinationSearch({ entries, kind }: { entries: CatalogueEntry[]
           </button>
         )}
         <button className={styles.submit} type="submit">
-          Find plans <ArrowRight width={16} height={16} />
+          {t.submit} <ArrowRight width={16} height={16} />
         </button>
       </form>
       {open && (
@@ -148,7 +142,7 @@ export function DestinationSearch({ entries, kind }: { entries: CatalogueEntry[]
           <ul
             id={`${id}-results`}
             role="listbox"
-            aria-label="Destination suggestions"
+            aria-label={t.suggestionsLabel}
           >
             {suggestions.map((entry, index) => (
               <li
@@ -169,10 +163,10 @@ export function DestinationSearch({ entries, kind }: { entries: CatalogueEntry[]
                     <strong>{entry.name}</strong>
                     <small>
                       {entry.kind === "country"
-                        ? entry.priceFrom === null ? "Country eSIM plans" : `eSIM plans from ${price(usdMinor(entry.priceFrom))}`
+                        ? entry.priceFrom === null ? t.countryPlans : format(t.countryPlansFrom, { price: price(usdMinor(entry.priceFrom)) })
                         : entry.kind === "global"
-                          ? "One eSIM, across the world"
-                          : "Regional eSIM · multiple countries"}
+                          ? t.global
+                          : t.regional}
                     </small>
                   </span>
                   <ArrowRight width={20} height={20} />
@@ -182,14 +176,14 @@ export function DestinationSearch({ entries, kind }: { entries: CatalogueEntry[]
           </ul>
           {!suggestions.length && (
             <p className={styles.empty} role="status">
-              No destinations found for “{query}”.
+              {format(t.empty, { query })}
             </p>
           )}
           <Link
             href={`${destination}${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""}`}
             className={styles.all}
           >
-            {kind === "country" ? "Browse country plans" : kind === "super" ? "Browse regional plans" : "View all destinations"}
+            {kind === "country" ? t.browseCountries : kind === "super" ? t.browseRegions : t.viewAll}
             <ArrowRight width={17} height={17} />
           </Link>
         </div>

@@ -22,6 +22,11 @@
   mask-composite: intersect;
 }
 
+[dir="rtl"] .page::before {
+  inset: 0 auto auto 0;
+  transform: scaleX(-1);
+}
+
 .shell {
   width: min(90%, 1536px);
   margin-inline: auto;
@@ -151,7 +156,7 @@
   background: #fafcff;
   box-shadow: 0 3px 8px -4px #9bb8e8;
 }
-.camera { position: absolute; right: -12px; bottom: -6px; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; }
+.camera { position: absolute; inset-inline-end: -12px; bottom: -6px; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; }
 .camera svg, .edit svg { width: 21px; height: 21px; }
 .identityBar {
   display: flex;
@@ -239,18 +244,19 @@
 .breakAll { color: var(--ink); overflow-wrap: anywhere; }
 .codeInput { font-family: var(--font-mono), monospace; font-size: 18px; letter-spacing: .3em; }
 .changePanelActions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
-.changePanelActions .textButton { align-self: center; margin-right: auto; }
+.changePanelActions .textButton { align-self: center; margin-inline-end: auto; }
 .prefGrid { margin-top: 19px; gap: 24px; }
 .preference { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 14px; }
 .prefIcon { width: clamp(38px, 3.45vw, 54px); aspect-ratio: 1; border-radius: 14px; }
 .select {
   appearance: none;
-  padding-right: 38px;
+  padding-inline-end: 38px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='12' fill='none'%3E%3Cpath d='m2 3 6 6 6-6' stroke='%23132250' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 18px center;
   cursor: pointer;
 }
+[dir="rtl"] .select { background-position: left 18px center; }
 @media (max-width: 900px) {
   .nav { padding-inline: 9px; }
   .layout { grid-template-columns: 192px minmax(0, 1fr); }
@@ -276,7 +282,7 @@
   .identity { gap: 16px; align-items: center; }
   .identityBar { min-height: 0; flex-wrap: wrap; padding: 0; border: 0; }
   .avatar { width: 64px; font-size: 22px; }
-  .camera { width: 32px; height: 32px; right: -4px; bottom: -4px; }
+  .camera { width: 32px; height: 32px; inset-inline-end: -4px; bottom: -4px; }
   .camera svg { width: 17px; }
   .edit { min-height: 40px; padding: 6px 14px; font-size: 13px; }
   .fields { gap: 16px; margin-top: 22px; }

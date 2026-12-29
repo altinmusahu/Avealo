@@ -3,6 +3,8 @@ import path from "node:path";
 import type { Metadata } from "next";
 import { Link } from "@/lib/i18n/navigation";
 import { notFound } from "next/navigation";
+import { PageMessages } from "@/components/i18n/PageMessages";
+import { notFoundMetadata } from "@/components/layout/NotFoundPage";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { LEAF } from "@/components/ui/Logo";
 import { DestinationFlag } from "@/components/plans/DestinationFlag";
@@ -24,30 +26,30 @@ import {
   Smartphone,
   Wifi,
 } from "@/components/ui/icons";
-import { daysLabel, findEntry, introFor, type CatalogueEntry } from "@/lib/catalogue";
+import { findEntry, type CatalogueEntry } from "@/lib/catalogue";
 import capitals from "@/lib/map-capitals.json";
 import { regionalEntryFor } from "@/lib/destination-presentation";
+import { introFor } from "@/lib/i18n/catalogue";
+import { format } from "@/lib/i18n/format";
+import { getLocale, getMessages, getUnits } from "@/lib/i18n/server";
 import { ROUTES, esimPath } from "@/lib/routes";
 import { buildMetadata } from "@/lib/seo";
-import { getCatalogue, getPlans } from "@/server/modules/catalogue/catalogue";
+import { getPlans } from "@/server/modules/catalogue/catalogue";
+import { getPageCatalogue } from "@/server/modules/catalogue/localized";
 import styles from "@/styles/plans/country-page.module.css";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/esim/[slug]">): Promise<Metadata> {
-  const [{ slug }, { entries }] = await Promise.all([params, getCatalogue()]);
+  const [{ slug }, { entries, unavailable }, locale, messages] = await Promise.all([params, getPageCatalogue(), getLocale(), getMessages()]);
   const entry = findEntry(slug, entries);
-  if (!entry) return {};
+  if (!entry) return unavailable ? {} : notFoundMetadata();
   return buildMetadata({
-    title: `${entry.name} eSIM — travel data plans`,
-    description: introFor(entry),
+    title: format(messages.destination.metaTitle, { name: entry.name }),
+    description: introFor(entry, locale, messages),
     path: esimPath(entry.slug),
   });
 }
 
-const STEPS = [
-  { icon: Cart, title: "Choose a plan", body: "Pick the data amount and duration that fits your trip." },
-  { icon: Grid, title: "Install your eSIM", body: "Follow the simple steps in our installation guide." },
-  { icon: Plane, title: "Land connected", body: (place: string) => `In ${place}, select your travel eSIM for mobile data.` },
-];
+const STEP_ICONS = [Cart, Grid, Plane];
 
 /**
  * Country outlines generated from Natural Earth into public/images/maps/{code}.svg,
@@ -63,12 +65,20 @@ function mapFor(entry: CatalogueEntry) {
 }
 
 export default async function DestinationPage({ params, searchParams }: PageProps<"/[lang]/esim/[slug]">) {
-  const [{ slug }, { plan }, { entries, unavailable }] = await Promise.all([params, searchParams, getCatalogue()]);
+  const [{ slug }, { plan }, { entries, unavailable }, locale, messages, u] = await Promise.all([
+    params,
+    searchParams,
+    getPageCatalogue(),
+    getLocale(),
+    getMessages(),
+    getUnits(),
+  ]);
+  const { destination: t, plans: planTexts, ui } = messages;
   if (unavailable) {
     return (
       <div className={`container ${styles.unavailable}`} role="status">
-        <h1>The eSIM catalogue is temporarily unavailable</h1>
-        <Link href={ROUTES.destinations}>Browse destinations</Link>
+        <h1>{planTexts.catalogue.unavailable.title}</h1>
+        <Link href={ROUTES.destinations}>{planTexts.catalogue.unavailable.browse}</Link>
       </div>
     );
   }
@@ -78,45 +88,57 @@ export default async function DestinationPage({ params, searchParams }: PageProp
   const loaded = await getPlans(entry);
   const plans = loaded ?? [];
   const map = mapFor(entry);
-  const place = entry.kind === "country" ? entry.name : "a covered country";
+  const isCountry = entry.kind === "country";
+  const name = { name: entry.name };
   const days = plans.flatMap((option) => (option.validityDays === null ? [] : [option.validityDays]));
   const minDays = days.length ? Math.min(...days) : null;
   const maxDays = days.length ? Math.max(...days) : null;
   const noExpiry = plans.some((option) => option.validityDays === null);
-  const validity =
+  const range =
     minDays === null || maxDays === null
-      ? noExpiry ? "Your data doesn’t expire" : "Depends on the plan"
-      : `${minDays === maxDays ? daysLabel(minDays) : `From ${minDays} to ${maxDays} days`}${noExpiry ? ", or no expiry" : ""}`;
+      ? null
+      : minDays === maxDays ? u.days(minDays) : format(t.facts.range, { min: minDays, max: maxDays });
+  const validity =
+    range === null
+      ? noExpiry ? t.facts.neverExpires : t.facts.depends
+      : noExpiry ? format(t.facts.orNoExpiry, { validity: range }) : range;
   // "Travelling beyond…?": the region for a country, Global for a region.
   const beyond =
     entry.kind === "country" ? regionalEntryFor(entry, entries) : entry.kind === "super" ? global : null;
 
   const faqs = [
-    { question: "Where can I use this plan?", answer: entry.kind === "country" ? `This plan is for ${entry.name}. Check the selected plan’s network details before you buy.` : "Check the country list under Coverage & networks for every stop on your route. Local signal depends on the partner network." },
-    { question: "Which data allowance and validity do I get?", answer: "Choose an option in the plan picker. Your plan summary shows the allowance, duration and price for that option." },
-    { question: "Does my plan include calls or hotspot?", answer: "Open Plan details for the selected option to check calls, texts and hotspot support." },
+    { question: t.faq.whereQuestion, answer: isCountry ? format(t.faq.whereCountry, name) : t.faq.whereMulti },
+    { question: t.faq.whichQuestion, answer: t.faq.whichAnswer },
+    { question: t.faq.includesQuestion, answer: t.faq.includesAnswer },
   ];
+
+  const steps = t.steps.map(({ title, body }, index) => ({
+    icon: STEP_ICONS[index],
+    title,
+    body: index === 2 && isCountry ? format(t.landCountry, name) : body,
+  }));
 
   // Only claim what every plan on the page has.
   const allData = plans.length > 0 && plans.every((option) => option.details?.kind === "data");
   const allHotspot = plans.length > 0 && plans.every((option) => option.details?.hotspot === true);
 
   const facts = [
-    { icon: Calendar, title: "Starts", body: `When it first connects in ${place}` },
+    { icon: Calendar, title: t.facts.starts, body: isCountry ? format(t.facts.startsCountry, name) : t.facts.startsMulti },
     {
       icon: Calendar,
-      title: "Validity",
+      title: t.facts.validity,
       body: validity,
     },
     {
       icon: Handset,
-      title: "Calls & texts",
-      body: allData ? "Data only — keep your home number" : plans.length ? "See selected plan" : "Check plan availability",
+      title: t.facts.calls,
+      body: allData ? t.facts.dataOnly : plans.length ? t.facts.seePlan : t.facts.checkPlan,
     },
-    { icon: Wifi, title: "Hotspot", body: allHotspot ? "Allowed" : "Depends on the plan" },
+    { icon: Wifi, title: t.facts.hotspot, body: allHotspot ? t.facts.allowed : t.facts.depends },
   ];
 
   return (
+    <PageMessages namespaces={["plans"]}>
     <PlanSelectionProvider
       key={entry.slug + String(plan ?? "")}
       entry={entry}
@@ -129,10 +151,10 @@ export default async function DestinationPage({ params, searchParams }: PageProp
             <Breadcrumb
               tone="light"
               items={[
-                { label: "Home", href: ROUTES.home },
-                { label: "eSIMs", href: ROUTES.destinations },
-                ...(entry.kind === "country" ? [{ label: "Country eSIMs", href: ROUTES.countries }] : entry.kind === "super" ? [{ label: "Regional eSIMs", href: ROUTES.regions }] : []),
-                { label: entry.kind === "global" ? `${entry.name} eSIM` : entry.name, href: esimPath(entry.slug) },
+                { label: ui.home, href: ROUTES.home },
+                { label: t.esims, href: ROUTES.destinations },
+                ...(entry.kind === "country" ? [{ label: t.countryEsims, href: ROUTES.countries }] : entry.kind === "super" ? [{ label: t.regionalEsims, href: ROUTES.regions }] : []),
+                { label: entry.kind === "global" ? format(t.heading, name) : entry.name, href: esimPath(entry.slug) },
               ]}
             />
 
@@ -140,12 +162,10 @@ export default async function DestinationPage({ params, searchParams }: PageProp
               <div className={styles.titleText}>
                 <div className={styles.title}>
                   <DestinationFlag entry={entry} size={52} className={styles.flag} />
-                  <h1 id="destination-title">{entry.name} eSIM</h1>
+                  <h1 id="destination-title">{format(t.heading, name)}</h1>
                 </div>
                 <p className={styles.lead}>
-                  {entry.kind === "country"
-                    ? `Get online in ${entry.name} in minutes with reliable 4G/5G data, instant setup, and zero roaming surprises.`
-                    : introFor(entry)}
+                  {isCountry ? format(t.lead, name) : introFor(entry, locale, messages)}
                 </p>
               </div>
               <div className={styles.territory} aria-hidden="true">
@@ -156,7 +176,8 @@ export default async function DestinationPage({ params, searchParams }: PageProp
                     <span
                       className={styles.pin}
                       style={{ left: `${map.capital?.x ?? 50}%`, top: `${map.capital?.y ?? 50}%` }}
-                      title={map.capital?.name}
+                      // The list of capitals is in English only.
+                      title={locale === "en" ? map.capital?.name : undefined}
                     >
                       <svg viewBox="1212 114 86 72">
                         <path d={LEAF} />
@@ -175,16 +196,16 @@ export default async function DestinationPage({ params, searchParams }: PageProp
             <PlanPicker pageSlug={entry.slug} />
           </aside>
 
-          <section className={styles.info} aria-label={`${entry.name} plan at a glance`}>
+          <section className={styles.info} aria-label={format(t.glance, name)}>
             <div className={styles.coverage}>
               <span className={styles.factIcon}>
                 <Antenna width={22} height={22} />
               </span>
               <div>
-                <strong>Coverage &amp; networks</strong>
+                <strong>{planTexts.info.coverage}</strong>
                 <span><CoverageLine /></span>
               </div>
-              <a href="#plan-details">View coverage and plan details <ArrowRight width={14} height={14} /></a>
+              <a href="#plan-details">{t.viewDetails} <ArrowRight width={14} height={14} /></a>
             </div>
 
             <ul className={styles.facts}>
@@ -204,17 +225,17 @@ export default async function DestinationPage({ params, searchParams }: PageProp
             <ul className={styles.quickLinks}>
               <li>
                 <Link href={`${ROUTES.devices}?back=${encodeURIComponent(esimPath(entry.slug))}`}>
-                  <Smartphone width={16} height={16} /> Check my phone <ArrowRight width={12} height={12} />
+                  <Smartphone width={16} height={16} /> {planTexts.checkPhone} <ArrowRight width={12} height={12} />
                 </Link>
               </li>
               <li>
                 <a href="#installation">
-                  <BookOpen width={16} height={16} /> Installation guide <ArrowRight width={12} height={12} />
+                  <BookOpen width={16} height={16} /> {t.links.installation} <ArrowRight width={12} height={12} />
                 </a>
               </li>
               <li>
                 <Link href={`${ROUTES.contact}?topic=before-buying`}>
-                  <Headset width={16} height={16} /> Support <ArrowRight width={12} height={12} />
+                  <Headset width={16} height={16} /> {t.links.support} <ArrowRight width={12} height={12} />
                 </Link>
               </li>
             </ul>
@@ -223,9 +244,9 @@ export default async function DestinationPage({ params, searchParams }: PageProp
 
         <div className="container">
           <section className={styles.how} aria-labelledby="how-title">
-            <h2 id="how-title">How it works</h2>
+            <h2 id="how-title">{planTexts.strip.title}</h2>
             <ol>
-              {STEPS.map(({ icon: Icon, title, body }, index) => (
+              {steps.map(({ icon: Icon, title, body }, index) => (
                 <li key={title}>
                   <span className={styles.stepIcon} aria-hidden="true">
                     <Icon width={34} height={34} />
@@ -235,7 +256,7 @@ export default async function DestinationPage({ params, searchParams }: PageProp
                   </span>
                   <span className={styles.stepText}>
                     <strong>{title}</strong>
-                    {typeof body === "function" ? body(place) : body}
+                    {body}
                   </span>
                 </li>
               ))}
@@ -250,20 +271,19 @@ export default async function DestinationPage({ params, searchParams }: PageProp
                 {beyond.code === "EU" ? <EuStars /> : <Globe width={64} height={64} />}
               </span>
               <div>
-                <h2 id="beyond-title">Traveling beyond {entry.name}?</h2>
-                <p className={styles.beyondLead}>Explore {beyond.name} eSIMs.</p>
-                <p>
-                  One eSIM for {beyond.countryCount ?? "many"} countries, with the same easy setup and reliable data.
-                </p>
+                <h2 id="beyond-title">{format(t.beyond.title, name)}</h2>
+                <p className={styles.beyondLead}>{format(t.beyond.lead, { name: beyond.name })}</p>
+                {beyond.countryCount && <p>{format(t.beyond.body, { countries: u.countries(Number(beyond.countryCount)) })}</p>}
               </div>
               <Link href={esimPath(beyond.slug)} className={styles.beyondLink}>
-                View {beyond.name} eSIMs <ArrowRight />
+                {format(t.beyond.link, { name: beyond.name })} <ArrowRight />
               </Link>
             </section>
           )}
         </div>
       </div>
     </PlanSelectionProvider>
+    </PageMessages>
   );
 }
 

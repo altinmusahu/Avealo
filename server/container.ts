@@ -112,6 +112,8 @@ export { paysera };
 export const checkoutLimiter = new RateLimiter(10, 10 * 60 * 1000);
 /** Public catalogue API: 120 requests per IP per minute. */
 export const catalogueLimiter = new RateLimiter(120, 60 * 1000);
+/** Public exchange rates API: 60 requests per IP per minute. */
+export const ratesLimiter = new RateLimiter(60, 60 * 1000);
 
 export const alerts = new Alerts(db, mailer, supportInbox);
 export const deliveryMailer = new DeliveryMailer(db, mailer, alerts);

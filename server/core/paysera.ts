@@ -96,6 +96,12 @@ export type PayseraMethod = {
 /** Card payments (Visa, Mastercard…). Paysera lists it only once cards are enabled for the project. */
 export const CARD_METHOD_KEY = "card-payment";
 
+/**
+ * Languages we know the payment page takes. Paysera doesn't publish the list, and
+ * a refused language would stop the payment, so any other language pays in English.
+ */
+const PAGE_LANGUAGES = new Set(["en", "de", "fr", "it", "es"]);
+
 /** Paysera isn't configured, or refused / couldn't be reached. */
 export class PaymentGatewayError extends AppError {
   constructor(
@@ -161,7 +167,7 @@ export class PayseraGateway {
       order_id: input.orderId,
       name: input.name,
       lifetime: input.lifetimeSeconds,
-      experience: { language: input.language, ...(input.direct && { payment_flow: "direct_payment" }) },
+      experience: { language: PAGE_LANGUAGES.has(input.language) ? input.language : "en", ...(input.direct && { payment_flow: "direct_payment" }) },
       purchase: { amount: input.amountMinor },
       payer_information: { email: input.email },
       ...(input.direct && { payment_details: { key: input.direct.methodKey, country_code: input.direct.countryCode } }),

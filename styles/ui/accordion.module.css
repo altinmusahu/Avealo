@@ -107,11 +107,13 @@
 
 .body {
   max-width: 620px;
-  padding: 0 44px 18px 0;
+  padding-block: 0 18px;
+  padding-inline: 0 44px;
   color: var(--ink-soft);
   font-size: 14px;
 }
 
 .list[data-variant="cards"] .body {
-  padding: 0 60px 16px 16px;
+  padding-block: 0 16px;
+  padding-inline: 16px 60px;
 }

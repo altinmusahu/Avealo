@@ -10,7 +10,7 @@ export function matchesDestination(entry: CatalogueEntry, query: string) {
         ? "Turkey Turkiye"
         : "";
   return normalizeDestination(
-    `${entry.name} ${entry.code} ${entry.slug.replaceAll("-", " ")} ${alias}`,
+    `${entry.name} ${entry.englishName ?? ""} ${entry.code} ${entry.slug.replaceAll("-", " ")} ${alias}`,
   ).includes(normalizeDestination(query));
 }
 /** The best-known regional plan that covers this country, or the global one. */

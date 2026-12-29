@@ -1,5 +1,7 @@
 import Image from "next/image";
 import { Link } from "@/lib/i18n/navigation";
+import { PageMessages } from "@/components/i18n/PageMessages";
+import { getMessages, localizeHref } from "@/lib/i18n/server";
 import { Logo } from "@/components/ui/Logo";
 import styles from "@/styles/auth/auth-split.module.css";
 type AuthSplitProps = {
@@ -7,27 +9,23 @@ type AuthSplitProps = {
   switchHref?: string;
   children: React.ReactNode;
 };
-export function AuthSplit({ mode, switchHref, children }: AuthSplitProps) {
-  const signup = mode === "signup";
+export async function AuthSplit({ mode, switchHref, children }: AuthSplitProps) {
+  const { auth: t, ui } = await getMessages();
   return (
     <div className={styles.page}>
       <div className={styles.card} data-mode={mode}>
         <header className={styles.header}>
-          <Logo href="/" animated />
+          <Logo href={await localizeHref("/")} label={ui.logoHome} animated />
           <p>
-            <span>
-              {signup
-                ? "Already have an account?"
-                : mode === "reset"
-                  ? "Remembered it?"
-                  : "Don’t have an account?"}
-            </span>
+            <span>{mode === "signup" ? t.haveAccount : mode === "reset" ? t.remembered : t.noAccount}</span>
             <Link href={switchHref ?? (mode === "login" ? "/sign-up/" : "/login/")}>
-              {mode === "login" ? "Sign up" : "Log in"}
+              {mode === "login" ? t.signUp : t.logIn}
             </Link>
           </p>
         </header>
-        <main className={styles.main}>{children}</main>
+        <main className={styles.main}>
+          <PageMessages namespaces={["auth"]}>{children}</PageMessages>
+        </main>
         <div className={styles.landscape} aria-hidden="true">
           <Image
             src="/images/backg.png"

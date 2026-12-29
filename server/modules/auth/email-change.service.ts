@@ -1,6 +1,8 @@
 import { Prisma } from "@/lib/generated/prisma/client";
+import type { Locale } from "@/lib/i18n/config";
 import { AppError, ConflictError, TooManyRequestsError, ValidationError } from "@/server/core/errors";
 import type { Mailer } from "@/server/core/mailer";
+import { accountLocale } from "@/server/modules/users/language";
 import type { UserRepository } from "@/server/modules/users/user.repository";
 import type { PublicUser } from "@/server/modules/users/user.types";
 import { digestsEqual, generateVerificationCode, sha256 } from "./auth.crypto";
@@ -36,7 +38,7 @@ export class EmailChangeService {
   }
 
   /** Sends a code to `email`; asking again (same or another address) replaces the earlier code. */
-  async request(user: PublicUser, email: string): Promise<PendingEmailChange> {
+  async request(user: PublicUser, email: string, locale: Locale | null = null): Promise<PendingEmailChange> {
     if (!user.emailVerified) throw new ValidationError("Verify your current email first");
     if (email === user.email) {
       throw new ValidationError("This is already your email", { fieldErrors: { email: ["This is already your email"] } });
@@ -55,7 +57,7 @@ export class EmailChangeService {
     const identifier = identifierFor(user.id);
     await this.verifications.replace(identifier, { digest: sha256(code), attempts: 0, email }, new Date(Date.now() + CODE_TTL_MS));
     try {
-      await this.mailer.send(emailChangeCodeEmail(email, code));
+      await this.mailer.send(await emailChangeCodeEmail(email, code, locale ?? accountLocale(user)));
     } catch (err) {
       // Drop the unsent code so the resend cooldown doesn't block a retry.
       await this.verifications.deleteAll(identifier);
@@ -66,7 +68,7 @@ export class EmailChangeService {
   }
 
   /** Checks the code and moves the account to the new address. */
-  async confirm(user: PublicUser, code: string): Promise<PublicUser> {
+  async confirm(user: PublicUser, code: string, locale: Locale | null = null): Promise<PublicUser> {
     const identifier = identifierFor(user.id);
     const stored = await this.verifications.find(identifier);
     const email = stored?.code.email;
@@ -97,10 +99,12 @@ export class EmailChangeService {
     }
 
     await this.users.claimGuestOrders(user.id, email);
-    await this.mailer.send(emailChangedNoticeEmail(user.email, email)).catch((err) => {
+    try {
+      await this.mailer.send(await emailChangedNoticeEmail(user.email, email, locale ?? accountLocale(user)));
+    } catch (err) {
       // The change is done either way; a failed notice mustn't undo it.
       console.error("Email change notice failed to send:", (err as Error).message);
-    });
+    }
     return updated;
   }
 

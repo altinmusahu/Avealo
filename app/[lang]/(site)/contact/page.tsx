@@ -1,10 +1,13 @@
 import { Link } from "@/lib/i18n/navigation";
+import { PageMessages } from "@/components/i18n/PageMessages";
 import { ContactForm } from "@/components/contact/ContactForm";
+import { COMPANY } from "@/lib/company";
 import { CONTACT_TOPICS } from "@/lib/help";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { OpenChatButton } from "@/components/support/OpenChatButton";
 import { Chat, HelpCircle, Mail, WhatsApp } from "@/components/ui/icons";
+import { getMessages } from "@/lib/i18n/server";
 import { ROUTES } from "@/lib/routes";
 import { webPageSchema } from "@/lib/schema";
 import { whatsappNumber } from "@/lib/support";
@@ -17,30 +20,30 @@ export const generateMetadata = () => pageMetadata("contact");
 
 export default async function ContactPage({ searchParams }: PageProps<"/[lang]/contact">) {
   // Help links open the form with the right topic already selected: /contact/?topic=no-connection
-  const [session, { topic }] = await Promise.all([getOptionalSession(), searchParams]);
-  const initialTopic = CONTACT_TOPICS.find((t) => t.value === topic)?.value;
+  const [session, { topic }, { contact: t, ui }] = await Promise.all([getOptionalSession(), searchParams, getMessages()]);
+  const initialTopic = CONTACT_TOPICS.find((id) => id === topic);
   const whatsapp = whatsappNumber();
 
   return (
     <div className={`container ${page.page} ${styles.layout}`}>
       <JsonLd
-        data={webPageSchema({ type: "ContactPage", name: "Contact Avealo", description: (await pageSeo("contact")).description, path: ROUTES.contact })}
+        data={await webPageSchema({ type: "ContactPage", name: t.schemaName, description: (await pageSeo("contact")).description, path: ROUTES.contact })}
       />
       <div className={styles.intro}>
         <Breadcrumb
           items={[
-            { label: "Home", href: ROUTES.home },
-            { label: "Contact", href: ROUTES.contact },
+            { label: ui.home, href: ROUTES.home },
+            { label: t.crumb, href: ROUTES.contact },
           ]}
         />
-        <p className="eyebrow">Contact</p>
+        <p className="eyebrow">{t.crumb}</p>
         <h1 className={`display ${styles.title}`}>
-          We’re here,
+          {t.title}
           <br />
-          <span className="accent">wherever you land.</span>
+          <span className="accent">{t.titleAccent}</span>
         </h1>
         <p className={styles.lede}>
-          Questions before you buy, trouble installing, or a refund request. Our team replies within minutes.
+          {t.lead}
         </p>
 
         <ul className={styles.channels}>
@@ -49,8 +52,8 @@ export default async function ContactPage({ searchParams }: PageProps<"/[lang]/c
               <Mail />
             </span>
             <span>
-              <strong>Email</strong>
-              <span>info@avealo.com</span>
+              <strong>{t.email}</strong>
+              <span>{COMPANY.email}</span>
             </span>
           </li>
           <li>
@@ -59,8 +62,8 @@ export default async function ContactPage({ searchParams }: PageProps<"/[lang]/c
                 <Chat />
               </span>
               <span>
-                <strong>Live chat</strong>
-                <span>Chat with our team right here</span>
+                <strong>{t.liveChat}</strong>
+                <span>{t.liveChatHint}</span>
               </span>
             </OpenChatButton>
           </li>
@@ -72,7 +75,7 @@ export default async function ContactPage({ searchParams }: PageProps<"/[lang]/c
                 </span>
                 <span>
                   <strong>WhatsApp</strong>
-                  <span>+{whatsapp}</span>
+                  <span dir="ltr">+{whatsapp}</span>
                 </span>
               </a>
             </li>
@@ -82,8 +85,8 @@ export default async function ContactPage({ searchParams }: PageProps<"/[lang]/c
               <Chat />
             </span>
             <span>
-              <strong>Chat in the app</strong>
-              <span>Help › Message us</span>
+              <strong>{t.appChat}</strong>
+              <span>{t.appChatHint}</span>
             </span>
           </li>
           <li>
@@ -92,8 +95,8 @@ export default async function ContactPage({ searchParams }: PageProps<"/[lang]/c
                 <HelpCircle />
               </span>
               <span>
-                <strong>FAQ</strong>
-                <span>Instant answers to common questions</span>
+                <strong>{t.faq}</strong>
+                <span>{t.faqHint}</span>
               </span>
             </Link>
           </li>
@@ -102,11 +105,13 @@ export default async function ContactPage({ searchParams }: PageProps<"/[lang]/c
         <p className={styles.address}>
           Avealo · Avealo eSIM
           <br />
-          Eduard Lir 100, Kati 2, Nr. 3, 10000 Prishtine, Kosovo
+          <span dir="ltr">{COMPANY.address}</span>
         </p>
       </div>
 
-      <ContactForm name={session?.user.name ?? undefined} email={session?.user.email} topic={initialTopic} />
+      <PageMessages namespaces={["contactForm"]}>
+        <ContactForm name={session?.user.name ?? undefined} email={session?.user.email} topic={initialTopic} />
+      </PageMessages>
     </div>
   );
 }

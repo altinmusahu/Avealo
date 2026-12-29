@@ -4,6 +4,10 @@
  * https://search.google.com/test/rich-results.
  */
 import "server-only";
+import { COMPANY } from "./company";
+import { DEFAULT_LOCALE, LOCALE_META } from "./i18n/config";
+import { localizePath } from "./i18n/paths";
+import { getLocale } from "./i18n/server";
 import { ROUTES } from "./routes";
 import { SITE_NAME } from "./seo";
 import { SITE_URL } from "./site";
@@ -12,6 +16,15 @@ type Thing = Record<string, unknown>;
 
 /** "/faq/" → "https://avealo.com/faq/" */
 export const absoluteUrl = (path: string) => (path === "/" ? `${SITE_URL}/` : `${SITE_URL}${path}`);
+
+/** The same, in the current page's language, and that language's code. */
+async function pageLanguage() {
+  const locale = await getLocale();
+  return {
+    url: (path: string) => absoluteUrl(localizePath(path, locale)),
+    inLanguage: locale === DEFAULT_LOCALE ? locale : LOCALE_META[locale].intl,
+  };
+}
 
 const ORG_ID = `${SITE_URL}/#organization`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
@@ -24,11 +37,11 @@ export function organizationSchema(): Thing {
     name: SITE_NAME,
     url: absoluteUrl(ROUTES.home),
     logo: `${SITE_URL}/brand/avealo-mark-lg.png`,
-    email: "info@avealo.com",
+    email: COMPANY.email,
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "customer support",
-      email: "info@avealo.com",
+      email: COMPANY.email,
       url: absoluteUrl(ROUTES.contact),
       availableLanguage: ["English"],
     },
@@ -38,7 +51,8 @@ export function organizationSchema(): Thing {
 }
 
 /** Includes a SearchAction so the destination search can appear as a sitelinks search box. */
-export function websiteSchema(): Thing {
+export async function websiteSchema(): Promise<Thing> {
+  const { url, inLanguage } = await pageLanguage();
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -46,17 +60,18 @@ export function websiteSchema(): Thing {
     name: SITE_NAME,
     url: absoluteUrl(ROUTES.home),
     publisher: { "@id": ORG_ID },
-    inLanguage: "en",
+    inLanguage,
     potentialAction: {
       "@type": "SearchAction",
-      target: { "@type": "EntryPoint", urlTemplate: `${absoluteUrl(ROUTES.destinations)}?q={search_term_string}` },
+      target: { "@type": "EntryPoint", urlTemplate: `${url(ROUTES.destinations)}?q={search_term_string}` },
       "query-input": "required name=search_term_string",
     },
   };
 }
 
 /** Each crumb needs a path; the last one is the current page. */
-export function breadcrumbSchema(items: { label: string; path: string }[]): Thing {
+export async function breadcrumbSchema(items: { label: string; path: string }[]): Promise<Thing> {
+  const { url } = await pageLanguage();
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -64,7 +79,7 @@ export function breadcrumbSchema(items: { label: string; path: string }[]): Thin
       "@type": "ListItem",
       position: index + 1,
       name: item.label,
-      item: absoluteUrl(item.path),
+      item: url(item.path),
     })),
   };
 }
@@ -82,7 +97,7 @@ export function faqSchema(faqs: { question: string; answer: string }[]): Thing {
 }
 
 /** A generic page node, e.g. AboutPage, ContactPage, CollectionPage. */
-export function webPageSchema({
+export async function webPageSchema({
   type = "WebPage",
   name,
   description,
@@ -92,21 +107,23 @@ export function webPageSchema({
   name: string;
   description: string;
   path: string;
-}): Thing {
+}): Promise<Thing> {
+  const { url, inLanguage } = await pageLanguage();
   return {
     "@context": "https://schema.org",
     "@type": type,
     name,
     description,
-    url: absoluteUrl(path),
+    url: url(path),
     isPartOf: { "@id": WEBSITE_ID },
     publisher: { "@id": ORG_ID },
-    inLanguage: "en",
+    inLanguage,
   };
 }
 
 /** The destination directory: an ordered list of links to each /esim/{slug}/ page. */
-export function itemListSchema(items: { name: string; path: string }[]): Thing {
+export async function itemListSchema(items: { name: string; path: string }[]): Promise<Thing> {
+  const { url } = await pageLanguage();
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -115,7 +132,7 @@ export function itemListSchema(items: { name: string; path: string }[]): Thing {
       "@type": "ListItem",
       position: index + 1,
       name: item.name,
-      url: absoluteUrl(item.path),
+      url: url(item.path),
     })),
   };
 }

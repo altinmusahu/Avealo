@@ -231,7 +231,7 @@
 
 .terms ul {
   margin: 8px 0;
-  padding-left: 18px;
+  padding-inline-start: 18px;
   color: var(--ink-soft);
 }
 
@@ -337,7 +337,7 @@
 .dialogClose {
   position: absolute;
   top: 14px;
-  right: 14px;
+  inset-inline-end: 14px;
   display: grid;
   place-items: center;
   width: 36px;
@@ -357,7 +357,8 @@
 }
 
 .dialogTitle {
-  margin: 0 40px 18px 0;
+  margin-block: 0 18px;
+  margin-inline: 0 40px;
   font-family: var(--font-display), sans-serif;
   font-size: 22px;
   font-weight: 800;

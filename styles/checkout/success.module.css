@@ -85,7 +85,7 @@
   padding: 24px;
   border-radius: var(--radius-lg);
   background: var(--surface-muted);
-  text-align: left;
+  text-align: start;
 }
 
 .qr {
@@ -170,7 +170,7 @@
 }
 
 .meta div {
-  text-align: left;
+  text-align: start;
 }
 
 .meta dt {

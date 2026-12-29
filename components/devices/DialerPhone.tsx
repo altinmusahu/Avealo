@@ -1,12 +1,14 @@
 import { Check } from "@/components/ui/icons";
+import { getMessages } from "@/lib/i18n/server";
 import styles from "@/styles/devices/dialer-phone.module.css";
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "*", "0", "#"];
 
 /** Illustration of the *#06# check: a dialer showing an EID. */
-export function DialerPhone() {
+export async function DialerPhone() {
+  const t = (await getMessages()).devices;
   return (
-    <div className={styles.phone} aria-hidden="true">
+    <div className={styles.phone} dir="ltr" aria-hidden="true">
       <div className={styles.screen}>
         <span className={styles.island} />
         <p className={styles.typed}>
@@ -21,7 +23,7 @@ export function DialerPhone() {
           </code>
           <span className={styles.supported}>
             <Check />
-            eSIM supported
+            {t.supported}
           </span>
         </div>
 

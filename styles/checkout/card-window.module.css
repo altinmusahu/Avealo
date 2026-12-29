@@ -95,7 +95,7 @@
 }
 
 .brand i + i {
-  margin-left: -10px;
+  margin-inline-start: -10px;
   background: #f79e1b;
 }
 
@@ -122,7 +122,7 @@
 .field {
   display: grid;
   gap: 2px;
-  text-align: left;
+  text-align: start;
 }
 
 .field small,

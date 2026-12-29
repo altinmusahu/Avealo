@@ -2,6 +2,9 @@
   padding-block: 35px 65px;
 }
 .page > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: 13px;
 }
 .page h1 {

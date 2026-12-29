@@ -13,7 +13,7 @@ import "@/styles/globals.css";
 /**
  * Root of the public site and account area, in every language. English is
  * served from unprefixed URLs (proxy.ts rewrites /esim/ to /en/esim/), the
- * other languages from /de/, /fr/, /it/ and /es/.
+ * other languages from /de/, /ar/ and so on (lib/i18n/config.ts).
  */
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ lang: locale }));
@@ -58,7 +58,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const locale = await currentLocale();
   const messages = await loadMessages(locale);
   return (
-    <html lang={LOCALE_META[locale].intl} className={fontVariables}>
+    <html lang={LOCALE_META[locale].intl} dir={LOCALE_META[locale].dir} className={fontVariables}>
       <body>
         <I18nProvider locale={locale} messages={pickClientMessages(messages)}>
           {children}

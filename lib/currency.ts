@@ -16,9 +16,19 @@ const CURRENCY_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 export const isDisplayCurrency = (value: unknown): value is DisplayCurrency =>
   typeof value === "string" && (CURRENCIES as readonly string[]).includes(value);
 
-/** 420, "EUR" → "€4.20" */
-export const formatPrice = (minor: number, currency: DisplayCurrency) =>
-  new Intl.NumberFormat("en-GB", { style: "currency", currency, currencyDisplay: "narrowSymbol" }).format(minor / 100);
+/**
+ * An amount in a language's own notation. In Arabic, "US$" is marked as one
+ * left-to-right piece: the $ would otherwise end up in front of it ("$US").
+ */
+export const formatMoney = (minor: number, intl: string, options: Intl.NumberFormatOptions & { currency: string }) =>
+  new Intl.NumberFormat(intl, { style: "currency", ...options })
+    .formatToParts(minor / 100)
+    .map(({ type, value }) => (type === "currency" && intl.startsWith("ar") ? `\u2066${value}\u2069` : value))
+    .join("");
+
+/** 420, "EUR" → "€4.20", or "4,20 €" in German (`intl` is the language's Intl name) */
+export const formatPrice = (minor: number, currency: DisplayCurrency, intl = "en-GB") =>
+  formatMoney(minor, intl, { currency, currencyDisplay: "narrowSymbol" });
 
 /** US cents in the visitor's currency; stays in dollars when the rate isn't known. */
 export function convertPrice(usdMinor: number, currency: DisplayCurrency, rates: Rates) {

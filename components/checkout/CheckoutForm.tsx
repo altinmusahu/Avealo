@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { CardIntro, loadCardWindow, payInCardWindow } from "@/components/checkout/CardWindow";
 import { ArrowRight, Lock, Mail } from "@/components/ui/icons";
 import { PaymentMarks, PaymentMethods } from "@/components/ui/PaymentMethods";
+import { useMessages, useNamespace } from "@/lib/i18n/client";
+import { format, rich } from "@/lib/i18n/format";
 import { Link } from "@/lib/i18n/navigation";
 import styles from "@/styles/checkout/checkout.module.css";
 
@@ -48,6 +50,8 @@ export function CheckoutForm({
   /** The price shown, so the server can tell the customer if it has changed since. */
   priceMinor: number;
 }) {
+  const t = useNamespace("payment");
+  const { ui } = useMessages();
   const [accepted, setAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -74,7 +78,7 @@ export function CheckoutForm({
     } catch {
       setIntro(false);
       setBusy(false);
-      setError("The secure card form couldn’t load. Check your connection, or choose “Other ways to pay”.");
+      setError(t.errors.notLoaded);
       return;
     }
     setIntro(false);
@@ -83,12 +87,12 @@ export function CheckoutForm({
       window.location.href = successUrl;
       return;
     }
-    setError(result.message);
+    setError(t.errors[result.error]);
     setBusy(false);
   }
   const dialog = useRef<HTMLDialogElement>(null);
 
-  const payLabel = `Pay ${total}`;
+  const payLabel = format(t.pay, { price: total });
 
   async function startPayment(guestEmail?: string) {
     setBusy(true);
@@ -117,10 +121,10 @@ export function CheckoutForm({
         await openCardWindow(body.data.window, body.data.successUrl);
         return;
       }
-      if (!response.ok || !body?.data?.url) throw new Error(body?.error?.message ?? "Checkout couldn’t start. Please try again.");
+      if (!response.ok || !body?.data?.url) throw new Error(body?.error?.message ?? t.errors.startFailed);
       window.location.href = body.data.url;
     } catch (err) {
-      const message = (err as Error).message;
+      const message = err instanceof TypeError ? ui.networkError : (err as Error).message; // fetch() throws a TypeError when offline.
       if (dialog.current?.open) setEmailError(message);
       else setError(message);
       setBusy(false);
@@ -140,7 +144,7 @@ export function CheckoutForm({
     event.preventDefault();
     const value = email.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-      setEmailError("Enter a valid email address");
+      setEmailError(t.emailInvalid);
       return;
     }
     void startPayment(value);
@@ -152,21 +156,19 @@ export function CheckoutForm({
         <div className={styles.terms}>
           <label>
             <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} required />
-            My phone supports eSIM and isn’t locked to a carrier.
+            {t.accept}
           </label>
         </div>
 
         {cardPayments && (
           <fieldset className={styles.payWith}>
-            <legend>Pay with</legend>
+            <legend>{t.payWith}</legend>
             <label className={styles.payOption}>
               <input type="radio" name="method" value="card" checked={method === "card"} onChange={() => setMethod("card")} />
               <span className={styles.payOptionText}>
-                <strong>Card</strong>
+                <strong>{t.card}</strong>
                 <small>
-                  {cardWindow
-                    ? "Visa, Mastercard. Enter it right here, in Paysera’s secure card window."
-                    : "Visa, Mastercard. You enter it on Paysera’s secure form."}
+                  {cardWindow ? t.cardWindowHint : t.cardHint}
                 </small>
               </span>
               <PaymentMarks labels={["Visa", "Mastercard"]} />
@@ -174,8 +176,8 @@ export function CheckoutForm({
             <label className={styles.payOption}>
               <input type="radio" name="method" value="other" checked={method === "other"} onChange={() => setMethod("other")} />
               <span className={styles.payOptionText}>
-                <strong>Other ways to pay</strong>
-                <small>Apple Pay, Google Pay, bank or Paysera account</small>
+                <strong>{t.other}</strong>
+                <small>{t.otherHint}</small>
               </span>
               <PaymentMarks labels={["Apple Pay", "Google Pay"]} />
             </label>
@@ -190,15 +192,15 @@ export function CheckoutForm({
 
         <button type="submit" className={styles.pay} disabled={!available || busy || !accepted}>
           <Lock width={18} height={18} />
-          {busy ? "Opening secure payment…" : payLabel}
+          {busy ? t.opening : payLabel}
           {!busy && <ArrowRight />}
         </button>
         {!available && (
           <p className={styles.error} role="status">
-            Online payment isn’t switched on yet. Please check back soon.
+            {t.notAvailable}
           </p>
         )}
-        <p className={styles.secure}>Secure payment by Paysera. We never see your card details.</p>
+        <p className={styles.secure}>{t.secure}</p>
         <PaymentMethods className={styles.methods} />
       </form>
 
@@ -207,32 +209,32 @@ export function CheckoutForm({
       {/* Outside the form above: a form can't contain another form. */}
       <dialog ref={dialog} className={styles.dialog} aria-labelledby="checkout-who-title"
         onClose={() => { if (!busy) setEmailError(null); }}>
-        <button type="button" className={styles.dialogClose} aria-label="Close" onClick={() => dialog.current?.close()}>
+        <button type="button" className={styles.dialogClose} aria-label={ui.close} onClick={() => dialog.current?.close()}>
           ×
         </button>
-        <h2 id="checkout-who-title" className={styles.dialogTitle}>How would you like to check out?</h2>
+        <h2 id="checkout-who-title" className={styles.dialogTitle}>{t.whoTitle}</h2>
 
         <section className={styles.option} aria-labelledby="checkout-account-title">
-          <h3 id="checkout-account-title">Have an Avealo account?</h3>
-          <p>Log in and your eSIM is also saved in My eSIMs, with its install steps and usage.</p>
+          <h3 id="checkout-account-title">{t.accountTitle}</h3>
+          <p>{t.accountBody}</p>
           <Link href={loginHref} className={`btn btn--soft ${styles.optionButton}`}>
-            Log in
+            {t.logIn}
           </Link>
           <p className={styles.optionNote}>
-            New here? <Link href={signUpHref}>Create an account</Link>
+            {rich(t.newHere, { link: (text) => <Link href={signUpHref}>{text}</Link> })}
           </p>
         </section>
 
-        <p className={styles.or}><span>or</span></p>
+        <p className={styles.or}><span>{t.or}</span></p>
 
         <form className={styles.option} onSubmit={continueAsGuest} noValidate aria-labelledby="checkout-guest-title">
-          <h3 id="checkout-guest-title">Buy without an account</h3>
-          <p>Just leave your email. We need it to send you your eSIM QR code and your invoice.</p>
+          <h3 id="checkout-guest-title">{t.guestTitle}</h3>
+          <p>{t.guestBody}</p>
           <label className={styles.emailField}>
-            <span>Email</span>
+            <span>{t.email}</span>
             <span className={styles.emailInput}>
               <Mail width={18} height={18} aria-hidden="true" />
-              <input type="email" name="email" autoComplete="email" inputMode="email" placeholder="you@example.com"
+              <input type="email" name="email" autoComplete="email" inputMode="email" placeholder={t.emailPlaceholder}
                 maxLength={254} value={email} disabled={busy} aria-invalid={emailError ? true : undefined}
                 aria-describedby={emailError ? "guest-email-error" : "guest-email-hint"}
                 onChange={(e) => { setEmail(e.target.value); setEmailError(null); }} />
@@ -241,10 +243,10 @@ export function CheckoutForm({
           {emailError ? (
             <p id="guest-email-error" className={styles.error} role="alert">{emailError}</p>
           ) : (
-            <p id="guest-email-hint" className={styles.optionNote}>Double-check it: this is where your QR code goes.</p>
+            <p id="guest-email-hint" className={styles.optionNote}>{t.emailHint}</p>
           )}
           <button type="submit" className={styles.pay} disabled={busy}>
-            {busy ? "Opening secure payment…" : <>Continue to payment <ArrowRight /></>}
+            {busy ? t.opening : <>{t.continue} <ArrowRight /></>}
           </button>
         </form>
       </dialog>

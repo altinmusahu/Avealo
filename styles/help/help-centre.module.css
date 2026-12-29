@@ -16,7 +16,7 @@
 
 .searchIcon {
   position: absolute;
-  left: 20px;
+  inset-inline-start: 20px;
   color: var(--ink-soft);
   pointer-events: none;
 }
@@ -24,7 +24,8 @@
 .searchInput {
   width: 100%;
   height: 50px;
-  padding: 0 20px 0 44px;
+  padding-block: 0;
+  padding-inline: 44px 20px;
   border: 0;
   border-radius: inherit;
   background: none;
@@ -60,7 +61,7 @@
   border-radius: 18px;
   background: var(--surface);
   box-shadow: var(--shadow-soft);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   transition:
     border-color 0.2s,
@@ -176,7 +177,7 @@
   background: none;
   color: inherit;
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 

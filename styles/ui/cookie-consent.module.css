@@ -1,6 +1,6 @@
 .banner {
   position: fixed;
-  left: 20px;
+  inset-inline-start: 20px;
   bottom: 20px;
   z-index: 70;
   display: grid;
@@ -79,8 +79,8 @@
 /* Phones: a full-width sheet along the bottom edge. */
 @media (max-width: 560px) {
   .banner {
-    left: 10px;
-    right: 10px;
+    inset-inline-start: 10px;
+    inset-inline-end: 10px;
     bottom: 10px;
     width: auto;
     padding: 18px;

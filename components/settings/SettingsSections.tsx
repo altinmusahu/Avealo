@@ -1,8 +1,8 @@
 "use client";
 
-import { useMessages } from "@/lib/i18n/client";
+import { useApi, useMessages, useNamespace } from "@/lib/i18n/client";
 import { isLocale, LOCALE_META, LOCALES } from "@/lib/i18n/config";
-import { format } from "@/lib/i18n/format";
+import { format, rich } from "@/lib/i18n/format";
 import { switchLocale, useRouter } from "@/lib/i18n/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Globe } from "@/components/ui/icons";
@@ -11,7 +11,6 @@ import { ProfileAvatar } from "@/components/ui/ProfileAvatar";
 import { useToast } from "@/components/ui/Toast";
 import { setCurrency, useCurrency } from "@/components/currency/Currency";
 import { CURRENCIES, isDisplayCurrency } from "@/lib/currency";
-import { api } from "@/lib/api";
 import { PROFILE_PHOTO_MAX_BYTES, PROFILE_PHOTO_PATH, PROFILE_PHOTO_TYPES, profilePhotoVersion } from "@/lib/profile-photo";
 import styles from "@/styles/settings/settings.module.css";
 
@@ -32,6 +31,9 @@ type ProfileProps = ProfileFields & {
 export function ProfileSection({
   name, email, emailVerified, pendingEmail, hasPassword, initials, image, firstName, lastName,
 }: ProfileProps) {
+  const t = useNamespace("profile");
+  const { ui } = useMessages();
+  const api = useApi();
   const router = useRouter();
   const toast = useToast();
   const photoInput = useRef<HTMLInputElement>(null);
@@ -51,7 +53,7 @@ export function ProfileSection({
   async function changePhoto(file?: File) {
     setPhotoError(undefined);
     if (file && (!PROFILE_PHOTO_TYPES.includes(file.type) || file.size > PROFILE_PHOTO_MAX_BYTES)) {
-      setPhotoError("Choose a JPEG, PNG, or WebP image up to 5 MB.");
+      setPhotoError(t.photo.invalid);
       return;
     }
     setPhotoPending(true);
@@ -60,12 +62,13 @@ export function ProfileSection({
         ? { method: "POST", body: file, headers: { "Content-Type": file.type } }
         : { method: "DELETE" });
       const payload = response.status === 204 ? null : await response.json().catch(() => null);
-      if (!response.ok) throw new Error(payload?.error?.message ?? "Please try again.");
+      if (!response.ok) throw new Error(payload?.error?.message ?? ui.tryAgain);
       setLastPhoto({ previous: image, current: payload?.data?.image ?? null });
-      toast(file ? "Profile photo updated" : "Profile photo removed");
+      toast(file ? t.photo.updated : t.photo.removed);
       router.refresh();
     } catch (error) {
-      setPhotoError(error instanceof Error ? error.message : "Please try again.");
+      // fetch() throws a TypeError when offline.
+      setPhotoError(error instanceof TypeError ? ui.networkError : (error as Error).message);
     } finally {
       setPhotoPending(false);
     }
@@ -85,14 +88,14 @@ export function ProfileSection({
       return;
     }
     setDraft(null);
-    toast("Profile saved");
+    toast(t.saved);
     router.refresh();
   }
 
   return (
     <section id="profile" className={styles.profile} aria-labelledby="profile-title">
-      <h2 id="profile-title" className={styles.cardTitle}>Account Information</h2>
-      <p className={styles.cardLede}>Update your personal details and account settings.</p>
+      <h2 id="profile-title" className={styles.cardTitle}>{t.title}</h2>
+      <p className={styles.cardLede}>{t.lede}</p>
       <form className={styles.profileForm} data-editing={draft ? "true" : undefined} onSubmit={save}>
         <div className={styles.identity}>
           <div className={styles.photo}>
@@ -107,7 +110,7 @@ export function ProfileSection({
               }}
             />
             <button type="button" className={styles.camera} disabled={photoPending}
-              aria-label={photoPending ? "Updating profile photo" : "Upload profile photo"} onClick={() => photoInput.current?.click()}>
+              aria-label={photoPending ? t.photo.updating : t.photo.upload} onClick={() => photoInput.current?.click()}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <path d="M3 7h4l2-3h6l2 3h4v13H3z" strokeLinejoin="round" /><circle cx="12" cy="13" r="3.5" />
               </svg>
@@ -115,10 +118,10 @@ export function ProfileSection({
           </div>
           <div className={styles.identityBar}>
             <div className={styles.who}>
-              <strong>{name || "Your profile"}</strong>
+              <strong>{name || t.yourProfile}</strong>
               <span>{email}</span>
               {draft && profilePhotoVersion(photo) && (
-                <button type="button" className={styles.textButton} disabled={photoPending} onClick={() => void changePhoto()}>Remove photo</button>
+                <button type="button" className={styles.textButton} disabled={photoPending} onClick={() => void changePhoto()}>{t.photo.remove}</button>
               )}
             </div>
             {!draft && (
@@ -130,7 +133,7 @@ export function ProfileSection({
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
                   <path d="m4 16-1 5 5-1L21 7a2 2 0 0 0-4-4L4 16Zm10-10 4 4" />
                 </svg>
-                Edit Profile
+                {t.edit}
               </button>
             )}
           </div>
@@ -139,32 +142,32 @@ export function ProfileSection({
         <div className={styles.fields}>
           {(["firstName", "lastName"] as const).map((field) => (
             <label key={field} className={styles.field}>
-              {field === "firstName" ? "First name" : "Last name"}
+              {t[field]}
               <input ref={field === "firstName" ? firstNameInput : undefined}
                 className={styles.input} name={field} autoComplete={field === "firstName" ? "given-name" : "family-name"}
-                value={fields[field]} maxLength={100} readOnly={!draft || pending} placeholder="Not set"
+                value={fields[field]} maxLength={100} readOnly={!draft || pending} placeholder={t.notSet}
                 onChange={(e) => setDraft({ ...fields, [field]: e.target.value })} />
             </label>
           ))}
           <div className={styles.field}>
             <span className={styles.fieldHead}>
-              <label htmlFor="account-email">Email</label>
-              {emailVerified ? <Badge tone="green">Verified</Badge> : <Badge tone="yellow">Not verified</Badge>}
+              <label htmlFor="account-email">{t.emailField}</label>
+              {emailVerified ? <Badge tone="green">{t.verified}</Badge> : <Badge tone="yellow">{t.notVerified}</Badge>}
             </span>
             <input id="account-email" type="email" className={styles.input} value={email} readOnly />
             {panel !== "email" && (
               <button type="button" className={`${styles.textButton} ${styles.fieldAction}`} onClick={() => setPanel("email")}>
-                Change email
+                {t.changeEmail}
               </button>
             )}
           </div>
           <div className={styles.field}>
-            <span className={styles.fieldHead}><label htmlFor="account-password">Password</label></span>
+            <span className={styles.fieldHead}><label htmlFor="account-password">{t.password}</label></span>
             <input id="account-password" className={styles.input} readOnly
-              value={hasPassword ? "••••••••••" : "Not set, you sign in with Google"} />
+              value={hasPassword ? "••••••••••" : t.passwordGoogle} />
             {panel !== "password" && (
               <button type="button" className={`${styles.textButton} ${styles.fieldAction}`} onClick={() => setPanel("password")}>
-                {hasPassword ? "Change password" : "Set a password"}
+                {hasPassword ? t.changePassword : t.setPassword}
               </button>
             )}
           </div>
@@ -173,8 +176,8 @@ export function ProfileSection({
         {panel === "password" && <PasswordChange hasPassword={hasPassword} email={email} onClose={() => setPanel(null)} />}
         {error && <p className={styles.error} role="alert">{error}</p>}
         {draft && <div className={styles.formActions}>
-          <button type="button" className={styles.outline} disabled={pending} onClick={() => { setDraft(null); setError(undefined); }}>Cancel</button>
-          <button type="submit" className={styles.save} disabled={pending || !changedName}>{pending ? "Saving…" : "Save changes"}</button>
+          <button type="button" className={styles.outline} disabled={pending} onClick={() => { setDraft(null); setError(undefined); }}>{t.cancel}</button>
+          <button type="submit" className={styles.save} disabled={pending || !changedName}>{pending ? t.saving : t.save}</button>
         </div>}
       </form>
     </section>
@@ -187,6 +190,8 @@ export function ProfileSection({
  * type="button" and Enter is handled here instead of submitting the profile.
  */
 function EmailChange({ pending, onClose }: { pending: PendingEmail | null; onClose: () => void }) {
+  const t = useNamespace("profile");
+  const api = useApi();
   const router = useRouter();
   const toast = useToast();
   const [step, setStep] = useState<"enter" | "code">(pending ? "code" : "enter");
@@ -240,7 +245,7 @@ function EmailChange({ pending, onClose }: { pending: PendingEmail | null; onClo
       return;
     }
     onClose();
-    toast("Email changed and verified");
+    toast(t.email.changed);
     router.refresh();
   }
 
@@ -251,26 +256,26 @@ function EmailChange({ pending, onClose }: { pending: PendingEmail | null; onClo
 
   return (
     <div className={styles.changePanel} role="group" aria-labelledby="email-change-title">
-      <strong id="email-change-title">{step === "enter" ? "Change your email" : "Check your new inbox"}</strong>
+      <strong id="email-change-title">{step === "enter" ? t.email.title : t.email.checkInbox}</strong>
       {step === "enter" ? (
         <>
-          <p>We’ll send a 6-digit code to the new address. Your current email stays in use until you confirm it.</p>
+          <p>{t.email.intro}</p>
           <label className={styles.field}>
-            New email
+            {t.email.newEmail}
             <input ref={emailInput} className={styles.input} type="email" autoComplete="email" maxLength={254}
-              placeholder="you@example.com" value={newEmail} disabled={busy}
+              placeholder={t.email.placeholder} value={newEmail} disabled={busy}
               onChange={(e) => setNewEmail(e.target.value)} onKeyDown={onEnter(() => void sendCode(newEmail))} />
           </label>
         </>
       ) : (
         <>
           <p>
-            We sent a 6-digit code to <b className={styles.breakAll}>{sentTo}</b>. It expires in 10 minutes.{" "}
+            {rich(t.email.sent, { b: (text) => <b className={styles.breakAll}>{text}</b> }, { email: sentTo })}{" "}
             <button type="button" className={styles.textButton} disabled={busy}
-              onClick={() => { setError(undefined); setStep("enter"); }}>Use another email</button>
+              onClick={() => { setError(undefined); setStep("enter"); }}>{t.email.useAnother}</button>
           </p>
           <label className={styles.field}>
-            Verification code
+            {t.email.code}
             <input ref={codeInput} className={`${styles.input} ${styles.codeInput}`} inputMode="numeric"
               autoComplete="one-time-code" maxLength={6} placeholder="000000" value={code} disabled={busy}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} onKeyDown={onEnter(() => void confirm())} />
@@ -281,17 +286,17 @@ function EmailChange({ pending, onClose }: { pending: PendingEmail | null; onClo
       <div className={styles.changePanelActions}>
         {step === "code" && (
           <button type="button" className={styles.textButton} disabled={busy || wait > 0} onClick={() => void sendCode(sentTo)}>
-            {wait > 0 ? `Resend code in ${wait}s` : "Resend code"}
+            {wait > 0 ? format(t.email.resendIn, { seconds: wait }) : t.email.resend}
           </button>
         )}
-        <button type="button" className={styles.outline} disabled={busy} onClick={() => void cancel()}>Cancel</button>
+        <button type="button" className={styles.outline} disabled={busy} onClick={() => void cancel()}>{t.cancel}</button>
         {step === "enter" ? (
           <button type="button" className={styles.save} disabled={busy || !newEmail.trim()} onClick={() => void sendCode(newEmail)}>
-            {busy ? "Sending…" : "Send code"}
+            {busy ? t.sending : t.email.send}
           </button>
         ) : (
           <button type="button" className={styles.save} disabled={busy || code.length !== 6} onClick={() => void confirm()}>
-            {busy ? "Verifying…" : "Verify email"}
+            {busy ? t.email.verifying : t.email.verify}
           </button>
         )}
       </div>
@@ -312,6 +317,9 @@ const onEnter = (action: () => void) => (event: React.KeyboardEvent) => {
  * a stolen session alone can't change or add a password.
  */
 function PasswordChange({ hasPassword, email, onClose }: { hasPassword: boolean; email: string; onClose: () => void }) {
+  const t = useNamespace("profile");
+  const p = t.passwordForm;
+  const api = useApi();
   const toast = useToast();
   const [values, setValues] = useState({ currentPassword: "", newPassword: "", confirm: "" });
   const [errors, setErrors] = useState<{ currentPassword?: string; newPassword?: string; confirm?: string; form?: string }>({});
@@ -324,9 +332,9 @@ function PasswordChange({ hasPassword, email, onClose }: { hasPassword: boolean;
   async function save() {
     if (busy) return;
     const next: typeof errors = {};
-    if (!values.currentPassword) next.currentPassword = "Enter your current password";
-    if (values.newPassword.length < 8) next.newPassword = "Password must be at least 8 characters";
-    else if (values.confirm !== values.newPassword) next.confirm = "The passwords don’t match";
+    if (!values.currentPassword) next.currentPassword = p.enterCurrent;
+    if (values.newPassword.length < 8) next.newPassword = p.tooShort;
+    else if (values.confirm !== values.newPassword) next.confirm = p.mismatch;
     setErrors(next);
     if (Object.keys(next).length) return;
 
@@ -343,7 +351,7 @@ function PasswordChange({ hasPassword, email, onClose }: { hasPassword: boolean;
       return;
     }
     onClose();
-    toast(result.data.signedOutSessions > 0 ? "Password changed. Your other devices were signed out." : "Password changed");
+    toast(result.data.signedOutSessions > 0 ? p.changedOthers : p.changed);
   }
 
   async function sendLink() {
@@ -362,13 +370,13 @@ function PasswordChange({ hasPassword, email, onClose }: { hasPassword: boolean;
   if (linkSent) {
     return (
       <div className={styles.changePanel} role="status" aria-labelledby="password-change-title">
-        <strong id="password-change-title">Check your inbox</strong>
+        <strong id="password-change-title">{p.linkTitle}</strong>
         <p>
-          We sent a link to <b className={styles.breakAll}>{email}</b>. Open it to choose your new password. It expires in 30 minutes.
-          {hasPassword && " Once you’ve set it, you’ll be signed out on all devices, including this one, so sign in again with the new password."}
+          {rich(p.linkSent, { b: (text) => <b className={styles.breakAll}>{text}</b> }, { email })}
+          {hasPassword && ` ${p.linkSignOut}`}
         </p>
         <div className={styles.changePanelActions}>
-          <button type="button" className={styles.save} onClick={onClose}>Done</button>
+          <button type="button" className={styles.save} onClick={onClose}>{p.done}</button>
         </div>
       </div>
     );
@@ -377,13 +385,13 @@ function PasswordChange({ hasPassword, email, onClose }: { hasPassword: boolean;
   if (!hasPassword) {
     return (
       <div className={styles.changePanel} role="group" aria-labelledby="password-change-title">
-        <strong id="password-change-title">Set a password</strong>
-        <p>You sign in with Google. We’ll email a link to <b className={styles.breakAll}>{email}</b> so you can also sign in with a password.</p>
+        <strong id="password-change-title">{t.setPassword}</strong>
+        <p>{rich(p.googleIntro, { b: (text) => <b className={styles.breakAll}>{text}</b> }, { email })}</p>
         {errors.form && <p className={styles.error} role="alert">{errors.form}</p>}
         <div className={styles.changePanelActions}>
-          <button type="button" className={styles.outline} disabled={busy} onClick={onClose}>Cancel</button>
+          <button type="button" className={styles.outline} disabled={busy} onClick={onClose}>{t.cancel}</button>
           <button type="button" className={styles.save} disabled={busy} onClick={() => void sendLink()}>
-            {busy ? "Sending…" : "Email me a link"}
+            {busy ? t.sending : p.emailLink}
           </button>
         </div>
       </div>
@@ -404,23 +412,23 @@ function PasswordChange({ hasPassword, email, onClose }: { hasPassword: boolean;
 
   return (
     <div className={styles.changePanel} role="group" aria-labelledby="password-change-title">
-      <strong id="password-change-title">Change your password</strong>
-      <p>Use at least 8 characters. Your other devices will be signed out; you stay signed in here.</p>
+      <strong id="password-change-title">{p.title}</strong>
+      <p>{p.intro}</p>
       {/* Lets password managers attach the new password to this account. */}
       <input type="email" autoComplete="username" value={email} readOnly hidden />
-      {input("currentPassword", "Current password", "current-password")}
+      {input("currentPassword", p.current, "current-password")}
       <button type="button" className={`${styles.textButton} ${styles.forgotPassword}`} disabled={busy} onClick={() => void sendLink()}>
-        Forgot your password? Email me a reset link
+        {p.forgot}
       </button>
       <div className={styles.passwordPair}>
-        {input("newPassword", "New password", "new-password")}
-        {input("confirm", "Confirm new password", "new-password")}
+        {input("newPassword", p.new, "new-password")}
+        {input("confirm", p.confirm, "new-password")}
       </div>
       {errors.form && <p className={styles.error} role="alert">{errors.form}</p>}
       <div className={styles.changePanelActions}>
-        <button type="button" className={styles.outline} disabled={busy} onClick={onClose}>Cancel</button>
+        <button type="button" className={styles.outline} disabled={busy} onClick={onClose}>{t.cancel}</button>
         <button type="button" className={styles.save} disabled={busy} onClick={() => void save()}>
-          {busy ? "Saving…" : "Change password"}
+          {busy ? t.saving : t.changePassword}
         </button>
       </div>
     </div>
@@ -433,6 +441,7 @@ const LANGUAGES = LOCALES.map((code) => ({ value: code, label: LOCALE_META[code]
 export function PreferencesSection({ locale }: { locale: string }) {
   const router = useRouter();
   const toast = useToast();
+  const api = useApi();
   const t = useMessages().settings.preferences;
   const { currency } = useCurrency();
   const [language, setLanguage] = useState(locale);

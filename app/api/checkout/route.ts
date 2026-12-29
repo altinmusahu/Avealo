@@ -27,11 +27,12 @@ export const POST = route(async (req) => {
 
   // The plan must be one this destination actually sells; the price is always ours, never the request's.
   const product = await checkoutService.planProduct(input.destination, input.planId);
-  const { origin, language, country } = paymentContext(req);
+  const { origin, language, country, locale } = paymentContext(req);
   return created(
     await checkoutService.startCheckout(buyer, product, origin, language, {
       method: input.method,
       country,
+      locale,
       shownPriceMinor: input.priceMinor,
     }),
   );

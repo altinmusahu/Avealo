@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/config";
 import { TooManyRequestsError } from "@/server/core/errors";
 import type { Mailer } from "@/server/core/mailer";
 import type { RateLimiter } from "@/server/core/rate-limit";
@@ -20,9 +21,10 @@ export class SupportService {
 
   /**
    * Emails the message to the support inbox (replies go to the customer), then
-   * sends the customer a confirmation. Only the first email has to succeed.
+   * sends the customer a confirmation in the page's language. Only the first
+   * email has to succeed.
    */
-  async sendContactMessage(input: ContactInput, meta: ClientMeta, sender?: Sender) {
+  async sendContactMessage(input: ContactInput, meta: ClientMeta, sender?: Sender, locale: Locale | null = null) {
     const limit = this.limiter.hit(meta.ipAddress ?? input.email);
     if (!limit.allowed) {
       throw new TooManyRequestsError(
@@ -38,7 +40,7 @@ export class SupportService {
     if (!this.confirmationLimiter.hit(input.email).allowed) return;
     const ownsAddress = sender?.email === input.email;
     try {
-      await this.mailer.send(customerConfirmationEmail(input, this.supportInbox, ownsAddress));
+      await this.mailer.send(await customerConfirmationEmail(input, this.supportInbox, ownsAddress, locale ?? DEFAULT_LOCALE));
     } catch (err) {
       console.error("Contact confirmation email failed:", (err as Error).message);
     }

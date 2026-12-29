@@ -1,5 +1,6 @@
 import { Link } from "@/lib/i18n/navigation";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { getMessages } from "@/lib/i18n/server";
 import { breadcrumbSchema } from "@/lib/schema";
 import styles from "@/styles/ui/breadcrumb.module.css";
 
@@ -10,7 +11,7 @@ export type Crumb = { label: string; href: string };
  * item is the current page (rendered as text, but its href is still used as
  * its URL in the schema).
  */
-export function Breadcrumb({
+export async function Breadcrumb({
   items,
   align = "start",
   tone = "dark",
@@ -20,8 +21,9 @@ export function Breadcrumb({
   /** "light" for white text on a photo hero. */
   tone?: "dark" | "light";
 }) {
+  const { ui } = await getMessages();
   return (
-    <nav aria-label="Breadcrumb">
+    <nav aria-label={ui.breadcrumb}>
       <ol className={styles.list} data-align={align} data-tone={tone}>
         {items.map((item, index) =>
           index === items.length - 1 ? (
@@ -35,7 +37,7 @@ export function Breadcrumb({
           ),
         )}
       </ol>
-      <JsonLd data={breadcrumbSchema(items.map((item) => ({ label: item.label, path: item.href })))} />
+      <JsonLd data={await breadcrumbSchema(items.map((item) => ({ label: item.label, path: item.href })))} />
     </nav>
   );
 }

@@ -19,7 +19,7 @@
   content: "";
   position: absolute;
   top: -30%;
-  right: -5%;
+  inset-inline-end: -5%;
   width: 45%;
   height: 90%;
   background: radial-gradient(closest-side, rgba(111, 227, 211, 0.22), transparent);

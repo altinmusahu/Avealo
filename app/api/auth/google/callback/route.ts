@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { requestLocale } from "@/lib/i18n/request";
 import { authService } from "@/server/container";
 import { ConflictError } from "@/server/core/errors";
 import { getClientMeta, readSessionToken, setSessionCookie } from "@/server/modules/auth/auth.cookie";
@@ -58,7 +59,7 @@ export async function GET(request: NextRequest) {
       url.searchParams.set("google", "linked");
       return finish(url);
     }
-    const session = await authService.loginWithGoogle(identity, getClientMeta(request));
+    const session = await authService.loginWithGoogle(identity, getClientMeta(request), requestLocale(request));
     await setSessionCookie(session.token, session.expiresAt, session.persistent);
     return finish(googleDestination(flow.next, config.origin));
   } catch (error) {

@@ -216,9 +216,8 @@
 .more a span:not([aria-hidden]) {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .more .arrow {
@@ -253,6 +252,13 @@
 
   .mark {
     font-size: 110px;
+  }
+
+  /* "Великобритания" is wider than a card at full size. */
+  .cardText strong:lang(ru) {
+    font-size: 17px;
+    hyphens: auto;
+    overflow-wrap: anywhere;
   }
 
   .more {

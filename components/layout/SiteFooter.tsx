@@ -4,18 +4,18 @@ import { ArrowRight } from "@/components/ui/icons";
 import { footerColumns } from "@/lib/content";
 import { format } from "@/lib/i18n/format";
 import { Link } from "@/lib/i18n/navigation";
-import { getMessages } from "@/lib/i18n/server";
+import { getMessages, localizeHref } from "@/lib/i18n/server";
 import { ROUTES } from "@/lib/routes";
 import styles from "@/styles/layout/site-footer.module.css";
 
 export async function SiteFooter() {
-  const { footer: t } = await getMessages();
+  const { footer: t, ui } = await getMessages();
   return (
     <footer className={styles.footer}>
       <div className={`container ${styles.inner}`}>
         <div className={styles.top}>
           <div className={styles.brand}>
-            <Logo href={ROUTES.home} tone="light" />
+            <Logo href={await localizeHref(ROUTES.home)} label={ui.logoHome} tone="light" />
             <p className={styles.tagline}>{t.tagline}</p>
             <p>{t.blurb}</p>
             <Link href={ROUTES.destinations} className={`btn btn--sm ${styles.cta}`}>

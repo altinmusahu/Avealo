@@ -1,25 +1,32 @@
 import Image from "next/image";
 import { Link } from "@/lib/i18n/navigation";
 import credits from "@/lib/destination-photo-credits.json";
+import { ArrowLeft } from "@/components/ui/icons";
+import { rich } from "@/lib/i18n/format";
+import { getMessages } from "@/lib/i18n/server";
 import { buildMetadata } from "@/lib/seo";
 import styles from "@/styles/plans/image-credits.module.css";
-export const generateMetadata = () =>
-  buildMetadata({
-    title: "Image credits",
-    description:
-      "Photographers and image licenses for Avealo destination photography.",
+export async function generateMetadata() {
+  const { imageCredits: t } = await getMessages();
+  return buildMetadata({
+    title: t.metaTitle,
+    description: t.metaDescription,
     path: "/image-credits/",
     index: false,
   });
-export default function ImageCredits() {
+}
+const external = (href: string) => (text: string) => <a href={href}>{text}</a>;
+export default async function ImageCredits() {
+  const { imageCredits: t } = await getMessages();
   return (
     <div className={`container ${styles.page}`}>
-      <Link href="/esim/">← Back to destinations</Link>
-      <h1>Image credits</h1>
+      <Link href="/esim/">
+        <ArrowLeft />
+        {t.back}
+      </Link>
+      <h1>{t.metaTitle}</h1>
       <p>
-        Thank you to the photographers who bring these destinations to life.
-        Images are displayed in cropped frames; the downloaded originals are
-        available through the source links.
+        {t.intro}
       </p>
       <ul>
         {credits.map((credit) => (
@@ -33,7 +40,7 @@ export default function ImageCredits() {
             <div>
               <h2>{credit.title}</h2>
               <p>{credit.author}</p>
-              <a href={credit.source}>Original photograph</a>
+              <a href={credit.source}>{t.original}</a>
               <span> · </span>
               <a href={credit.licenseUrl}>{credit.license}</a>
             </div>
@@ -41,10 +48,11 @@ export default function ImageCredits() {
         ))}
       </ul>
       <p>
-        Additional destination and flight photography:{" "}
-        <a href="https://unsplash.com/">Unsplash</a>, under the{" "}
-        <a href="https://unsplash.com/license">Unsplash License</a>. Flags:{" "}
-        <a href="https://flagcdn.com/">FlagCDN</a>.
+        {rich(t.more, {
+          unsplash: external("https://unsplash.com/"),
+          license: external("https://unsplash.com/license"),
+          flags: external("https://flagcdn.com/"),
+        })}
       </p>
     </div>
   );

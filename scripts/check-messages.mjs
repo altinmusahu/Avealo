@@ -13,6 +13,16 @@ import { join } from "node:path";
 const dir = join(import.meta.dirname, "..", "messages");
 const read = (file) => JSON.parse(readFileSync(join(dir, file), "utf8"));
 const source = read("en.json");
+/**
+ * Forms that stand for a single number in a language, such as Arabic "one" and
+ * "two": there the word itself can say how many. Russian "one" is also 21 and 31.
+ */
+const exactForms = (locale) => {
+  const rules = new Intl.PluralRules(locale);
+  const numbers = {};
+  for (let n = 0; n <= 200; n++) numbers[rules.select(n)] = (numbers[rules.select(n)] ?? 0) + 1;
+  return new Set(Object.keys(numbers).filter((form) => numbers[form] === 1));
+};
 const PLURAL_FORMS = new Set(["zero", "one", "two", "few", "many", "other"]);
 
 const isPlural = (value) =>
@@ -22,11 +32,12 @@ const isPlural = (value) =>
 /** Placeholders and tag names in a message, sorted, e.g. ["<link>", "{count}"]. */
 const tokens = (text) => [...text.matchAll(/\{\w+\}|<\/?\w+>/g)].map((m) => m[0]).sort().join(" ");
 
-function compare(en, other, path, problems) {
+function compare(en, other, path, problems, exact) {
   if (isPlural(en)) {
     if (!isPlural(other)) return problems.push(`${path}: expected plural forms like { "one", "other" }`);
     const expected = tokens(en.other);
     for (const [form, text] of Object.entries(other)) {
+      if (exact.has(form) && tokens(text) === tokens(en.other.replace("{count}", ""))) continue;
       if (tokens(text) !== expected) problems.push(`${path}.${form}: placeholders "${tokens(text)}" ≠ English "${expected}"`);
     }
     return;
@@ -39,13 +50,13 @@ function compare(en, other, path, problems) {
   }
   if (Array.isArray(en)) {
     if (!Array.isArray(other) || other.length !== en.length) return problems.push(`${path}: expected a list of ${en.length}`);
-    en.forEach((item, index) => compare(item, other[index], `${path}[${index}]`, problems));
+    en.forEach((item, index) => compare(item, other[index], `${path}[${index}]`, problems, exact));
     return;
   }
   if (!other || typeof other !== "object") return problems.push(`${path}: missing`);
   for (const key of Object.keys(en)) {
     if (!(key in other)) problems.push(`${path}.${key}: missing`);
-    else compare(en[key], other[key], `${path}.${key}`, problems);
+    else compare(en[key], other[key], `${path}.${key}`, problems, exact);
   }
   for (const key of Object.keys(other)) if (!(key in en)) problems.push(`${path}.${key}: not in English (remove it)`);
 }
@@ -53,7 +64,8 @@ function compare(en, other, path, problems) {
 let failed = false;
 for (const file of readdirSync(dir).filter((name) => name.endsWith(".json") && name !== "en.json").sort()) {
   const problems = [];
-  compare(source, read(file), file.replace(".json", ""), problems);
+  const locale = file.replace(".json", "");
+  compare(source, read(file), locale, problems, exactForms(locale));
   if (problems.length) {
     failed = true;
     console.error(`✗ ${file}: ${problems.length} problem(s)\n  ${problems.join("\n  ")}`);

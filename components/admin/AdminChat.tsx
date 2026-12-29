@@ -136,7 +136,7 @@ export function AdminChat({
       <ol ref={listRef} className={styles.messages}>
         {messages.map((message) => (
           <li key={message.id} className={styles.message} data-sender={message.sender}>
-            <p className={styles.bubble}>{message.body}</p>
+            <p className={styles.bubble} dir="auto">{message.body}</p>
             <span className={styles.meta}>
               {message.sender === "AGENT" ? (message.author ?? "Team") : name} · {formatDateTime(new Date(message.createdAt))}
             </span>

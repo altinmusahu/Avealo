@@ -138,7 +138,7 @@
     "hero": {
       "titleLine1": "eSIM da viaggio",
       "titleAccent": "ovunque tu",
-      "titleLastWord": "vada",
+      "titleLastWord": "vada.",
       "lede": "Resta connesso all’estero. Scegli un piano dati per il tuo viaggio, senza cambiare SIM fisica.",
       "tabsLabel": "Tipo di eSIM",
       "tabs": { "country": "eSIM per paese", "super": "eSIM regionale", "global": "eSIM globale" },
@@ -167,9 +167,8 @@
       "countries": "{count} paesi",
       "instant": "eSIM immediata",
       "days": { "one": "{count} giorno", "other": "{count} giorni" },
-      "viewPlan": "Vedi il piano",
+      "viewPlan": "Vedi piano",
       "viewPlans": "Vedi i piani",
-      "names": { "europe-plus": "Europa" },
       "photoAlt": {
         "switzerland": "Cime innevate delle Alpi svizzere",
         "germany": "Un monumento in Germania",
@@ -256,7 +255,7 @@
       },
       "moreTitle": "Altre destinazioni da scoprire",
       "moreHint": "Cerca per paese o scegli una regione",
-      "labels": { "europe-plus": "Regione Europa", "global": "Opzioni globali" }
+      "labels": { "europe-plus": "Regione Europa", "global": "Tutto il mondo" }
     },
     "faq": {
       "title": "Domande frequenti",
@@ -281,7 +280,7 @@
       ]
     },
     "why": {
-      "title": "Perché scegliere",
+      "title": "Perché scegliere <accent>Avealo?</accent>",
       "lead": "Mantieni la tua SIM abituale e usa una eSIM per i dati mobili in viaggio.",
       "stats": [
         { "value": "Globale", "label": "copertura in base al piano" },
@@ -373,5 +372,1304 @@
       "other": "{count} nuovi messaggi"
     },
     "privacy": "Usando la chat, accetti che utilizziamo i tuoi dati per risponderti, come descritto nella nostra <link>Informativa sulla privacy</link>."
+  },
+  "units": {
+    "gb": "{count} GB",
+    "mb": "{count} MB",
+    "unlimited": "Illimitato",
+    "unlimitedData": "Dati illimitati",
+    "noExpiry": "Senza scadenza",
+    "noExpiryInline": "senza scadenza",
+    "planName": "{data}, {validity}",
+    "planNameCalls": "{data}, {validity}, chiamate e SMS",
+    "days": { "one": "{count} giorno", "other": "{count} giorni" },
+    "countries": { "one": "{count} paese", "other": "{count} paesi" },
+    "tiers": { "WEEKEND": "Weekend", "EXPLORER": "Explorer", "NOMAD": "Nomade" },
+    "justNow": "proprio ora"
+  },
+  "ui": {
+    "home": "Home",
+    "breadcrumb": "Percorso di navigazione",
+    "carousel": {
+      "role": "carosello",
+      "previous": "Destinazioni precedenti",
+      "next": "Destinazioni successive",
+      "page": "Mostra la pagina {page} di {pages}"
+    },
+    "copy": { "action": "Copia: {label}", "copied": "{label}: copiato", "failed": "Copia non riuscita — seleziona il testo" },
+    "securePayment": "Pagamento sicuro",
+    "paymentMethods": "Metodi di pagamento accettati",
+    "chargedInDollars": "Addebito di {price} (dollari USA), convertito al cambio di oggi",
+    "tryAgain": "Riprova.",
+    "cancel": "Annulla",
+    "close": "Chiudi",
+    "networkError": "Impossibile raggiungere Avealo. Controlla la connessione e riprova.",
+    "genericError": "Qualcosa è andato storto. Riprova",
+    "logoHome": "Avealo – Home"
+  },
+  "catalogue": {
+    "names": {
+      "europe-plus": "Europa",
+      "asia-pacific": "Asia",
+      "north-america": "Nord America",
+      "global": "Globale",
+      "middle-east": "Medio Oriente",
+      "latin-america": "America Latina",
+      "africa": "Africa",
+      "global-lite": "Globale Lite",
+      "europe-no-expiry": "Europa senza scadenza",
+      "europe-calls": "Europa chiamate e dati",
+      "europe-24": "Europa 24",
+      "asia-australia": "Asia e Australia",
+      "usa-canada": "USA e Canada",
+      "asia-australia-no-expiry": "Asia e Australia senza scadenza",
+      "asia-oceania-no-expiry": "Asia e Oceania senza scadenza",
+      "asia-plus-no-expiry": "Asia Plus senza scadenza",
+      "europe-uk-no-expiry": "Europa e Regno Unito senza scadenza",
+      "europe-uae-no-expiry": "Europa ed Emirati Arabi Uniti senza scadenza",
+      "europe-usa-no-expiry": "Europa e USA senza scadenza",
+      "latin-america-caribbean-no-expiry": "America Latina e Caraibi senza scadenza",
+      "latin-america-no-expiry": "America Latina senza scadenza",
+      "russia-ukraine": "Russia e Ucraina",
+      "france-martinique": "Francia e Martinica",
+      "south-pacific-no-expiry": "Pacifico meridionale senza scadenza"
+    },
+    "taglines": {
+      "mostCountries": "Più paesi",
+      "backpacker": "Zaino in spalla",
+      "usaCanadaMexico": "USA, Canada e Messico",
+      "worldwide": "In tutto il mondo",
+      "business": "Viaggi di lavoro",
+      "centralSouth": "Centrale e meridionale",
+      "safari": "Safari",
+      "neverExpires": "Dati senza scadenza",
+      "withNumber": "Con numero di telefono",
+      "longStays": "Soggiorni lunghi",
+      "longHaul": "Lungo raggio",
+      "roadTrip": "Viaggio on the road",
+      "twoCountries": "Due paesi"
+    },
+    "andMore": "{names} + {count} paesi",
+    "across": {
+      "europe": "in Europa",
+      "balkans": "nei Balcani",
+      "asia-pacific": "in Asia",
+      "americas": "nelle Americhe",
+      "africa": "in Africa",
+      "middle-east": "in Medio Oriente",
+      "oceania": "in Oceania",
+      "worldwide": "nel mondo"
+    },
+    "introCountry": "{name}: online appena atterri. Installa a casa, attiva all’arrivo e mantieni il tuo numero per chiamate e SMS.",
+    "introMulti": "Una sola eSIM per {countries} {where}. Attraversa i confini senza cambiare piano.",
+    "intros": {
+      "switzerland": "Dai tram di Zurigo alle Alpi, resta online. Installa a casa, attiva quando atterri a Zurigo o Ginevra.",
+      "japan": "Dalla metropolitana di Tokyo ai templi di Kyoto, sei subito online. Installa a casa, attiva quando atterri ad Haneda o Narita."
+    }
+  },
+  "plans": {
+    "catalogue": {
+      "metaDestinations": "Piani per paese, regionali e globali",
+      "metaCountries": "Copertura in un solo paese",
+      "metaRegions": "Confronta la copertura oltre i confini",
+      "metaFrom": "da {price}",
+      "search": "Cerca una destinazione",
+      "searchRegions": "Cerca una regione o più paesi, separati da virgole",
+      "regionFilter": "Regione",
+      "allDestinations": "Tutte le destinazioni",
+      "regions": {
+        "europe": "Europa",
+        "asia-pacific": "Asia",
+        "americas": "Americhe",
+        "africa": "Africa",
+        "middle-east": "Medio Oriente",
+        "oceania": "Oceania"
+      },
+      "kindsLabel": "Tipo di piano",
+      "kinds": { "all": "Tutti", "country": "Paese", "regional": "Regionali", "global": "Globali" },
+      "sort": { "label": "Ordina per", "popular": "Più popolari", "price": "Prezzo più basso", "name": "Nome A–Z" },
+      "featured": "Destinazioni in evidenza",
+      "pricesIn": "Prezzi per piano, in {currency}",
+      "compareRegional": "Confronta la copertura regionale",
+      "regionalGlobal": "eSIM regionali e globali",
+      "regionalLead": "Una sola eSIM per tanti paesi. Perfetta per viaggi on the road e itinerari a tappe.",
+      "worldwide": "In tutto il mondo",
+      "multiCountry": "Più paesi",
+      "globalEsim": "eSIM globale",
+      "regionalEsim": "eSIM regionale",
+      "includes": "Include {countries}",
+      "explorePlans": "Scopri i piani",
+      "from": "Da <price>{price}</price>",
+      "findCountry": "Trova il tuo paese",
+      "destinationCount": { "one": "{count} destinazione", "other": "{count} destinazioni" },
+      "unavailable": {
+        "title": "Il catalogo eSIM è temporaneamente non disponibile",
+        "body": "Ricarica la pagina per riprovare.",
+        "browse": "Sfoglia le destinazioni"
+      },
+      "empty": {
+        "title": "Nessuna destinazione trovata",
+        "body": "Prova un’altra destinazione o rimuovi i filtri.",
+        "clear": "Rimuovi i filtri"
+      }
+    },
+    "photoAlt": "Destinazione: {name}",
+    "strip": {
+      "title": "Come funziona",
+      "lead": "Online in 3 semplici passaggi.",
+      "steps": ["1. Scegli un piano", "2. Installa la eSIM", "3. Resta connesso"]
+    },
+    "picker": {
+      "title": "Scegli il tuo piano",
+      "unavailable": "I piani sono temporaneamente non disponibili. Ricarica la pagina per riprovare.",
+      "none": "Nessun piano disponibile per questa destinazione.",
+      "duration": "Durata o dati illimitati",
+      "choose": "Scegli un piano dati: {name}",
+      "calls": "Chiamate",
+      "yourPlan": "Il tuo piano",
+      "withNumber": "Numero di telefono, chiamate e SMS inclusi",
+      "dataOnly": "Solo dati (niente chiamate o SMS)",
+      "hotspot": "Hotspot consentito",
+      "networksMany": "Funziona su {count} reti, elencate nei dettagli del piano",
+      "networks": "Funziona su {networks}",
+      "total": "Totale",
+      "buy": "Acquista la eSIM"
+    },
+    "checkPhone": "Verifica il mio telefono",
+    "tabs": {
+      "label": "Informazioni sul piano",
+      "details": "Dettagli del piano",
+      "installation": "Installazione e aiuto",
+      "faq": "FAQ",
+      "terms": "Condizioni del piano",
+      "pending": "I dettagli compaiono quando i piani sono disponibili."
+    },
+    "info": {
+      "notConfirmed": "Non ancora confermato",
+      "askFirst": "Chiedici prima di acquistare",
+      "worksOn": "Funziona su queste reti",
+      "seeAllNetworks": "Vedi tutte le {count} reti",
+      "partnerNetworks": "Reti partner: {name}",
+      "coverage": "Copertura e reti",
+      "networksIn": "Reti: {name}",
+      "speed": "Velocità",
+      "confirming": "Stiamo confermando l’elenco completo di paesi e reti con il nostro partner. Stai pianificando un itinerario? <link>Chiedici di un paese specifico</link> prima di acquistare.",
+      "checkLabel": "Verifica un paese nel piano {name}",
+      "checkPlaceholder": "Verifica un paese del tuo itinerario",
+      "listed": "Paesi in elenco: {count}",
+      "notOnPlan": "“{query}” non è incluso nel piano {name}. Prova un piano regionale più ampio oppure <link>chiedici quale lo copre</link>.",
+      "pendingNote": "I paesi contrassegnati con “In attesa di conferma” sono ancora in verifica con il nostro partner. <link>Chiedici</link> se il tuo viaggio dipende da uno di questi.",
+      "status": { "covered": "Coperto", "excluded": "Non coperto", "pending": "In attesa di conferma" }
+    },
+    "facts": {
+      "starts": "Inizio",
+      "startsCountry": "Alla prima connessione a una rete sul posto ({name}), non all’acquisto o all’installazione",
+      "startsMulti": "Alla prima connessione a una rete in un paese coperto, non all’acquisto o all’installazione",
+      "validity": "Validità",
+      "neverExpires": "I tuoi dati non scadono",
+      "fromActivation": "{days} dall’attivazione",
+      "calls": "Chiamate e SMS",
+      "callsIncluded": "Include un numero di telefono, chiamate e SMS",
+      "dataOnly": "Solo dati. Il tuo numero resta sulla tua SIM",
+      "hotspot": "Condivisione hotspot",
+      "allowed": "Consentita",
+      "notAllowed": "Non consentita",
+      "topUps": "Ricariche",
+      "topUpsBody": "Aggiungi dati alla stessa eSIM in “Le mie eSIM”, se il piano lo prevede",
+      "fairUse": "Utilizzo corretto"
+    },
+    "install": {
+      "phone": "Il tuo telefono",
+      "samePhone": "Sto usando questo telefono",
+      "samePhoneHint": "Non puoi scansionare un codice QR sullo stesso schermo su cui lo vedi: usa il codice di installazione manuale.",
+      "land": "All’arrivo, scegli la linea Avealo per i dati mobili e attiva il roaming dati per quella linea.",
+      "iphone": {
+        "qr": [
+          "Prima di partire, connettiti al Wi‑Fi e apri Impostazioni › Cellulare › Aggiungi eSIM.",
+          "Scegli “Usa codice QR” e scansiona, da un altro schermo, il codice dell’email dell’ordine o di “Le mie eSIM”.",
+          "Chiama la nuova linea “Avealo” e lascia la tua linea abituale come predefinita per chiamate e SMS."
+        ],
+        "samePhone": [
+          "Apri l’email dell’ordine o “Le mie eSIM” su questo iPhone, connesso al Wi‑Fi.",
+          "Tieni premuto il codice QR e tocca “Aggiungi eSIM” (iOS 17.4 o successivo).",
+          "Oppure vai su Impostazioni › Cellulare › Aggiungi eSIM › Usa codice QR › Inserisci i dettagli manualmente e usa il codice di attivazione manuale del tuo ordine."
+        ]
+      },
+      "android": {
+        "qr": [
+          "Prima di partire, connettiti al Wi‑Fi e apri Impostazioni › Rete e Internet › SIM › Aggiungi eSIM. Su Samsung: Impostazioni › Connessioni › Gestione SIM › Aggiungi eSIM.",
+          "Scegli di scansionare un codice QR e scansiona, da un altro schermo, il codice dell’email dell’ordine o di “Le mie eSIM”.",
+          "Dai alla nuova linea un nome come “Avealo” e tieni attiva la tua SIM abituale per chiamate e SMS."
+        ],
+        "samePhone": [
+          "Apri l’email dell’ordine o “Le mie eSIM” su questo telefono e copia il codice di attivazione manuale.",
+          "Vai su Impostazioni › Rete e Internet › SIM › Aggiungi eSIM (Samsung: Impostazioni › Connessioni › Gestione SIM › Aggiungi eSIM).",
+          "Scegli “Inserisci codice di attivazione” (su alcuni telefoni “Serve aiuto?” o “Inserisci codice manualmente”) e incolla il codice."
+        ]
+      },
+      "links": {
+        "noInternet": "Non ho connessione",
+        "qrWontScan": "Il codice QR non viene letto",
+        "refund": "Condizioni di rimborso",
+        "contact": "Contatta l’assistenza"
+      }
+    }
+  },
+  "destination": {
+    "metaTitle": "eSIM {name} — piani dati per viaggiare",
+    "heading": "eSIM {name}",
+    "countryEsims": "eSIM per paese",
+    "regionalEsims": "eSIM regionali",
+    "esims": "eSIM",
+    "lead": "{name}: online in pochi minuti con dati 4G/5G affidabili, attivazione immediata e nessuna sorpresa di roaming.",
+    "glance": "Il piano in breve: {name}",
+    "viewDetails": "Vedi copertura e dettagli del piano",
+    "facts": {
+      "starts": "Inizio",
+      "startsCountry": "Alla prima connessione sul posto ({name})",
+      "startsMulti": "Alla prima connessione in un paese coperto",
+      "validity": "Validità",
+      "range": "Da {min} a {max} giorni",
+      "orNoExpiry": "{validity}, o senza scadenza",
+      "neverExpires": "I tuoi dati non scadono",
+      "depends": "Dipende dal piano",
+      "calls": "Chiamate e SMS",
+      "dataOnly": "Solo dati — mantieni il tuo numero",
+      "seePlan": "Vedi il piano scelto",
+      "checkPlan": "Verifica la disponibilità dei piani",
+      "hotspot": "Hotspot",
+      "allowed": "Consentito"
+    },
+    "links": { "installation": "Guida all’installazione", "support": "Assistenza" },
+    "steps": [
+      { "title": "Scegli un piano", "body": "Scegli la quantità di dati e la durata adatte al tuo viaggio." },
+      { "title": "Installa la eSIM", "body": "Segui i semplici passaggi della nostra guida all’installazione." },
+      {
+        "title": "Atterra già connesso",
+        "body": "In un paese coperto, seleziona la eSIM da viaggio per i dati mobili."
+      }
+    ],
+    "landCountry": "A destinazione ({name}), seleziona la eSIM da viaggio per i dati mobili.",
+    "faq": {
+      "whereQuestion": "Dove posso usare questo piano?",
+      "whereCountry": "Questo piano è valido per: {name}. Prima di acquistare controlla le reti del piano scelto.",
+      "whereMulti": "Controlla l’elenco dei paesi in “Copertura e reti” per ogni tappa del tuo itinerario. Il segnale locale dipende dalla rete partner.",
+      "whichQuestion": "Quanti dati e quale validità ottengo?",
+      "whichAnswer": "Scegli un’opzione nel selettore dei piani. Il riepilogo mostra dati, durata e prezzo di quell’opzione.",
+      "includesQuestion": "Il mio piano include chiamate o hotspot?",
+      "includesAnswer": "Apri i dettagli del piano scelto per verificare chiamate, SMS e hotspot."
+    },
+    "beyond": {
+      "title": "Vai anche oltre? ({name})",
+      "lead": "Scopri la eSIM {name}.",
+      "body": "Una sola eSIM per {countries}, con la stessa facile attivazione e dati affidabili.",
+      "link": "Vedi la eSIM {name}"
+    }
+  },
+  "directory": {
+    "destinations": {
+      "title": "Piani eSIM da viaggio per ogni destinazione",
+      "intro": "Trova i piani dati per il tuo prossimo viaggio."
+    },
+    "countries": {
+      "title": "Piani eSIM per paese per viaggi internazionali",
+      "intro": "Scegli la destinazione e confronta i piani locali per quantità di dati e durata del viaggio.",
+      "heading": "Una destinazione, un piano dati",
+      "guidance": "Per un soggiorno in un solo paese, parti dai piani locali. Abbina la validità alle date di arrivo e partenza, poi scegli i dati per mappe, messaggi e le app che usi in viaggio.",
+      "faqTitle": "FAQ sulle eSIM per paese",
+      "faq": [
+        {
+          "question": "Quale paese devo scegliere?",
+          "answer": "Scegli il paese in cui userai i dati mobili. Apri i suoi piani per confrontare dati, validità e reti."
+        },
+        {
+          "question": "Una eSIM per un paese funziona anche nella tappa successiva?",
+          "answer": "Un piano per paese copre la destinazione indicata nella sua pagina. Se attraversi dei confini, verifica che un piano regionale elenchi ogni tappa, compresi gli scali notturni."
+        },
+        {
+          "question": "Posso mantenere il mio numero?",
+          "answer": "Su un telefono dual SIM compatibile puoi tenere la tua linea per chiamate e SMS e scegliere la eSIM da viaggio per i dati. I costi di roaming del tuo operatore possono comunque valere per la sua linea."
+        }
+      ]
+    },
+    "regions": {
+      "title": "Piani eSIM regionali per viaggi in più paesi",
+      "intro": "Controlla ogni tappa del tuo itinerario e trova un unico piano per tutto il viaggio.",
+      "heading": "Pianifica il passaggio di confine",
+      "guidance": "Fai un elenco delle tappe, escursioni comprese. Il nome di una regione è solo un punto di partenza: l’elenco dei paesi mostra dove puoi usare la stessa eSIM. La disponibilità della rete varia all’interno di ogni paese.",
+      "faqTitle": "FAQ sulle eSIM regionali",
+      "faq": [
+        {
+          "question": "Come confronto regioni con coperture sovrapposte?",
+          "answer": "Inserisci le tappe separate da virgole per trovare le regioni che le includono tutte. Apri ogni candidata e confronta l’elenco dei paesi con il resto dell’itinerario. Poi confronta dati e validità per l’intero viaggio."
+        },
+        {
+          "question": "Una eSIM regionale include tutti i paesi della regione?",
+          "answer": "La copertura segue i paesi elencati per il prodotto. Paesi vicini, isole e territori d’oltremare possono avere una copertura diversa. Controlla ogni tappa prima di acquistare."
+        },
+        {
+          "question": "Quando conviene di più un piano globale?",
+          "answer": "Se il viaggio tocca più regioni, confronta i paesi inclusi nella eSIM globale con il tuo itinerario. Per una tratta più breve può comunque convenire un piano per paese o regionale."
+        }
+      ]
+    },
+    "compareLabel": "Confronta i tipi di piano",
+    "compareCountry": "Confronta le eSIM per paese",
+    "exploreRegional": "Scopri le eSIM regionali",
+    "checkGlobal": "Verifica la copertura globale",
+    "readGuide": "Leggi la guida alla eSIM da viaggio"
+  },
+  "deviceLabels": {
+    "otherBrands": "Altre marche",
+    "series": "Serie {model}",
+    "allModels": "{model} (tutti i modelli)",
+    "andLater": "{model} e successivi",
+    "fromYear": "{model} (dal {year} in poi)",
+    "secondGen": "{model} (dalla 2ª generazione)",
+    "recentModels": "{model} (modelli recenti)",
+    "notes": {
+      "apple": "iPhone XS e successivi supportano la eSIM. Alcuni modelli venduti in certi paesi (ad esempio Cina continentale o Hong Kong) potrebbero non averla.",
+      "samsung": "Alcuni modelli Galaxy venduti negli USA, in Corea del Sud o in Cina continentale potrebbero non avere la eSIM.",
+      "google": "I Pixel 3 acquistati in Australia, Giappone o Taiwan potrebbero non supportare la eSIM.",
+      "other": "Per queste marche il supporto eSIM varia in base a modello e regione. Cerca un EID con *#06# oppure chiedici prima di acquistare."
+    }
+  },
+  "devices": {
+    "title": "Dispositivi compatibili",
+    "heading": "Il tuo telefono è",
+    "headingAccent": "pronto per la eSIM?",
+    "lede": "La verifica in 5 secondi: apri il tastierino del telefono e digita <strong>*#06#</strong>. Se compare un numero <strong>EID</strong>, il tuo telefono supporta la eSIM.",
+    "backToPlan": "Torna al tuo piano",
+    "unlockedTitle": "Deve essere sbloccato",
+    "unlockedBody": "I telefoni acquistati con abbonamento possono essere bloccati su una rete. Chiedi al tuo operatore di sbloccarlo prima di partire.",
+    "models": "Modelli compatibili",
+    "brand": "Marca",
+    "search": "Cerca il tuo modello",
+    "listed": "{count} modelli in elenco",
+    "empty": "Non troviamo “{query}” nel nostro elenco. Prova il codice *#06# qui sopra: se il telefono mostra un EID, supporta la eSIM.",
+    "supported": "eSIM supportata",
+    "readyTitle": "Il tuo telefono è pronto?",
+    "readyBody": "Scegli la destinazione e preparati a essere online prima di atterrare.",
+    "browse": "Sfoglia le destinazioni"
+  },
+  "checkout": {
+    "title": "Pagamento",
+    "cancelled": "Pagamento annullato, non ti è stato addebitato nulla. Puoi riprovare quando vuoi.",
+    "stepPlan": "1 · La tua eSIM",
+    "change": "Cambia piano",
+    "neverExpires": "Non scade mai",
+    "onceActivated": "{days} dall’attivazione",
+    "withNumber": "Include numero di telefono, chiamate e SMS",
+    "dataOnly": "Solo dati, mantieni il tuo numero",
+    "networksMany": "Funziona su {count} reti ({countries})",
+    "networks": "Funziona su {networks}",
+    "stepDelivery": "2 · Consegna",
+    "deliveryTitle": "Il codice QR arriva in pochi minuti",
+    "emailedTo": "Inviato via email a <strong>{email}</strong>",
+    "savedIn": "Salvato in <link>Le mie eSIM</link>, con i passaggi di installazione",
+    "guestEmail": "Inviato via email con la fattura: non serve un account",
+    "guestLogin": "Hai un account? <link>Accedi</link> per ritrovarla in “Le mie eSIM”",
+    "stepReady": "3 · Prima di pagare",
+    "readyTitle": "Assicurati che il telefono sia pronto",
+    "supports": "Il tuo telefono supporta la eSIM ed è sbloccato. <link>Verifica il mio telefono</link>",
+    "noEndDate": "Questo piano non ha una data di fine, quindi puoi installarlo quando vuoi.",
+    "installBefore": "Puoi installare la eSIM prima di partire. Attiva i suoi dati solo all’arrivo.",
+    "summary": "Riepilogo ordine",
+    "total": "Totale",
+    "agree": "Il pagamento avviene in dollari USA. Ordinando accetti i nostri <terms>termini</terms> e la nostra <refund>politica di rimborso</refund>."
+  },
+  "payment": {
+    "accept": "Il mio telefono supporta la eSIM e non è bloccato su un operatore.",
+    "payWith": "Paga con",
+    "card": "Carta",
+    "cardWindowHint": "Visa, Mastercard. Inseriscila qui, nella finestra sicura di Paysera.",
+    "cardHint": "Visa, Mastercard. La inserisci nel modulo sicuro di Paysera.",
+    "other": "Altri metodi di pagamento",
+    "otherHint": "Apple Pay, Google Pay, conto bancario o Paysera",
+    "opening": "Apertura del pagamento sicuro…",
+    "pay": "Paga {price}",
+    "notAvailable": "Il pagamento online non è ancora attivo. Torna presto a trovarci.",
+    "secure": "Pagamento sicuro con Paysera. Non vediamo mai i dati della tua carta.",
+    "whoTitle": "Come vuoi completare l’acquisto?",
+    "accountTitle": "Hai un account Avealo?",
+    "accountBody": "Accedi e la tua eSIM sarà salvata anche in “Le mie eSIM”, con i passaggi di installazione e i consumi.",
+    "logIn": "Accedi",
+    "newHere": "Prima volta qui? <link>Crea un account</link>",
+    "or": "oppure",
+    "guestTitle": "Acquista senza account",
+    "guestBody": "Lascia solo la tua email: ci serve per inviarti il codice QR della eSIM e la fattura.",
+    "email": "Email",
+    "emailPlaceholder": "tu@esempio.it",
+    "emailInvalid": "Inserisci un indirizzo email valido",
+    "emailHint": "Controllala bene: è lì che arriverà il codice QR.",
+    "continue": "Vai al pagamento",
+    "errors": {
+      "notLoaded": "Il modulo sicuro per la carta non si è caricato. Controlla la connessione o scegli “Altri metodi di pagamento”.",
+      "startFailed": "Impossible avviare il pagamento. Riprova.",
+      "cancelled": "Pagamento annullato. Non ti è stato addebitato nulla.",
+      "declined": "La carta è stata rifiutata. Controlla i dati o prova un’altra carta.",
+      "secureCheck": "Il controllo di sicurezza della banca (3-D Secure) non è riuscito. Riprova.",
+      "failed": "Il pagamento con carta non è andato a buon fine. Non ti è stato addebitato nulla. Riprova."
+    },
+    "intro": {
+      "holder": "Titolare",
+      "name": "IL TUO NOME",
+      "expires": "Scadenza",
+      "month": "MM/AA",
+      "opening": "Apertura del modulo sicuro di Paysera per <strong>{price}</strong>…",
+      "note": "I dati della carta vanno direttamente a Paysera. Avealo non li vede e non li conserva."
+    }
+  },
+  "order": {
+    "metaTitle": "Conferma ordine",
+    "notFound": "Ordine non trovato",
+    "problemBody": "Se ti è stato addebitato l’importo, l’ordine è al sicuro: ti invieremo la eSIM via email appena è pronta.",
+    "contact": "Contatta l’assistenza",
+    "notConfirmed": "Non abbiamo ancora potuto confermare il pagamento",
+    "unpaidTitle": "Il pagamento non è andato a buon fine",
+    "unpaidBody": "L’ordine è stato annullato e non ti è stato addebitato nulla. Puoi tornare indietro e riprovare.",
+    "pendingTitle": "Conferma del pagamento…",
+    "pendingBody": "Siamo in attesa della conferma di Paysera. I pagamenti con carta richiedono di solito pochi secondi; quelli bancari possono richiedere più tempo. La pagina si aggiorna da sola.",
+    "pendingSlow": "Ancora in attesa. Puoi chiudere la pagina: appena il pagamento sarà confermato, invieremo eSIM e fattura a <strong>{email}</strong>.",
+    "number": "Ordine",
+    "total": "Totale",
+    "paid": "Pagato",
+    "email": "Email",
+    "savedTitle": "Pagamento ricevuto!",
+    "savedBody": "La tua eSIM (<strong>{plan}</strong>) e la fattura sono in arrivo all’email indicata. A quell’email è già associato un account Avealo, quindi abbiamo salvato l’ordine anche lì.",
+    "savedLogin": "Accedi per vedere codice QR, passaggi di installazione e consumi in “Le mie eSIM”.",
+    "savedCta": "Accedi per vedere la eSIM",
+    "topUpTitle": "I tuoi dati sono pronti!",
+    "topUpBody": "Pagamento ricevuto e <strong>{data}</strong> aggiunti alla tua eSIM. Non devi installare nulla.",
+    "seeEsim": "Vedi la tua eSIM",
+    "readyTitle": "Tutto pronto!",
+    "readyBody": "Pagamento ricevuto, la tua eSIM (<strong>{plan}</strong>) è pronta. Te l’abbiamo inviata anche via email.",
+    "readyBodyGuest": "Pagamento ricevuto, la tua eSIM (<strong>{plan}</strong>) è pronta. L’abbiamo inviata, con la fattura, anche a <strong>{email}</strong>.",
+    "guestKeep": "Conserva quell’email: ti servirà per ritrovare il codice QR. Vuoi tutte le eSIM in un unico posto? <link>Crea un account gratuito</link> con la stessa email e le troverai in “Le mie eSIM”.",
+    "openInEsims": "Apri in “Le mie eSIM”",
+    "installHelp": "Aiuto per l’installazione",
+    "failedTopUp": "Non siamo riusciti ad aggiungere i dati",
+    "failedEsim": "Non siamo riusciti a emettere la tua eSIM",
+    "failedBody": "Il pagamento è riuscito, ma non abbiamo potuto completare l’ordine. Il nostro team è stato avvisato: risolverà il problema o ti rimborserà per intero. Non devi fare nulla.",
+    "addingTitle": "Aggiunta dei dati…",
+    "preparingTitle": "Preparazione della tua eSIM…",
+    "addingBody": "Pagamento ricevuto. Stiamo aggiungendo i dati alla tua eSIM: di solito basta meno di un minuto, di più nei momenti di punta. La pagina si aggiorna da sola.",
+    "preparingBody": "Pagamento ricevuto. Stiamo preparando la tua eSIM (<strong>{plan}</strong>): di solito basta meno di un minuto, di più nei momenti di punta. La pagina si aggiorna da sola.",
+    "slowEmail": "Ci sta mettendo più del solito. Appena è pronto ti scriveremo a <strong>{email}</strong>.",
+    "slowAccount": "Ci sta mettendo più del solito. Appena è pronta ti scriveremo e la troverai in <link>Le mie eSIM</link>.",
+    "qrLabel": "Codice QR della eSIM",
+    "otherDevice": "<strong>Sei su un altro telefono o un computer?</strong> Scansiona questo codice QR con il telefono che porti in viaggio.",
+    "thisPhone": "<strong>Sei già sul telefono da viaggio?</strong> Copia il codice qui sotto e incollalo in Impostazioni › Aggiungi eSIM › Inserisci i dettagli manualmente.",
+    "manualCode": "Codice manuale"
+  },
+  "accountNav": {
+    "label": "Account",
+    "destinations": "Destinazioni",
+    "esims": "Le mie eSIM",
+    "settings": "Impostazioni",
+    "buy": "Acquista una eSIM",
+    "menu": "Menu account",
+    "accountSettings": "Impostazioni account",
+    "signOut": "Esci"
+  },
+  "esims": {
+    "eyebrow": "Il tuo account Avealo",
+    "title": "Dove andrai <accent>adesso?</accent>",
+    "lead": "Gestisci le tue eSIM, controlla i consumi e resta connesso nei prossimi viaggi.",
+    "stats": { "total": "eSIM totali", "active": "Piani attivi", "expired": "Scadute" },
+    "listTitle": "Le tue eSIM",
+    "showLess": "Mostra meno",
+    "viewAll": "Vedi tutte",
+    "empty": "Ancora nessuna eSIM. Scegli una destinazione e la tua eSIM arriva in meno di un minuto.",
+    "promoTitle": "Resta connesso ovunque tu vada.",
+    "promoBody": "Ottieni una nuova eSIM in pochi minuti e viaggia senza limiti.",
+    "status": {
+      "ACTIVE": "Attiva",
+      "READY": "Pronta da installare",
+      "PROVISIONING": "In preparazione",
+      "DEPLETED": "Esaurita",
+      "EXPIRED": "Scaduta",
+      "CANCELLED": "Annullata"
+    },
+    "preparing": "Preparazione della tua eSIM…",
+    "notInstalled": "Non ancora installata",
+    "dataUsed": "{name}: dati usati",
+    "ordersTitle": "Ordini recenti",
+    "ordersEmpty": "Ancora nessun ordine: la tua prima eSIM comparirà qui.",
+    "invoice": "Scarica fattura (PDF)",
+    "invoiceFor": "Scarica la fattura dell’ordine {order}",
+    "trip": {
+      "title": "Stai pianificando un altro viaggio?",
+      "search": "Cerca un paese o una regione",
+      "submit": "Cerca",
+      "popular": "Destinazioni popolari"
+    },
+    "detail": {
+      "title": "eSIM {name}",
+      "installHelp": "Aiuto installazione",
+      "topUp": "Ricarica dati",
+      "cancelled": "Pagamento annullato, non ti è stato addebitato nulla.",
+      "usageLabel": "Dati e validità",
+      "left": "{unit} rimasti su {total}",
+      "validity": "Validità",
+      "neverExpires": "Non scade mai",
+      "startsOnConnect": "{validity} · dalla prima connessione",
+      "daysUsed": "{used} giorni usati su {total}",
+      "timeLeft": "Ancora {validity}",
+      "used": "Usati",
+      "expires": "Scade",
+      "ended": "Terminato",
+      "never": "Mai",
+      "afterActivation": "Dopo l’attivazione",
+      "updated": "Consumi aggiornati: {ago}",
+      "details": "Dettagli",
+      "assigning": "Assegnazione…",
+      "phoneNumber": "Numero di telefono",
+      "plan": "Piano",
+      "order": "Ordine",
+      "purchased": "Acquistata il",
+      "topUpItem": "ricarica {data}",
+      "history": "Cronologia ricariche",
+      "historyTopUp": "Ricarica +{data}",
+      "beingAdded": "in aggiunta",
+      "historyPurchase": "eSIM acquistata · {data}",
+      "preparingBody": "Di solito serve meno di un minuto, a volte di più nei momenti di punta. Ti invieremo il codice QR via email appena è pronto."
+    }
+  },
+  "install": {
+    "title": "Installazione",
+    "phoneType": "Tipo di telefono",
+    "qrLabel": "Codice QR per installare questa eSIM",
+    "scan": "Scansiona da un altro dispositivo",
+    "byHand": "Oppure inserisci a mano il codice qui sotto su questo telefono.",
+    "steps": {
+      "iphone": [
+        "Apri Impostazioni › Cellulare › Aggiungi eSIM.",
+        "Scegli “Usa codice QR” e scansionalo, oppure inserisci a mano il codice di attivazione qui sotto.",
+        "Chiamala “Avealo” e, all’arrivo, attiva il roaming dati per questa linea."
+      ],
+      "android": [
+        "Apri Impostazioni › Rete e Internet › SIM › Aggiungi eSIM.",
+        "Scegli “Scansiona codice QR” oppure inserisci a mano il codice di attivazione qui sotto.",
+        "Chiamala “Avealo” e, all’arrivo, attiva il roaming per questa linea."
+      ]
+    },
+    "manualLabel": "Codice di attivazione manuale",
+    "code": "Codice di attivazione"
+  },
+  "topUp": {
+    "title": "Aggiungi altri dati",
+    "size": "Quantità della ricarica",
+    "pay": "Ricarica {data} · {price}",
+    "note": "I dati vengono aggiunti a questa eSIM, senza reinstallarla. Pagamento sicuro con Paysera."
+  },
+  "settingsPage": {
+    "navLabel": "Sezioni delle impostazioni",
+    "nav": {
+      "account": "Account",
+      "plans": "Piani e consumi",
+      "payments": "Metodi di pagamento",
+      "notifications": "Notifiche",
+      "preferences": "Preferenze"
+    },
+    "paymentsLede": "Scegli il metodo di pagamento al momento dell’acquisto.",
+    "invoices": "Vedi ordini e fatture recenti",
+    "notificationsLede": "I dati per installare la eSIM e le ricevute arrivano via email.",
+    "accountEmail": "Email dell’account"
+  },
+  "profile": {
+    "title": "Informazioni account",
+    "lede": "Aggiorna i tuoi dati personali e le impostazioni dell’account.",
+    "photo": {
+      "invalid": "Scegli un’immagine JPEG, PNG o WebP fino a 5 MB.",
+      "updated": "Foto del profilo aggiornata",
+      "removed": "Foto del profilo rimossa",
+      "updating": "Aggiornamento della foto del profilo",
+      "upload": "Carica una foto del profilo",
+      "remove": "Rimuovi foto"
+    },
+    "saved": "Profilo salvato",
+    "yourProfile": "Il tuo profilo",
+    "edit": "Modifica profilo",
+    "firstName": "Nome",
+    "lastName": "Cognome",
+    "notSet": "Non impostato",
+    "emailField": "Email",
+    "verified": "Verificata",
+    "notVerified": "Non verificata",
+    "password": "Password",
+    "passwordGoogle": "Non impostata, accedi con Google",
+    "changeEmail": "Cambia email",
+    "changePassword": "Cambia password",
+    "setPassword": "Imposta una password",
+    "cancel": "Annulla",
+    "saving": "Salvataggio…",
+    "save": "Salva modifiche",
+    "sending": "Invio…",
+    "email": {
+      "title": "Cambia la tua email",
+      "checkInbox": "Controlla la nuova casella di posta",
+      "intro": "Invieremo un codice di 6 cifre al nuovo indirizzo. L’email attuale resta in uso finché non lo confermi.",
+      "newEmail": "Nuova email",
+      "placeholder": "tu@esempio.it",
+      "sent": "Abbiamo inviato un codice di 6 cifre a <b>{email}</b>. Scade tra 10 minuti.",
+      "useAnother": "Usa un’altra email",
+      "code": "Codice di verifica",
+      "resendIn": "Invia di nuovo il codice tra {seconds} s",
+      "resend": "Invia di nuovo il codice",
+      "send": "Invia codice",
+      "verifying": "Verifica in corso…",
+      "verify": "Verifica email",
+      "changed": "Email cambiata e verificata"
+    },
+    "passwordForm": {
+      "title": "Cambia la tua password",
+      "intro": "Usa almeno 8 caratteri. Gli altri dispositivi verranno disconnessi; qui resti connesso.",
+      "current": "Password attuale",
+      "new": "Nuova password",
+      "confirm": "Conferma la nuova password",
+      "forgot": "Password dimenticata? Inviami un link per reimpostarla",
+      "enterCurrent": "Inserisci la password attuale",
+      "tooShort": "La password deve avere almeno 8 caratteri",
+      "mismatch": "Le password non coincidono",
+      "changed": "Password cambiata",
+      "changedOthers": "Password cambiata. Gli altri dispositivi sono stati disconnessi.",
+      "linkTitle": "Controlla la posta",
+      "linkSent": "Abbiamo inviato un link a <b>{email}</b>. Aprilo per scegliere la nuova password. Scade tra 30 minuti.",
+      "linkSignOut": "Dopo averla impostata verrai disconnesso da tutti i dispositivi, compreso questo: accedi di nuovo con la nuova password.",
+      "done": "Fatto",
+      "googleIntro": "Accedi con Google. Invieremo un link a <b>{email}</b> così potrai accedere anche con una password.",
+      "emailLink": "Inviami un link"
+    }
+  },
+  "auth": {
+    "haveAccount": "Hai già un account?",
+    "remembered": "Te la sei ricordata?",
+    "noAccount": "Non hai un account?",
+    "signUp": "Registrati",
+    "logIn": "Accedi",
+    "email": "Email",
+    "emailPlaceholder": "Inserisci la tua email",
+    "password": "Password",
+    "showPassword": "Mostra password",
+    "hidePassword": "Nascondi password",
+    "orContinue": "oppure continua con",
+    "google": "Continua con Google",
+    "apple": "Continua con Apple",
+    "appleSoon": "L’accesso con Apple arriverà presto. Per ora usa la tua email.",
+    "googleNotice": {
+      "existing": "L’account Avealo di questa email è collegato a un altro account Google. Accedi con quell’account Google o con la password.",
+      "cancelled": "L’accesso con Google è stato annullato.",
+      "failed": "Non è stato possibile completare l’accesso con Google. Riprova."
+    },
+    "login": {
+      "title": "Bentornato",
+      "subtitle": "Accedi al tuo account Avealo e gestisci eSIM, ordini e profilo.",
+      "passwordChanged": "La password è stata cambiata. Accedi con quella nuova.",
+      "passwordPlaceholder": "Inserisci la password",
+      "remember": "Ricordami",
+      "forgot": "Password dimenticata?",
+      "pending": "Accesso in corso…",
+      "googleTerms": "Creando un account con Google accetti i nostri <terms>termini e condizioni</terms> e la nostra <privacy>informativa sulla privacy</privacy>.",
+      "staff": "Accesso personale",
+      "staffSubtitle": "Accedi con il tuo account del team Avealo.",
+      "noStaffAccess": "Questo account non ha accesso come personale."
+    },
+    "register": {
+      "title": "Crea il tuo account",
+      "subtitle": "Registrati per acquistare eSIM, seguire i tuoi ordini e pagare più in fretta.",
+      "firstName": "Nome",
+      "firstNamePlaceholder": "Inserisci il tuo nome",
+      "firstNameMissing": "Inserisci il tuo nome",
+      "lastName": "Cognome",
+      "lastNamePlaceholder": "Inserisci il tuo cognome",
+      "lastNameMissing": "Inserisci il tuo cognome",
+      "passwordPlaceholder": "Crea una password",
+      "pending": "Creazione dell’account…",
+      "submit": "Crea account",
+      "agree": "Accetto i <terms>termini e condizioni</terms> e l’<privacy>informativa sulla privacy</privacy>.",
+      "guidance": {
+        "label": "Indicazioni per la password: 8 caratteri obbligatori; consigliati un numero e una lettera",
+        "length": "Almeno 8 caratteri",
+        "number": "Un numero",
+        "letter": "Una lettera",
+        "met": ", soddisfatto",
+        "notMet": ", non ancora soddisfatto"
+      }
+    },
+    "forgot": {
+      "metaTitle": "Password dimenticata",
+      "title": "Password dimenticata?",
+      "subtitle": "Inserisci l’email del tuo account e ti invieremo un link per sceglierne una nuova.",
+      "sending": "Invio…",
+      "submit": "Invia il link",
+      "sentTitle": "Controlla la posta",
+      "sentBody": "Abbiamo inviato un link a <strong>{email}</strong> per scegliere una nuova password. Scade tra 30 minuti: se non arriva, controlla lo spam.",
+      "back": "Torna all’accesso",
+      "wrongAddress": "Indirizzo sbagliato?",
+      "tryAnother": "Prova un’altra email"
+    },
+    "reset": {
+      "title": "Scegli una nuova password",
+      "subtitle": "Usa almeno 8 caratteri. Verrai disconnesso da tutti i dispositivi e potrai accedere con la nuova password.",
+      "newPassword": "Nuova password",
+      "newPlaceholder": "Almeno 8 caratteri",
+      "confirm": "Conferma la nuova password",
+      "confirmPlaceholder": "Scrivila di nuovo",
+      "mismatch": "Le password non coincidono",
+      "saving": "Salvataggio…",
+      "submit": "Salva la nuova password",
+      "requestNew": "Richiedi un nuovo link",
+      "expiredTitle": "Questo link è scaduto",
+      "expiredBody": "Questi link funzionano una sola volta e scadono dopo 30 minuti. Richiedine uno nuovo e usa l’email più recente."
+    },
+    "verify": {
+      "metaTitle": "Verifica la tua email",
+      "title": "Controlla la <accent>posta</accent>",
+      "sent": "Abbiamo inviato un codice di 6 cifre a <strong>{email}</strong>.",
+      "enter": "Inseriscilo qui sotto per verificare la tua email.",
+      "expires": "Il codice scade tra 10 minuti.",
+      "codeLabel": "Codice di verifica",
+      "digit": "Cifra {number}",
+      "incomplete": "Inserisci tutte e 6 le cifre del codice.",
+      "resent": "Abbiamo inviato un nuovo codice a {email}.",
+      "pending": "Verifica in corso…",
+      "submit": "Verifica e continua",
+      "notReceived": "Non è arrivato? Controlla lo spam oppure",
+      "resend": "invia di nuovo il codice",
+      "resendIn": "tra {time}"
+    }
+  },
+  "help": {
+    "eyebrow": "Domande frequenti",
+    "crumb": "FAQ",
+    "title": "Come possiamo <accent>aiutarti?</accent>",
+    "stuck": {
+      "title": "Ancora problemi?",
+      "body": "Inviaci il numero d’ordine e ci pensiamo noi. Rispondiamo in pochi minuti.",
+      "contact": "Contatta l’assistenza"
+    },
+    "phone": {
+      "title": "Controlla prima il telefono",
+      "body": "La maggior parte dei problemi di installazione dipende da un telefono bloccato su un operatore o non compatibile con le eSIM.",
+      "link": "Vedi i dispositivi compatibili"
+    },
+    "contactAbout": "Contattaci per questo",
+    "entries": {
+      "before": { "label": "Prima dell’acquisto", "body": "Copertura, compatibilità e come mantenere il tuo numero." },
+      "install": { "label": "Installare la mia eSIM", "body": "Codici QR, codici manuali e installazione sullo stesso telefono." },
+      "noInternet": { "label": "All’arrivo non ho internet", "body": "Tre impostazioni da controllare prima di contattarci." }
+    },
+    "searchLabel": "Cerca negli articoli di aiuto",
+    "searchPlaceholder": "Prova “installare”, “ricaricare” o “rimborso”",
+    "topicsLabel": "Argomenti di aiuto",
+    "allTopics": "Tutti gli argomenti",
+    "articles": { "one": "{count} articolo", "other": "{count} articoli" },
+    "results": { "one": "{count} risultato", "other": "{count} risultati" },
+    "empty": "Nessun risultato per “{query}”. Prova con meno parole o contattaci: ti risponderemo direttamente.",
+    "topics": {
+      "getting-started": "Per iniziare",
+      "installing": "Installazione",
+      "using-abroad": "Uso all’estero",
+      "billing": "Ricariche e pagamenti",
+      "account": "Il mio account"
+    },
+    "items": {
+      "what-is-an-esim": {
+        "question": "Che cos’è una eSIM?",
+        "answer": "La eSIM è una SIM digitale integrata nel telefono. Invece di inserire una scheda di plastica, scansioni un codice QR e il piano si scarica sul telefono."
+      },
+      "when-to-install": {
+        "question": "Quando devo installare e attivare la eSIM?",
+        "answer": "Installa la eSIM prima di partire, mentre sei connesso al Wi-Fi. Le regole di attivazione e validità dipendono dal piano, quindi controlla i dettagli prima della partenza."
+      },
+      "keep-my-number": {
+        "question": "Posso mantenere il mio numero con una eSIM?",
+        "answer": "Sì. Sui telefoni dual SIM compatibili puoi mantenere il tuo numero abituale per chiamate e SMS e usare una eSIM Avealo per i dati mobili. Il tuo operatore potrebbe applicare costi di roaming per chiamate o SMS all’estero."
+      },
+      "data-runs-out": {
+        "question": "Cosa succede quando finiscono i dati della eSIM?",
+        "answer": "Puoi ricaricare i piani eSIM idonei o acquistare un nuovo piano quando finiscono i dati."
+      },
+      "qr-wont-scan": {
+        "question": "Il codice QR non si scansiona. Che faccio?",
+        "answer": "Aumenta la luminosità dello schermo o apri il codice QR su un secondo dispositivo. Puoi anche farne a meno: copia il codice di attivazione manuale dalla pagina della tua eSIM nel tuo account e inseriscilo nelle impostazioni eSIM del telefono."
+      },
+      "install-twice": {
+        "question": "Posso installare la stessa eSIM due volte?",
+        "answer": "Di solito no. La maggior parte delle eSIM si può installare una sola volta, quindi non eliminare Avealo dal telefono dopo l’installazione. Se l’hai rimossa per errore, contattaci con il numero d’ordine."
+      },
+      "no-internet": {
+        "question": "All’arrivo non ho internet",
+        "answer": "Controlla che la linea Avealo sia attiva, selezionata per i dati cellulare e con il roaming dati attivato. Se ancora non si connette, riavvia il telefono e dagli un minuto per trovare una rete partner."
+      },
+      "hotspot": {
+        "question": "Posso usare l’hotspot?",
+        "answer": "Sì, puoi condividere i dati con un portatile o con chi viaggia con te ovunque la rete locale lo consenta. I dati dell’hotspot vengono scalati dal piano come tutti gli altri."
+      },
+      "top-up": {
+        "question": "Come faccio a ricaricare?",
+        "answer": "Se il tuo piano lo consente, apri “Le mie eSIM”, scegli la eSIM che stai usando e seleziona una quantità in “Aggiungi altri dati”. I dati vengono aggiunti alla stessa eSIM, senza reinstallarla."
+      },
+      "refund": {
+        "question": "Posso avere un rimborso?",
+        "answer": "Le eSIM mai installate possono essere rimborsate entro 5 giorni dall’acquisto. Dopo l’installazione o l’attivazione possiamo rimborsare solo se la eSIM non funziona per un problema da parte nostra. I dettagli sono nei Termini e condizioni."
+      },
+      "delete-account": {
+        "question": "Come elimino il mio account?",
+        "answer": "Vai su Il mio account › Impostazioni › Elimina account. Le eSIM installate funzionano fino alla scadenza e le ricevute vengono conservate per il tempo previsto dalla legge."
+      }
+    }
+  },
+  "contact": {
+    "crumb": "Contatti",
+    "schemaName": "Contatta Avealo",
+    "title": "Siamo qui,",
+    "titleAccent": "ovunque atterri.",
+    "lead": "Domande prima dell’acquisto, problemi di installazione o richieste di rimborso: il nostro team risponde in pochi minuti.",
+    "email": "Email",
+    "liveChat": "Chat dal vivo",
+    "liveChatHint": "Scrivi al nostro team direttamente qui",
+    "appChat": "Chat nell’app",
+    "appChatHint": "Aiuto › Scrivici",
+    "faq": "FAQ",
+    "faqHint": "Risposte immediate alle domande più comuni"
+  },
+  "contactForm": {
+    "title": "Inviaci un messaggio",
+    "about": "Di cosa si tratta?",
+    "topics": {
+      "before-buying": "Prima dell’acquisto",
+      "installing": "Installazione",
+      "no-connection": "Nessuna connessione",
+      "billing": "Pagamenti e rimborsi",
+      "other": "Altro"
+    },
+    "name": "Nome",
+    "namePlaceholder": "Il tuo nome",
+    "email": "Email",
+    "emailPlaceholder": "tu@esempio.it",
+    "orderNumber": "Numero d’ordine",
+    "optional": "(facoltativo)",
+    "message": "Messaggio",
+    "messagePlaceholder": "Raccontaci cosa succede e dove stai viaggiando",
+    "sending": "Invio…",
+    "send": "Invia messaggio",
+    "legal": "Inviando il messaggio accetti che usiamo i tuoi dati per rispondere alla richiesta, come descritto nella nostra <link>informativa sulla privacy</link>.",
+    "sentTitle": "Messaggio inviato",
+    "sentBody": "Grazie! Ti risponderemo a <strong>{email}</strong> in pochi minuti.",
+    "again": "Invia un altro messaggio"
+  },
+  "guide": {
+    "crumb": "Guida",
+    "title": "Guida alla eSIM da viaggio",
+    "lead": "Scegli la copertura per il tuo itinerario, installa la eSIM e connettiti appena atterri.",
+    "beforeTitle": "Prima dell’acquisto",
+    "beforeBody": "Verifica che il tuo modello di telefono supporti la eSIM e sia sbloccato. Per una sola tappa, parti da un piano nazionale. Per un itinerario più lungo, controlla ogni destinazione nell’elenco di copertura regionale o globale, poi confronta dati e validità.",
+    "linksLabel": "Pianifica il viaggio",
+    "links": {
+      "phone": "Verifica il mio telefono",
+      "country": "Piani per paese",
+      "regional": "Copertura regionale",
+      "global": "Copertura globale"
+    },
+    "setupTitle": "Configura la linea da viaggio",
+    "setupBody": "Apri i dati di installazione dall’email dell’ordine o da “Le mie eSIM” con il telefono connesso al Wi-Fi. Controlla le condizioni di attivazione del piano acquistato prima di aggiungerlo al telefono.",
+    "ctaTitle": "Serve aiuto all’arrivo?",
+    "ctaBody": "Trova aiuto con il codice QR, la scelta della linea dati giusta o la connessione a una rete partner.",
+    "ctaHelp": "Apri il centro assistenza"
+  },
+  "imageCredits": {
+    "metaTitle": "Crediti fotografici",
+    "metaDescription": "Fotografi e licenze delle immagini delle destinazioni di Avealo.",
+    "back": "Torna alle destinazioni",
+    "intro": "Grazie ai fotografi che danno vita a queste destinazioni. Le immagini sono mostrate ritagliate; gli originali sono disponibili tramite i link alle fonti.",
+    "original": "Foto originale",
+    "more": "Altre foto di destinazioni e voli: <unsplash>Unsplash</unsplash>, con <license>licenza Unsplash</license>. Bandiere: <flags>FlagCDN</flags>."
+  },
+  "legal": { "eyebrow": "Note legali", "onThisPage": "In questa pagina" },
+  "privacy": {
+    "name": "Informativa sulla privacy",
+    "title": "Informativa sulla <accent>privacy</accent>",
+    "meta": "Ultimo aggiornamento: {date} · Si applica ad avealo.com, alle app Avealo e ai nostri canali di assistenza.",
+    "highlights": [
+      {
+        "title": "Raccogliamo solo ciò che serve",
+        "body": "Il tuo account, i tuoi ordini e i dati tecnici necessari per fornire e far funzionare la eSIM."
+      },
+      {
+        "title": "Non vendiamo mai i tuoi dati",
+        "body": "Li condividiamo solo con i partner che ci aiutano a fornire il servizio, come pagamenti e reti."
+      },
+      {
+        "title": "Il controllo resta a te",
+        "body": "Puoi consultare, correggere, esportare o eliminare i tuoi dati in qualsiasi momento dal tuo account o scrivendoci."
+      }
+    ],
+    "who": {
+      "title": "Chi siamo",
+      "operator": "Avealo è gestito da <strong>Avealo</strong>, {address} (“Avealo”, “noi”). Siamo il titolare del trattamento dei dati personali descritti in questa informativa. Puoi contattarci all’indirizzo <strong>{email}</strong>.",
+      "law": "Questa informativa spiega come trattiamo i dati personali ai sensi del Regolamento generale sulla protezione dei dati dell’UE (GDPR), della Legge federale svizzera sulla protezione dei dati (LPD) e delle altre leggi applicabili nei luoghi in cui usi Avealo."
+    },
+    "collect": {
+      "title": "Cosa raccogliamo",
+      "category": "Categoria",
+      "examples": "Esempi",
+      "rows": [
+        {
+          "category": "Account",
+          "examples": "Indirizzo email, nome, immagine del profilo (se accedi con Google o Apple), lingua e valuta preferita, stato di verifica dell’email."
+        },
+        {
+          "category": "Accesso e sicurezza",
+          "examples": "Password in forma di hash (se ne usi una), ID e token di accesso di Google o Apple, sessioni attive con indirizzo IP e tipo di dispositivo/browser, codici di verifica monouso."
+        },
+        {
+          "category": "Ordini e pagamenti",
+          "examples": "Numero d’ordine, piani acquistati, prezzi, valuta, coupon usato, stato del pagamento e rimborsi. I dati della carta e bancari vengono inseriti direttamente presso il nostro fornitore di pagamenti, Paysera; non vediamo né conserviamo mai il numero della carta."
+        },
+        {
+          "category": "eSIM e consumi",
+          "examples": "Identificativo della eSIM (ICCID), codice di attivazione, stato, dati usati e residui, data di scadenza e partner di rete che fornisce il servizio."
+        },
+        {
+          "category": "App e notifiche",
+          "examples": "Token per le notifiche push e piattaforma del dispositivo (iOS o Android), per avvisarti quando i dati stanno per finire o il piano per scadere."
+        },
+        {
+          "category": "Assistenza",
+          "examples": "I messaggi che ci invii, il numero d’ordine e i dettagli che scegli di condividere."
+        }
+      ],
+      "notCollected": "Non raccogliamo il contenuto della tua navigazione, delle chiamate o dei messaggi. I tuoi dati mobili passano attraverso i nostri partner di rete, non attraverso Avealo."
+    },
+    "use": {
+      "title": "Come li usiamo",
+      "items": [
+        "Per creare e proteggere il tuo account e mantenerti connesso.",
+        "Per vendere, consegnare, installare e ricaricare le tue eSIM e mostrarti i consumi.",
+        "Per incassare i pagamenti, emettere ricevute, gestire i rimborsi e prevenire le frodi.",
+        "Per inviare messaggi di servizio: conferme d’ordine, codice QR, avvisi su dati in esaurimento e scadenza.",
+        "Per rispondere alle tue richieste di assistenza.",
+        "Solo con il tuo consenso: novità e offerte. Puoi annullare l’iscrizione in qualsiasi momento."
+      ]
+    },
+    "bases": {
+      "title": "Basi giuridiche",
+      "body": "Trattiamo i tuoi dati perché è <strong>necessario per eseguire il nostro contratto</strong> con te (account, ordini, consegna della eSIM), per adempiere a <strong>obblighi di legge</strong> (documenti contabili e fiscali), per i nostri <strong>legittimi interessi</strong> (sicurezza, prevenzione delle frodi, miglioramento del servizio) e sulla base del tuo <strong>consenso</strong> (email di marketing, statistiche facoltative), che puoi revocare in qualsiasi momento."
+    },
+    "share": {
+      "title": "Con chi li condividiamo",
+      "intro": "Condividiamo solo ciò che serve a ciascun partner per svolgere il proprio compito:",
+      "items": [
+        "<strong>Paysera</strong> — elaborazione dei pagamenti e controlli antifrode.",
+        "<strong>Google / Apple</strong> — solo se scegli di accedere tramite loro.",
+        "<strong>Google Analytics</strong> — statistiche d’uso anonime, solo se accetti i cookie statistici.",
+        "Le autorità, quando la legge ce lo impone."
+      ],
+      "never": "Non vendiamo i tuoi dati personali e non li condividiamo per la pubblicità di terzi."
+    },
+    "transfers": {
+      "title": "Trasferimenti internazionali",
+      "body": "Alcuni partner trattano dati al di fuori della Svizzera e del SEE. In questi casi ci basiamo su decisioni di adeguatezza o sulle clausole contrattuali tipo della Commissione europea (e sugli equivalenti svizzeri), con ulteriori garanzie dove necessario."
+    },
+    "keep": {
+      "title": "Per quanto tempo li conserviamo",
+      "items": [
+        "<strong>Dati dell’account</strong> — finché l’account è attivo. Quando premi <strong>Elimina account</strong> nelle impostazioni del profilo, li eliminiamo subito: profilo, nome, indirizzo email, numero di telefono, foto del profilo, password e accessi, sessioni e preferenze. Non conserviamo mai i dati della carta. I pagamenti con carta sono gestiti interamente dal nostro fornitore di pagamenti e non salviamo carte, quindi nessun dato della carta resta da noi. Conserviamo solo i documenti di ordini e fatture richiesti dalla legge (vedi sotto), non più collegati a un account.",
+        "<strong>Sessioni e codici di verifica</strong> — fino alla scadenza o alla disconnessione.",
+        "<strong>Messaggi di assistenza</strong> — solo fino alla risoluzione del problema. Poi chiudiamo la richiesta ed eliminiamo la conversazione."
+      ]
+    },
+    "rights": {
+      "title": "I tuoi diritti",
+      "body": "Puoi chiedere di <strong>accedere</strong> ai tuoi dati, <strong>correggerli</strong>, <strong>eliminarli</strong> o <strong>esportarli</strong>, di <strong>limitare</strong> determinati trattamenti o <strong>opporti</strong> ad essi, e di <strong>revocare il consenso</strong>. Molte di queste cose puoi farle da solo nelle <link>impostazioni dell’account</link>. Per il resto scrivi a {email}; rispondiamo entro 2 ore."
+    },
+    "cookies": {
+      "title": "Cookie",
+      "necessary": "<strong>I cookie strettamente necessari</strong> ti mantengono connesso, ricordano lingua e valuta e proteggono il pagamento. Non richiedono il tuo consenso: <code>__Host-avealo.session</code> (il tuo accesso, fino a 30 giorni), <code>avealo_locale</code> (la tua lingua, 1 anno), <code>avealo_currency</code> (la tua valuta, 1 anno), <code>avealo_consent</code> (la tua scelta sui cookie, 6 mesi) e <code>__Host-avealo_google_flow</code> (solo durante l’accesso con Google, 10 minuti).",
+      "analytics": "<strong>I cookie statistici</strong> vengono impostati solo se fai clic su “{accept}”. In tal caso usiamo <strong>Google Analytics</strong> (Google Ireland Ltd.) per vedere quali pagine vengono visitate, da quale paese provengono all’incirca i visitatori e che tipo di dispositivo usano, così da migliorare il sito. Imposta i cookie <code>_ga</code> e <code>_ga_*</code>, conservati fino a 13 mesi. Non usiamo Google Analytics per la pubblicità; Google Signals e la personalizzazione degli annunci sono disattivati.",
+      "change": "Puoi cambiare la tua scelta in qualsiasi momento qui: {button}. Se disattivi le statistiche, i relativi cookie vengono rimossi."
+    },
+    "security": {
+      "title": "Sicurezza",
+      "body": "Cifriamo i dati in transito, conserviamo le password in forma di hash, limitiamo l’accesso del personale a quanto necessario e manteniamo sessioni di accesso che puoi consultare e chiudere in qualsiasi momento dal tuo account."
+    },
+    "children": {
+      "title": "Minori",
+      "body": "Avealo non è destinato ai minori di 16 anni. Non raccogliamo consapevolmente i loro dati; se ritieni che sia successo, contattaci e li elimineremo."
+    },
+    "changes": {
+      "title": "Modifiche e contatti",
+      "body": "Possiamo aggiornare questa informativa. Se le modifiche sono rilevanti, ti avviseremo via email o nell’app prima che entrino in vigore.",
+      "questions": "Domande? <strong>{email}</strong> · Avealo, {address}."
+    }
+  },
+  "terms": {
+    "name": "Termini e condizioni",
+    "title": "Termini e <accent>condizioni</accent>",
+    "meta": "Ultimo aggiornamento: {date} · Leggi questi termini prima di acquistare una eSIM.",
+    "highlights": [
+      { "title": "Controlla prima il telefono", "body": "Deve supportare la eSIM ed essere sbloccato." },
+      {
+        "title": "La validità parte all’arrivo",
+        "body": "Il conteggio parte quando la eSIM si connette per la prima volta a destinazione."
+      },
+      {
+        "title": "Non usata, quindi rimborsabile",
+        "body": "Le eSIM mai installate possono essere rimborsate entro 5 giorni."
+      }
+    ],
+    "about": {
+      "title": "Informazioni su questi termini",
+      "body": "Questi termini sono un contratto tra te e <strong>Avealo</strong>, {address} (“Avealo”, “noi”). Si applicano quando usi il nostro sito o le nostre app e quando acquisti una eSIM o una ricarica. Effettuando un ordine li accetti. Il trattamento dei dati personali è spiegato nella nostra <link>informativa sulla privacy</link>."
+    },
+    "account": {
+      "title": "Il tuo account",
+      "body": "Puoi acquistare come ospite con un indirizzo email oppure creare un account con email e password, Google o Apple. Custodisci con cura i dati di accesso: sei responsabile delle attività sul tuo account. Devi avere almeno 16 anni o il permesso di un genitore o tutore."
+    },
+    "devices": {
+      "title": "Dispositivi compatibili",
+      "body": "Le eSIM Avealo funzionano solo su dispositivi che supportano la eSIM e <strong>non sono bloccati su un operatore</strong>. Prima di acquistare consulta la pagina <link>Dispositivi compatibili</link>. Non possiamo rimborsare una eSIM perché un dispositivo risulta incompatibile o bloccato, a meno che non sia mai stata installata (vedi sezione 08)."
+    },
+    "buying": {
+      "title": "Acquistare un piano",
+      "items": [
+        "Ogni piano mostra, prima del pagamento, la quantità di dati (o “illimitati”, dove disponibili), la validità, i paesi coperti e il prezzo.",
+        "I prezzi sono fissati e addebitati in dollari USA e includono l’IVA ove applicabile. Puoi visualizzarli in EUR, USD o CHF; gli importi in EUR e CHF sono convertiti al cambio corrente e l’importo esatto in dollari USA è mostrato prima del pagamento.",
+        "I coupon si possono usare una volta per ordine, non sono convertibili in denaro e possono avere una data di scadenza o un numero limitato di utilizzi.",
+        "Il pagamento è gestito da Paysera. L’ordine è confermato quando il pagamento va a buon fine."
+      ]
+    },
+    "delivery": {
+      "title": "Consegna e attivazione",
+      "sent": "Dopo il pagamento inviamo via email il codice QR e il codice di attivazione manuale della eSIM e li mostriamo nel tuo account. Di solito bastano pochi secondi, ma può volerci di più mentre il nostro partner di rete prepara la eSIM.",
+      "once": "<strong>Importante:</strong> la maggior parte delle eSIM si può installare una sola volta. Se elimini dal telefono una eSIM installata, di solito non è possibile reinstallarla.",
+      "validity": "La validità del piano inizia quando la eSIM <strong>si connette per la prima volta a una rete supportata</strong> a destinazione, salvo diversa indicazione del piano. Il piano termina alla scadenza della validità o all’esaurimento dei dati, a seconda di cosa avviene prima. I dati non usati non vengono riportati."
+    },
+    "coverage": {
+      "title": "Copertura e dati",
+      "body": "Il servizio è fornito dai nostri partner di rete in ciascun paese. Velocità e copertura dipendono dalla rete locale, dalla tua posizione, dal dispositivo e dal traffico di rete, quindi non possiamo garantire una velocità specifica né un servizio ininterrotto. I piani sono solo dati: non includono numero di telefono, chiamate o SMS, salvo diversa indicazione. L’hotspot è consentito dove la rete locale lo permette."
+    },
+    "topUps": {
+      "title": "Ricariche",
+      "body": "Puoi aggiungere dati a una eSIM attiva dal tuo account o dall’app, se per quel piano è disponibile una ricarica. Le ricariche seguono gli stessi termini del piano che estendono e la loro validità è mostrata prima del pagamento."
+    },
+    "refunds": {
+      "title": "Cancellazioni e rimborsi",
+      "items": [
+        "<strong>Non installata:</strong> puoi annullare e ottenere un rimborso completo entro 5 giorni dall’acquisto, purché la eSIM non sia stata installata o attivata.",
+        "<strong>Installata o attivata:</strong> poiché il servizio è iniziato, non è rimborsabile, salvo che non funzioni per un problema nostro o del nostro partner che non riusciamo a risolvere.",
+        "<strong>Guasti:</strong> contattaci entro 5 giorni con il numero d’ordine. Se confermiamo un guasto, offriremo una sostituzione o un rimborso sul metodo di pagamento originale."
+      ],
+      "withdrawal": "Se sei un consumatore nell’UE o in Svizzera: chiedendoci di consegnare la eSIM subito dopo l’acquisto, accetti che il servizio inizi immediatamente. Il tuo diritto legale di recesso termina quando la eSIM viene installata o attivata. Le possibilità di rimborso sopra indicate si aggiungono ai tuoi diritti di legge."
+    },
+    "use": {
+      "title": "Uso consentito",
+      "body": "Non usare Avealo per attività illegali, per inviare spam, per rivendere eSIM senza il nostro consenso scritto o in dispositivi come router o apparecchi IoT, a meno che il piano non lo consenta. Possiamo sospendere il servizio se abbiamo fondati motivi di ritenere che queste regole siano state violate."
+    },
+    "liability": {
+      "title": "Responsabilità",
+      "body": "Siamo responsabili di fornire il servizio con ragionevole cura. Nei limiti consentiti dalla legge, non rispondiamo di danni indiretti, come prenotazioni perse o mancati guadagni, né di problemi causati dal tuo dispositivo, dalle sue impostazioni o da reti locali fuori dal nostro controllo. La nostra responsabilità complessiva per ciascun ordine è limitata all’importo pagato. Nulla in questi termini limita una responsabilità che non può essere limitata per legge."
+    },
+    "changes": {
+      "title": "Modifiche",
+      "body": "Possiamo aggiornare questi termini, ad esempio quando aggiungiamo funzioni o quando cambia la legge. A ciascun piano si applica la versione in vigore al momento dell’acquisto. Ti informeremo delle modifiche importanti via email o nell’app."
+    },
+    "law": {
+      "title": "Legge e contatti",
+      "body": "Questi termini sono regolati dalle <strong>leggi della Repubblica del Kosovo</strong>. La giurisdizione spetta ai <strong>tribunali competenti della Repubblica del Kosovo</strong>, fatte salve le tutele obbligatorie dei consumatori nel tuo paese di residenza.",
+      "questions": "Domande o reclami? <link>Contattaci</link> o scrivi a <strong>{email}</strong> · Avealo, {address} · NUI (n. impresa) {number}."
+    }
+  },
+  "notFound": {
+    "eyebrow": "Errore 404",
+    "metaTitle": "Pagina non trovata",
+    "title": "Questa pagina <accent>è decollata senza di noi.</accent>",
+    "body": "Il link potrebbe essere vecchio o l’indirizzo scritto male. Riparti da qui.",
+    "home": "Vai alla home page",
+    "destinations": "Esplora le destinazioni",
+    "help": "Chiedi aiuto"
+  },
+  "errors": {
+    "invalidRequest": "Richiesta non valida",
+    "internal": "Qualcosa è andato storto",
+    "emailNotSent": "Al momento non riusciamo a inviare l’email: riprova tra poco",
+    "duplicateRecord": "Esiste già un record con questi dati",
+    "relatedRecord": "L’operazione è in conflitto con un record collegato",
+    "exists": "L’elemento esiste già",
+    "tooManyRequests": "Troppe richieste, riprova più tardi",
+    "signInFirst": "Accedi per continuare",
+    "noAccess": "Non hai accesso a questo contenuto",
+    "tooLong": "Usa al massimo {max} caratteri",
+    "notFound": {
+      "resource": "Elemento non trovato",
+      "plan": "Piano non trovato",
+      "order": "Ordine non trovato",
+      "esim": "eSIM non trovata",
+      "topUp": "Ricarica non trovata",
+      "chat": "Chat non trovata",
+      "user": "Account non trovato",
+      "photo": "Foto del profilo non trovata",
+      "invoice": "Fattura non trovata",
+      "destination": "Destinazione non trovata"
+    },
+    "auth": {
+      "accountExists": "Esiste già un account con questa email",
+      "invalidLogin": "Email o password non corretti",
+      "noPassword": "Il tuo account non ha ancora una password",
+      "wrongPassword": "La password non è corretta",
+      "samePassword": "Scegli una password diversa da quella attuale",
+      "verifyCurrentEmail": "Verifica prima la tua email attuale",
+      "sameEmail": "È già la tua email",
+      "emailTaken": "Un altro account usa già questa email",
+      "newCodeIn": "Puoi richiedere un nuovo codice tra {seconds} s",
+      "codeNotSent": "Al momento non riusciamo a inviare il codice: riprova tra poco",
+      "verificationNotSent": "Al momento non riusciamo a inviare l’email di verifica: riprova tra poco",
+      "codeExpired": "Questo codice è scaduto: richiedine uno nuovo",
+      "tooManyCodes": "Troppi tentativi errati: richiedi un nuovo codice",
+      "wrongCode": "Il codice non è corretto: controllalo e riprova",
+      "unknownEmail": "Nessun account con questa email: controllala o registrati",
+      "linkJustSent": "Ti abbiamo appena inviato un link: controlla la posta o riprova tra un minuto",
+      "invalidLink": "Questo link non è valido o è scaduto: richiedine uno nuovo",
+      "alreadyVerified": "La tua email è già verificata",
+      "tooManyResets": "Troppe richieste di reimpostazione, riprova più tardi",
+      "tooManyAttempts": "Troppi tentativi, riprova più tardi"
+    },
+    "fields": {
+      "email": "Inserisci un indirizzo email valido",
+      "passwordShort": "La password deve avere almeno 8 caratteri",
+      "passwordLong": "La password può avere al massimo 128 caratteri",
+      "name": "Inserisci il tuo nome",
+      "terms": "Devi accettare i termini e l’informativa sulla privacy",
+      "password": "Inserisci la password",
+      "code": "Inserisci il codice di 6 cifre",
+      "currentPassword": "Inserisci la password attuale",
+      "resetToken": "Questo link è incompleto",
+      "message": "Scrivi un messaggio",
+      "messageLong2000": "Massimo 2.000 caratteri",
+      "messageLong5000": "Massimo 5.000 caratteri",
+      "messageShort": "Raccontaci qualcosa in più (almeno 10 caratteri)",
+      "topic": "Scegli l’argomento del messaggio",
+      "orderNumber": "I numeri d’ordine sono fatti così: AV-10482",
+      "fullName": "Usa al massimo 100 caratteri per il nome completo.",
+      "phone": "Inserisci un numero di telefono valido.",
+      "phoneDigits": "Inserisci un numero di 4-15 cifre."
+    },
+    "support": {
+      "chatsStarted": "Hai già avviato diverse chat: aspetta un po’",
+      "chatClosed": "Questa chat è stata chiusa: avviane una nuova per continuare",
+      "tooFast": "Stai inviando messaggi molto velocemente: aspetta un momento",
+      "contactLimit": "Hai già inviato diversi messaggi: aspetta un po’ prima di inviarne un altro"
+    },
+    "photo": {
+      "changed": "La tua foto del profilo è cambiata. Ricarica la pagina e riprova.",
+      "unavailable": "Le foto del profilo non sono al momento disponibili.",
+      "type": "Scegli un’immagine JPEG, PNG o WebP.",
+      "size": "Scegli un’immagine fino a 5 MB.",
+      "invalid": "Scegli un’immagine JPEG, PNG o WebP valida, fino a 25 megapixel."
+    },
+    "orders": {
+      "checkoutUnavailable": "Al momento non è possibile completare l’acquisto",
+      "priceChanged": "Il prezzo è appena cambiato. Ricarica la pagina per vedere quello nuovo.",
+      "noPaymentPage": "Paysera non ha restituito una pagina di pagamento",
+      "paymentMismatch": "Il pagamento non corrisponde a questo ordine. Il nostro team è stato avvisato.",
+      "noOrderNumber": "Impossibile assegnare un numero d’ordine: riprova",
+      "signInOrEmail": "Accedi o inserisci la tua email per acquistare",
+      "verifyForEsims": "Verifica la tua email per vedere le tue eSIM",
+      "verifyForOrders": "Verifica la tua email per vedere i tuoi ordini",
+      "verifyForTopUp": "Verifica la tua email per ricaricare",
+      "topUpUnavailable": "Al momento le ricariche non sono disponibili. Riprova tra poco.",
+      "catalogueUnavailable": "Il catalogo non è al momento disponibile"
+    }
+  },
+  "emails": {
+    "tagline": "eSIM da viaggio, installate prima del decollo.",
+    "hi": "Ciao {name},",
+    "team": "Il team di Avealo",
+    "code": {
+      "line": "Il tuo codice di verifica Avealo è {code}.",
+      "expires": "Scade tra 10 minuti.",
+      "label": "Il tuo codice di verifica"
+    },
+    "verify": {
+      "subject": "{code} è il tuo codice di verifica Avealo",
+      "heading": "Conferma la tua email",
+      "enter": "Inserisci questo codice nella pagina di verifica per completare la creazione dell’account.",
+      "footnote": "Il codice scade tra 10 minuti. Se non hai creato un account Avealo, puoi ignorare questa email."
+    },
+    "emailChange": {
+      "subject": "{code} è il tuo codice Avealo per cambiare email",
+      "heading": "Conferma la tua nuova email",
+      "enter": "Inserisci questo codice nelle impostazioni dell’account per usare questo indirizzo con il tuo account Avealo.",
+      "footnote": "Il codice scade tra 10 minuti. Se non l’hai richiesto tu, ignora questa email: non cambierà nulla."
+    },
+    "emailChanged": {
+      "subject": "Il tuo indirizzo email Avealo è stato modificato",
+      "heading": "Il tuo indirizzo email è stato modificato",
+      "line": "L’indirizzo email del tuo account Avealo è ora: {email}",
+      "next": "D’ora in poi accedi con il nuovo indirizzo: è lì che riceverai le eSIM e le ricevute.",
+      "footnote": "Se non sei stato tu a fare questa modifica, contattaci subito: {support}"
+    },
+    "reset": {
+      "subject": "Reimposta la password di Avealo",
+      "heading": "Reimposta la password",
+      "asked": "Qualcuno (speriamo tu) ha chiesto di reimpostare la password di questo account Avealo.",
+      "bySupport": "L’assistenza Avealo ti ha inviato questo link per impostare una nuova password.",
+      "button": "Scegli una nuova password",
+      "paste": "Oppure incolla questo link nel browser:",
+      "footnote": "Il link funziona una sola volta e scade tra {minutes} minuti. Se non l’hai richiesto tu, ignora questa email: la password resta la stessa."
+    },
+    "esim": {
+      "subject": "I dati della tua eSIM · {order}",
+      "heading": "I dati della tua eSIM",
+      "scan": "Scansiona il codice QR con il telefono che porti in viaggio oppure inserisci i dati a mano. Ordine {order}.",
+      "textIntro": "Ecco i dati della eSIM del tuo ordine Avealo {order}.",
+      "attached": "Il codice QR è allegato come immagine.",
+      "once": "Installa la eSIM prima di partire e installa ogni eSIM una sola volta.",
+      "qrAlt": "Codice QR per installare la tua eSIM",
+      "phone": "Numero di telefono",
+      "activationCode": "Codice di attivazione (LPA)",
+      "smdp": "Indirizzo SM-DP+",
+      "matchingId": "Matching ID",
+      "lpa": "Codice LPA"
+    },
+    "invoiceAttached": "La fattura del tuo ordine {order} è allegata in PDF.",
+    "topUp": {
+      "subject": "I tuoi dati sono stati aggiunti · {order}",
+      "heading": "La tua ricarica è pronta",
+      "body": "Abbiamo aggiunto {data} alla tua eSIM. Non devi reinstallare nulla."
+    },
+    "delay": {
+      "subject": "La tua eSIM richiede più tempo del solito · {order}",
+      "heading": "La tua eSIM è in arrivo",
+      "received": "Abbiamo ricevuto il pagamento dell’ordine {order}, ma la preparazione della tua eSIM richiede più tempo del solito.",
+      "wait": "Non devi fare nulla e ti chiediamo di non ordinare di nuovo. Te la invieremo via email appena sarà pronta. Se non potremo consegnarla, ti rimborseremo l’intero importo.",
+      "questions": "Domande, o parti a breve? Scrivici: {url}"
+    },
+    "lowData": {
+      "subject": "I dati della tua eSIM stanno per finire",
+      "heading": "Dati quasi esauriti",
+      "left": "Sulla tua eSIM ({label}) restano circa {data}.",
+      "topUp": "Se il tuo piano lo prevede, puoi aggiungere altri dati alla stessa eSIM qui: {url}",
+      "wifi": "Usa il Wi‑Fi per i download pesanti, così durano di più."
+    },
+    "contact": {
+      "subject": "Abbiamo ricevuto il tuo messaggio – Assistenza Avealo",
+      "heading": "Grazie, {name}",
+      "body": "Abbiamo ricevuto il tuo messaggio su “{topic}”. Il nostro team risponderà a questo indirizzo il prima possibile.",
+      "bodyOrder": "Abbiamo ricevuto il tuo messaggio su “{topic}” per l’ordine {order}. Il nostro team risponderà a questo indirizzo il prima possibile.",
+      "yourMessage": "Il tuo messaggio",
+      "faq": "Nel frattempo, trovi molte risposte nelle nostre <link>FAQ</link>.",
+      "more": "Se vuoi aggiungere altro, rispondi a questa email.",
+      "ignore": "Se non hai contattato Avealo, puoi ignorarla."
+    },
+    "chat": {
+      "subject": "Hai una risposta dall’assistenza Avealo",
+      "heading": "Ciao {name}, hai una risposta",
+      "replied": "L’assistenza Avealo ha risposto alla tua chat:",
+      "button": "Continua la chat",
+      "footnote": "Puoi anche rispondere a questa email. Se non hai contattato Avealo, puoi ignorarla."
+    }
   }
 }

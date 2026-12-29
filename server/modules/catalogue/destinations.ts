@@ -1,12 +1,13 @@
 import "server-only";
-import type { PlanKind, RegionId } from "@/lib/catalogue";
+import type { PlanKind, RegionId, TaglineKey } from "@/lib/catalogue";
 import { countryName, countryRegion, countrySlug } from "./countries";
 
 /**
  * Pages for multi-country bundles. Bundles with exactly the same countries
  * share one page (`bundles` lists their Keepgo ids, the first one decides);
  * different country lists never do, so the coverage a page shows is true for
- * every plan on it.
+ * every plan on it. Names and taglines are translated in the language files:
+ * catalogue.names.<slug> and catalogue.taglines.<key>.
  */
 type MultiCountryPage = {
   bundles: number[];
@@ -14,34 +15,34 @@ type MultiCountryPage = {
   name: string;
   region: RegionId;
   kind: Exclude<PlanKind, "country">;
-  tagline: string;
+  tagline: TaglineKey;
 };
 
 const PAGES: MultiCountryPage[] = [
-  { bundles: [225], slug: "europe-plus", name: "Europe", region: "europe", kind: "super", tagline: "Most countries" },
-  { bundles: [433, 414], slug: "asia-pacific", name: "Asia", region: "asia-pacific", kind: "super", tagline: "Backpacker" },
-  { bundles: [226, 220], slug: "north-america", name: "North America", region: "americas", kind: "super", tagline: "USA, Canada & Mexico" },
-  { bundles: [221], slug: "global", name: "Global", region: "worldwide", kind: "global", tagline: "Worldwide" },
-  { bundles: [232, 231], slug: "middle-east", name: "Middle East", region: "middle-east", kind: "super", tagline: "Business" },
-  { bundles: [187, 186], slug: "latin-america", name: "Latin America", region: "americas", kind: "super", tagline: "Central & South" },
-  { bundles: [21, 14], slug: "africa", name: "Africa", region: "africa", kind: "super", tagline: "Safari" },
-  { bundles: [234], slug: "global-lite", name: "Global Lite", region: "worldwide", kind: "global", tagline: "Worldwide" },
-  { bundles: [219], slug: "europe-no-expiry", name: "Europe No Expiry", region: "europe", kind: "super", tagline: "Data that never expires" },
-  { bundles: [434], slug: "europe-calls", name: "Europe Calls & Data", region: "europe", kind: "super", tagline: "With a phone number" },
-  { bundles: [13], slug: "europe-24", name: "Europe 24", region: "europe", kind: "super", tagline: "Long stays" },
-  { bundles: [12], slug: "asia-australia", name: "Asia & Australia", region: "asia-pacific", kind: "super", tagline: "Long haul" },
-  { bundles: [188, 9, 6], slug: "usa-canada", name: "USA & Canada", region: "americas", kind: "super", tagline: "Road trip" },
-  { bundles: [19], slug: "asia-australia-no-expiry", name: "Asia & Australia No Expiry", region: "asia-pacific", kind: "super", tagline: "Data that never expires" },
-  { bundles: [3], slug: "asia-oceania-no-expiry", name: "Asia & Oceania No Expiry", region: "asia-pacific", kind: "super", tagline: "Data that never expires" },
-  { bundles: [2], slug: "asia-plus-no-expiry", name: "Asia Plus No Expiry", region: "asia-pacific", kind: "super", tagline: "Data that never expires" },
-  { bundles: [7], slug: "europe-uk-no-expiry", name: "Europe & UK No Expiry", region: "europe", kind: "super", tagline: "Data that never expires" },
-  { bundles: [5], slug: "europe-uae-no-expiry", name: "Europe & UAE No Expiry", region: "europe", kind: "super", tagline: "Data that never expires" },
-  { bundles: [1], slug: "europe-usa-no-expiry", name: "Europe & USA No Expiry", region: "europe", kind: "super", tagline: "Data that never expires" },
-  { bundles: [222], slug: "latin-america-caribbean-no-expiry", name: "Latin America & Caribbean No Expiry", region: "americas", kind: "super", tagline: "Data that never expires" },
-  { bundles: [294], slug: "latin-america-no-expiry", name: "Latin America No Expiry", region: "americas", kind: "super", tagline: "Data that never expires" },
-  { bundles: [411], slug: "russia-ukraine", name: "Russia & Ukraine", region: "europe", kind: "super", tagline: "Two countries" },
-  { bundles: [451], slug: "france-martinique", name: "France & Martinique", region: "europe", kind: "super", tagline: "With a phone number" },
-  { bundles: [17], slug: "south-pacific-no-expiry", name: "South Pacific No Expiry", region: "oceania", kind: "super", tagline: "Data that never expires" },
+  { bundles: [225], slug: "europe-plus", name: "Europe", region: "europe", kind: "super", tagline: "mostCountries" },
+  { bundles: [433, 414], slug: "asia-pacific", name: "Asia", region: "asia-pacific", kind: "super", tagline: "backpacker" },
+  { bundles: [226, 220], slug: "north-america", name: "North America", region: "americas", kind: "super", tagline: "usaCanadaMexico" },
+  { bundles: [221], slug: "global", name: "Global", region: "worldwide", kind: "global", tagline: "worldwide" },
+  { bundles: [232, 231], slug: "middle-east", name: "Middle East", region: "middle-east", kind: "super", tagline: "business" },
+  { bundles: [187, 186], slug: "latin-america", name: "Latin America", region: "americas", kind: "super", tagline: "centralSouth" },
+  { bundles: [21, 14], slug: "africa", name: "Africa", region: "africa", kind: "super", tagline: "safari" },
+  { bundles: [234], slug: "global-lite", name: "Global Lite", region: "worldwide", kind: "global", tagline: "worldwide" },
+  { bundles: [219], slug: "europe-no-expiry", name: "Europe No Expiry", region: "europe", kind: "super", tagline: "neverExpires" },
+  { bundles: [434], slug: "europe-calls", name: "Europe Calls & Data", region: "europe", kind: "super", tagline: "withNumber" },
+  { bundles: [13], slug: "europe-24", name: "Europe 24", region: "europe", kind: "super", tagline: "longStays" },
+  { bundles: [12], slug: "asia-australia", name: "Asia & Australia", region: "asia-pacific", kind: "super", tagline: "longHaul" },
+  { bundles: [188, 9, 6], slug: "usa-canada", name: "USA & Canada", region: "americas", kind: "super", tagline: "roadTrip" },
+  { bundles: [19], slug: "asia-australia-no-expiry", name: "Asia & Australia No Expiry", region: "asia-pacific", kind: "super", tagline: "neverExpires" },
+  { bundles: [3], slug: "asia-oceania-no-expiry", name: "Asia & Oceania No Expiry", region: "asia-pacific", kind: "super", tagline: "neverExpires" },
+  { bundles: [2], slug: "asia-plus-no-expiry", name: "Asia Plus No Expiry", region: "asia-pacific", kind: "super", tagline: "neverExpires" },
+  { bundles: [7], slug: "europe-uk-no-expiry", name: "Europe & UK No Expiry", region: "europe", kind: "super", tagline: "neverExpires" },
+  { bundles: [5], slug: "europe-uae-no-expiry", name: "Europe & UAE No Expiry", region: "europe", kind: "super", tagline: "neverExpires" },
+  { bundles: [1], slug: "europe-usa-no-expiry", name: "Europe & USA No Expiry", region: "europe", kind: "super", tagline: "neverExpires" },
+  { bundles: [222], slug: "latin-america-caribbean-no-expiry", name: "Latin America & Caribbean No Expiry", region: "americas", kind: "super", tagline: "neverExpires" },
+  { bundles: [294], slug: "latin-america-no-expiry", name: "Latin America No Expiry", region: "americas", kind: "super", tagline: "neverExpires" },
+  { bundles: [411], slug: "russia-ukraine", name: "Russia & Ukraine", region: "europe", kind: "super", tagline: "twoCountries" },
+  { bundles: [451], slug: "france-martinique", name: "France & Martinique", region: "europe", kind: "super", tagline: "withNumber" },
+  { bundles: [17], slug: "south-pacific-no-expiry", name: "South Pacific No Expiry", region: "oceania", kind: "super", tagline: "neverExpires" },
 ];
 
 export type Destination = {
@@ -50,7 +51,7 @@ export type Destination = {
   region: RegionId;
   kind: PlanKind;
   code: string;
-  tagline?: string;
+  tagline?: TaglineKey;
   /** Position among multi-country pages. */
   order: number;
 };
@@ -82,3 +83,6 @@ export function destinationFor(bundleIds: number[], codes: string[]): Destinatio
     order: 1000 + id,
   };
 }
+
+/** The page a multi-country name belongs to: "Europe" → "europe-plus". */
+export const slugOfMultiCountryName = (name: string) => PAGES.find((page) => page.name === name)?.slug;

@@ -7,10 +7,12 @@ import { Badge, type BadgeTone } from "@/components/ui/Badge";
 import { ArrowRight, Bolt, ChevronDown, Clock, Download } from "@/components/ui/icons";
 import type { EsimSummary, OrderSummary } from "@/lib/account/types";
 import type { EsimStatus } from "@/lib/generated/prisma/enums";
-import { describePlan, formatData, formatDate, formatMoney } from "@/lib/format";
+import { format, rich } from "@/lib/i18n/format";
+import { getMessages, getUnits } from "@/lib/i18n/server";
 import { ROUTES } from "@/lib/routes";
 import { userService } from "@/server/container";
 import { requireAccountUser } from "@/server/modules/auth/auth.guard";
+import { getPlanNames } from "@/server/modules/catalogue/localized";
 import {
   getEsims,
   getPopularDestinations,
@@ -18,31 +20,43 @@ import {
 } from "@/server/modules/orders/account.queries";
 import styles from "@/styles/pages/esims.module.css";
 
-export const metadata: Metadata = { title: "My eSIMs" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getMessages()).accountNav.esims };
+}
 
 const CURRENT = new Set<EsimStatus>(["ACTIVE", "READY", "PROVISIONING"]);
 
 /** Rows shown before "View all". */
 const PREVIEW_ROWS = 3;
 
-const STATUS: Record<EsimStatus, { label: string; tone: BadgeTone }> = {
-  ACTIVE: { label: "Active", tone: "green" },
-  READY: { label: "Ready to install", tone: "blue" },
-  PROVISIONING: { label: "Preparing", tone: "yellow" },
-  DEPLETED: { label: "Used up", tone: "neutral" },
-  EXPIRED: { label: "Expired", tone: "neutral" },
-  CANCELLED: { label: "Cancelled", tone: "neutral" },
+const TONE: Record<EsimStatus, BadgeTone> = {
+  ACTIVE: "green",
+  READY: "blue",
+  PROVISIONING: "yellow",
+  DEPLETED: "neutral",
+  EXPIRED: "neutral",
+  CANCELLED: "neutral",
 };
 
 export default async function EsimsPage({ searchParams }: PageProps<"/[lang]/account/esims">) {
   const user = await requireAccountUser("/account/esims");
   // Safety net: anything bought signed out with this email shows up here, whichever way the customer signed in.
   await userService.claimGuestOrders(user).catch(console.error);
-  const [{ all }, esims, orders] = await Promise.all([
+  const [names, { esims: t, accountNav }] = await Promise.all([getPlanNames(), getMessages()]);
+  const [{ all }, bought, orders] = await Promise.all([
     searchParams,
     getEsims(user.id),
-    getRecentOrders(user.id, PREVIEW_ROWS),
+    getRecentOrders(user.id, PREVIEW_ROWS, names.label),
   ]);
+  const esims = bought.map((esim) => ({
+    ...esim,
+    countryName: names.destination(esim.countryName, esim.flagCode),
+    planName: names.tier(esim.planName),
+  }));
+  const popular = getPopularDestinations().map((item) => ({
+    ...item,
+    name: names.destination(item.name, item.kind === "country" ? item.code : null),
+  }));
 
   const current = esims.filter((esim) => CURRENT.has(esim.status));
   const past = esims.filter((esim) => !CURRENT.has(esim.status));
@@ -64,19 +78,19 @@ export default async function EsimsPage({ searchParams }: PageProps<"/[lang]/acc
           className={styles.heroImage}
         />
         <div className={styles.heroText}>
-          <p className={styles.eyebrow}>Your Avealo account</p>
+          <p className={styles.eyebrow}>{t.eyebrow}</p>
           <h1 id="esims-title" className={`display ${styles.title}`}>
-            Where to <span className={styles.titleAccent}>next?</span>
+            {rich(t.title, { accent: (text) => <span className={styles.titleAccent}>{text}</span> })}
           </h1>
           <p className={styles.lead}>
-            Manage your eSIMs, track your usage and stay connected on your next trips.
+            {t.lead}
           </p>
         </div>
 
         <ul className={styles.stats}>
-          <Stat icon={<SimCard />} value={esims.length} label="Total eSIMs" />
-          <Stat icon={<Bolt />} value={current.length} label="Active plans" />
-          <Stat icon={<Clock />} value={past.length} label="Expired" />
+          <Stat icon={<SimCard />} value={esims.length} label={t.stats.total} />
+          <Stat icon={<Bolt />} value={current.length} label={t.stats.active} />
+          <Stat icon={<Clock />} value={past.length} label={t.stats.expired} />
         </ul>
       </section>
 
@@ -84,7 +98,7 @@ export default async function EsimsPage({ searchParams }: PageProps<"/[lang]/acc
         <section className={`${styles.card} ${styles.esims}`} aria-labelledby="esim-list-title">
           <header className={styles.cardHeader}>
             <h2 id="esim-list-title" className={styles.cardTitle}>
-              Your eSIMs
+              {t.listTitle}
             </h2>
             {hasMore && (
               <Link
@@ -92,7 +106,7 @@ export default async function EsimsPage({ searchParams }: PageProps<"/[lang]/acc
                 className={styles.viewAll}
                 scroll={false}
               >
-                {showAll ? "Show less" : "View all"}
+                {showAll ? t.showLess : t.viewAll}
                 <ArrowRight />
               </Link>
             )}
@@ -100,9 +114,9 @@ export default async function EsimsPage({ searchParams }: PageProps<"/[lang]/acc
 
           {esims.length === 0 ? (
             <div className={styles.empty}>
-              <p>No eSIMs yet. Pick a destination and your eSIM arrives in under a minute.</p>
+              <p>{t.empty}</p>
               <Link href={ROUTES.destinations} className="btn btn--primary btn--sm">
-                Buy an eSIM
+                {accountNav.buy}
               </Link>
             </div>
           ) : (
@@ -126,11 +140,11 @@ export default async function EsimsPage({ searchParams }: PageProps<"/[lang]/acc
           />
           <div className={styles.promoText}>
             <h2 id="promo-title" className={styles.promoTitle}>
-              Stay connected anywhere you go.
+              {t.promoTitle}
             </h2>
-            <p>Get a new eSIM in minutes and travel without limits.</p>
+            <p>{t.promoBody}</p>
             <Link href={ROUTES.destinations} className={`btn btn--sm ${styles.promoButton}`}>
-              Buy an eSIM
+              {accountNav.buy}
               <ArrowRight />
             </Link>
           </div>
@@ -141,7 +155,7 @@ export default async function EsimsPage({ searchParams }: PageProps<"/[lang]/acc
       </div>
 
       <div className={styles.rowEven}>
-        <TripSearch destinations={getPopularDestinations()} stacked />
+        <TripSearch destinations={popular} stacked />
         <RecentOrderList orders={orders} />
       </div>
     </main>
@@ -162,8 +176,8 @@ function Stat({ icon, value, label }: { icon: React.ReactNode; value: number; la
   );
 }
 
-function EsimRow({ esim }: { esim: EsimSummary }) {
-  const status = STATUS[esim.status];
+async function EsimRow({ esim }: { esim: EsimSummary }) {
+  const [{ esims: t }, u] = await Promise.all([getMessages(), getUnits()]);
   const flag = esim.flagCode
     ? { kind: "country" as const, code: esim.flagCode }
     : { kind: "global" as const, code: esim.code };
@@ -173,11 +187,11 @@ function EsimRow({ esim }: { esim: EsimSummary }) {
       <DestinationFlag entry={flag} size={34} className={styles.flag} />
       <span className={styles.esimText}>
         <strong>{esim.countryName}</strong>
-        <span>{describePlan(esim.planName, esim.dataTotalMb, esim.validityDays)}</span>
+        <span>{u.describe(esim.planName, esim.dataTotalMb, esim.validityDays)}</span>
       </span>
       <Usage esim={esim} />
       <span className={styles.status}>
-        <Badge tone={status.tone}>{status.label}</Badge>
+        <Badge tone={TONE[esim.status]}>{t.status[esim.status]}</Badge>
       </span>
       <span className={styles.chevron} aria-hidden="true">
         <ChevronDown />
@@ -186,12 +200,13 @@ function EsimRow({ esim }: { esim: EsimSummary }) {
   );
 }
 
-function Usage({ esim }: { esim: EsimSummary }) {
+async function Usage({ esim }: { esim: EsimSummary }) {
+  const [{ esims: t, units }, u] = await Promise.all([getMessages(), getUnits()]);
   if (esim.status === "PROVISIONING") {
-    return <span className={`${styles.usage} ${styles.usageNote}`}>Preparing your eSIM…</span>;
+    return <span className={`${styles.usage} ${styles.usageNote}`}>{t.preparing}</span>;
   }
   if (esim.status === "READY") {
-    return <span className={`${styles.usage} ${styles.usageNote}`}>Not installed yet</span>;
+    return <span className={`${styles.usage} ${styles.usageNote}`}>{t.notInstalled}</span>;
   }
   if (esim.dataTotalMb === null) {
     return (
@@ -199,7 +214,7 @@ function Usage({ esim }: { esim: EsimSummary }) {
         <span className={styles.infinity} aria-hidden="true">
           ∞
         </span>
-        Unlimited
+        {units.unlimited}
       </span>
     );
   }
@@ -211,14 +226,14 @@ function Usage({ esim }: { esim: EsimSummary }) {
     <span className={styles.usage}>
       <span className={styles.usageLabel}>
         <span>
-          <strong>{formatData(usedMb)}</strong> / {formatData(esim.dataTotalMb)}
+          <strong>{u.megabytes(usedMb)}</strong> / {u.megabytes(esim.dataTotalMb)}
         </span>
         <strong>{percent}%</strong>
       </span>
       <span
         className={styles.bar}
         role="progressbar"
-        aria-label={`${esim.countryName} data used`}
+        aria-label={format(t.dataUsed, { name: esim.countryName })}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent}
@@ -229,17 +244,18 @@ function Usage({ esim }: { esim: EsimSummary }) {
   );
 }
 
-function RecentOrderList({ orders }: { orders: OrderSummary[] }) {
+async function RecentOrderList({ orders }: { orders: OrderSummary[] }) {
+  const [{ esims: t }, u] = await Promise.all([getMessages(), getUnits()]);
   return (
     <section className={`${styles.card} ${styles.orders}`} aria-labelledby="recent-orders-title">
       <header className={styles.cardHeader}>
         <h2 id="recent-orders-title" className={styles.cardTitle}>
-          Recent orders
+          {t.ordersTitle}
         </h2>
       </header>
 
       {orders.length === 0 ? (
-        <p className={styles.emptyText}>No orders yet — your first eSIM will show up here.</p>
+        <p className={styles.emptyText}>{t.ordersEmpty}</p>
       ) : (
         <ul className={styles.list}>
           {orders.map((order) => (
@@ -249,15 +265,15 @@ function RecentOrderList({ orders }: { orders: OrderSummary[] }) {
               </span>
               <span className={styles.orderNumber}>{order.orderNumber}</span>
               <span className={styles.orderItem}>{order.item}</span>
-              <span className={styles.orderDate}>{formatDate(order.createdAt)}</span>
-              <span className={styles.orderTotal}>{formatMoney(order.totalMinor, order.currency)}</span>
+              <span className={styles.orderDate}>{u.date(order.createdAt)}</span>
+              <span className={styles.orderTotal}>{u.money(order.totalMinor, order.currency)}</span>
               {order.invoiceUrl ? (
                 <a
                   href={order.invoiceUrl}
                   download
                   className={styles.orderInvoice}
-                  aria-label={`Download invoice for order ${order.orderNumber}`}
-                  title="Download invoice (PDF)"
+                  aria-label={format(t.invoiceFor, { order: order.orderNumber })}
+                  title={t.invoice}
                 >
                   <Download />
                 </a>

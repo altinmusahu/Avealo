@@ -1,5 +1,8 @@
 "use client";
 
+import { useMessages, useOptionalLocale } from "@/lib/i18n/client";
+import { LOCALE_META } from "@/lib/i18n/config";
+import { format } from "@/lib/i18n/format";
 import { createContext, use, useSyncExternalStore, type ReactNode } from "react";
 import {
   convertPrice,
@@ -32,6 +35,8 @@ export function CurrencyProvider({ initial, rates, children }: { initial: Displa
 
 export function useCurrency() {
   const { initial, rates } = use(Context);
+  const locale = useOptionalLocale();
+  const intl = locale ? LOCALE_META[locale].intl : undefined;
   const chosen = useSyncExternalStore(subscribe, () => readCurrencyCookie() ?? initial, () => initial);
   // Without a rate, prices are in dollars, and the menu says so too.
   const currency = rates[chosen] ? chosen : "USD";
@@ -41,8 +46,10 @@ export function useCurrency() {
     /** US cents → "€4.20" */
     price: (usdMinor: number) => {
       const converted = convertPrice(usdMinor, currency, rates);
-      return formatPrice(converted.minor, converted.currency);
+      return formatPrice(converted.minor, converted.currency, intl);
     },
+    /** US cents → "$4.20": what Paysera charges, whatever currency is shown. */
+    dollars: (usdMinor: number) => formatPrice(usdMinor, "USD", intl),
   };
 }
 
@@ -53,7 +60,8 @@ export function Price({ usdMinor }: { usdMinor: number }) {
 
 /** What will really be charged, wherever the price shown is a conversion. */
 export function ChargedInDollars({ usdMinor, className }: { usdMinor: number; className?: string }) {
-  const { currency } = useCurrency();
+  const { currency, dollars } = useCurrency();
+  const { ui } = useMessages();
   if (currency === "USD") return null;
-  return <small className={className}>Charged as {formatPrice(usdMinor, "USD")} (US dollars), converted at today’s rate</small>;
+  return <small className={className}>{format(ui.chargedInDollars, { price: dollars(usdMinor) })}</small>;
 }

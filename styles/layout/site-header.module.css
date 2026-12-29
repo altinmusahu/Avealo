@@ -91,7 +91,7 @@
 .menu {
   position: absolute;
   top: 100%;
-  left: -18px;
+  inset-inline-start: -18px;
   display: grid;
   gap: 2px;
   min-width: 260px;
@@ -106,7 +106,7 @@
 .menu[hidden] { display: none; }
 .menuTrigger { background: none; border: 0; cursor: pointer; font: inherit; font-size: 14px; font-weight: 500; }
 .menuTrigger svg { width: 14px; height: 14px; }
-.sheet .sheetPlans { margin: 0 0 0 18px; }
+.sheet .sheetPlans { margin: 0; margin-inline-start: 18px; }
 .sheet .sheetPlans a { padding: 8px 0; }
 .sheet .locale { display: inline-flex; color: var(--ink); }
 
@@ -225,7 +225,7 @@
   flex-shrink: 0;
   width: 42px;
   height: 42px;
-  margin-left: auto;
+  margin-inline-start: auto;
   border: 0;
   border-radius: 50%;
   background: var(--navy);
@@ -238,7 +238,7 @@
 
 .toggle span {
   position: absolute;
-  left: 13px;
+  inset-inline-start: 13px;
   width: 16px;
   height: 2px;
   background: #fff;
@@ -292,6 +292,15 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
+}
+
+/* Most languages need more room than English: closer together, so the button stays on the page. */
+:root:not(:lang(en)) .bar { gap: clamp(16px, 2vw, 28px); }
+:root:not(:lang(en)) .links { gap: clamp(14px, 1.5vw, 22px); }
+
+/* On small laptops and tablets the button keeps its icon; its words are still read aloud. */
+@media (max-width: 1150px) {
+  :root:not(:lang(en)) .actions .app { gap: 0; padding: 0 13px; font-size: 0; }
 }
 
 @media (max-width: 1080px) {

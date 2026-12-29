@@ -10,6 +10,14 @@
   line-height: 1.02;
 }
 
+/* "Geschäftsbedingungen" and "конфиденциальности" are wider than a phone at full size. */
+@media (max-width: 640px) {
+  .header .title:lang(de),
+  .header .title:lang(ru) {
+    font-size: clamp(28px, 8.4vw, 44px);
+  }
+}
+
 .meta {
   margin-top: 8px;
   color: var(--ink-soft);
@@ -98,7 +106,7 @@
   position: sticky;
   top: 100px;
   padding-top: 6px;
-  padding-left: 10px;
+  padding-inline-start: 10px;
 }
 
 .toc p {
@@ -140,6 +148,7 @@
 
 .body {
   padding: clamp(24px, 4vw, 44px) clamp(22px, 4vw, 44px) clamp(16px, 2vw, 24px);
+  overflow-wrap: break-word;
   border: 1px solid var(--line);
   border-radius: 28px;
   background: var(--surface);
@@ -189,7 +198,7 @@
   display: grid;
   gap: 6px;
   margin: 10px 0;
-  padding-left: 18px;
+  padding-inline-start: 18px;
 }
 
 .body ul li::marker {
@@ -211,7 +220,7 @@
   color: var(--ink-soft);
   font-size: 12px;
   font-weight: 600;
-  text-align: left;
+  text-align: start;
 }
 
 .body td {
@@ -243,7 +252,7 @@
   }
 
   .layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 20px;
   }
 

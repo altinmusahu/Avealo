@@ -3,9 +3,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { setCurrency, useCurrency } from "@/components/currency/Currency";
 import { Check, ChevronDown, Globe } from "@/components/ui/icons";
-import { api } from "@/lib/api";
 import type { DisplayCurrency } from "@/lib/currency";
-import { useLocale, useMessages } from "@/lib/i18n/client";
+import { useApi, useLocale, useMessages } from "@/lib/i18n/client";
 import { LOCALE_META, LOCALES, type Locale } from "@/lib/i18n/config";
 import { format } from "@/lib/i18n/format";
 import { usePathname, switchLocale } from "@/lib/i18n/navigation";
@@ -28,6 +27,7 @@ export function LanguageMenu({
   /** The header's pill style, which also adapts to the overlay hero. */
   triggerClassName: string;
 }) {
+  const api = useApi();
   const messages = useMessages();
   const t = messages.common.language;
   const currencyNames = messages.settings.preferences.currencies;

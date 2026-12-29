@@ -16,6 +16,11 @@ const LOADERS: Record<Locale, () => Promise<Messages>> = {
   fr: () => import("@/messages/fr.json").then((module) => module.default),
   it: () => import("@/messages/it.json").then((module) => module.default),
   es: () => import("@/messages/es.json").then((module) => module.default),
+  pt: () => import("@/messages/pt.json").then((module) => module.default),
+  ru: () => import("@/messages/ru.json").then((module) => module.default),
+  ja: () => import("@/messages/ja.json").then((module) => module.default),
+  zh: () => import("@/messages/zh.json").then((module) => module.default),
+  ar: () => import("@/messages/ar.json").then((module) => module.default),
 };
 
 /** Every SEO page in lib/seo.ts needs a title and description in the language files. */

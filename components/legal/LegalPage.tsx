@@ -1,3 +1,5 @@
+import { rich } from "@/lib/i18n/format";
+import { getMessages } from "@/lib/i18n/server";
 import styles from "@/styles/legal/legal-page.module.css";
 
 export type LegalHighlight = {
@@ -11,27 +13,26 @@ export type LegalHighlight = {
 export type LegalSection = { id: string; title: string; body: React.ReactNode };
 
 /** Shared layout for the privacy policy and the terms: intro cards, sticky contents, numbered sections. */
-export function LegalPage({
+export async function LegalPage({
   title,
-  accent,
   meta,
   highlights,
   sections,
 }: {
+  /** The word in <accent>…</accent> gets the gradient: "Privacy <accent>policy</accent>". */
   title: string;
-  /** The gradient word at the end of the headline ("policy", "conditions"). */
-  accent: string;
   meta: string;
   highlights: LegalHighlight[];
   sections: LegalSection[];
 }) {
+  const { legal: t } = await getMessages();
   const number = (index: number) => String(index + 1).padStart(2, "0");
   return (
     <div className={`container ${styles.page}`}>
       <header className={styles.header}>
-        <p className="eyebrow">Legal</p>
+        <p className="eyebrow">{t.eyebrow}</p>
         <h1 className={styles.title}>
-          {title} <span className="accent">{accent}</span>
+          {rich(title, { accent: (text) => <span className="accent">{text}</span> })}
         </h1>
         <p className={styles.meta}>{meta}</p>
       </header>
@@ -51,8 +52,8 @@ export function LegalPage({
       </ul>
 
       <div className={styles.layout}>
-        <nav className={styles.toc} aria-label="On this page">
-          <p>On this page</p>
+        <nav className={styles.toc} aria-label={t.onThisPage}>
+          <p>{t.onThisPage}</p>
           <ol>
             {sections.map((section, index) => (
               <li key={section.id}>

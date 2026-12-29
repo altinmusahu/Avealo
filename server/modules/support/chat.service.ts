@@ -1,10 +1,12 @@
 import "server-only";
 import type { Prisma, PrismaClient, SupportConversation } from "@/lib/generated/prisma/client";
 import { SupportSender, SupportStatus } from "@/lib/generated/prisma/enums";
+import type { Locale } from "@/lib/i18n/config";
 import { ConflictError, NotFoundError, TooManyRequestsError, ValidationError } from "@/server/core/errors";
 import type { Mailer } from "@/server/core/mailer";
 import type { RateLimiter } from "@/server/core/rate-limit";
 import { generateSessionToken, sha256 } from "@/server/modules/auth/auth.crypto";
+import { rememberLanguage } from "@/server/modules/users/language";
 import type { PublicUser } from "@/server/modules/users/user.types";
 import { newChatEmail } from "./chat.emails";
 import type { ChatPollQuery, StartChatInput } from "./chat.schema";
@@ -133,7 +135,7 @@ export class SupportChatService {
    * Starts a chat, or adds to the open one the visitor already has. Returns
    * the new access token for the cookie when a chat was created.
    */
-  async start(visitor: Visitor, input: StartChatInput): Promise<{ token: string | null }> {
+  async start(visitor: Visitor, input: StartChatInput, locale: Locale | null = null): Promise<{ token: string | null }> {
     const existing = await this.findForVisitor(visitor);
     if (existing?.status === SupportStatus.OPEN) {
       await this.addCustomerMessage(existing, input.message);
@@ -173,6 +175,8 @@ export class SupportChatService {
         messages: { create: { sender: SupportSender.CUSTOMER, body: input.message, createdAt: now } },
       },
     });
+
+    await rememberLanguage(this.db, chat.id, locale);
 
     try {
       await this.mailer.send(newChatEmail(chat, input.message, this.supportInbox));

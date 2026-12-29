@@ -1,7 +1,11 @@
 "use client";
 import { useId, useState } from "react";
 import { Eye, EyeOff, Lock, Mail, User } from "@/components/ui/icons";
+import { useNamespace } from "@/lib/i18n/client";
+import type { Messages } from "@/lib/i18n/types";
 import styles from "@/styles/auth/auth-form.module.css";
+/** What went wrong with "Continue with Google": a key of auth.googleNotice in the language files. */
+export type GoogleNotice = keyof Messages["auth"]["googleNotice"];
 type FieldProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, "id"> & {
   label: string;
   error?: string;
@@ -17,6 +21,7 @@ export function Field({
   className,
   ...input
 }: FieldProps) {
+  const t = useNamespace("auth");
   const id = useId();
   const [revealed, setRevealed] = useState(false);
   const isPassword = type === "password";
@@ -48,7 +53,7 @@ export function Field({
             type="button"
             className={styles.toggle}
             onClick={() => setRevealed((value) => !value)}
-            aria-label={revealed ? "Hide password" : "Show password"}
+            aria-label={revealed ? t.hidePassword : t.showPassword}
             aria-pressed={revealed}
           >
             {revealed ? <EyeOff /> : <Eye />}
@@ -112,6 +117,7 @@ export function SocialButtons({
   plan?: string;
   onUnavailable: (message: string) => void;
 }) {
+  const t = useNamespace("auth");
   const params = new URLSearchParams({ next });
   if (signup) params.set("signup", "1");
   if (plan) params.set("plan", plan);
@@ -130,15 +136,15 @@ export function SocialButtons({
         }}
       >
         <GoogleMark />
-        <span>Continue with Google</span>
+        <span>{t.google}</span>
       </button>
       <button
         type="button"
         className={styles.socialButton}
-        onClick={() => onUnavailable("Apple sign-in is coming soon — use your email for now.")}
+        onClick={() => onUnavailable(t.appleSoon)}
       >
         <AppleMark />
-        <span>Continue with Apple</span>
+        <span>{t.apple}</span>
       </button>
     </div>
   );
