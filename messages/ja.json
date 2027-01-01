@@ -37,6 +37,7 @@
     "tagline": "世界は広い。SIMはそのままで。",
     "blurb": "世界の国と地域で使える旅行用eSIM。渡航先とデータプランを選んだら、あとは楽しい旅の計画に戻りましょう。",
     "cta": "渡航先を見る",
+    "popularPlans": "人気のeSIMプラン",
     "columns": {
       "explore": {
         "title": "探す",
@@ -752,7 +753,6 @@
     "agree": "お支払いは米ドルで行われます。ご注文により、<terms>利用規約</terms>および<refund>返金ポリシー</refund>に同意したものとみなされます。"
   },
   "payment": {
-    "accept": "自分の端末はeSIMに対応しており、SIMロックもかかっていません。",
     "payWith": "お支払い方法",
     "card": "カード",
     "cardWindowHint": "Visa、Mastercard。このページのPayseraの安全な入力画面にご入力ください。",

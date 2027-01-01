@@ -38,7 +38,7 @@
 .bar {
   display: flex;
   align-items: center;
-  gap: clamp(20px, 3.5vw, 48px);
+  gap: clamp(16px, 2vw, 26px);
   max-width: var(--container);
   min-height: 76px;
   padding: 10px var(--gutter);
@@ -49,7 +49,7 @@
   display: flex;
   align-items: center;
   flex: 1;
-  gap: clamp(14px, 2.6vw, 36px);
+  gap: clamp(14px, 1.5vw, 20px);
   list-style: none;
   margin: 0;
   padding: 0;
@@ -168,11 +168,6 @@
 .wrap[data-overlay]:not([data-open]) .locale {
   border-color: rgba(255, 255, 255, 0.28);
   background: rgba(255, 255, 255, 0.08);
-}
-
-.locale svg:first-child {
-  width: 17px;
-  height: 17px;
 }
 
 .login {
@@ -294,18 +289,16 @@
   gap: 10px;
 }
 
-/* Most languages need more room than English: closer together, so the button stays on the page. */
-:root:not(:lang(en)) .bar { gap: clamp(16px, 2vw, 28px); }
-:root:not(:lang(en)) .links { gap: clamp(14px, 1.5vw, 22px); }
-
-/* On small laptops and tablets the button keeps its icon; its words are still read aloud. */
-@media (max-width: 1150px) {
+/* On small laptops and tablets the button keeps its icon; its words are still read aloud.
+   Most languages need more room than English, so theirs shrinks sooner. */
+@media (max-width: 1200px) {
   :root:not(:lang(en)) .actions .app { gap: 0; padding: 0 13px; font-size: 0; }
 }
 
 @media (max-width: 1080px) {
-  .bar { gap: 16px; }
-  .links { gap: 14px; }
+  .actions { gap: 10px; }
+  .actions .locale { padding-inline: 12px; }
+  .actions .app { gap: 0; padding: 0 13px; font-size: 0; }
 }
 
 @media (max-width: 1000px) {

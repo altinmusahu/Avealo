@@ -1,5 +1,5 @@
 .page {
-  padding-block: 120px clamp(56px, 7vw, 96px);
+  padding-block: 28px clamp(56px, 7vw, 96px);
 }
 
 .title {
@@ -218,37 +218,6 @@
 
 .form {
   margin-top: 16px;
-}
-
-.terms {
-  margin-bottom: 14px;
-  padding: 14px;
-  border-radius: 12px;
-  background: var(--sun-soft);
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.terms ul {
-  margin: 8px 0;
-  padding-inline-start: 18px;
-  color: var(--ink-soft);
-}
-
-.terms label {
-  display: flex;
-  gap: 10px;
-  margin-top: 8px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.terms input {
-  flex-shrink: 0;
-  width: 18px;
-  height: 18px;
-  margin-top: 1px;
-  accent-color: var(--brand);
 }
 
 .pay {

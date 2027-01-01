@@ -37,6 +37,7 @@
     "tagline": "世界很大，SIM 卡不用换。",
     "blurb": "覆盖全球各国和地区的旅行 eSIM。选好目的地和流量套餐，继续规划旅途中有趣的部分吧。",
     "cta": "探索目的地",
+    "popularPlans": "热门 eSIM 套餐",
     "columns": {
       "explore": {
         "title": "探索",
@@ -734,7 +735,6 @@
     "agree": "以美元付款。下单即表示你同意我们的<terms>条款</terms>和<refund>退款政策</refund>。"
   },
   "payment": {
-    "accept": "我的手机支持 eSIM，且未锁定运营商。",
     "payWith": "付款方式",
     "card": "银行卡",
     "cardWindowHint": "Visa、Mastercard。在此页面的 Paysera 安全窗口中输入。",

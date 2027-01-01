@@ -6,6 +6,9 @@ export const CURRENCIES = ["EUR", "USD", "CHF"] as const;
 export type DisplayCurrency = (typeof CURRENCIES)[number];
 export const DEFAULT_CURRENCY: DisplayCurrency = "EUR";
 
+/** Shown next to the code in the currency picker. The franc has no sign of its own; "Fr." is what Swiss shops write. */
+export const CURRENCY_SYMBOL: Record<DisplayCurrency, string> = { EUR: "€", USD: "$", CHF: "Fr." };
+
 /** What one US dollar is worth. A currency without a known rate is left out. */
 export type Rates = Partial<Record<DisplayCurrency, number>>;
 

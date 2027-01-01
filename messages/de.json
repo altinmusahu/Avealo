@@ -37,6 +37,7 @@
     "tagline": "Die Welt ist groß. Deine SIM kann bleiben, wo sie ist.",
     "blurb": "Reise-eSIMs für Länder und Regionen auf der ganzen Welt. Wähle dein Reiseziel, finde dein Datenvolumen und kümmere dich wieder um die schönen Dinge der Reiseplanung.",
     "cta": "Reiseziele entdecken",
+    "popularPlans": "Beliebte eSIM-Tarife",
     "columns": {
       "explore": {
         "title": "Entdecken",
@@ -777,7 +778,6 @@
     "agree": "Die Zahlung erfolgt in US-Dollar. Mit der Bestellung akzeptierst du unsere <terms>AGB</terms> und <refund>Erstattungsregeln</refund>."
   },
   "payment": {
-    "accept": "Mein Handy unterstützt eSIM und ist nicht netzgesperrt.",
     "payWith": "Bezahlen mit",
     "card": "Karte",
     "cardWindowHint": "Visa, Mastercard. Gib sie direkt hier ein, im sicheren Kartenfenster von Paysera.",

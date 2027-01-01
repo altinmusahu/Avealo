@@ -2,8 +2,9 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { setCurrency, useCurrency } from "@/components/currency/Currency";
-import { Check, ChevronDown, Globe } from "@/components/ui/icons";
-import type { DisplayCurrency } from "@/lib/currency";
+import { DestinationFlag } from "@/components/plans/DestinationFlag";
+import { Check, ChevronDown } from "@/components/ui/icons";
+import { CURRENCY_SYMBOL, type DisplayCurrency } from "@/lib/currency";
 import { useApi, useLocale, useMessages } from "@/lib/i18n/client";
 import { LOCALE_META, LOCALES, type Locale } from "@/lib/i18n/config";
 import { format } from "@/lib/i18n/format";
@@ -86,7 +87,7 @@ export function LanguageMenu({
         aria-label={format(t.current, { language: LOCALE_META[locale].nativeName, currency })}
         onClick={() => setOpen((value) => !value)}
       >
-        <Globe /> {locale.toUpperCase()} · {currency} <ChevronDown />
+        <DestinationFlag entry={{ kind: "country", code: LOCALE_META[locale].flag }} size={20} /> {locale.toUpperCase()} · {CURRENCY_SYMBOL[currency]} {currency} <ChevronDown />
       </button>
 
       <div id={menuId} className={styles.menu} hidden={!open}>
@@ -101,7 +102,7 @@ export function LanguageMenu({
                 aria-current={code === locale ? "true" : undefined}
                 onClick={(event) => void choose(event, code)}
               >
-                <span className={styles.code} aria-hidden="true">{code.toUpperCase()}</span>
+                <DestinationFlag entry={{ kind: "country", code: LOCALE_META[code].flag }} size={24} className={styles.flag} />
                 {LOCALE_META[code].nativeName}
                 {code === locale && <Check className={styles.check} width={16} height={16} />}
               </a>
@@ -113,7 +114,7 @@ export function LanguageMenu({
           {available.map((code) => (
             <li key={code}>
               <button type="button" aria-pressed={code === currency} onClick={() => chooseCurrency(code)}>
-                <span className={styles.code} aria-hidden="true">{code}</span>
+                <span className={styles.symbol} aria-hidden="true">{CURRENCY_SYMBOL[code]}</span>
                 {currencyNames[code]}
                 {code === currency && <Check className={styles.check} width={16} height={16} />}
               </button>

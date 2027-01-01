@@ -11,8 +11,7 @@ import styles from "@/styles/checkout/checkout.module.css";
 
 /**
  * The "Pay" button: creates the order on our server, then hands over to
- * Paysera's hosted payment page. The customer first confirms that their phone
- * can use an eSIM.
+ * Paysera's hosted payment page.
  *
  * Once card payments are on (`cardPayments`), the customer picks "Card" or
  * "Other ways to pay". With `cardWindow`, Card opens Paysera's card form in a
@@ -52,7 +51,6 @@ export function CheckoutForm({
 }) {
   const t = useNamespace("payment");
   const { ui } = useMessages();
-  const [accepted, setAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   /** A signed-in session can end while the page is open; then this becomes a guest checkout. */
@@ -153,13 +151,6 @@ export function CheckoutForm({
   return (
     <>
       <form onSubmit={pay} className={styles.form}>
-        <div className={styles.terms}>
-          <label>
-            <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} required />
-            {t.accept}
-          </label>
-        </div>
-
         {cardPayments && (
           <fieldset className={styles.payWith}>
             <legend>{t.payWith}</legend>
@@ -190,7 +181,7 @@ export function CheckoutForm({
           </p>
         )}
 
-        <button type="submit" className={styles.pay} disabled={!available || busy || !accepted}>
+        <button type="submit" className={styles.pay} disabled={!available || busy}>
           <Lock width={18} height={18} />
           {busy ? t.opening : payLabel}
           {!busy && <ArrowRight />}

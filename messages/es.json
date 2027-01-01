@@ -37,6 +37,7 @@
     "tagline": "El mundo es grande. Tu SIM puede quedarse donde está.",
     "blurb": "eSIM de viaje para países y regiones de todo el mundo. Elige tu destino, encuentra tus datos y vuelve a planear lo divertido.",
     "cta": "Explorar destinos",
+    "popularPlans": "Planes eSIM populares",
     "columns": {
       "explore": {
         "title": "Explorar",
@@ -780,7 +781,6 @@
     "agree": "El pago se realiza en dólares estadounidenses. Al hacer el pedido, aceptas nuestros <terms>términos</terms> y nuestra <refund>política de reembolso</refund>."
   },
   "payment": {
-    "accept": "Mi móvil admite eSIM y no está bloqueado a ningún operador.",
     "payWith": "Pagar con",
     "card": "Tarjeta",
     "cardWindowHint": "Visa, Mastercard. Introdúcela aquí mismo, en la ventana segura de Paysera.",

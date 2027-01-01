@@ -13,7 +13,7 @@ import styles from "@/styles/marketing/unlimited-plans.module.css";
 
 const MAX_OFFERS = 8;
 /** The trip length shown first, when it's on sale. */
-const DEFAULT_DAYS = 7;
+const DEFAULT_DAYS = 3;
 
 /** Unlimited data plans at live prices, by trip length. Hidden when none are on sale. */
 export function UnlimitedPlans({ groups }: { groups: UnlimitedGroup[] }) {

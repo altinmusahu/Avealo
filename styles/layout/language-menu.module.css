@@ -72,7 +72,8 @@
   color: var(--brand);
 }
 
-.code {
+.symbol {
+  direction: ltr; /* "Fr.", not ".Fr", in Arabic too. */
   display: grid;
   place-items: center;
   width: 34px;
@@ -81,8 +82,13 @@
   background: var(--brand-soft);
   color: var(--brand);
   font-family: var(--font-mono), monospace;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
+}
+
+/* As wide as .symbol with its margins, so languages and currencies line up. */
+.root .flag {
+  margin-inline: 5px;
 }
 
 .check {

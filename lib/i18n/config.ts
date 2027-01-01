@@ -19,6 +19,8 @@ export const DEFAULT_LOCALE: Locale = "en";
 export type LocaleMeta = {
   /** The language's own name, as shown in the language picker. */
   nativeName: string;
+  /** Country whose flag stands for the language in the picker: a code from public/images/flags. */
+  flag: string;
   /** English name, for admin screens and logs. */
   englishName: string;
   /** BCP 47 tag for Intl formatting (dates, numbers, currencies) and <html lang>. */
@@ -36,17 +38,17 @@ export type LocaleMeta = {
 };
 
 export const LOCALE_META: Record<Locale, LocaleMeta> = {
-  en: { nativeName: "English", englishName: "English", intl: "en-GB", hreflang: "en", og: "en_GB", dir: "ltr" },
-  de: { nativeName: "Deutsch", englishName: "German", intl: "de-DE", hreflang: "de", og: "de_DE", dir: "ltr" },
-  fr: { nativeName: "Français", englishName: "French", intl: "fr-FR", hreflang: "fr", og: "fr_FR", dir: "ltr" },
-  it: { nativeName: "Italiano", englishName: "Italian", intl: "it-IT", hreflang: "it", og: "it_IT", dir: "ltr" },
-  es: { nativeName: "Español", englishName: "Spanish", intl: "es-ES", hreflang: "es", og: "es_ES", dir: "ltr" },
-  pt: { nativeName: "Português", englishName: "Portuguese", intl: "pt-PT", hreflang: "pt", og: "pt_PT", dir: "ltr" },
-  ru: { nativeName: "Русский", englishName: "Russian", intl: "ru-RU", hreflang: "ru", og: "ru_RU", dir: "ltr" },
-  ja: { nativeName: "日本語", englishName: "Japanese", intl: "ja-JP", hreflang: "ja", og: "ja_JP", dir: "ltr" },
-  zh: { nativeName: "简体中文", englishName: "Chinese (Simplified)", intl: "zh-CN", hreflang: "zh-CN", og: "zh_CN", dir: "ltr" },
+  en: { nativeName: "English", flag: "gb", englishName: "English", intl: "en-GB", hreflang: "en", og: "en_GB", dir: "ltr" },
+  de: { nativeName: "Deutsch", flag: "de", englishName: "German", intl: "de-DE", hreflang: "de", og: "de_DE", dir: "ltr" },
+  fr: { nativeName: "Français", flag: "fr", englishName: "French", intl: "fr-FR", hreflang: "fr", og: "fr_FR", dir: "ltr" },
+  it: { nativeName: "Italiano", flag: "it", englishName: "Italian", intl: "it-IT", hreflang: "it", og: "it_IT", dir: "ltr" },
+  es: { nativeName: "Español", flag: "es", englishName: "Spanish", intl: "es-ES", hreflang: "es", og: "es_ES", dir: "ltr" },
+  pt: { nativeName: "Português", flag: "pt", englishName: "Portuguese", intl: "pt-PT", hreflang: "pt", og: "pt_PT", dir: "ltr" },
+  ru: { nativeName: "Русский", flag: "ru", englishName: "Russian", intl: "ru-RU", hreflang: "ru", og: "ru_RU", dir: "ltr" },
+  ja: { nativeName: "日本語", flag: "jp", englishName: "Japanese", intl: "ja-JP", hreflang: "ja", og: "ja_JP", dir: "ltr" },
+  zh: { nativeName: "简体中文", flag: "cn", englishName: "Chinese (Simplified)", intl: "zh-CN", hreflang: "zh-CN", og: "zh_CN", dir: "ltr" },
   // The Emirates, because prices beside the text use 0-9 too; ar-EG and ar-SA would mix in ٠-٩.
-  ar: { nativeName: "العربية", englishName: "Arabic", intl: "ar-AE", hreflang: "ar", og: "ar_AR", dir: "rtl" },
+  ar: { nativeName: "العربية", flag: "ae", englishName: "Arabic", intl: "ar-AE", hreflang: "ar", og: "ar_AR", dir: "rtl" },
 };
 
 /**
